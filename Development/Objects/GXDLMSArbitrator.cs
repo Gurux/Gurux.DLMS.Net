@@ -1,36 +1,29 @@
-//
 // --------------------------------------------------------------------------
-//  Gurux Ltd
+// Gurux Ltd
 //
+// Copyright (c) Gurux Ltd.
 //
+// This file is part of Gurux Device Framework.
 //
-// Filename:        $HeadURL$
+// Commit: $Format:%H$
+// Date:   $Format:%cI$
 //
-// Version:         $Revision$,
-//                  $Date$
-//                  $Author$
+// This software is available under either of the following licenses:
 //
-// Copyright (c) Gurux Ltd
+// 1. GNU General Public License, version 2 only (GPL-2.0-only).
+//    See the LICENSE file included with this distribution.
 //
-//---------------------------------------------------------------------------
+// 2. A commercial license granted by Gurux Ltd under a separate written
+//    agreement. Use under this option requires a valid commercial license
+//    and is governed by the terms of that agreement.
 //
-//  DESCRIPTION
+// If you have not obtained a commercial license from Gurux Ltd,
+// use of this software is governed by GPL-2.0-only.
 //
-// This file is a part of Gurux Device Framework.
+// Commercial licensing: https://www.gurux.fi/
 //
-// Gurux Device Framework is Open Source software; you can redistribute it
-// and/or modify it under the terms of the GNU General Public License
-// as published by the Free Software Foundation; version 2 of the License.
-// Gurux Device Framework is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
-// See the GNU General Public License for more details.
-//
-// More information of Gurux products: https://www.gurux.org
-//
-// This code is licensed under the GNU General Public License v2.
-// Full text may be retrieved at http://www.gnu.org/licenses/gpl-2.0.txt
-//---------------------------------------------------------------------------
+// SPDX-License-Identifier: GPL-2.0-only OR LicenseRef-Gurux-Commercial
+// --------------------------------------------------------------------------
 
 using System;
 using System.Collections.Generic;
@@ -42,13 +35,18 @@ using Gurux.DLMS.Internal;
 namespace Gurux.DLMS.Objects
 {
     /// <summary>
-    /// Online help:
-    /// https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSArbitrator
+    /// <para>An arbitrator resolves competing requests for a set of actions. Permissions and priorities determine which requested action is selected.</para>
     /// </summary>
+    /// <remarks>
+    /// <para><b>When to use it</b></para>
+    /// <para>Use it when several internal controls can request changes to the same supply switch.</para>
+    /// <para>Online help: <see href="https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSArbitrator" />.</para>
+    /// <para>COSEM interface class 68.</para>
+    /// </remarks>
     public class GXDLMSArbitrator : GXDLMSObject, IGXDLMSBase
     {
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSArbitrator" /> class.
         /// </summary>
         public GXDLMSArbitrator()
         : this("0.0.96.3.20.255", 0)
@@ -56,27 +54,30 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSArbitrator" /> class.
         /// </summary>
-        /// <param name="ln">Logical Name of the object.</param>
+        /// <param name="ln">The six-part OBIS logical name identifying this object instance.</param>
         public GXDLMSArbitrator(string ln)
         : this(ln, 0)
         {
         }
 
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSArbitrator" /> class.
         /// </summary>
-        /// <param name="ln">Logical Name of the object.</param>
-        /// <param name="sn">Short Name of the object.</param>
+        /// <param name="ln">The six-part OBIS logical name identifying this object instance.</param>
+        /// <param name="sn">The base address for short-name referencing, or zero when using logical-name referencing.</param>
         public GXDLMSArbitrator(string ln, ushort sn)
         : base(ObjectType.Arbitrator, ln, sn)
         {
         }
 
         /// <summary>
-        /// Requested actions.
+        /// <para>Lists the script actions that can be selected.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 2 (Actions).</para>
+        /// </remarks>
         [XmlIgnore()]
         public GXDLMSActionItem[] Actions
         {
@@ -85,8 +86,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Permissions for each actor to request actions.
+        /// <para>Defines which actions each requesting actor is permitted to request.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 3 (Permissions table).</para>
+        /// </remarks>
         [XmlIgnore()]
         public string[] PermissionsTable
         {
@@ -95,8 +99,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Weight allocated for each actor and to each possible action of that actor.
+        /// <para>Assigns weights to actors and actions so competing requests can be compared.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 4 (Weightings table).</para>
+        /// </remarks>
         [XmlIgnore()]
         public UInt16[][] WeightingsTable
         {
@@ -105,8 +112,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// The most recent requests of each actor.
+        /// <para>Shows the latest action requests received from the actors.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 5 (Most recent requests table).</para>
+        /// </remarks>
         [XmlIgnore()]
         public string[] MostRecentRequestsTable
         {
@@ -116,8 +126,11 @@ namespace Gurux.DLMS.Objects
 
 
         /// <summary>
-        /// The number identifies a bit in the Actions
+        /// <para>Identifies the action selected by the latest arbitration result.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 6 (Last outcome).</para>
+        /// </remarks>
         [XmlIgnore()]
         public byte LastOutcome
         {
@@ -125,7 +138,7 @@ namespace Gurux.DLMS.Objects
             set;
         }
 
-        /// <inheritdoc>
+        /// <inheritdoc />
         public override object[] GetValues()
         {
             return new object[] {
@@ -140,18 +153,24 @@ namespace Gurux.DLMS.Objects
 
         #region IGXDLMSBase Members
 
+        /// <summary>
+        /// Creates a string of null characters with the same length as the supplied string.
+        /// </summary>
+        /// <param name="value">The decoded protocol value or input value to convert.</param>
+        /// <returns>A string containing one null character for each input character.</returns>
         private string FillWithZero(string value)
         {
             char[] tmp = new char[value.Length];
             return new string(tmp);
         }
 
+        /// <inheritdoc />
         byte[] IGXDLMSBase.Invoke(GXDLMSSettings settings, ValueEventArgs e)
         {
             if (e.Index == 1)
             {
                 //RequestAction
-                object[] args = (object[])e.Parameters;
+                IList<object> args = (IList<object>)e.Parameters;
                 LastOutcome = (byte)args[0];
             }
             else if (e.Index == 2)
@@ -166,9 +185,9 @@ namespace Gurux.DLMS.Objects
                 }
                 if (WeightingsTable != null)
                 {
-                    for (int pos = 0; pos != PermissionsTable.Length; ++pos)
+                    for (int pos = 0; pos != WeightingsTable.Length; ++pos)
                     {
-                        PermissionsTable[pos] = FillWithZero(PermissionsTable[pos]);
+                        Array.Clear(WeightingsTable[pos], 0, WeightingsTable[pos].Length);
                     }
                 }
                 if (MostRecentRequestsTable != null)
@@ -187,6 +206,7 @@ namespace Gurux.DLMS.Objects
             return null;
         }
 
+        /// <inheritdoc />
         int[] IGXDLMSBase.GetAttributeIndexToRead(bool all)
         {
             List<int> attributes = new List<int>();
@@ -236,10 +256,15 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Request Action.
+        /// Builds a request for an actor to request the specified arbitrator actions.
         /// </summary>
-        /// <param name="client">DLMS client.</param>
-        /// <returns>Action bytes.</returns>
+        /// <remarks>
+        /// <para>COSEM action 1. The returned frames must be sent to the device to execute the action.</para>
+        /// </remarks>
+        /// <param name="client">The DLMS client used to encode the action request.</param>
+        /// <returns>The encoded DLMS request frames to send to the device.</returns>
+        /// <param name="actor">The identifier of the actor requesting the actions.</param>
+        /// <param name="actions">The bit string identifying the requested actions.</param>
         public byte[][] RequestAction(GXDLMSClient client, byte actor, string actions)
         {
             GXByteBuffer bb = new GXByteBuffer();
@@ -254,24 +279,30 @@ namespace Gurux.DLMS.Objects
         /// <summary>
         /// Reset value.
         /// </summary>
-        /// <param name="client">DLMS client.</param>
-        /// <returns>Action bytes.</returns>
+        /// <remarks>
+        /// <para>COSEM action 2. The returned frames must be sent to the device to execute the action.</para>
+        /// </remarks>
+        /// <param name="client">The DLMS client used to encode the action request.</param>
+        /// <returns>The encoded DLMS request frames to send to the device.</returns>
         public byte[][] Reset(GXDLMSClient client)
         {
             return client.Method(this, 2, (sbyte)0);
         }
 
 
+        /// <inheritdoc />
         int IGXDLMSBase.GetMaxSupportedVersion()
         {
             return 0;
         }
 
+        /// <inheritdoc />
         int IGXDLMSBase.GetAttributeCount()
         {
             return 6;
         }
 
+        /// <inheritdoc />
         int IGXDLMSBase.GetMethodCount()
         {
             return 2;
@@ -296,6 +327,7 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <inheritdoc />
         object IGXDLMSBase.GetValue(GXDLMSSettings settings, ValueEventArgs e)
         {
             object ret;
@@ -403,6 +435,8 @@ namespace Gurux.DLMS.Objects
         /// <summary>
         /// Create a new action.
         /// </summary>
+        /// <param name="settings">The DLMS session settings used to encode or decode the values.</param>
+        /// <param name="it">The decoded script-table logical name and script selector.</param>
         private GXDLMSActionItem CreateAction(GXDLMSSettings settings, List<object> it)
         {
             GXDLMSActionItem item = new GXDLMSActionItem();
@@ -411,6 +445,7 @@ namespace Gurux.DLMS.Objects
             return item;
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.SetValue(GXDLMSSettings settings, ValueEventArgs e)
         {
             switch (e.Index)
@@ -488,6 +523,7 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.Load(GXXmlReader reader)
         {
             List<GXDLMSActionItem> actions = new List<GXDLMSActionItem>();
@@ -544,6 +580,7 @@ namespace Gurux.DLMS.Objects
             LastOutcome = (byte)reader.ReadElementContentAsInt("LastOutcome");
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.Save(GXXmlWriter writer)
         {
             if (Actions != null)
@@ -596,6 +633,7 @@ namespace Gurux.DLMS.Objects
             writer.WriteElementString("LastOutcome", LastOutcome);
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.PostLoad(GXXmlReader reader)
         {
         }

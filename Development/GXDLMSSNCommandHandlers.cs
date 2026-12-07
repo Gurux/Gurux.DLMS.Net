@@ -1,36 +1,29 @@
-//
 // --------------------------------------------------------------------------
-//  Gurux Ltd
+// Gurux Ltd
 //
+// Copyright (c) Gurux Ltd.
 //
+// This file is part of Gurux Device Framework.
 //
-// Filename:        $HeadURL$
+// Commit: $Format:%H$
+// Date:   $Format:%cI$
 //
-// Version:         $Revision$,
-//                  $Date$
-//                  $Author$
+// This software is available under either of the following licenses:
 //
-// Copyright (c) Gurux Ltd
+// 1. GNU General Public License, version 2 only (GPL-2.0-only).
+//    See the LICENSE file included with this distribution.
 //
-//---------------------------------------------------------------------------
+// 2. A commercial license granted by Gurux Ltd under a separate written
+//    agreement. Use under this option requires a valid commercial license
+//    and is governed by the terms of that agreement.
 //
-//  DESCRIPTION
+// If you have not obtained a commercial license from Gurux Ltd,
+// use of this software is governed by GPL-2.0-only.
 //
-// This file is a part of Gurux Device Framework.
+// Commercial licensing: https://www.gurux.fi/
 //
-// Gurux Device Framework is Open Source software; you can redistribute it
-// and/or modify it under the terms of the GNU General Public License
-// as published by the Free Software Foundation; version 2 of the License.
-// Gurux Device Framework is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
-// See the GNU General Public License for more details.
-//
-// More information of Gurux products: https://www.gurux.org
-//
-// This code is licensed under the GNU General Public License v2.
-// Full text may be retrieved at http://www.gnu.org/licenses/gpl-2.0.txt
-//---------------------------------------------------------------------------
+// SPDX-License-Identifier: GPL-2.0-only OR LicenseRef-Gurux-Commercial
+// --------------------------------------------------------------------------
 
 using System;
 using System.Collections.Generic;
@@ -52,6 +45,9 @@ namespace Gurux.DLMS
         /// <param name="settings">DLMS settings.</param>
         /// <param name="server">DLMS server.</param>
         /// <param name="data">Received data.</param>
+        /// <param name="replyData">Buffer receiving the response data.</param>
+        /// <param name="xml">Optional XML translation output.</param>
+        /// <param name="cipheredCommand">Original ciphered command.</param>
         public static void HandleReadRequest(GXDLMSSettings settings, GXDLMSServer server, 
             GXByteBuffer data, GXByteBuffer replyData, 
             GXDLMSTranslatorStructure xml, Command cipheredCommand)
@@ -165,6 +161,12 @@ namespace Gurux.DLMS
         ///<summary>
         /// Handle write request.
         ///</summary>
+        /// <param name="settings">The connection settings and current protocol state.</param>
+        /// <param name="server">The server instance or endpoint role used for this operation.</param>
+        /// <param name="replyData">The destination buffer for the generated response.</param>
+        /// <param name="xml">The XML builder, or null to process the request normally.</param>
+        /// <param name="cipheredCommand">The outer protected command, or None for an unprotected request.</param>
+        /// <param name="data">The received PDU buffer positioned at the request fields.</param>
         public static void HandleWriteRequest(GXDLMSSettings settings, GXDLMSServer server, GXByteBuffer data,
                                               GXByteBuffer replyData, GXDLMSTranslatorStructure xml, Command cipheredCommand)
         {
@@ -368,9 +370,9 @@ namespace Gurux.DLMS
         /// <summary>
         /// Generate write reply.
         /// </summary>
-        /// <param name="settings"></param>
-        /// <param name="results"></param>
-        /// <param name="replyData"></param>
+        /// <param name="settings">The connection settings and current protocol state.</param>
+        /// <param name="results">The encoded per-item write results.</param>
+        /// <param name="replyData">The destination buffer for the generated response.</param>
         internal static void GenerateWriteResponse(GXDLMSSettings settings, GXByteBuffer results, GXByteBuffer replyData)
         {
             GXByteBuffer bb = new GXByteBuffer((UInt16)(2 * results.Size));
@@ -389,6 +391,18 @@ namespace Gurux.DLMS
             GXDLMS.GetSNPdu(p, replyData);
         }
 
+        /// <summary>
+        /// Decodes a short-name read item and collects the corresponding read or method operation.
+        /// </summary>
+        /// <param name="settings">The connection settings and protocol state.</param>
+        /// <param name="server">The server that supplies object access and application callbacks.</param>
+        /// <param name="type">The request or transport subtype.</param>
+        /// <param name="data">The PDU buffer positioned at the fields to process.</param>
+        /// <param name="list">The collected read and method operations.</param>
+        /// <param name="reads">The attribute operations requiring read callbacks.</param>
+        /// <param name="replyData">The destination buffer for the generated response.</param>
+        /// <param name="xml">The XML output builder, or null to process the request normally.</param>
+        /// <param name="cipheredCommand">The outer protected command, or None for an unprotected request.</param>
         private static void HandleRead(GXDLMSSettings settings, GXDLMSServer server, byte type, GXByteBuffer data,
                                        List<ValueEventArgs> list, List<ValueEventArgs> reads,
                                        GXByteBuffer replyData, GXDLMSTranslatorStructure xml, Command cipheredCommand)
@@ -476,6 +490,10 @@ namespace Gurux.DLMS
         /// Handle read Block in blocks.
         /// </summary>
         /// <param name="data">Received data.</param>
+        /// <param name="replyData">Buffer receiving the response data.</param>
+        /// <param name="xml">Optional XML translation output.</param>
+        /// <param name="settings">DLMS communication settings.</param>
+        /// <param name="server">Server handling the request.</param>
         private static void HandleReadBlockNumberAccess(GXDLMSSettings settings, GXDLMSServer server, GXByteBuffer data, GXByteBuffer replyData, GXDLMSTranslatorStructure xml)
         {
             UInt16 blockNumber = data.GetUInt16();
@@ -548,6 +566,17 @@ namespace Gurux.DLMS
             }
         }
 
+        /// <summary>
+        /// Processes a short-name READ or WRITE data block and continues or completes the server transaction.
+        /// </summary>
+        /// <param name="settings">The connection settings and protocol state.</param>
+        /// <param name="server">The server that supplies object access and application callbacks.</param>
+        /// <param name="command">The protocol command being processed.</param>
+        /// <param name="data">The PDU buffer positioned at the fields to process.</param>
+        /// <param name="cnt">The number of requested short-name items.</param>
+        /// <param name="replyData">The destination buffer for the generated response.</param>
+        /// <param name="xml">The XML output builder, or null to process the request normally.</param>
+        /// <param name="cipheredCommand">The outer protected command, or None for an unprotected request.</param>
         private static void HandleReadDataBlockAccess(
             GXDLMSSettings settings, GXDLMSServer server,
             Command command, GXByteBuffer data, int cnt, GXByteBuffer replyData, GXDLMSTranslatorStructure xml, Command cipheredCommand)
@@ -645,6 +674,12 @@ namespace Gurux.DLMS
             }
         }
 
+        /// <summary>
+        /// Resolves a short-name address to a COSEM object and its attribute or method index.
+        /// </summary>
+        /// <param name="items">The COSEM objects searched for the short-name address.</param>
+        /// <param name="sn">The short-name address to resolve.</param>
+        /// <returns>The resolved short-name descriptor, including any matched object and index.</returns>
         internal static GXSNInfo FindSNObject(GXDLMSObjectCollection items, int sn)
         {
             GXSNInfo i = new GXSNInfo();
@@ -684,6 +719,7 @@ namespace Gurux.DLMS
         ///<param name="sn">
         ///Short name to find.
         ///</param>
+        /// <param name="server">Server handling the request.</param>
         private static GXSNInfo FindSNObject(GXDLMSServer server, int sn)
         {
             GXSNInfo i = FindSNObject(server.Items, sn);
@@ -694,6 +730,14 @@ namespace Gurux.DLMS
             return i;
         }
 
+        /// <summary>
+        /// Builds a short-name service error response and resets the block index.
+        /// </summary>
+        /// <param name="settings">The connection settings and protocol state.</param>
+        /// <param name="server">The server that supplies object access and application callbacks.</param>
+        /// <param name="cmd">The protocol command to examine or encode.</param>
+        /// <param name="error">The access error to return.</param>
+        /// <param name="replyData">The destination buffer for the generated response.</param>
         private static void ReturnSNError(GXDLMSSettings settings, GXDLMSServer server, Command cmd, ErrorCode error, GXByteBuffer replyData)
         {
             GXByteBuffer bb = new GXByteBuffer();
@@ -708,6 +752,7 @@ namespace Gurux.DLMS
         /// <param name="list">received objects.</param>
         /// <param name="data">Data as byte array.</param>
         /// <returns>Response type.</returns>
+        /// <param name="settings">DLMS communication settings.</param>
         private static SingleReadResponse GetReadData(GXDLMSSettings settings, ValueEventArgs[] list, GXByteBuffer data)
         {
             object value;
@@ -765,8 +810,8 @@ namespace Gurux.DLMS
         /// Handle Information Report.
         /// </summary>
         /// <param name="settings">DLMS settings.</param>
-        /// <param name="reply"></param>
-        /// <returns></returns>
+        /// <param name="reply">The report payload and decoded notification state.</param>
+        /// <param name="list">Collection of reported objects and attribute indexes.</param>
         public static void HandleInformationReport(GXDLMSSettings settings, GXReplyData reply, List<KeyValuePair<GXDLMSObject, int>> list)
         {
             reply.Time = DateTime.MinValue;

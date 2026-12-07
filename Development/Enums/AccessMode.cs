@@ -37,51 +37,66 @@ using System.Xml.Serialization;
 namespace Gurux.DLMS.Enums
 {
     /// <summary>
-    /// The AccessMode enumerates the access modes.
+    /// Describes attribute access rights in association access descriptors before Logical Name Association version 3. Values are alternatives, not bit flags.
     /// </summary>
+    /// <remarks>
+    /// Select one named value. Numeric values are protocol identifiers, not an ordering or a permission hierarchy.
+    /// </remarks>
     public enum AccessMode
     {
         /// <summary>
-        /// No access.
+        /// The association grants no access to the attribute.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 0 (0x00).
+        /// </remarks>
         [XmlEnum("0")]
         NoAccess = 0,
         /// <summary>
-        /// The client is allowed only reading from the server.
+        /// The association permits reading the attribute.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 1 (0x01).
+        /// </remarks>
         [XmlEnum("1")]
         Read = 1,
         /// <summary>
-        /// The client is allowed only writing to the server.
+        /// The association permits writing the attribute.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 2 (0x02).
+        /// </remarks>
         [XmlEnum("2")]
         Write = 2,
         /// <summary>
-        /// The client is allowed both reading from the server and writing to it.
+        /// The association permits both reading and writing the attribute.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 3 (0x03).
+        /// </remarks>
         [XmlEnum("3")]
         ReadWrite = 3,
         /// <summary>
-        /// Authenticated read is used.
+        /// Permits reading subject to authentication, as represented in version 2 access descriptors.
         /// </summary>
         /// <remarks>
-        /// This is used in version 2.
+        /// COSEM enumeration code: 4 (0x04).
         /// </remarks>
         [XmlEnum("4")]
         AuthenticatedRead = 4,
         /// <summary>
-        /// Authenticated write is used.
+        /// Permits writing subject to authentication, as represented in version 2 access descriptors.
         /// </summary>
         /// <remarks>
-        /// This is used in version 2.
+        /// COSEM enumeration code: 5 (0x05).
         /// </remarks>
         [XmlEnum("5")]
         AuthenticatedWrite = 5,
         /// <summary>
-        /// Authenticated Read Write is used.
+        /// Permits reading and writing subject to authentication, as represented in version 2 access descriptors.
         /// </summary>
         /// <remarks>
-        /// This is used in version 2.
+        /// COSEM enumeration code: 6 (0x06).
         /// </remarks>
         [XmlEnum("6")]
         AuthenticatedReadWrite = 6

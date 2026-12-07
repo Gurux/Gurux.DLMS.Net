@@ -34,6 +34,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Xml.Serialization;
 using Gurux.DLMS.Enums;
 using Gurux.DLMS.Internal;
@@ -41,9 +42,9 @@ using Gurux.DLMS.Internal;
 namespace Gurux.DLMS.Objects
 {
     /// <summary>
-    /// Online help:
-    /// https://www.gurux.fi/Gurux.DLMS.Objects.GXIec8802LlcType2Setup
+    /// Configures the ISO/IEC 8802-2 LLC layer for connection-oriented operation.
     /// </summary>
+    /// <remarks>COSEM interface class 58, version 0.</remarks>
     public class GXDLMSIec8802LlcType2Setup : GXDLMSObject, IGXDLMSBase
     {
         /// <summary>
@@ -57,7 +58,7 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Transmit Window Size RW
+        /// Receive window RW, the number of unacknowledged information PDUs allowed from the peer.
         /// </summary>
         [XmlIgnore()]
         public byte TransmitWindowSizeRW
@@ -159,7 +160,7 @@ namespace Gurux.DLMS.Objects
 
       
 
-        /// <inheritdoc>
+        /// <inheritdoc />
         public override object[] GetValues()
         {
             return new object[] { LogicalName, TransmitWindowSizeK, TransmitWindowSizeRW, MaximumOctetsPdu, MaximumNumberTransmissions,
@@ -318,58 +319,66 @@ namespace Gurux.DLMS.Objects
 
         void IGXDLMSBase.SetValue(GXDLMSSettings settings, ValueEventArgs e)
         {
-            switch (e.Index)
+            try
             {
-                case 1:
-                    LogicalName = GXCommon.ToLogicalName(e.Value);
-                    break;
-                case 2:
-                    TransmitWindowSizeK = Convert.ToByte(e.Value);
-                    break;
-                case 3:
-                    TransmitWindowSizeRW = Convert.ToByte(e.Value);
-                    break;
-                case 4:
-                    MaximumOctetsPdu = Convert.ToUInt16(e.Value);
-                    break;
-                case 5:
-                    MaximumNumberTransmissions = Convert.ToByte(e.Value);
-                    break;
-                case 6:
-                    AcknowledgementTimer = Convert.ToUInt16(e.Value);
-                    break;
-                case 7:
-                    BitTimer = Convert.ToUInt16(e.Value);
-                    break;
-                case 8:
-                    RejectTimer = Convert.ToUInt16(e.Value);
-                    break;
-                case 9:
-                    BusyStateTimer = Convert.ToUInt16(e.Value);
-                    break;
-                default:
-                    e.Error = ErrorCode.ReadWriteDenied;
-                    break;
+                switch (e.Index)
+                {
+                    case 1:
+                        LogicalName = GXCommon.ToLogicalName(e.Value);
+                        break;
+                    case 2:
+                        TransmitWindowSizeK = Convert.ToByte(e.Value, CultureInfo.InvariantCulture);
+                        break;
+                    case 3:
+                        TransmitWindowSizeRW = Convert.ToByte(e.Value, CultureInfo.InvariantCulture);
+                        break;
+                    case 4:
+                        MaximumOctetsPdu = Convert.ToUInt16(e.Value, CultureInfo.InvariantCulture);
+                        break;
+                    case 5:
+                        MaximumNumberTransmissions = Convert.ToByte(e.Value, CultureInfo.InvariantCulture);
+                        break;
+                    case 6:
+                        AcknowledgementTimer = Convert.ToUInt16(e.Value, CultureInfo.InvariantCulture);
+                        break;
+                    case 7:
+                        BitTimer = Convert.ToUInt16(e.Value, CultureInfo.InvariantCulture);
+                        break;
+                    case 8:
+                        RejectTimer = Convert.ToUInt16(e.Value, CultureInfo.InvariantCulture);
+                        break;
+                    case 9:
+                        BusyStateTimer = Convert.ToUInt16(e.Value, CultureInfo.InvariantCulture);
+                        break;
+                    default:
+                        e.Error = ErrorCode.ReadWriteDenied;
+                        break;
+                }
+            }
+            catch (Exception ex) when (ex is OverflowException or FormatException or InvalidCastException or ArgumentException)
+            {
+                e.Error = ErrorCode.UnmatchedType;
             }
         }
 
         void IGXDLMSBase.Load(GXXmlReader reader)
         {
-            TransmitWindowSizeK = (byte)reader.ReadElementContentAsInt("TransmitWindowSizeK");
-            TransmitWindowSizeRW = (byte)reader.ReadElementContentAsInt("TransmitWindowSizeRW");
-            MaximumOctetsPdu = (UInt16)reader.ReadElementContentAsInt("MaximumOctetsPdu");
-            MaximumNumberTransmissions = (byte)reader.ReadElementContentAsInt("MaximumNumberTransmissions");
-            AcknowledgementTimer = (UInt16)reader.ReadElementContentAsInt("AcknowledgementTimer");
-            BitTimer = (UInt16)reader.ReadElementContentAsInt("BitTimer");
-            RejectTimer = (UInt16)reader.ReadElementContentAsInt("RejectTimer");
-            BusyStateTimer = (UInt16)reader.ReadElementContentAsInt("BusyStateTimer");
+            TransmitWindowSizeK = checked((byte)reader.ReadElementContentAsInt(nameof(TransmitWindowSizeK)));
+            TransmitWindowSizeRW = checked((byte)reader.ReadElementContentAsInt(nameof(TransmitWindowSizeRW)));
+            MaximumOctetsPdu = checked((UInt16)reader.ReadElementContentAsInt(nameof(MaximumOctetsPdu)));
+            MaximumNumberTransmissions = checked((byte)reader.ReadElementContentAsInt(nameof(MaximumNumberTransmissions)));
+            AcknowledgementTimer = checked((UInt16)reader.ReadElementContentAsInt(nameof(AcknowledgementTimer)));
+            BitTimer = checked((UInt16)reader.ReadElementContentAsInt(nameof(BitTimer)));
+            RejectTimer = checked((UInt16)reader.ReadElementContentAsInt(nameof(RejectTimer)));
+            BusyStateTimer = checked((UInt16)reader.ReadElementContentAsInt(nameof(BusyStateTimer)));
         }
 
         void IGXDLMSBase.Save(GXXmlWriter writer)
         {
-            writer.WriteElementString("TransmitWindowSizeK", TransmitWindowSizeK);
-            writer.WriteElementString("TransmitWindowSizeRW", TransmitWindowSizeRW);
-            writer.WriteElementString("MaximumOctetsPdu", MaximumOctetsPdu);
+            // Write these fields even when zero so loading can distinguish them from an object saved without values.
+            writer.WriteElementString(nameof(TransmitWindowSizeK), TransmitWindowSizeK.ToString(CultureInfo.InvariantCulture));
+            writer.WriteElementString(nameof(TransmitWindowSizeRW), TransmitWindowSizeRW.ToString(CultureInfo.InvariantCulture));
+            writer.WriteElementString(nameof(MaximumOctetsPdu), MaximumOctetsPdu.ToString(CultureInfo.InvariantCulture));
             writer.WriteElementString("MaximumNumberTransmissions", MaximumNumberTransmissions);
             writer.WriteElementString("AcknowledgementTimer", AcknowledgementTimer);
             writer.WriteElementString("BitTimer", BitTimer);

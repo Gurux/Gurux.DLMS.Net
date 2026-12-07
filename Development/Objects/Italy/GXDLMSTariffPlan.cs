@@ -1,36 +1,29 @@
-//
 // --------------------------------------------------------------------------
-//  Gurux Ltd
+// Gurux Ltd
 //
+// Copyright (c) Gurux Ltd.
 //
+// This file is part of Gurux Device Framework.
 //
-// Filename:        $HeadURL$
+// Commit: $Format:%H$
+// Date:   $Format:%cI$
 //
-// Version:         $Revision$,
-//                  $Date$
-//                  $Author$
+// This software is available under either of the following licenses:
 //
-// Copyright (c) Gurux Ltd
+// 1. GNU General Public License, version 2 only (GPL-2.0-only).
+//    See the LICENSE file included with this distribution.
 //
-//---------------------------------------------------------------------------
+// 2. A commercial license granted by Gurux Ltd under a separate written
+//    agreement. Use under this option requires a valid commercial license
+//    and is governed by the terms of that agreement.
 //
-//  DESCRIPTION
+// If you have not obtained a commercial license from Gurux Ltd,
+// use of this software is governed by GPL-2.0-only.
 //
-// This file is a part of Gurux Device Framework.
+// Commercial licensing: https://www.gurux.fi/
 //
-// Gurux Device Framework is Open Source software; you can redistribute it
-// and/or modify it under the terms of the GNU General Public License
-// as published by the Free Software Foundation; version 2 of the License.
-// Gurux Device Framework is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
-// See the GNU General Public License for more details.
-//
-// More information of Gurux products: https://www.gurux.org
-//
-// This code is licensed under the GNU General Public License v2.
-// Full text may be retrieved at http://www.gnu.org/licenses/gpl-2.0.txt
-//---------------------------------------------------------------------------
+// SPDX-License-Identifier: GPL-2.0-only OR LicenseRef-Gurux-Commercial
+// --------------------------------------------------------------------------
 
 using System;
 using System.Collections.Generic;
@@ -44,14 +37,18 @@ using System.Globalization;
 namespace Gurux.DLMS.Objects.Italy
 {
     /// <summary>
-    /// Tariff Plan (Piano Tariffario) is used in Italian standard UNI/TS 11291-11.
-    /// Online help:
-    /// https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSTariffPlan
+    /// <para>A tariff plan holds a tariff-switching program with its activation settings. The plan describes the periods and day rules used by the supported device tariff scheme.</para>
     /// </summary>
+    /// <remarks>
+    /// <para><b>When to use it</b></para>
+    /// <para>Use it to inspect or prepare a tariff program on a device that provides this tariff-plan object.</para>
+    /// <para>Online help: <see href="https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSTariffPlan" />.</para>
+    /// <para>COSEM interface class 8192.</para>
+    /// </remarks>
     public class GXDLMSTariffPlan : GXDLMSObject, IGXDLMSBase
     {
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSTariffPlan" /> class.
         /// </summary>
         public GXDLMSTariffPlan()
         : this("0.0.94.39.21.101")
@@ -59,7 +56,7 @@ namespace Gurux.DLMS.Objects.Italy
         }
 
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSTariffPlan" /> class.
         /// </summary>
         /// <param name="ln">Logical Name of the object.</param>
         public GXDLMSTariffPlan(string ln)
@@ -69,8 +66,11 @@ namespace Gurux.DLMS.Objects.Italy
         }
 
         /// <summary>
-        /// Calendar Name.
+        /// <para>Names the tariff calendar or program.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 2 (Calendar name).</para>
+        /// </remarks>
         [XmlIgnore()]
         public string CalendarName
         {
@@ -79,8 +79,11 @@ namespace Gurux.DLMS.Objects.Italy
         }
 
         /// <summary>
-        /// Is tariff plan enabled.
+        /// <para>Shows whether the tariff plan is enabled.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 3 (Enabled).</para>
+        /// </remarks>
         [XmlIgnore()]
         public bool Enabled
         {
@@ -89,8 +92,11 @@ namespace Gurux.DLMS.Objects.Italy
         }
 
         /// <summary>
-        /// Tariff plan.
+        /// <para>Contains the default tariff band, winter and summer season settings, weekly activation rules and special days. Each season provides separate intervals for working days, Saturdays and holidays.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 4 (Plan).</para>
+        /// </remarks>
         [XmlIgnore()]
         public GXTariffPlan Plan
         {
@@ -99,8 +105,11 @@ namespace Gurux.DLMS.Objects.Italy
         }
 
         /// <summary>
-        /// Activation date and time.
+        /// <para>Sets the date and time at which the tariff plan is activated.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 5 (Activation time).</para>
+        /// </remarks>
         [XmlIgnore()]
         public GXDateTime ActivationTime
         {
@@ -109,7 +118,7 @@ namespace Gurux.DLMS.Objects.Italy
         }
 
 
-        /// <inheritdoc>
+        /// <inheritdoc />
         public override object[] GetValues()
         {
             return new object[] { LogicalName, CalendarName, Enabled, Plan, ActivationTime };
@@ -117,12 +126,23 @@ namespace Gurux.DLMS.Objects.Italy
 
         #region IGXDLMSBase Members
 
+        /// <summary>
+        /// Rejects method invocation because the tariff plan exposes no callable methods.
+        /// </summary>
+        /// <param name="settings">The DLMS connection settings used to interpret attribute values.</param>
+        /// <param name="e">Identifies the requested attribute or method and carries its value and access error.</param>
+        /// <returns>Null; the event error is set to ReadWriteDenied.</returns>
         byte[] IGXDLMSBase.Invoke(GXDLMSSettings settings, ValueEventArgs e)
         {
             e.Error = ErrorCode.ReadWriteDenied;
             return null;
         }
 
+        /// <summary>
+        /// Selects the tariff-plan attributes to read based on the requested scope and current read access.
+        /// </summary>
+        /// <param name="all">True to request all attributes; false to include only attributes that currently need reading.</param>
+        /// <returns>The one-based indexes of the attributes to read.</returns>
         int[] IGXDLMSBase.GetAttributeIndexToRead(bool all)
         {
             List<int> attributes = new List<int>();
@@ -166,16 +186,28 @@ namespace Gurux.DLMS.Objects.Italy
             return new string[0];
         }
 
+        /// <summary>
+        /// Gets the highest implemented tariff-plan interface version.
+        /// </summary>
+        /// <returns>Zero, identifying the supported interface version.</returns>
         int IGXDLMSBase.GetMaxSupportedVersion()
         {
             return 0;
         }
 
+        /// <summary>
+        /// Gets the number of tariff-plan attributes.
+        /// </summary>
+        /// <returns>Five.</returns>
         int IGXDLMSBase.GetAttributeCount()
         {
             return 5;
         }
 
+        /// <summary>
+        /// Gets the number of callable tariff-plan methods.
+        /// </summary>
+        /// <returns>Zero.</returns>
         int IGXDLMSBase.GetMethodCount()
         {
             return 0;
@@ -207,13 +239,18 @@ namespace Gurux.DLMS.Objects.Italy
             throw new ArgumentException("GetDataType failed. Invalid attribute index.");
         }
 
+        /// <summary>
+        /// Encodes five tariff intervals as packed start-hour, tariff-band, and enabled-state bytes.
+        /// </summary>
+        /// <param name="intervals">The five interval objects to encode or update.</param>
+        /// <param name="data">The destination buffer for the encoded tariff data.</param>
         private static void GetIntervals(GXDLMSInterval[] intervals, GXByteBuffer data)
         {
             data.SetUInt8((byte)DataType.Array);
             data.SetUInt8(5);
             foreach (GXDLMSInterval interval in intervals)
             {
-                byte b = (byte)(interval.StartHour & 0x1F); 
+                byte b = (byte)(interval.StartHour & 0x1F);
                 b |= (byte)((byte)interval.IntervalTariff << 5);
                 b |= (byte)(interval.UseInterval ? 0x80 : 0);
                 data.SetUInt8((byte)DataType.UInt8);
@@ -221,6 +258,11 @@ namespace Gurux.DLMS.Objects.Italy
             }
         }
 
+        /// <summary>
+        /// Encodes a season activation date and its working-day, Saturday, and holiday interval arrays.
+        /// </summary>
+        /// <param name="season">The seasonal tariff descriptor to encode or update.</param>
+        /// <param name="data">The destination buffer for the encoded tariff data.</param>
         private static void GetSeason(GXBandDescriptor season, GXByteBuffer data)
         {
             data.SetUInt8((byte)DataType.Structure);
@@ -232,6 +274,12 @@ namespace Gurux.DLMS.Objects.Italy
             GetIntervals(season.HolidayIntervals, data);
         }
 
+        /// <summary>
+        /// Gets the requested tariff-plan attribute in its DLMS representation.
+        /// </summary>
+        /// <param name="settings">The DLMS connection settings used to interpret attribute values.</param>
+        /// <param name="e">Identifies the requested attribute or method and carries its value and access error.</param>
+        /// <returns>The requested attribute value, or null when the attribute index is invalid.</returns>
         object IGXDLMSBase.GetValue(GXDLMSSettings settings, ValueEventArgs e)
         {
             switch (e.Index)
@@ -304,6 +352,11 @@ namespace Gurux.DLMS.Objects.Italy
             return null;
         }
 
+        /// <summary>
+        /// Decodes packed interval bytes into the existing tariff interval objects.
+        /// </summary>
+        /// <param name="intervals">The five interval objects to encode or update.</param>
+        /// <param name="value">The decoded list of packed interval bytes.</param>
         private static void UpdateIntervals(GXDLMSInterval[] intervals, List<object> value)
         {
             int pos = 0;
@@ -317,6 +370,11 @@ namespace Gurux.DLMS.Objects.Italy
             }
         }
 
+        /// <summary>
+        /// Updates a season activation date and interval arrays from a decoded DLMS structure.
+        /// </summary>
+        /// <param name="season">The seasonal tariff descriptor to encode or update.</param>
+        /// <param name="value">The decoded seasonal structure, or null to leave the season unchanged.</param>
         private static void UpdateSeason(GXBandDescriptor season, List<object> value)
         {
             if (value != null)
@@ -329,6 +387,11 @@ namespace Gurux.DLMS.Objects.Italy
             }
         }
 
+        /// <summary>
+        /// Updates the requested tariff-plan attribute from a decoded DLMS value.
+        /// </summary>
+        /// <param name="settings">The DLMS connection settings used to interpret attribute values.</param>
+        /// <param name="e">Identifies the requested attribute or method and carries its value and access error.</param>
         void IGXDLMSBase.SetValue(GXDLMSSettings settings, ValueEventArgs e)
         {
             switch (e.Index)
@@ -381,9 +444,9 @@ namespace Gurux.DLMS.Objects.Italy
                         if (e.Value is List<object>)
                         {
                             List<object> it = e.Value as List<object>;
-                            GXDateTime time = (GXDateTime)it[0];
+                            GXDateTime time = (GXDateTime)GXDLMSClient.ChangeType((byte[])it[0], DataType.DateTime, settings.UseUtc2NormalTime);
                             time.Skip &= ~(DateTimeSkips.Year | DateTimeSkips.Month | DateTimeSkips.Day | DateTimeSkips.DayOfWeek);
-                            GXDateTime date = (GXDateTime)it[1];
+                            GXDateTime date = (GXDateTime)GXDLMSClient.ChangeType((byte[])it[1], DataType.DateTime, settings.UseUtc2NormalTime);
                             date.Skip &= ~(DateTimeSkips.Hour | DateTimeSkips.Minute | DateTimeSkips.Second | DateTimeSkips.Ms);
                             ActivationTime = new DLMS.GXDateTime(date);
                             ActivationTime.Value = ActivationTime.Value.AddHours(time.Value.Hour);
@@ -409,6 +472,10 @@ namespace Gurux.DLMS.Objects.Italy
             }
         }
 
+        /// <summary>
+        /// Loads the calendar name, enabled state, and activation time from XML.
+        /// </summary>
+        /// <param name="reader">The XML reader positioned at the object content.</param>
         void IGXDLMSBase.Load(GXXmlReader reader)
         {
             CalendarName = reader.ReadElementContentAsString("Name");
@@ -419,12 +486,20 @@ namespace Gurux.DLMS.Objects.Italy
             }
         }
 
+        /// <summary>
+        /// Writes the calendar name, enabled state, and activation time to XML.
+        /// </summary>
+        /// <param name="writer">The XML writer receiving the object content.</param>
         void IGXDLMSBase.Save(GXXmlWriter writer)
         {
             writer.WriteElementString("Name", CalendarName);
             writer.WriteElementString("Enabled", Enabled);
             writer.WriteElementString("ActivationTime", ActivationTime);
         }
+        /// <summary>
+        /// Completes XML loading; this object requires no additional reference resolution.
+        /// </summary>
+        /// <param name="reader">The XML reader positioned at the object content.</param>
         void IGXDLMSBase.PostLoad(GXXmlReader reader)
         {
         }

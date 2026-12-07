@@ -1,36 +1,29 @@
-//
 // --------------------------------------------------------------------------
-//  Gurux Ltd
+// Gurux Ltd
 //
+// Copyright (c) Gurux Ltd.
 //
+// This file is part of Gurux Device Framework.
 //
-// Filename:        $HeadURL$
+// Commit: $Format:%H$
+// Date:   $Format:%cI$
 //
-// Version:         $Revision$,
-//                  $Date$
-//                  $Author$
+// This software is available under either of the following licenses:
 //
-// Copyright (c) Gurux Ltd
+// 1. GNU General Public License, version 2 only (GPL-2.0-only).
+//    See the LICENSE file included with this distribution.
 //
-//---------------------------------------------------------------------------
+// 2. A commercial license granted by Gurux Ltd under a separate written
+//    agreement. Use under this option requires a valid commercial license
+//    and is governed by the terms of that agreement.
 //
-//  DESCRIPTION
+// If you have not obtained a commercial license from Gurux Ltd,
+// use of this software is governed by GPL-2.0-only.
 //
-// This file is a part of Gurux Device Framework.
+// Commercial licensing: https://www.gurux.fi/
 //
-// Gurux Device Framework is Open Source software; you can redistribute it
-// and/or modify it under the terms of the GNU General Public License
-// as published by the Free Software Foundation; version 2 of the License.
-// Gurux Device Framework is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
-// See the GNU General Public License for more details.
-//
-// More information of Gurux products: https://www.gurux.org
-//
-// This code is licensed under the GNU General Public License v2.
-// Full text may be retrieved at http://www.gnu.org/licenses/gpl-2.0.txt
-//---------------------------------------------------------------------------
+// SPDX-License-Identifier: GPL-2.0-only OR LicenseRef-Gurux-Commercial
+// --------------------------------------------------------------------------
 
 using System;
 using System.Collections.Generic;
@@ -42,23 +35,18 @@ using Gurux.DLMS.Objects.Enums;
 namespace Gurux.DLMS.Objects
 {
     /// <summary>
-    /// Represents a DLMS/COSEM Communication Port Protection object that manages access control and lockout mechanisms
-    /// for a communication port based on failed authentication attempts.
+    /// <para>This object protects a communication port by blocking access after repeated failed attempts. It also records failures and shows whether the port is currently locked.</para>
     /// </summary>
-    /// <remarks>This class provides configuration and status information for communication port protection,
-    /// including lockout timing, allowed failed attempts, and the current protection status. It is typically used in
-    /// metering or device management scenarios to prevent unauthorized access by disabling the port after a
-    /// configurable number of failed attempts. The protection behavior can be customized using properties such as
-    /// ProtectionMode, AllowedFailedAttempts, and SteepnessFactor. The associated port is referenced via the Port
-    /// property.
-    /// <para/>
-    /// Online help:
-    /// https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSCommunicationPortProtection
+    /// <remarks>
+    /// <para><b>When to use it</b></para>
+    /// <para>Use it to limit repeated unsuccessful access attempts on a meter's remote communication port.</para>
+    /// <para>Online help: <see href="https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSCommunicationPortProtection" />.</para>
+    /// <para>COSEM interface class 124.</para>
     /// </remarks>
     public class GXDLMSCommunicationPortProtection : GXDLMSObject, IGXDLMSBase
     {
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSCommunicationPortProtection" /> class.
         /// </summary>
         public GXDLMSCommunicationPortProtection()
         : this("0.0.44.2.0.255", 0)
@@ -66,19 +54,19 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSCommunicationPortProtection" /> class.
         /// </summary>
-        /// <param name="ln">Logical Name of the object.</param>
+        /// <param name="ln">The six-part OBIS logical name identifying this object instance.</param>
         public GXDLMSCommunicationPortProtection(string ln)
         : this(ln, 0)
         {
         }
 
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSCommunicationPortProtection" /> class.
         /// </summary>
-        /// <param name="ln">Logical Name of the object.</param>
-        /// <param name="sn">Short Name of the object.</param>
+        /// <param name="ln">The six-part OBIS logical name identifying this object instance.</param>
+        /// <param name="sn">The base address for short-name referencing, or zero when using logical-name referencing.</param>
         public GXDLMSCommunicationPortProtection(string ln, ushort sn)
         : base(ObjectType.CommunicationPortProtection, ln, sn)
         {
@@ -88,8 +76,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Controls the protection mode. 
+        /// <para>Selects permanent locking, locking after failed attempts or unrestricted access through the port.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 2 (Protection mode).</para>
+        /// </remarks>
         [XmlIgnore()]
         public ProtectionMode ProtectionMode
         {
@@ -98,8 +89,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Number of allowed failed communication attempts before port is disabled.
+        /// <para>Sets how many failed communication attempts are allowed before temporary locking starts.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 3 (Allowed failed attempts).</para>
+        /// </remarks>
         [XmlIgnore()]
         public UInt16 AllowedFailedAttempts
         {
@@ -108,8 +102,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// The lockout time. 
+        /// <para>Sets the initial temporary lock duration in seconds once the failure limit is reached.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 4 (Initial lockout time).</para>
+        /// </remarks>
         [XmlIgnore()]
         public UInt32 InitialLockoutTime
         {
@@ -118,9 +115,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Holds a factor that controls how the lockout time is increased with 
-        /// each failed attempt.
+        /// <para>Controls how quickly lock durations grow as further failed attempts occur.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 5 (Steepness factor).</para>
+        /// </remarks>
         [XmlIgnore()]
         public byte SteepnessFactor
         {
@@ -129,8 +128,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// The lockout time. 
+        /// <para>Limits the duration of a temporary lock, in seconds.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 6 (Maximum lockout time).</para>
+        /// </remarks>
         [XmlIgnore()]
         public UInt32 MaxLockoutTime
         {
@@ -139,8 +141,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// The communication port being protected
+        /// <para>Identifies the object representing the protected port. The reference can be empty when a separate port identification is not needed.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 7 (Port).</para>
+        /// </remarks>
         [XmlIgnore()]
         public GXDLMSObject Port
         {
@@ -149,8 +154,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Current protection status.
+        /// <para>Shows whether the port is unlocked, temporarily locked or permanently locked.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 8 (Protection status).</para>
+        /// </remarks>
         [XmlIgnore()]
         public ProtectionStatus ProtectionStatus
         {
@@ -159,8 +167,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Failed attempts. 
+        /// <para>Counts failed communication attempts since the last reset, regardless of the protection mode.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 9 (Failed attempts).</para>
+        /// </remarks>
         [XmlIgnore()]
         public UInt32 FailedAttempts
         {
@@ -169,8 +180,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Total failed attempts. 
+        /// <para>Keeps the total failure count independently of the resettable failed attempts counter.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 10 (Cumulative failed attempts).</para>
+        /// </remarks>
         [XmlIgnore()]
         public UInt32 CumulativeFailedAttempts
         {
@@ -182,14 +196,17 @@ namespace Gurux.DLMS.Objects
         /// Resets failed attempts and current lockout time to zero.
         /// Protection status is set to unlocked.
         /// </summary>
-        /// <param name="client">DLMS client.</param>
-        /// <returns>Action bytes.</returns>
+        /// <remarks>
+        /// <para>COSEM action 1. The returned frames must be sent to the device to execute the action.</para>
+        /// </remarks>
+        /// <param name="client">The DLMS client used to encode the action request.</param>
+        /// <returns>The encoded DLMS request frames to send to the device.</returns>
         public byte[][] Reset(GXDLMSClient client)
         {
             return client.Method(this, 1, (sbyte)0);
         }
 
-        /// <inheritdoc>
+        /// <inheritdoc />
         public override object[] GetValues()
         {
             return new object[] { LogicalName, ProtectionMode, AllowedFailedAttempts, InitialLockoutTime , SteepnessFactor,
@@ -198,6 +215,7 @@ namespace Gurux.DLMS.Objects
 
         #region IGXDLMSBase Members
 
+        /// <inheritdoc />
         byte[] IGXDLMSBase.Invoke(GXDLMSSettings settings, ValueEventArgs e)
         {
             if (e.Index == 1)
@@ -216,6 +234,7 @@ namespace Gurux.DLMS.Objects
             return null;
         }
 
+        /// <inheritdoc />
         int[] IGXDLMSBase.GetAttributeIndexToRead(bool all)
         {
             List<int> attributes = new List<int>();
@@ -286,16 +305,19 @@ namespace Gurux.DLMS.Objects
             return new string[] { "Reset" };
         }
 
+        /// <inheritdoc />
         int IGXDLMSBase.GetMaxSupportedVersion()
         {
             return 0;
         }
 
+        /// <inheritdoc />
         int IGXDLMSBase.GetAttributeCount()
         {
             return 10;
         }
 
+        /// <inheritdoc />
         int IGXDLMSBase.GetMethodCount()
         {
             return 1;
@@ -343,6 +365,7 @@ namespace Gurux.DLMS.Objects
             return ret;
         }
 
+        /// <inheritdoc />
         object IGXDLMSBase.GetValue(GXDLMSSettings settings, ValueEventArgs e)
         {
             object ret;
@@ -393,6 +416,7 @@ namespace Gurux.DLMS.Objects
             return ret;
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.SetValue(GXDLMSSettings settings, ValueEventArgs e)
         {
             switch (e.Index)
@@ -433,6 +457,7 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.Load(GXXmlReader reader)
         {
             ProtectionMode = (ProtectionMode)reader.ReadElementContentAsInt("ProtectionMode");
@@ -461,6 +486,7 @@ namespace Gurux.DLMS.Objects
             CumulativeFailedAttempts = (UInt32)reader.ReadElementContentAsLong("CumulativeFailedAttempts");
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.Save(GXXmlWriter writer)
         {
             writer.WriteElementString("ProtectionMode", (int)ProtectionMode);
@@ -480,11 +506,16 @@ namespace Gurux.DLMS.Objects
             writer.WriteElementString("FailedAttempts", FailedAttempts);
             writer.WriteElementString("CumulativeFailedAttempts", CumulativeFailedAttempts);
         }
+        /// <inheritdoc />
         void IGXDLMSBase.PostLoad(GXXmlReader reader)
         {
             if (Port is GXDLMSData)
             {
-                Port = reader.Objects.FindByLN(ObjectType.None, Port.LogicalName);
+                GXDLMSObject target = reader.Objects.FindByLN(ObjectType.None, Port.LogicalName);
+                if (target != null)
+                {
+                    Port = target;
+                }
             }
         }
         #endregion

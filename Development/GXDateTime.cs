@@ -1,36 +1,29 @@
-//
 // --------------------------------------------------------------------------
-//  Gurux Ltd
+// Gurux Ltd
 //
+// Copyright (c) Gurux Ltd.
 //
+// This file is part of Gurux Device Framework.
 //
-// Filename:        $HeadURL$
+// Commit: $Format:%H$
+// Date:   $Format:%cI$
 //
-// Version:         $Revision$,
-//                  $Date$
-//                  $Author$
+// This software is available under either of the following licenses:
 //
-// Copyright (c) Gurux Ltd
+// 1. GNU General Public License, version 2 only (GPL-2.0-only).
+//    See the LICENSE file included with this distribution.
 //
-//---------------------------------------------------------------------------
+// 2. A commercial license granted by Gurux Ltd under a separate written
+//    agreement. Use under this option requires a valid commercial license
+//    and is governed by the terms of that agreement.
 //
-//  DESCRIPTION
+// If you have not obtained a commercial license from Gurux Ltd,
+// use of this software is governed by GPL-2.0-only.
 //
-// This file is a part of Gurux Device Framework.
+// Commercial licensing: https://www.gurux.fi/
 //
-// Gurux Device Framework is Open Source software; you can redistribute it
-// and/or modify it under the terms of the GNU General Public License
-// as published by the Free Software Foundation; version 2 of the License.
-// Gurux Device Framework is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
-// See the GNU General Public License for more details.
-//
-// More information of Gurux products: https://www.gurux.org
-//
-// This code is licensed under the GNU General Public License v2.
-// Full text may be retrieved at http://www.gnu.org/licenses/gpl-2.0.txt
-//---------------------------------------------------------------------------
+// SPDX-License-Identifier: GPL-2.0-only OR LicenseRef-Gurux-Commercial
+// --------------------------------------------------------------------------
 
 using System;
 using System.Collections.Generic;
@@ -43,44 +36,46 @@ using Gurux.DLMS.Internal;
 namespace Gurux.DLMS
 {
     /// <summary>
-    /// This class is used because in COSEM object model some fields from date time can be ignored.
-    /// Default behavior of DateTime do not allow this.
+    /// Represents a COSEM date and time with skipped fields, clock status and a time zone offset.
     /// </summary>
 #if !WINDOWS_UWP
     [TypeConverter(typeof(GXDateTimeConverter))]
 #endif//!WINDOWS_UWP
     public class GXDateTime : IConvertible
     {
-        /// <summary>
-        /// Constructor.
-        /// </summary>
+        /// <summary>Initializes an unset COSEM date and time using DateTimeOffset.MinValue.</summary>
         public GXDateTime() : this(DateTime.MinValue, null)
         {
 
         }
 
-        /// <summary>
-        /// Constructor.
-        /// </summary>
+        /// <summary>Copies the source value through its local DateTime representation and preserves its skipped fields and extra information.</summary>
+        /// <param name="value">The source value, or null for an unset value; its original offset and status are not copied directly.</param>
         public GXDateTime(GXDateTime value) : this(value, null)
         {
             if (value != null)
             {
                 Skip = value.Skip;
                 Extra = value.Extra;
+                ScheduledDayOfWeek = value.ScheduledDayOfWeek;
             }
         }
 
-        /// <summary>
-        /// Constructor.
-        /// </summary>
+        /// <summary>Copies the COSEM date or time with its original offset, status, and skipped fields.</summary>
+        internal GXDateTime CopyExact()
+        {
+            return (GXDateTime)MemberwiseClone();
+        }
+
+        /// <summary>Initializes a COSEM date and time using the source DateTime interpretation and marks milliseconds as skipped.</summary>
+        /// <param name="value">The date and time to wrap, using its local or UTC interpretation.</param>
         public GXDateTime(DateTime value) : this(value, null)
         {
         }
 
-        /// <summary>
-        /// Constructor.
-        /// </summary>
+        /// <summary>Initializes a COSEM date and time using the supplied time zone or the DateTime local or UTC interpretation.</summary>
+        /// <param name="value">The date and time to wrap, using its local or UTC interpretation.</param>
+        /// <param name="timeZone">The time zone whose offset to use, or null to use UTC for UTC input and the local zone otherwise.</param>
         public GXDateTime(DateTime value, TimeZoneInfo timeZone)
         {
             DayOfWeek = 0xFF;
@@ -115,20 +110,28 @@ namespace Gurux.DLMS
             }
         }
 
-        /// <summary>
-        /// Constructor
-        /// </summary>
-        /// <param name="value">Date time value as a string.</param>
+        /// <summary>Parses a COSEM date and time using the current culture, including wildcards, localized weekday schedules and special month or day markers.</summary>
+        /// <param name="value">The text to parse as a COSEM date or time.</param>
         public GXDateTime(string value)
             : this(value, CultureInfo.CurrentCulture)
         {
         }
 
+        /// <summary>
+        /// Determines whether a character is an ASCII decimal digit.
+        /// </summary>
+        /// <param name="value">The character to test.</param>
+        /// <returns>True if the character is in the range '0' through '9'; otherwise, false.</returns>
         private static bool IsNumeric(char value)
         {
             return value >= '0' && value <= '9';
         }
 
+        /// <summary>
+        /// Selects a culture-specific date and time pattern without a day-of-week component.
+        /// </summary>
+        /// <param name="culture">The culture whose date and time patterns are inspected.</param>
+        /// <returns>The selected pattern, or the combined short date and long time patterns as a fallback.</returns>
         private static string GetDateTimeFormat(CultureInfo culture)
         {
             string str = culture.DateTimeFormat.ShortDatePattern + " " + culture.DateTimeFormat.LongTimePattern;
@@ -145,10 +148,10 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Check is time zone included and return index of time zone.
+        /// Finds the sign of a trailing time zone offset in a date and time string.
         /// </summary>
-        /// <param name="value"></param>
-        /// <returns></returns>
+        /// <param name="value">The date and time text to inspect for a trailing offset.</param>
+        /// <returns>The index of the offset sign, or -1 if a trailing offset is not detected.</returns>
         private static int TimeZonePosition(string value)
         {
             if (value.Length > 5)
@@ -163,11 +166,74 @@ namespace Gurux.DLMS
             return -1;
         }
 
-        /// <summary>
-        /// Constructor
-        /// </summary>
-        /// <param name="value">Date time value as a string.</param>
-        /// <param name="culture">Used culture.</param>
+        // Localized scheduling metadata is separate from the COSEM weekday field.
+        private int? ScheduledDayOfWeek { get; set; }
+
+        private string ParseLocalizedWeekdaySchedule(string value, CultureInfo culture)
+        {
+            int space = value.IndexOf(' ');
+            if (space == -1)
+            {
+                return value;
+            }
+            string date = value.Substring(0, space);
+            string separator = date.IndexOf('/') >= 0 ? "/" : culture.DateTimeFormat.DateSeparator;
+            int last = date.LastIndexOf(separator, StringComparison.Ordinal);
+            if (last <= 0) return value;
+            int middle = date.LastIndexOf(separator, last - 1, StringComparison.Ordinal);
+            if (middle < 0) return value;
+            string[] fields = { date.Substring(0, middle), date.Substring(middle + separator.Length, last - middle - separator.Length), date.Substring(last + separator.Length) };
+            if (fields.Length != 3 || fields[0].Length == 0 || IsNumeric(fields[0][0]) || fields[0][0] == '*')
+            {
+                return value;
+            }
+            if (fields[0].Equals("BEGIN", StringComparison.OrdinalIgnoreCase) ||
+                fields[0].Equals("END", StringComparison.OrdinalIgnoreCase) ||
+                fields[0].Equals("LASTDAY", StringComparison.OrdinalIgnoreCase) ||
+                fields[0].Equals("LASTDAY2", StringComparison.OrdinalIgnoreCase))
+            {
+                return value;
+            }
+            int dayOfWeek = -1;
+            for (int pos = 0; pos != culture.DateTimeFormat.DayNames.Length; ++pos)
+            {
+                if (string.Equals(fields[0], culture.DateTimeFormat.DayNames[pos], StringComparison.OrdinalIgnoreCase) ||
+                    string.Equals(fields[0], culture.DateTimeFormat.AbbreviatedDayNames[pos], StringComparison.OrdinalIgnoreCase))
+                {
+                    dayOfWeek = pos;
+                    break;
+                }
+            }
+            if (dayOfWeek == -1)
+            {
+                throw new FormatException("Invalid localized day of week.");
+            }
+            if (fields[1].Trim('*').Length == 0) fields[1] = "*";
+            if (fields[2].Trim('*').Length == 0) fields[2] = "*";
+            string[] dateFields = culture.DateTimeFormat.ShortDatePattern
+                .Split(new[] { culture.DateTimeFormat.DateSeparator }, StringSplitOptions.None);
+            for (int pos = 0; pos != dateFields.Length; ++pos)
+            {
+                if (dateFields[pos].Contains("y"))
+                {
+                    dateFields[pos] = fields[2] == "*" ? "*" : fields[2].PadLeft(dateFields[pos].Length, '0');
+                }
+                else if (dateFields[pos].Contains("M"))
+                {
+                    dateFields[pos] = fields[1] == "*" ? "*" : fields[1].PadLeft(dateFields[pos].Length, '0');
+                }
+                else
+                {
+                    dateFields[pos] = "*";
+                }
+            }
+            ScheduledDayOfWeek = dayOfWeek;
+            return string.Join(culture.DateTimeFormat.DateSeparator, dateFields) + value.Substring(space);
+        }
+
+        /// <summary>Parses a culture-specific date and time with optional skipped fields, COSEM special values, and a UTC offset.</summary>
+        /// <param name="value">The text to parse as a COSEM date or time.</param>
+        /// <param name="culture">The culture whose date and time patterns are used for parsing.</param>
         public GXDateTime(string value, CultureInfo culture)
             : base()
         {
@@ -175,6 +241,7 @@ namespace Gurux.DLMS
             DayOfWeek = 0xFF;
             if (!string.IsNullOrEmpty(value))
             {
+                value = ParseLocalizedWeekdaySchedule(value, culture);
                 StringBuilder format = new StringBuilder();
                 format.Append(GetDateTimeFormat(culture));
                 Remove(format, culture);
@@ -361,9 +428,8 @@ namespace Gurux.DLMS
             }
         }
 
-        /// <summary>
-        /// Constructor.
-        /// </summary>
+        /// <summary>Initializes a COSEM date and time while preserving the supplied UTC offset.</summary>
+        /// <param name="value">The date and time, including the UTC offset to preserve.</param>
         public GXDateTime(DateTimeOffset value)
         {
             DayOfWeek = 0xFF;
@@ -374,11 +440,9 @@ namespace Gurux.DLMS
             }
         }
 
-        /// <summary>
-        /// Convert DateTime to GXDateTime.
-        /// </summary>
-        /// <param name="value"></param>
-        /// <returns></returns>
+        /// <summary>Wraps a DateTime as a COSEM date and time with milliseconds marked as skipped.</summary>
+        /// <param name="value">The date and time to wrap, using its local or UTC interpretation.</param>
+        /// <returns>A COSEM date and time with the corresponding offset and daylight-saving status.</returns>
         public static implicit operator GXDateTime(DateTime value)
         {
             GXDateTime dt = new GXDateTime(value);
@@ -390,11 +454,10 @@ namespace Gurux.DLMS
             return dt;
         }
 
-        /// <summary>
-        /// Convert GXDateTime to DateTime.
-        /// </summary>
-        /// <param name="value"></param>
-        /// <returns></returns>
+        /// <summary>Converts a COSEM date and time to a DateTime in the local time zone.</summary>
+        /// <param name="value">The COSEM date and time to convert, or null.</param>
+        /// <returns>The local date and time, or <see cref="DateTime.MinValue"/> when the input is null.</returns>
+        /// <remarks>Skipped-field flags and COSEM special values are not represented in the result.</remarks>
         public static implicit operator DateTime(GXDateTime value)
         {
             if (value != null)
@@ -404,9 +467,14 @@ namespace Gurux.DLMS
             return DateTime.MinValue;
         }
 
-        /// <summary>
-        /// Constructor.
-        /// </summary>
+        /// <summary>Initializes a COSEM date and time from components, recording unspecified fields and special month or day markers.</summary>
+        /// <param name="year">The year; a value below 1 or 65535 marks the year and weekday as skipped.</param>
+        /// <param name="month">The month (1 to 12), 254 for daylight-saving start, or 253 for daylight-saving end; other out-of-range values are skipped.</param>
+        /// <param name="day">The day (1 to 31), 254 for the last day, or 253 for the second-last day; other out-of-range values are skipped.</param>
+        /// <param name="hour">The hour component; -1 marks the hour as skipped.</param>
+        /// <param name="minute">The minute component; -1 marks the minute as skipped.</param>
+        /// <param name="second">The second component; -1 marks the second as skipped.</param>
+        /// <param name="millisecond">The fractional-second component in milliseconds; -1 marks it as skipped.</param>
         public GXDateTime(int year, int month, int day, int hour, int minute, int second, int millisecond)
         {
             DayOfWeek = 0xFF;
@@ -487,18 +555,14 @@ namespace Gurux.DLMS
             }
         }
 
-        /// <summary>
-        /// Used date time value.
-        /// </summary>
+        /// <summary>Gets or sets the concrete date and time, including its UTC offset, underlying the COSEM value.</summary>
         public DateTimeOffset Value
         {
             get;
             set;
         }
 
-        /// <summary>
-        /// Skip selected date time fields.
-        /// </summary>
+        /// <summary>Gets or sets the fields treated as unspecified when encoding, formatting, or comparing this value.</summary>
         [DefaultValue(DateTimeSkips.None)]
         public DateTimeSkips Skip
         {
@@ -506,9 +570,7 @@ namespace Gurux.DLMS
             set;
         }
 
-        /// <summary>
-        /// Date time extra information.
-        /// </summary>
+        /// <summary>Gets or sets COSEM special values for daylight-saving transitions and the last days of a month.</summary>
         [DefaultValue(DateTimeExtraInfo.None)]
         public DateTimeExtraInfo Extra
         {
@@ -516,9 +578,7 @@ namespace Gurux.DLMS
             set;
         }
 
-        /// <summary>
-        /// Day of week.
-        /// </summary>
+        /// <summary>Gets or sets the COSEM weekday: 1 for Monday through 7 for Sunday, 0 to derive it from Value, or 255 for unspecified.</summary>
         [DefaultValue(-1)]
         public int DayOfWeek
         {
@@ -527,9 +587,7 @@ namespace Gurux.DLMS
         }
 
 
-        /// <summary>
-        /// Status of the clock.
-        /// </summary>
+        /// <summary>Gets or sets the meter clock status flags, including daylight-saving and validity indicators.</summary>
         [DefaultValue(ClockStatus.Ok)]
         public ClockStatus Status
         {
@@ -537,31 +595,69 @@ namespace Gurux.DLMS
             set;
         }
 
+        /// <summary>
+        /// Formats the local date and time, preserving skipped fields as wildcards.
+        /// </summary>
+        /// <returns>Formatted date and time, or an empty string for an unset value.</returns>
         public string ToFormatString()
         {
             return ToFormatString(CultureInfo.CurrentCulture);
         }
 
+        /// <summary>
+        /// Formats the local date and time, preserving skipped fields as wildcards.
+        /// </summary>
+        /// <param name="culture">Culture used to parse or format the value.</param>
+        /// <returns>Formatted date and time, or an empty string for an unset value.</returns>
         public string ToFormatString(CultureInfo culture)
         {
             return ToFormatString(culture, true);
         }
 
+        /// <summary>
+        /// Formats the meter date and time, preserving skipped fields as wildcards.
+        /// </summary>
+        /// <returns>Formatted date and time, or an empty string for an unset value.</returns>
         public string ToFormatMeterString()
         {
             return ToFormatMeterString(CultureInfo.CurrentCulture);
         }
+
+        /// <summary>
+        /// Formats the meter date and time, preserving skipped fields as wildcards.
+        /// </summary>
+        /// <param name="culture">Culture used to parse or format the value.</param>
+        /// <returns>Formatted date and time, or an empty string for an unset value.</returns>
         public string ToFormatMeterString(CultureInfo culture)
         {
             return ToFormatString(culture, false);
         }
 
+        /// <summary>
+        /// Formats the local or meter date and time, preserving skipped fields as wildcards.
+        /// </summary>
+        /// <param name="culture">Culture used to parse or format the value.</param>
+        /// <param name="useLocalTime">Whether to format the value in the local time zone.</param>
+        /// <returns>Formatted date and time, or an empty string for an unset value.</returns>
         public string ToFormatString(CultureInfo culture, bool useLocalTime)
         {
             if (Value.DateTime == DateTime.MinValue ||
                 Value.DateTime == DateTime.MaxValue)
             {
                 return "";
+            }
+            if (ScheduledDayOfWeek.HasValue)
+            {
+                var plain = new GXDateTime(this) { ScheduledDayOfWeek = null };
+                string formatted = plain.ToFormatString(culture, useLocalTime);
+                int space = formatted.IndexOf(' ');
+                if (space != -1)
+                {
+                    string month = (Skip & DateTimeSkips.Month) != 0 ? "*" : Value.Month.ToString(culture);
+                    string year = (Skip & DateTimeSkips.Year) != 0 ? "*" : Value.Year.ToString(culture);
+                    string separator = culture.DateTimeFormat.DateSeparator;
+                    return culture.DateTimeFormat.DayNames[ScheduledDayOfWeek.Value] + separator + month + separator + year + formatted.Substring(space);
+                }
             }
             StringBuilder format = new StringBuilder();
             format.Append(GetDateTimeFormat(culture));
@@ -658,6 +754,12 @@ namespace Gurux.DLMS
             return ret;
         }
 
+        /// <summary>
+        /// Removes skipped date or time fields and their separators from a formatting pattern.
+        /// </summary>
+        /// <param name="value">The formatting pattern to modify.</param>
+        /// <param name="tag">The field token to remove.</param>
+        /// <param name="sep">An adjacent separator to remove with the token, or null.</param>
         private void Remove(StringBuilder value, String tag, string sep)
         {
             if (sep != null)
@@ -676,11 +778,19 @@ namespace Gurux.DLMS
             value.Replace(tag, "");
         }
 
+        /// <summary>
+        /// Replaces a date or time field in a formatting pattern with a skipped-field marker.
+        /// </summary>
+        /// <param name="value">The formatting pattern to modify.</param>
+        /// <param name="tag">The field token to replace with an asterisk.</param>
         private void Replace(StringBuilder value, string tag)
         {
             value.Replace(tag, "*");
         }
 
+        /// <summary>Removes time tokens for GXDate or date tokens for GXTime and updates the corresponding skipped-field flags.</summary>
+        /// <param name="format">The formatting pattern to modify and trim.</param>
+        /// <param name="culture">The culture supplying date and time separators on supported targets.</param>
         private void Remove(StringBuilder format, CultureInfo culture)
         {
 #if !(NET5_0_OR_GREATER || NET48) || WINDOWS_UWP
@@ -718,42 +828,40 @@ namespace Gurux.DLMS
             format.Append(tmp.Trim());
         }
 
-        /// <summary>
-        /// Date time to string.
-        /// </summary>
+        /// <summary>Formats the local date and time using the current culture, omitting skipped fields.</summary>
         /// <returns>Date time as a string.</returns>
         public override string ToString()
         {
             return ToString(CultureInfo.CurrentCulture, true);
         }
 
-        /// <summary>
-        /// Date time to string.
-        /// </summary>
+        /// <summary>Formats the local date and time using the supplied culture, omitting skipped fields.</summary>
         /// <returns>Date time as a string.</returns>
+        /// <param name="culture">Culture used to parse or format the value.</param>
         public string ToString(CultureInfo culture)
         {
             return ToString(culture, true);
         }
 
-        /// <summary>
-        /// Date time to meter string.
-        /// </summary>
+        /// <summary>Formats the stored meter date and time using the current culture, omitting skipped fields.</summary>
         /// <returns>Date time as a string.</returns>
         public string ToMeterString()
         {
             return ToString(CultureInfo.CurrentCulture, false);
         }
 
-        /// <summary>
-        /// Date time to meter string.
-        /// </summary>
+        /// <summary>Formats the stored meter date and time using the supplied culture, omitting skipped fields.</summary>
         /// <returns>Date time as a string.</returns>
+        /// <param name="culture">Culture used to parse or format the value.</param>
         public string ToMeterString(CultureInfo culture)
         {
             return ToString(culture, false);
         }
 
+        /// <summary>Formats the selected local or meter time while removing skipped fields and their separators.</summary>
+        /// <param name="culture">The culture supplying the formatting patterns.</param>
+        /// <param name="useLocalTime">True to use the local time zone; false to use the stored meter offset.</param>
+        /// <returns>The formatted fields, or an empty string when no displayable fields remain.</returns>
         private string ToString(CultureInfo culture, bool useLocalTime)
         {
             StringBuilder format = new StringBuilder();
@@ -877,6 +985,10 @@ namespace Gurux.DLMS
             return Value.ToString(culture);
         }
 
+        /// <summary>Computes the second adjustment used to align a schedule with its next specified time components.</summary>
+        /// <param name="start">The current schedule reference date and time.</param>
+        /// <param name="value">The schedule template whose skipped fields determine the repeating interval.</param>
+        /// <returns>The second adjustment for the applicable skipped-field interval.</returns>
         private static int GetSeconds(DateTime start, GXDateTime value)
         {
             int ret = 0;
@@ -914,13 +1026,88 @@ namespace Gurux.DLMS
         }
 
 
-        /// <summary>
-        /// Get next schedule dates.
-        /// </summary>
-        /// <param name="count"></param>
-        /// <returns></returns>
+        private static DateTime GetNextScheduledDate(DateTime currentTime, GXDateTime value, bool includeCurrent)
+        {
+            DateTime date = currentTime.Date;
+            while (date <= DateTime.MaxValue.Date)
+            {
+                if (IsScheduledDate(date, value))
+                {
+                    for (int hour = 0; hour != 24; ++hour)
+                    {
+                        if ((value.Skip & DateTimeSkips.Hour) == 0 && hour != value.Value.Hour)
+                        {
+                            continue;
+                        }
+                        for (int minute = 0; minute != 60; ++minute)
+                        {
+                            if ((value.Skip & DateTimeSkips.Minute) == 0 && minute != value.Value.Minute)
+                            {
+                                continue;
+                            }
+                            for (int second = 0; second != 60; ++second)
+                            {
+                                if ((value.Skip & DateTimeSkips.Second) == 0 && second != value.Value.Second)
+                                {
+                                    continue;
+                                }
+                                DateTime candidate = new DateTime(date.Year, date.Month, date.Day, hour, minute, second,
+                                    (value.Skip & DateTimeSkips.Ms) == 0 ? value.Value.Millisecond : 0, currentTime.Kind);
+                                if (candidate > currentTime || (includeCurrent && candidate == currentTime))
+                                {
+                                    return candidate;
+                                }
+                            }
+                        }
+                    }
+                }
+                if (date == DateTime.MaxValue.Date)
+                {
+                    break;
+                }
+                date = date.AddDays(1);
+            }
+            throw new ArgumentOutOfRangeException(nameof(value), "No future scheduled date can be calculated.");
+        }
+
+        private static bool IsScheduledDate(DateTime date, GXDateTime value)
+        {
+            if ((value.Skip & DateTimeSkips.Year) == 0 && date.Year != value.Value.Year ||
+                (value.Skip & DateTimeSkips.Month) == 0 && date.Month != value.Value.Month)
+            {
+                return false;
+            }
+            if ((value.Extra & DateTimeExtraInfo.LastDay) != 0 && date.Day != DateTime.DaysInMonth(date.Year, date.Month) ||
+                (value.Extra & DateTimeExtraInfo.LastDay2) != 0 && date.Day != DateTime.DaysInMonth(date.Year, date.Month) - 1 ||
+                (value.Extra & (DateTimeExtraInfo.LastDay | DateTimeExtraInfo.LastDay2)) == 0 &&
+                (value.Skip & DateTimeSkips.Day) == 0 && date.Day != value.Value.Day)
+            {
+                return false;
+            }
+            if (value.ScheduledDayOfWeek.HasValue)
+            {
+                return (int)date.DayOfWeek == value.ScheduledDayOfWeek.Value;
+            }
+            return true;
+        }
+
+        /// <summary>Calculates scheduled dates from a COSEM template with skipped fields or a last-day-of-month marker.</summary>
+        /// <param name="count">Maximum number of scheduled dates to return.</param>
+        /// <returns>The requested sequence of calculated occurrences; an occurrence may equal the starting date.</returns>
+        /// <param name="start">Starting date from which occurrences are calculated.</param>
+        /// <param name="value">The schedule template specifying fixed and repeating date or time components.</param>
         public static DateTime[] GetNextScheduledDates(DateTime start, GXDateTime value, int count)
         {
+            if (value.ScheduledDayOfWeek.HasValue)
+            {
+                var dates = new List<DateTime>();
+                for (int i = 0; i < count; ++i)
+                {
+                    start = GetNextScheduledDate(start, value, i == 0);
+                    dates.Add(start);
+                }
+                return dates.ToArray();
+            }
             DateTime tmp;
             List<DateTime> list = new List<DateTime>();
             for (int pos = 0; pos != count; ++pos)
@@ -1041,14 +1228,13 @@ namespace Gurux.DLMS
             return list.ToArray();
         }
 
-        /// <summary>
-        /// Get difference between given time and run time in ms.
-        /// </summary>
+        /// <summary>Calculates a millisecond adjustment from a reference time to a COSEM date and time, accounting for skipped fields.</summary>
         /// <param name="start">Start date time.</param>
-        /// <param name="to">Compared time.</param>
-        /// <returns>Difference in milliseconds.</returns>
+        /// <param name="to">The target template; skipped fields and last-day markers influence the adjustment.</param>
+        /// <returns>The calculated signed adjustment in milliseconds.</returns>
         public static long GetDifference(DateTime start, GXDateTime to)
         {
+            if (to.ScheduledDayOfWeek.HasValue) return (long)(GetNextScheduledDate(start, to, true) - start).TotalMilliseconds;
             long diff = 0;
             //Compare ms.
             if ((to.Skip & DateTimeSkips.Ms) == 0)
@@ -1206,36 +1392,27 @@ namespace Gurux.DLMS
             return diff;
         }
 
-        /// <summary>
-        /// Get date time from Epoch time.
-        /// </summary>
-        /// <param name="unixTime">Unix time.</param>
-        /// <returns>Date and time.</returns>
+        /// <summary>Converts seconds since the Unix epoch to a COSEM date and time in the local time zone.</summary>
+        /// <param name="unixTime">The number of seconds since 1970-01-01 00:00:00 UTC.</param>
+        /// <returns>The corresponding local date and time, with milliseconds marked as skipped.</returns>
         public static GXDateTime FromUnixTime(long unixTime)
         {
             DateTime epoch = new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc);
             return new GXDateTime(epoch.AddSeconds(unixTime).ToLocalTime());
         }
 
-        /// <summary>
-        /// Get date time from high resolution clock time.
-        /// </summary>
-        /// <remarks>
-        /// High resolution clock time is ms since 1970-01-01 00:00:00.
-        /// </remarks>
-        /// <param name="highResolution">High resolution clock time.</param>
-        /// <returns>Date and time.</returns>
+        /// <summary>Converts milliseconds since the Unix epoch to a COSEM date and time in the local time zone.</summary>
+        /// <param name="highResolution">The number of milliseconds since 1970-01-01 00:00:00 UTC.</param>
+        /// <returns>The corresponding local value, with its millisecond component stored but marked as skipped.</returns>
         public static GXDateTime FromHighResolutionTime(UInt64 highResolution)
         {
             DateTime high = new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc);
             return new GXDateTime(high.AddMilliseconds(highResolution).ToLocalTime());
         }
 
-        /// <summary>
-        /// Convert date time to Epoch time.
-        /// </summary>
-        /// <param name="date">Date and time.</param>
-        /// <returns>Unix time.</returns>
+        /// <summary>Converts a DateTime to whole seconds since the Unix epoch.</summary>
+        /// <param name="date">The date and time to convert to UTC; an unspecified kind is interpreted as local time.</param>
+        /// <returns>Seconds since 1970-01-01 00:00:00 UTC, or 0 for DateTime.MinValue and 4294967295 for DateTime.MaxValue.</returns>
         public static long ToUnixTime(DateTime date)
         {
             if (date == DateTime.MinValue)
@@ -1250,21 +1427,18 @@ namespace Gurux.DLMS
             return (long)(date.ToUniversalTime() - epoch).TotalSeconds;
         }
 
-        /// <summary>
-        /// Convert date time to Epoch time.
-        /// </summary>
-        /// <param name="date">Date and time.</param>
-        /// <returns>Unix time.</returns>
+        /// <summary>Converts the stored wall-clock components to Unix seconds using the local time zone.</summary>
+        /// <param name="date">The COSEM date and time whose Value.DateTime is converted.</param>
+        /// <returns>Whole seconds since the Unix epoch, using the same minimum and maximum sentinels as the DateTime overload.</returns>
+        /// <remarks>The stored UTC offset and skipped-field flags are not used by this overload.</remarks>
         public static long ToUnixTime(GXDateTime date)
         {
             return ToUnixTime(date.Value.DateTime);
         }
 
-        /// <summary>
-        /// Convert date time to high resolution time.
-        /// </summary>
-        /// <param name="date">Date and time.</param>
-        /// <returns>High resolution time.</returns>
+        /// <summary>Converts a DateTime to milliseconds since the Unix epoch.</summary>
+        /// <param name="date">The date and time to convert to UTC; an unspecified kind is interpreted as local time.</param>
+        /// <returns>Milliseconds since 1970-01-01 00:00:00 UTC, or 0 for DateTime.MinValue and UInt64.MaxValue for DateTime.MaxValue.</returns>
         public static UInt64 ToHighResolutionTime(DateTime date)
         {
             if (date == DateTime.MinValue)
@@ -1279,22 +1453,20 @@ namespace Gurux.DLMS
             return (UInt64)(date.ToUniversalTime() - high).TotalMilliseconds;
         }
 
-        /// <summary>
-        /// Convert date time to high resolution time.
-        /// </summary>
-        /// <param name="date">Date and time.</param>
-        /// <returns>High resolution time.</returns>
+        /// <summary>Converts the stored wall-clock components to epoch milliseconds using the local time zone.</summary>
+        /// <param name="date">The COSEM date and time whose Value.DateTime is converted.</param>
+        /// <returns>Milliseconds since the Unix epoch, using the same minimum and maximum sentinels as the DateTime overload.</returns>
+        /// <remarks>The stored UTC offset and skipped-field flags are not used by this overload.</remarks>
         public static UInt64 ToHighResolutionTime(GXDateTime date)
         {
             return ToHighResolutionTime(date.Value.DateTime);
         }
 
 
-        /// <summary>
-        /// Get date time as hex string.
-        /// </summary>
-        /// <param name="addSpace">Add space between bytes.</param>
-        /// <param name="useMeterTimeZone">Date-Time values are shown using meter's time zone and it's not localized to use PC time.</param>
+        /// <summary>Encodes the COSEM date or time payload as hexadecimal, excluding the DLMS type and length prefix.</summary>
+        /// <param name="addSpace">Whether to separate the encoded bytes with spaces.</param>
+        /// <param name="useMeterTimeZone">Whether to use the UTC-to-normal-time deviation convention when encoding the stored offset.</param>
+        /// <returns>Hexadecimal encoding of the DLMS date and time.</returns>
         public string ToHex(bool addSpace, bool useMeterTimeZone)
         {
             GXByteBuffer buff = new GXByteBuffer();
@@ -1306,86 +1478,151 @@ namespace Gurux.DLMS
 
         #region IConvertible Members
 
+        /// <summary>Reports this DLMS date and time as a string-convertible value.</summary>
+        /// <returns><see cref="TypeCode.String"/>.</returns>
         TypeCode IConvertible.GetTypeCode()
         {
             return TypeCode.String;
         }
 
+        /// <summary>This conversion is not implemented for this DLMS value.</summary>
+        /// <param name="provider">The format provider; this argument is not used.</param>
+        /// <returns>No value is returned because this method always throws.</returns>
+        /// <exception cref="NotImplementedException">This conversion is not implemented.</exception>
         bool IConvertible.ToBoolean(IFormatProvider provider)
         {
             throw new NotImplementedException();
         }
 
+        /// <summary>This conversion is not implemented for this DLMS value.</summary>
+        /// <param name="provider">The format provider; this argument is not used.</param>
+        /// <returns>No value is returned because this method always throws.</returns>
+        /// <exception cref="NotImplementedException">This conversion is not implemented.</exception>
         byte IConvertible.ToByte(IFormatProvider provider)
         {
             throw new NotImplementedException();
         }
 
+        /// <summary>This conversion is not implemented for this DLMS value.</summary>
+        /// <param name="provider">The format provider; this argument is not used.</param>
+        /// <returns>No value is returned because this method always throws.</returns>
+        /// <exception cref="NotImplementedException">This conversion is not implemented.</exception>
         char IConvertible.ToChar(IFormatProvider provider)
         {
             throw new NotImplementedException();
         }
 
+        /// <summary>Converts the stored instant to a DateTime in the local time zone.</summary>
+        /// <param name="provider">The format provider; this argument is not used.</param>
+        /// <returns>The local date and time represented by <see cref="Value"/>.</returns>
         DateTime IConvertible.ToDateTime(IFormatProvider provider)
         {
             return Value.LocalDateTime;
         }
 
+        /// <summary>This conversion is not implemented for this DLMS value.</summary>
+        /// <param name="provider">The format provider; this argument is not used.</param>
+        /// <returns>No value is returned because this method always throws.</returns>
+        /// <exception cref="NotImplementedException">This conversion is not implemented.</exception>
         decimal IConvertible.ToDecimal(IFormatProvider provider)
         {
             throw new NotImplementedException();
         }
 
+        /// <summary>This conversion is not implemented for this DLMS value.</summary>
+        /// <param name="provider">The format provider; this argument is not used.</param>
+        /// <returns>No value is returned because this method always throws.</returns>
+        /// <exception cref="NotImplementedException">This conversion is not implemented.</exception>
         double IConvertible.ToDouble(IFormatProvider provider)
         {
             throw new NotImplementedException();
         }
 
+        /// <summary>This conversion is not implemented for this DLMS value.</summary>
+        /// <param name="provider">The format provider; this argument is not used.</param>
+        /// <returns>No value is returned because this method always throws.</returns>
+        /// <exception cref="NotImplementedException">This conversion is not implemented.</exception>
         short IConvertible.ToInt16(IFormatProvider provider)
         {
             throw new NotImplementedException();
         }
 
+        /// <summary>Converts the stored wall-clock components to Unix seconds and casts to the requested integer type.</summary>
+        /// <param name="provider">The format provider; this argument is not used.</param>
+        /// <returns>The Unix-time conversion of <c>Value.DateTime</c>, interpreted using the local time zone.</returns>
+        /// <remarks>The stored UTC offset and skipped-field flags are not used by this conversion.</remarks>
         int IConvertible.ToInt32(IFormatProvider provider)
         {
             return (int)GXDateTime.ToUnixTime(this.Value.DateTime);
         }
 
+        /// <summary>Converts the stored wall-clock components to Unix seconds and casts to the requested integer type.</summary>
+        /// <param name="provider">The format provider; this argument is not used.</param>
+        /// <returns>The Unix-time conversion of <c>Value.DateTime</c>, interpreted using the local time zone.</returns>
+        /// <remarks>The stored UTC offset and skipped-field flags are not used by this conversion.</remarks>
         long IConvertible.ToInt64(IFormatProvider provider)
         {
             return (long)GXDateTime.ToUnixTime(this.Value.DateTime);
         }
 
+        /// <summary>This conversion is not implemented for this DLMS value.</summary>
+        /// <param name="provider">The format provider; this argument is not used.</param>
+        /// <returns>No value is returned because this method always throws.</returns>
+        /// <exception cref="NotImplementedException">This conversion is not implemented.</exception>
         sbyte IConvertible.ToSByte(IFormatProvider provider)
         {
             throw new NotImplementedException();
         }
 
+        /// <summary>This conversion is not implemented for this DLMS value.</summary>
+        /// <param name="provider">The format provider; this argument is not used.</param>
+        /// <returns>No value is returned because this method always throws.</returns>
+        /// <exception cref="NotImplementedException">This conversion is not implemented.</exception>
         float IConvertible.ToSingle(IFormatProvider provider)
         {
             throw new NotImplementedException();
         }
 
+        /// <summary>Formats the local date and time using the current culture and omitting skipped fields.</summary>
+        /// <param name="provider">The format provider; this argument is not used.</param>
+        /// <returns>The same text returned by <see cref="ToString()"/>.</returns>
         string IConvertible.ToString(IFormatProvider provider)
         {
             return ToString();
         }
 
+        /// <summary>This conversion is not implemented for this DLMS value.</summary>
+        /// <param name="conversionType">The requested target type; this argument is not used.</param>
+        /// <param name="provider">The format provider; this argument is not used.</param>
+        /// <returns>No value is returned because this method always throws.</returns>
+        /// <exception cref="NotImplementedException">This conversion is not implemented.</exception>
         object IConvertible.ToType(Type conversionType, IFormatProvider provider)
         {
             throw new NotImplementedException();
         }
 
+        /// <summary>This conversion is not implemented for this DLMS value.</summary>
+        /// <param name="provider">The format provider; this argument is not used.</param>
+        /// <returns>No value is returned because this method always throws.</returns>
+        /// <exception cref="NotImplementedException">This conversion is not implemented.</exception>
         ushort IConvertible.ToUInt16(IFormatProvider provider)
         {
             throw new NotImplementedException();
         }
 
+        /// <summary>Converts the stored wall-clock components to Unix seconds and casts to the requested integer type.</summary>
+        /// <param name="provider">The format provider; this argument is not used.</param>
+        /// <returns>The Unix-time conversion of <c>Value.DateTime</c>, interpreted using the local time zone.</returns>
+        /// <remarks>The stored UTC offset and skipped-field flags are not used by this conversion.</remarks>
         uint IConvertible.ToUInt32(IFormatProvider provider)
         {
             return (uint)GXDateTime.ToUnixTime(this.Value.DateTime);
         }
 
+        /// <summary>Converts the stored wall-clock components to Unix seconds and casts to the requested integer type.</summary>
+        /// <param name="provider">The format provider; this argument is not used.</param>
+        /// <returns>The Unix-time conversion of <c>Value.DateTime</c>, interpreted using the local time zone.</returns>
+        /// <remarks>The stored UTC offset and skipped-field flags are not used by this conversion.</remarks>
         ulong IConvertible.ToUInt64(IFormatProvider provider)
         {
             return (ulong)GXDateTime.ToUnixTime(this.Value.DateTime);
@@ -1393,11 +1630,9 @@ namespace Gurux.DLMS
 
         #endregion
 
-        /// <summary>
-        /// Compare to date time.
-        /// </summary>
-        /// <param name="value">Date and time.</param>
-        /// <returns>Zero if values are equal, -1 if value is bigger and - if value is smaller.</returns>
+        /// <summary>Compares the non-skipped local date and time components, from year through second.</summary>
+        /// <param name="value">The date and time whose components to compare.</param>
+        /// <returns>Zero if the compared fields match, -1 if this value is earlier, or 1 if it is later.</returns>
         public int Compare(DateTime value)
         {
             int ret = 0;

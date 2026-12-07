@@ -1,130 +1,64 @@
-//
 // --------------------------------------------------------------------------
-//  Gurux Ltd
-// 
+// Gurux Ltd
 //
+// Copyright (c) Gurux Ltd.
 //
-// Filename:        $HeadURL$
+// This file is part of Gurux Device Framework.
 //
-// Version:         $Revision$,
-//                  $Date$
-//                  $Author$
+// Commit: $Format:%H$
+// Date:   $Format:%cI$
 //
-// Copyright (c) Gurux Ltd
+// This software is available under either of the following licenses:
 //
-//---------------------------------------------------------------------------
+// 1. GNU General Public License, version 2 only (GPL-2.0-only).
+//    See the LICENSE file included with this distribution.
 //
-//  DESCRIPTION
+// 2. A commercial license granted by Gurux Ltd under a separate written
+//    agreement. Use under this option requires a valid commercial license
+//    and is governed by the terms of that agreement.
 //
-// This file is a part of Gurux Device Framework.
+// If you have not obtained a commercial license from Gurux Ltd,
+// use of this software is governed by GPL-2.0-only.
 //
-// Gurux Device Framework is Open Source software; you can redistribute it
-// and/or modify it under the terms of the GNU General Public License 
-// as published by the Free Software Foundation; version 2 of the License.
-// Gurux Device Framework is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of 
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. 
-// See the GNU General Public License for more details.
+// Commercial licensing: https://www.gurux.fi/
 //
-// More information of Gurux products: https://www.gurux.org
-//
-// This code is licensed under the GNU General Public License v2. 
-// Full text may be retrieved at http://www.gnu.org/licenses/gpl-2.0.txt
-//---------------------------------------------------------------------------
+// SPDX-License-Identifier: GPL-2.0-only OR LicenseRef-Gurux-Commercial
+// --------------------------------------------------------------------------
 
-using Gurux.DLMS.Compression.Enums;
 using System;
 using System.ComponentModel;
 
 namespace Gurux.DLMS.Compression
 {
+    /// <summary>
+    /// Settings for data compression.
+    /// </summary>
     public class GXCompressionOptions
     {
-        /// <summary>
-        /// Default codeword size.
-        /// </summary>
-        private int _defaultCodewordSize = 6;
-        /// <summary>
-        /// Default codeword size.
-        /// </summary>
-        private int _defaultOrdinalSize = 7;
+        /// <summary>Stores the selected compression algorithm; the default value disables compression.</summary>
+        private DLMS.Enums.Compression _algorithm;
 
         /// <summary>
-        /// Is V.44 compression enabled.
+        /// Gets or sets the compression algorithm. None disables compression.
         /// </summary>
-        public bool EnableCompression { get; set; }
-
-        /// <summary>
-        /// Default codeword size.
-        /// </summary>
-        /// <remarks>
-        /// In standard : C2
-        /// </remarks>
-        [DefaultValue(6)]
-        public int DefaultCodewordSize
+        /// <exception cref="ArgumentOutOfRangeException">The selected algorithm is not supported.</exception>
+        [DefaultValue(DLMS.Enums.Compression.None)]
+        public DLMS.Enums.Compression Algorithm
         {
-            get
-            {
-                return _defaultCodewordSize;
-            }
+            get { return _algorithm; }
             set
             {
-                if (value < 6 || value > 120)
+                if (value != DLMS.Enums.Compression.None && value != DLMS.Enums.Compression.v44)
                 {
-                    throw new ArgumentOutOfRangeException(nameof(value), "The minimum allowed codeword size is 6 bytes.");
+                    throw new ArgumentOutOfRangeException(nameof(value), value, Properties.Resources.UnsupportedCompressionAlgorithm);
                 }
-                _defaultCodewordSize = value;
+                _algorithm = value;
             }
         }
 
         /// <summary>
-        /// Default ordinal size.
+        /// Gets the settings for V.44 compression.
         /// </summary>
-        /// <remarks>
-        /// In standard : C5
-        /// </remarks>
-        [DefaultValue(8)]
-        public int DefaultOrdinalSize
-        {
-            get
-            {
-                return _defaultOrdinalSize;
-            }
-            set
-            {
-                if (value < 7 || value > 8)
-                {
-                    throw new ArgumentOutOfRangeException(nameof(value), "The orginal size ranges from 7 to 8 bytes.");
-                }
-                _defaultOrdinalSize = value;
-            }
-        }
-
-        /// <summary>
-        /// Gets the maximum number of codewords that can be processed.
-        /// </summary>
-        public UInt16 MaxCodewords { get; set; } = 1024;   // N2
-        /// <summary>
-        ///  The maximum string length.
-        /// </summary>
-        /// <remarks>
-        ///  N7T is count from this.
-        ///  </remarks>
-        public MaximumStringLength MaximumStringLength { get; set; } = MaximumStringLength.Value255;
-
-        /// <summary>
-        /// Max Dictionary size.
-        /// </summary>
-        /// <remarks>
-        /// The dictionary is reset when the maximum dictionary size is reached.
-        /// The dictionary size is equal to N2 (the total number of codewords).
-        /// </remarks>
-        [DefaultValue(3072)]
-        public UInt32 MaxDictionarySize
-        {
-            get;
-            set;
-        } = 3072;
-
+        public GXV44CompressionOptions V44 { get; } = new GXV44CompressionOptions();
     }
 }

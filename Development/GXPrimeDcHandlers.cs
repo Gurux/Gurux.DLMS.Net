@@ -1,36 +1,29 @@
-//
 // --------------------------------------------------------------------------
-//  Gurux Ltd
+// Gurux Ltd
 //
+// Copyright (c) Gurux Ltd.
 //
+// This file is part of Gurux Device Framework.
 //
-// Filename:        $HeadURL$
+// Commit: $Format:%H$
+// Date:   $Format:%cI$
 //
-// Version:         $Revision$,
-//                  $Date$
-//                  $Author$
+// This software is available under either of the following licenses:
 //
-// Copyright (c) Gurux Ltd
+// 1. GNU General Public License, version 2 only (GPL-2.0-only).
+//    See the LICENSE file included with this distribution.
 //
-//---------------------------------------------------------------------------
+// 2. A commercial license granted by Gurux Ltd under a separate written
+//    agreement. Use under this option requires a valid commercial license
+//    and is governed by the terms of that agreement.
 //
-//  DESCRIPTION
+// If you have not obtained a commercial license from Gurux Ltd,
+// use of this software is governed by GPL-2.0-only.
 //
-// This file is a part of Gurux Device Framework.
+// Commercial licensing: https://www.gurux.fi/
 //
-// Gurux Device Framework is Open Source software; you can redistribute it
-// and/or modify it under the terms of the GNU General Public License
-// as published by the Free Software Foundation; version 2 of the License.
-// Gurux Device Framework is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
-// See the GNU General Public License for more details.
-//
-// More information of Gurux products: https://www.gurux.org
-//
-// This code is licensed under the GNU General Public License v2.
-// Full text may be retrieved at http://www.gnu.org/licenses/gpl-2.0.txt
-//---------------------------------------------------------------------------
+// SPDX-License-Identifier: GPL-2.0-only OR LicenseRef-Gurux-Commercial
+// --------------------------------------------------------------------------
 
 using System;
 using System.Collections.Generic;
@@ -131,6 +124,7 @@ namespace Gurux.DLMS
                 };
             }
         }
+
         /// <summary>
         /// Handle delete meters notification message.
         /// </summary>
@@ -180,6 +174,7 @@ namespace Gurux.DLMS
                 xml.AppendLine("<DeviceId Value=\"" + deviceId + "\" />");
             }
         }
+
         /// <summary>
         /// Handle disable auto close notification message.
         /// </summary>
@@ -205,6 +200,13 @@ namespace Gurux.DLMS
             }
         }
 
+        /// <summary>
+        /// Decodes a PRIME data concentrator notification or emits its translator XML.
+        /// </summary>
+        /// <param name="data">The PDU buffer positioned at the fields to process.</param>
+        /// <param name="replyData">The notification result updated with the decoded device or meter information.</param>
+        /// <param name="xml">The XML output builder, or null to process the request normally.</param>
+        /// <returns>True when the message type is a supported PRIME notification; false when the type is not handled.</returns>
         public static bool HandleNotification(GXByteBuffer data,
             GXReplyData replyData,
             GXDLMSTranslatorStructure xml)
@@ -252,9 +254,12 @@ namespace Gurux.DLMS
         ///<summary>
         ///Handle set request.
         ///</summary>
-        ///<returns>
-        ///Reply to the client.
-        ///</returns>
+        /// <param name="settings">The connection settings and current protocol state.</param>
+        /// <param name="server">The server instance or endpoint role used for this operation.</param>
+        /// <param name="replyData">The destination buffer for the generated response.</param>
+        /// <param name="xml">The XML builder, or null to process the request normally.</param>
+        /// <param name="cipheredCommand">The outer protected command, or None for an unprotected request.</param>
+        /// <param name="data">The received PDU buffer positioned at the request fields.</param>
         public static void HandleSetRequest(GXDLMSSettings settings, GXDLMSServer server, GXByteBuffer data, GXByteBuffer replyData, GXDLMSTranslatorStructure xml, Command cipheredCommand)
         {
             //Return error if connection is not established.
@@ -339,6 +344,13 @@ namespace Gurux.DLMS
         /// Handle method request next data block command.
         /// </summary>
         /// <param name="data">Received data.</param>
+        /// <param name="settings">DLMS communication settings.</param>
+        /// <param name="invokeID">Invocation identifier.</param>
+        /// <param name="server">Server handling the request.</param>
+        /// <param name="replyData">Buffer receiving the response data.</param>
+        /// <param name="xml">Optional XML translation output.</param>
+        /// <param name="streaming">Whether block transfer streaming is active.</param>
+        /// <param name="cipheredCommand">Original ciphered command.</param>
         internal static void MethodRequestNextDataBlock(
             GXDLMSSettings settings,
             byte invokeID,
@@ -473,6 +485,18 @@ namespace Gurux.DLMS
             }
         }
 
+        /// <summary>
+        /// Processes a logical-name ACTION request and writes the method result or translator XML.
+        /// </summary>
+        /// <param name="settings">The connection settings and protocol state.</param>
+        /// <param name="type">The request or transport subtype.</param>
+        /// <param name="invokeId">The invoke identifier and priority byte associated with the request.</param>
+        /// <param name="server">The server that supplies object access and application callbacks.</param>
+        /// <param name="data">The PDU buffer positioned at the fields to process.</param>
+        /// <param name="connectionInfo">The connection information supplied to server callbacks.</param>
+        /// <param name="replyData">The destination buffer for the generated response.</param>
+        /// <param name="xml">The XML output builder, or null to process the request normally.</param>
+        /// <param name="cipheredCommand">The outer protected command, or None for an unprotected request.</param>
         public static void MethodRequest(
             GXDLMSSettings settings,
             ActionRequestType type,
@@ -680,6 +704,13 @@ namespace Gurux.DLMS
         /// Handle method request next data block command.
         /// </summary>
         /// <param name="data">Received data.</param>
+        /// <param name="settings">DLMS communication settings.</param>
+        /// <param name="server">Server handling the request.</param>
+        /// <param name="invokeID">Invocation identifier.</param>
+        /// <param name="replyData">Buffer receiving the response data.</param>
+        /// <param name="xml">Optional XML translation output.</param>
+        /// <param name="streaming">Whether block transfer streaming is active.</param>
+        /// <param name="cipheredCommand">Original ciphered command.</param>
         internal static void MethodRequestNextDataBlock(GXDLMSSettings settings, 
             GXDLMSServer server, 
             GXByteBuffer data, 
@@ -774,6 +805,17 @@ namespace Gurux.DLMS
             }
         }
 
+        /// <summary>
+        /// Continues an ACTION request or response block transfer, including streaming transfers.
+        /// </summary>
+        /// <param name="settings">The connection settings and protocol state.</param>
+        /// <param name="server">The server that supplies object access and application callbacks.</param>
+        /// <param name="data">The PDU buffer positioned at the fields to process.</param>
+        /// <param name="connectionInfo">The connection information supplied to server callbacks.</param>
+        /// <param name="replyData">The destination buffer for the generated response.</param>
+        /// <param name="xml">The XML output builder, or null to process the request normally.</param>
+        /// <param name="streaming">Whether processing is continuing a streaming block transfer.</param>
+        /// <param name="cipheredCommand">The outer protected command, or None for an unprotected request.</param>
         public static void MethodRequestNextBlock(
             GXDLMSSettings settings,
             GXDLMSServer server,
@@ -925,6 +967,13 @@ namespace Gurux.DLMS
         ///<summary>
         /// Handle action request.
         ///</summary>
+        /// <param name="settings">The connection settings and current protocol state.</param>
+        /// <param name="server">The server instance or endpoint role used for this operation.</param>
+        /// <param name="connectionInfo">The connection information supplied to server callbacks.</param>
+        /// <param name="replyData">The destination buffer for the generated response.</param>
+        /// <param name="xml">The XML builder, or null to process the request normally.</param>
+        /// <param name="cipheredCommand">The outer protected command, or None for an unprotected request.</param>
+        /// <param name="data">The received PDU buffer positioned at the request fields.</param>
         public static void HandleMethodRequest(GXDLMSSettings settings,
             GXDLMSServer server,
             GXByteBuffer data,
@@ -989,6 +1038,13 @@ namespace Gurux.DLMS
             }
         }
 
+        /// <summary>
+        /// Appends a COSEM class identifier, logical name, and attribute identifier to translator XML.
+        /// </summary>
+        /// <param name="xml">The XML output builder, or null to process the request normally.</param>
+        /// <param name="ci">The COSEM interface class identifier.</param>
+        /// <param name="ln">The six-byte OBIS logical name.</param>
+        /// <param name="attributeIndex">The one-based attribute identifier.</param>
         private static void AppendAttributeDescriptor(GXDLMSTranslatorStructure xml, int ci, byte[] ln, byte attributeIndex)
         {
             xml.AppendStartTag(TranslatorTags.AttributeDescriptor);
@@ -1015,6 +1071,13 @@ namespace Gurux.DLMS
             xml.AppendEndTag(TranslatorTags.AttributeDescriptor);
         }
 
+        /// <summary>
+        /// Appends a COSEM class identifier, logical name, and method identifier to translator XML.
+        /// </summary>
+        /// <param name="xml">The XML output builder, or null to process the request normally.</param>
+        /// <param name="ci">The COSEM interface class identifier.</param>
+        /// <param name="ln">The six-byte OBIS logical name.</param>
+        /// <param name="attributeIndex">The one-based method identifier.</param>
         private static void AppendMethodDescriptor(GXDLMSTranslatorStructure xml, int ci, byte[] ln, byte attributeIndex)
         {
             xml.AppendStartTag(TranslatorTags.MethodDescriptor);
@@ -1046,6 +1109,12 @@ namespace Gurux.DLMS
         /// Handle get request normal command.
         /// </summary>
         /// <param name="data">Received data.</param>
+        /// <param name="replyData">Buffer receiving the response data.</param>
+        /// <param name="xml">Optional XML translation output.</param>
+        /// <param name="cipheredCommand">Original ciphered command.</param>
+        /// <param name="settings">DLMS communication settings.</param>
+        /// <param name="invokeID">Invocation identifier.</param>
+        /// <param name="server">Server handling the request.</param>
         private static void GetRequestNormal(GXDLMSSettings settings, byte invokeID, GXDLMSServer server, GXByteBuffer data, GXByteBuffer replyData, GXDLMSTranslatorStructure xml, Command cipheredCommand)
         {
             ValueEventArgs e = null;
@@ -1186,6 +1255,13 @@ namespace Gurux.DLMS
         /// Handle get request next data block command.
         /// </summary>
         /// <param name="data">Received data.</param>
+        /// <param name="server">Server handling the request.</param>
+        /// <param name="replyData">Buffer receiving the response data.</param>
+        /// <param name="xml">Optional XML translation output.</param>
+        /// <param name="streaming">Whether block transfer streaming is active.</param>
+        /// <param name="cipheredCommand">Original ciphered command.</param>
+        /// <param name="settings">DLMS communication settings.</param>
+        /// <param name="invokeID">Invocation identifier.</param>
         internal static void GetRequestNextDataBlock(GXDLMSSettings settings, byte invokeID, GXDLMSServer server, GXByteBuffer data, GXByteBuffer replyData, GXDLMSTranslatorStructure xml, bool streaming, Command cipheredCommand)
         {
             GXByteBuffer bb = new GXByteBuffer();
@@ -1268,6 +1344,12 @@ namespace Gurux.DLMS
         /// Handle get request with list command.
         /// </summary>
         /// <param name="data">Received data.</param>
+        /// <param name="server">Server handling the request.</param>
+        /// <param name="replyData">Buffer receiving the response data.</param>
+        /// <param name="xml">Optional XML translation output.</param>
+        /// <param name="cipheredCommand">Original ciphered command.</param>
+        /// <param name="settings">DLMS communication settings.</param>
+        /// <param name="invokeID">Invocation identifier.</param>
         private static void GetRequestWithList(GXDLMSSettings settings, byte invokeID, GXDLMSServer server, GXByteBuffer data, GXByteBuffer replyData, GXDLMSTranslatorStructure xml, Command cipheredCommand)
         {
             ValueEventArgs e;
@@ -1351,11 +1433,11 @@ namespace Gurux.DLMS
                     }
                 }
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 if (xml == null)
                 {
-                    throw ex;
+                    throw;
                 }
             }
             if (xml != null)
@@ -1406,6 +1488,16 @@ namespace Gurux.DLMS
         }
 
 
+        /// <summary>
+        /// Processes a normal SET request or the first block of a SET request and prepares its response.
+        /// </summary>
+        /// <param name="settings">The connection settings and protocol state.</param>
+        /// <param name="server">The server that supplies object access and application callbacks.</param>
+        /// <param name="data">The PDU buffer positioned at the fields to process.</param>
+        /// <param name="type">The request or transport subtype.</param>
+        /// <param name="p">The PDU parameters and current block transfer state.</param>
+        /// <param name="replyData">The destination buffer for the generated response.</param>
+        /// <param name="xml">The XML output builder, or null to process the request normally.</param>
         private static void HandleSetRequestNormal(GXDLMSSettings settings, GXDLMSServer server, GXByteBuffer data, byte type, GXDLMSLNParameters p, GXByteBuffer replyData, GXDLMSTranslatorStructure xml)
         {
             object value = null;
@@ -1560,6 +1652,15 @@ namespace Gurux.DLMS
             }
         }
 
+        /// <summary>
+        /// Processes a continuation block of a SET request and applies the value when the transfer is complete.
+        /// </summary>
+        /// <param name="settings">The connection settings and protocol state.</param>
+        /// <param name="server">The server that supplies object access and application callbacks.</param>
+        /// <param name="data">The PDU buffer positioned at the fields to process.</param>
+        /// <param name="p">The PDU parameters and current block transfer state.</param>
+        /// <param name="replyData">The destination buffer for the generated response.</param>
+        /// <param name="xml">The XML output builder, or null to process the request normally.</param>
         private static void HanleSetRequestWithDataBlock(GXDLMSSettings settings, GXDLMSServer server, GXByteBuffer data, GXDLMSLNParameters p, GXByteBuffer replyData, GXDLMSTranslatorStructure xml)
         {
             byte ret = 0;
@@ -1635,6 +1736,16 @@ namespace Gurux.DLMS
             p.multipleBlocks = true;
         }
 
+        /// <summary>
+        /// Processes a list of SET attribute descriptors and values and builds the per-item results.
+        /// </summary>
+        /// <param name="settings">The connection settings and protocol state.</param>
+        /// <param name="invokeID">The invoke identifier and priority byte associated with the request.</param>
+        /// <param name="server">The server that supplies object access and application callbacks.</param>
+        /// <param name="data">The PDU buffer positioned at the fields to process.</param>
+        /// <param name="p">The PDU parameters and current block transfer state.</param>
+        /// <param name="replyData">The destination buffer for the generated response.</param>
+        /// <param name="xml">The XML output builder, or null to process the request normally.</param>
         private static void HanleSetRequestWithList(GXDLMSSettings settings, byte invokeID, GXDLMSServer server, GXByteBuffer data,
             GXDLMSLNParameters p, GXByteBuffer replyData, GXDLMSTranslatorStructure xml)
         {
@@ -1769,6 +1880,12 @@ namespace Gurux.DLMS
         ///<summary>
         /// Handle Access request.
         ///</summary>
+        /// <param name="settings">The connection settings and current protocol state.</param>
+        /// <param name="server">The server instance or endpoint role used for this operation.</param>
+        /// <param name="xml">The XML builder, or null to process the request normally.</param>
+        /// <param name="cipheredCommand">The outer protected command, or None for an unprotected request.</param>
+        /// <param name="data">The received PDU buffer positioned at the request fields.</param>
+        /// <param name="reply">The destination buffer for the encoded ACCESS response.</param>
         public static void HandleAccessRequest(GXDLMSSettings settings, GXDLMSServer server, GXByteBuffer data,
                                                GXByteBuffer reply, GXDLMSTranslatorStructure xml, Command cipheredCommand)
         {
@@ -1975,6 +2092,9 @@ namespace Gurux.DLMS
         ///<summary>
         /// Handle Event Notification.
         ///</summary>
+        /// <param name="settings">The connection settings and current protocol state.</param>
+        /// <param name="reply">The notification payload and result state to decode.</param>
+        /// <param name="list">The collection receiving the reported COSEM objects and attribute indexes.</param>
         internal static void HandleEventNotification(GXDLMSSettings settings, GXReplyData reply, List<KeyValuePair<GXDLMSObject, int>> list)
         {
             reply.Time = DateTime.MinValue;

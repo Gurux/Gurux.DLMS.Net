@@ -1,36 +1,29 @@
-//
 // --------------------------------------------------------------------------
-//  Gurux Ltd
+// Gurux Ltd
 //
+// Copyright (c) Gurux Ltd.
 //
+// This file is part of Gurux Device Framework.
 //
-// Filename:        $HeadURL$
+// Commit: $Format:%H$
+// Date:   $Format:%cI$
 //
-// Version:         $Revision$,
-//                  $Date$
-//                  $Author$
+// This software is available under either of the following licenses:
 //
-// Copyright (c) Gurux Ltd
+// 1. GNU General Public License, version 2 only (GPL-2.0-only).
+//    See the LICENSE file included with this distribution.
 //
-//---------------------------------------------------------------------------
+// 2. A commercial license granted by Gurux Ltd under a separate written
+//    agreement. Use under this option requires a valid commercial license
+//    and is governed by the terms of that agreement.
 //
-//  DESCRIPTION
+// If you have not obtained a commercial license from Gurux Ltd,
+// use of this software is governed by GPL-2.0-only.
 //
-// This file is a part of Gurux Device Framework.
+// Commercial licensing: https://www.gurux.fi/
 //
-// Gurux Device Framework is Open Source software; you can redistribute it
-// and/or modify it under the terms of the GNU General Public License
-// as published by the Free Software Foundation; version 2 of the License.
-// Gurux Device Framework is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
-// See the GNU General Public License for more details.
-//
-// More information of Gurux products: https://www.gurux.org
-//
-// This code is licensed under the GNU General Public License v2.
-// Full text may be retrieved at http://www.gnu.org/licenses/gpl-2.0.txt
-//---------------------------------------------------------------------------
+// SPDX-License-Identifier: GPL-2.0-only OR LicenseRef-Gurux-Commercial
+// --------------------------------------------------------------------------
 
 using System;
 using System.Collections.Generic;
@@ -41,13 +34,18 @@ using Gurux.DLMS.Internal;
 namespace Gurux.DLMS.Objects
 {
     /// <summary>
-    /// Online help:
-    /// https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSPrimeNbOfdmPlcMacNetworkAdministrationData
+    /// <para>Shows the tables used to manage PRIME multicast, forwarding and active communications.</para>
     /// </summary>
+    /// <remarks>
+    /// <para><b>When to use it</b></para>
+    /// <para>For example, inspect the switch and communication tables to find the route used by a remote service node.</para>
+    /// <para>Online help: <see href="https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSPrimeNbOfdmPlcMacNetworkAdministrationData" />.</para>
+    /// <para>COSEM interface class 85.</para>
+    /// </remarks>
     public class GXDLMSPrimeNbOfdmPlcMacNetworkAdministrationData : GXDLMSObject, IGXDLMSBase
     {
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSPrimeNbOfdmPlcMacNetworkAdministrationData" /> class.
         /// </summary>
         public GXDLMSPrimeNbOfdmPlcMacNetworkAdministrationData()
         : this("0.0.28.5.0.255", 0)
@@ -55,27 +53,30 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSPrimeNbOfdmPlcMacNetworkAdministrationData" /> class.
         /// </summary>
-        /// <param name="ln">Logical Name of the object.</param>
+        /// <param name="ln">The six-part OBIS logical name identifying this object instance.</param>
         public GXDLMSPrimeNbOfdmPlcMacNetworkAdministrationData(string ln)
         : this(ln, 0)
         {
         }
 
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSPrimeNbOfdmPlcMacNetworkAdministrationData" /> class.
         /// </summary>
-        /// <param name="ln">Logical Name of the object.</param>
-        /// <param name="sn">Short Name of the object.</param>
+        /// <param name="ln">The six-part OBIS logical name identifying this object instance.</param>
+        /// <param name="sn">The base address for short-name referencing, or zero when using logical-name referencing.</param>
         public GXDLMSPrimeNbOfdmPlcMacNetworkAdministrationData(string ln, ushort sn)
         : base(ObjectType.PrimeNbOfdmPlcMacNetworkAdministrationData, ln, sn)
         {
         }
 
         /// <summary>
-        /// List of entries in multicast switching table.
+        /// <para>Lists multicast groups and the number of nodes associated with each group.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 2 (MulticastEntries).</para>
+        /// </remarks>
         [XmlIgnore()]
         public GXMacMulticastEntry[] MulticastEntries
         {
@@ -84,8 +85,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Switch table.
+        /// <para>Lists switch identifiers known to the node for forwarding within the subnetwork.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 3 (SwitchTable).</para>
+        /// </remarks>
         [XmlIgnore()]
         public Int16[] SwitchTable
         {
@@ -94,8 +98,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// List of entries in multicast switching table.
+        /// <para>Lists direct connections, including source and destination identities and connection identifiers.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 4 (DirectTable).</para>
+        /// </remarks>
         [XmlIgnore()]
         public GXMacDirectTable[] DirectTable
         {
@@ -104,8 +111,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// List of available switches.
+        /// <para>Lists candidate switches that the node can hear, with connection and signal information.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 5 (AvailableSwitches).</para>
+        /// </remarks>
         [XmlIgnore()]
         public GXMacAvailableSwitch[] AvailableSwitches
         {
@@ -114,8 +124,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// List of PHY communication parameters.
+        /// <para>Lists known communication peers and link performance information, such as received signal levels and transmission settings.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 6 (Communications).</para>
+        /// </remarks>
         [XmlIgnore()]
         public GXMacPhyCommunication[] Communications
         {
@@ -126,14 +139,17 @@ namespace Gurux.DLMS.Objects
         /// <summary>
         /// Reset all counters.
         /// </summary>
-        /// <param name="client">DLMS client.</param>
-        /// <returns>Action bytes.</returns>
+        /// <remarks>
+        /// <para>COSEM action 1. The returned frames must be sent to the device to execute the action.</para>
+        /// </remarks>
+        /// <param name="client">The DLMS client used to encode the action request.</param>
+        /// <returns>The encoded DLMS request frames to send to the device.</returns>
         public byte[][] Reset(GXDLMSClient client)
         {
             return client.Method(this, 1, (sbyte)0);
         }
 
-        /// <inheritdoc>
+        /// <inheritdoc />
         public override object[] GetValues()
         {
             return new object[] { LogicalName, MulticastEntries, SwitchTable, DirectTable, AvailableSwitches, Communications };
@@ -141,6 +157,7 @@ namespace Gurux.DLMS.Objects
 
         #region IGXDLMSBase Members
 
+        /// <inheritdoc />
         byte[] IGXDLMSBase.Invoke(GXDLMSSettings settings, ValueEventArgs e)
         {
             if (e.Index == 1)
@@ -158,6 +175,7 @@ namespace Gurux.DLMS.Objects
             return null;
         }
 
+        /// <inheritdoc />
         int[] IGXDLMSBase.GetAttributeIndexToRead(bool all)
         {
             List<int> attributes = new List<int>();
@@ -206,16 +224,19 @@ namespace Gurux.DLMS.Objects
             return new string[] { "Reset" };
         }
 
+        /// <inheritdoc />
         int IGXDLMSBase.GetMaxSupportedVersion()
         {
             return 0;
         }
 
+        /// <inheritdoc />
         int IGXDLMSBase.GetAttributeCount()
         {
             return 6;
         }
 
+        /// <inheritdoc />
         int IGXDLMSBase.GetMethodCount()
         {
             return 1;
@@ -239,6 +260,11 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <summary>
+        /// Encodes PRIME multicast membership entries as a DLMS array.
+        /// </summary>
+        /// <param name="settings">The session settings used for object resolution and protocol value conversion.</param>
+        /// <returns>The DLMS-encoded array of entries.</returns>
         byte[] GetMulticastEntries(GXDLMSSettings settings)
         {
             GXByteBuffer bb = new GXByteBuffer();
@@ -261,6 +287,11 @@ namespace Gurux.DLMS.Objects
             return bb.Array();
         }
 
+        /// <summary>
+        /// Encodes PRIME switch identifiers as a DLMS array.
+        /// </summary>
+        /// <param name="settings">The session settings used for object resolution and protocol value conversion.</param>
+        /// <returns>The DLMS-encoded array of entries.</returns>
         byte[] GetSwitchTable(GXDLMSSettings settings)
         {
             GXByteBuffer bb = new GXByteBuffer();
@@ -280,6 +311,11 @@ namespace Gurux.DLMS.Objects
             return bb.Array();
         }
 
+        /// <summary>
+        /// Encodes PRIME direct-connection entries as a DLMS array.
+        /// </summary>
+        /// <param name="settings">The session settings used for object resolution and protocol value conversion.</param>
+        /// <returns>The DLMS-encoded array of entries.</returns>
         byte[] GetDirectTable(GXDLMSSettings settings)
         {
             GXByteBuffer bb = new GXByteBuffer();
@@ -307,6 +343,11 @@ namespace Gurux.DLMS.Objects
             return bb.Array();
         }
 
+        /// <summary>
+        /// Encodes available PRIME switch entries as a DLMS array.
+        /// </summary>
+        /// <param name="settings">The session settings used for object resolution and protocol value conversion.</param>
+        /// <returns>The DLMS-encoded array of entries.</returns>
         byte[] GetAvailableSwitches(GXDLMSSettings settings)
         {
             GXByteBuffer bb = new GXByteBuffer();
@@ -333,6 +374,11 @@ namespace Gurux.DLMS.Objects
             return bb.Array();
         }
 
+        /// <summary>
+        /// Encodes PRIME physical-layer communication statistics as a DLMS array.
+        /// </summary>
+        /// <param name="settings">The session settings used for object resolution and protocol value conversion.</param>
+        /// <returns>The DLMS-encoded array of entries.</returns>
         byte[] GetCommunications(GXDLMSSettings settings)
         {
             GXByteBuffer bb = new GXByteBuffer();
@@ -362,6 +408,7 @@ namespace Gurux.DLMS.Objects
             return bb.Array();
         }
 
+        /// <inheritdoc />
         object IGXDLMSBase.GetValue(GXDLMSSettings settings, ValueEventArgs e)
         {
             switch (e.Index)
@@ -385,6 +432,11 @@ namespace Gurux.DLMS.Objects
             return null;
         }
 
+        /// <summary>
+        /// Converts decoded DLMS structures into PRIME multicast membership entries.
+        /// </summary>
+        /// <param name="value">The decoded protocol value or input value to convert.</param>
+        /// <returns>The entries converted from the decoded protocol value.</returns>
         GXMacMulticastEntry[] SetMulticastEntry(IEnumerable<object> value)
         {
             List<GXMacMulticastEntry> data = new List<GXMacMulticastEntry>();
@@ -410,6 +462,11 @@ namespace Gurux.DLMS.Objects
             return data.ToArray();
         }
 
+        /// <summary>
+        /// Converts decoded DLMS structures into PRIME switch identifiers.
+        /// </summary>
+        /// <param name="value">The decoded protocol value or input value to convert.</param>
+        /// <returns>The entries converted from the decoded protocol value.</returns>
         Int16[] SetSwitchTable(IEnumerable<object> value)
         {
             List<Int16> data = new List<Int16>();
@@ -423,6 +480,11 @@ namespace Gurux.DLMS.Objects
             return data.ToArray();
         }
 
+        /// <summary>
+        /// Converts decoded DLMS structures into PRIME direct-connection entries.
+        /// </summary>
+        /// <param name="value">The decoded protocol value or input value to convert.</param>
+        /// <returns>The entries converted from the decoded protocol value.</returns>
         GXMacDirectTable[] SetDirectTable(IEnumerable<object> value)
         {
             List<GXMacDirectTable> data = new List<GXMacDirectTable>();
@@ -453,6 +515,11 @@ namespace Gurux.DLMS.Objects
             return data.ToArray();
         }
 
+        /// <summary>
+        /// Converts decoded DLMS structures into available PRIME switch entries.
+        /// </summary>
+        /// <param name="value">The decoded protocol value or input value to convert.</param>
+        /// <returns>The entries converted from the decoded protocol value.</returns>
         GXMacAvailableSwitch[] SetAvailableSwitches(IEnumerable<object> value)
         {
             List<GXMacAvailableSwitch> data = new List<GXMacAvailableSwitch>();
@@ -481,6 +548,11 @@ namespace Gurux.DLMS.Objects
             return data.ToArray();
         }
 
+        /// <summary>
+        /// Converts decoded DLMS structures into PRIME physical-layer communication statistics.
+        /// </summary>
+        /// <param name="value">The decoded protocol value or input value to convert.</param>
+        /// <returns>The entries converted from the decoded protocol value.</returns>
         GXMacPhyCommunication[] SetCommunications(IEnumerable<object> value)
         {
             List<GXMacPhyCommunication> data = new List<GXMacPhyCommunication>();
@@ -513,6 +585,7 @@ namespace Gurux.DLMS.Objects
             return data.ToArray();
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.SetValue(GXDLMSSettings settings, ValueEventArgs e)
         {
             switch (e.Index)
@@ -541,6 +614,11 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <summary>
+        /// Reads PRIME multicast membership entries from the persisted XML content.
+        /// </summary>
+        /// <param name="reader">The XML reader positioned at the persisted object content.</param>
+        /// <returns>The entries decoded from the XML content.</returns>
         private GXMacMulticastEntry[] LoadMulticastEntries(GXXmlReader reader)
         {
             List<GXMacMulticastEntry> list = new List<GXMacMulticastEntry>();
@@ -558,6 +636,11 @@ namespace Gurux.DLMS.Objects
             return list.ToArray();
         }
 
+        /// <summary>
+        /// Reads PRIME switch identifiers from the persisted XML content.
+        /// </summary>
+        /// <param name="reader">The XML reader positioned at the persisted object content.</param>
+        /// <returns>The entries decoded from the XML content.</returns>
         private Int16[] LoadSwitchTable(GXXmlReader reader)
         {
             List<Int16> list = new List<Int16>();
@@ -572,6 +655,11 @@ namespace Gurux.DLMS.Objects
             return list.ToArray();
         }
 
+        /// <summary>
+        /// Reads PRIME direct-connection entries from the persisted XML content.
+        /// </summary>
+        /// <param name="reader">The XML reader positioned at the persisted object content.</param>
+        /// <returns>The entries decoded from the XML content.</returns>
         private GXMacDirectTable[] LoadDirectTable(GXXmlReader reader)
         {
             List<GXMacDirectTable> list = new List<GXMacDirectTable>();
@@ -594,6 +682,11 @@ namespace Gurux.DLMS.Objects
             return list.ToArray();
         }
 
+        /// <summary>
+        /// Reads available PRIME switch entries from the persisted XML content.
+        /// </summary>
+        /// <param name="reader">The XML reader positioned at the persisted object content.</param>
+        /// <returns>The entries decoded from the XML content.</returns>
         private GXMacAvailableSwitch[] LoadAvailableSwitches(GXXmlReader reader)
         {
             List<GXMacAvailableSwitch> list = new List<GXMacAvailableSwitch>();
@@ -614,6 +707,11 @@ namespace Gurux.DLMS.Objects
             return list.ToArray();
         }
 
+        /// <summary>
+        /// Reads PRIME physical-layer communication statistics from the persisted XML content.
+        /// </summary>
+        /// <param name="reader">The XML reader positioned at the persisted object content.</param>
+        /// <returns>The entries decoded from the XML content.</returns>
         private GXMacPhyCommunication[] LoadCommunications(GXXmlReader reader)
         {
             List<GXMacPhyCommunication> list = new List<GXMacPhyCommunication>();
@@ -638,6 +736,7 @@ namespace Gurux.DLMS.Objects
             return list.ToArray();
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.Load(GXXmlReader reader)
         {
             MulticastEntries = LoadMulticastEntries(reader);
@@ -647,6 +746,10 @@ namespace Gurux.DLMS.Objects
             Communications = LoadCommunications(reader);
         }
 
+        /// <summary>
+        /// Writes PRIME multicast membership entries to the persisted XML content.
+        /// </summary>
+        /// <param name="writer">The XML writer receiving the persisted object content.</param>
         private void SaveMulticastEntries(GXXmlWriter writer)
         {
             writer.WriteStartElement("MulticastEntries");
@@ -664,6 +767,10 @@ namespace Gurux.DLMS.Objects
         }
 
 
+        /// <summary>
+        /// Writes PRIME switch identifiers to the persisted XML content.
+        /// </summary>
+        /// <param name="writer">The XML writer receiving the persisted object content.</param>
         private void SaveSwitchTable(GXXmlWriter writer)
         {
             writer.WriteStartElement("SwitchTable");
@@ -677,6 +784,10 @@ namespace Gurux.DLMS.Objects
             writer.WriteEndElement();
         }
 
+        /// <summary>
+        /// Writes PRIME direct-connection entries to the persisted XML content.
+        /// </summary>
+        /// <param name="writer">The XML writer receiving the persisted object content.</param>
         private void SaveDirectTable(GXXmlWriter writer)
         {
             writer.WriteStartElement("DirectTable");
@@ -698,6 +809,10 @@ namespace Gurux.DLMS.Objects
             writer.WriteEndElement();
         }
 
+        /// <summary>
+        /// Writes available PRIME switch entries to the persisted XML content.
+        /// </summary>
+        /// <param name="writer">The XML writer receiving the persisted object content.</param>
         private void SaveAvailableSwitches(GXXmlWriter writer)
         {
             writer.WriteStartElement("AvailableSwitches");
@@ -717,6 +832,10 @@ namespace Gurux.DLMS.Objects
             writer.WriteEndElement();
         }
 
+        /// <summary>
+        /// Writes PRIME physical-layer communication statistics to the persisted XML content.
+        /// </summary>
+        /// <param name="writer">The XML writer receiving the persisted object content.</param>
         private void SaveCommunications(GXXmlWriter writer)
         {
             writer.WriteStartElement("Communications");
@@ -740,6 +859,7 @@ namespace Gurux.DLMS.Objects
             writer.WriteEndElement();
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.Save(GXXmlWriter writer)
         {
             SaveMulticastEntries(writer);
@@ -749,6 +869,7 @@ namespace Gurux.DLMS.Objects
             SaveCommunications(writer);
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.PostLoad(GXXmlReader reader)
         {
         }

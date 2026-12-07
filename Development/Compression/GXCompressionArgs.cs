@@ -1,55 +1,51 @@
-//
 // --------------------------------------------------------------------------
-//  Gurux Ltd
-// 
+// Gurux Ltd
 //
+// Copyright (c) Gurux Ltd.
 //
-// Filename:        $HeadURL$
+// This file is part of Gurux Device Framework.
 //
-// Version:         $Revision$,
-//                  $Date$
-//                  $Author$
+// Commit: $Format:%H$
+// Date:   $Format:%cI$
 //
-// Copyright (c) Gurux Ltd
+// This software is available under either of the following licenses:
 //
-//---------------------------------------------------------------------------
+// 1. GNU General Public License, version 2 only (GPL-2.0-only).
+//    See the LICENSE file included with this distribution.
 //
-//  DESCRIPTION
+// 2. A commercial license granted by Gurux Ltd under a separate written
+//    agreement. Use under this option requires a valid commercial license
+//    and is governed by the terms of that agreement.
 //
-// This file is a part of Gurux Device Framework.
+// If you have not obtained a commercial license from Gurux Ltd,
+// use of this software is governed by GPL-2.0-only.
 //
-// Gurux Device Framework is Open Source software; you can redistribute it
-// and/or modify it under the terms of the GNU General Public License 
-// as published by the Free Software Foundation; version 2 of the License.
-// Gurux Device Framework is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of 
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. 
-// See the GNU General Public License for more details.
+// Commercial licensing: https://www.gurux.fi/
 //
-// More information of Gurux products: https://www.gurux.org
-//
-// This code is licensed under the GNU General Public License v2. 
-// Full text may be retrieved at http://www.gnu.org/licenses/gpl-2.0.txt
-//---------------------------------------------------------------------------
+// SPDX-License-Identifier: GPL-2.0-only OR LicenseRef-Gurux-Commercial
+// --------------------------------------------------------------------------
 
 using Gurux.DLMS.Compression.Enums;
 
 namespace Gurux.DLMS.Compression
 {
+    /// <summary>
+    /// Provides input, output, and algorithm settings for a compression operation.
+    /// </summary>
     public class GXCompressionArgs
     {
         /// <summary>
-        /// Gets or sets the compression operation to perform.
+        /// Gets the compression or decompression operation requested by the caller.
         /// </summary>
         /// <remarks>
         /// Compression algorithms typically produce compressed data that is smaller in size than the original input data.
-        /// Setting this property to Compress indicates that the OutputData contains compressed data, 
+        /// Setting this property to Compress indicates that the OutputData contains compressed data,
         /// while setting it to Decompress indicates that the OutputData contains uncompressed data.
         /// </remarks>
         public CompressionOperation Operation { get; internal set; }
 
         /// <summary>
-        /// Gets or sets the compression options for the V.44 compression.
+        /// Gets the compression algorithm and its settings.
         /// </summary>
         public GXCompressionOptions Options { get; internal set; }
 
@@ -63,7 +59,7 @@ namespace Gurux.DLMS.Compression
         }
 
         /// <summary>
-        /// Gets the output data produced by the compression or decompression operation.
+        /// Gets or sets the result supplied by the compression or decompression handler.
         /// </summary>
         public byte[] OutputData
         {
@@ -75,7 +71,7 @@ namespace Gurux.DLMS.Compression
         /// Creates a new instance of the GXCompressionArgs class with the specified operation, options, and input data.
         /// </summary>
         /// <param name="operation">The compression operation to perform.</param>
-        /// <param name="options">The compression options for the V.44 compression.</param>
+        /// <param name="options">The compression algorithm and its settings.</param>
         /// <param name="inputData">The input data that is being compressed or decompressed.</param>
         public GXCompressionArgs(CompressionOperation operation, GXCompressionOptions options, byte[] inputData)
         {

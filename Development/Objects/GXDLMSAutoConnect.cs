@@ -1,36 +1,29 @@
-//
 // --------------------------------------------------------------------------
-//  Gurux Ltd
+// Gurux Ltd
 //
+// Copyright (c) Gurux Ltd.
 //
+// This file is part of Gurux Device Framework.
 //
-// Filename:        $HeadURL$
+// Commit: $Format:%H$
+// Date:   $Format:%cI$
 //
-// Version:         $Revision$,
-//                  $Date$
-//                  $Author$
+// This software is available under either of the following licenses:
 //
-// Copyright (c) Gurux Ltd
+// 1. GNU General Public License, version 2 only (GPL-2.0-only).
+//    See the LICENSE file included with this distribution.
 //
-//---------------------------------------------------------------------------
+// 2. A commercial license granted by Gurux Ltd under a separate written
+//    agreement. Use under this option requires a valid commercial license
+//    and is governed by the terms of that agreement.
 //
-//  DESCRIPTION
+// If you have not obtained a commercial license from Gurux Ltd,
+// use of this software is governed by GPL-2.0-only.
 //
-// This file is a part of Gurux Device Framework.
+// Commercial licensing: https://www.gurux.fi/
 //
-// Gurux Device Framework is Open Source software; you can redistribute it
-// and/or modify it under the terms of the GNU General Public License
-// as published by the Free Software Foundation; version 2 of the License.
-// Gurux Device Framework is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
-// See the GNU General Public License for more details.
-//
-// More information of Gurux products: https://www.gurux.org
-//
-// This code is licensed under the GNU General Public License v2.
-// Full text may be retrieved at http://www.gnu.org/licenses/gpl-2.0.txt
-//---------------------------------------------------------------------------
+// SPDX-License-Identifier: GPL-2.0-only OR LicenseRef-Gurux-Commercial
+// --------------------------------------------------------------------------
 
 using System;
 using System.Collections.Generic;
@@ -44,14 +37,21 @@ using System.Globalization;
 namespace Gurux.DLMS.Objects
 {
     /// <summary>
-    /// Auto Connect implements data transfer from the device to one or several destinations.
-    /// Online help:
-    /// https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSAutoConnect
+    /// <para>This object controls outgoing connections or messages initiated by a meter. It defines connection timing, retry behavior and destinations.</para>
     /// </summary>
+    /// <remarks>
+    /// <para><b>When to use it</b></para>
+    /// <para>Use it to arrange a meter's scheduled connection to a collection system and retry after a failed attempt.</para>
+    /// <para>A meter-initiated connection is useful when the collection service cannot initiate a connection to the meter, for example when the meter's IP address changes.</para>
+    /// <para><b>Versions</b></para>
+    /// <para>Attribute availability depends on the object version reported by the meter (version 0: attributes 1-6; version 1: attributes 1-6; version 2: attributes 1-6). Use the version-specific descriptions above when an attribute's meaning or representation differs.</para>
+    /// <para>Online help: <see href="https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSAutoConnect" />.</para>
+    /// <para>COSEM interface class 29.</para>
+    /// </remarks>
     public class GXDLMSAutoConnect : GXDLMSObject, IGXDLMSBase
     {
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSAutoConnect" /> class.
         /// </summary>
         public GXDLMSAutoConnect()
         : this("0.0.2.1.0.255")
@@ -59,19 +59,19 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSAutoConnect" /> class.
         /// </summary>
-        /// <param name="ln">Logical Name of the object.</param>
+        /// <param name="ln">The six-part OBIS logical name identifying this object instance.</param>
         public GXDLMSAutoConnect(string ln)
         : this(ln, 0)
         {
         }
 
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSAutoConnect" /> class.
         /// </summary>
-        /// <param name="ln">Logical Name of the object.</param>
-        /// <param name="sn">Short Name of the object.</param>
+        /// <param name="ln">The six-part OBIS logical name identifying this object instance.</param>
+        /// <param name="sn">The base address for short-name referencing, or zero when using logical-name referencing.</param>
         public GXDLMSAutoConnect(string ln, ushort sn)
         : base(ObjectType.AutoConnect, ln, sn)
         {
@@ -80,9 +80,16 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Defines the mode controlling the auto dial functionality concerning the
-        /// timing, the message type to be sent and the infrastructure to be used.
+        /// <para><b>Mode (version 0)</b></para>
+        /// <para>Selects whether automatic dialling is disabled, always allowed, limited to the calling window, or allowed outside the window for alarms. Values 200-255 are manufacturer specific.</para>
+        /// <para><b>Mode (version 1)</b></para>
+        /// <para>Selects automatic dialling timing or delivery by SMS over the mobile or telephone network, or by email. Values 200-255 are manufacturer specific.</para>
+        /// <para><b>Mode (version 2)</b></para>
+        /// <para>Selects dialling and message delivery behavior, or packet network connection modes 101-104. Packet modes keep the device connected permanently or during the calling window, or connect when the connect method is invoked. Values 200-255 are manufacturer specific.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 2 (Mode).</para>
+        /// </remarks>
         [XmlIgnore()]
         public AutoConnectMode Mode
         {
@@ -91,8 +98,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// The maximum number of trials in the case of unsuccessful dialling attempts.
+        /// <para>Sets the maximum number of retries after unsuccessful connection attempts.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 3 (Repetitions).</para>
+        /// </remarks>
         [XmlIgnore()]
         public int Repetitions
         {
@@ -101,8 +111,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// The time delay, expressed in seconds until an unsuccessful dial attempt can be repeated.
+        /// <para>Sets the wait in seconds before retrying a failed connection. Zero leaves the delay unspecified.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 4 (Repetition delay).</para>
+        /// </remarks>
         [XmlIgnore()]
         public int RepetitionDelay
         {
@@ -111,8 +124,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Contains the start and end date/time stamp when the window becomes active.
+        /// <para>Lists the periods during which outgoing connection activity is allowed, subject to the selected mode.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 5 (Calling window).</para>
+        /// </remarks>
         [XmlIgnore()]
         public List<KeyValuePair<GXDateTime, GXDateTime>> CallingWindow
         {
@@ -121,11 +137,14 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Contains the list of destinations (for example phone numbers, email
-        /// addresses or their combinations) where the message(s) have to be sent
-        /// under certain conditions. The conditions and their link to the elements of
-        /// the array are not defined here.
+        /// <para><b>Phone list (version 0)</b></para>
+        /// <para>Lists telephone numbers the modem calls for outgoing communication.</para>
+        /// <para><b>Destinations (versions 1-2)</b></para>
+        /// <para>Lists remote destinations, such as telephone numbers or email addresses, used for outgoing communication.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 6 (Phone list).</para>
+        /// </remarks>
         [XmlIgnore()]
         public string[] Destinations
         {
@@ -133,7 +152,7 @@ namespace Gurux.DLMS.Objects
             set;
         }
 
-        /// <inheritdoc>
+        /// <inheritdoc />
         public override object[] GetValues()
         {
             return new object[] { LogicalName, Mode, Repetitions, RepetitionDelay,
@@ -143,6 +162,7 @@ namespace Gurux.DLMS.Objects
 
         #region IGXDLMSBase Members
 
+        /// <inheritdoc />
         int[] IGXDLMSBase.GetAttributeIndexToRead(bool all)
         {
             List<int> attributes = new List<int>();
@@ -201,16 +221,19 @@ namespace Gurux.DLMS.Objects
             return new string[] { "Connect" };
         }
 
+        /// <inheritdoc />
         int IGXDLMSBase.GetMaxSupportedVersion()
         {
             return 2;
         }
 
+        /// <inheritdoc />
         int IGXDLMSBase.GetAttributeCount()
         {
             return 6;
         }
 
+        /// <inheritdoc />
         int IGXDLMSBase.GetMethodCount()
         {
             if (Version == 0)
@@ -251,6 +274,7 @@ namespace Gurux.DLMS.Objects
         }
 
 
+        /// <inheritdoc />
         object IGXDLMSBase.GetValue(GXDLMSSettings settings, ValueEventArgs e)
         {
             object ret;
@@ -325,6 +349,7 @@ namespace Gurux.DLMS.Objects
             return ret;
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.SetValue(GXDLMSSettings settings, ValueEventArgs e)
         {
             if (e.Index == 1)
@@ -408,13 +433,17 @@ namespace Gurux.DLMS.Objects
         /// <summary>
         /// Initiates the connection process.
         /// </summary>
-        /// <param name="client">DLMS client.</param>
-        /// <returns>Action bytes.</returns>
+        /// <remarks>
+        /// <para>COSEM action 1. The returned frames must be sent to the device to execute the action.</para>
+        /// </remarks>
+        /// <param name="client">The DLMS client used to encode the action request.</param>
+        /// <returns>The encoded DLMS request frames to send to the device.</returns>
         public byte[][] Connect(GXDLMSClient client)
         {
             return client.Method(this, 1, (sbyte)0);
         }
 
+        /// <inheritdoc />
         byte[] IGXDLMSBase.Invoke(GXDLMSSettings settings, ValueEventArgs e)
         {
             if (e.Index != 1)
@@ -424,6 +453,7 @@ namespace Gurux.DLMS.Objects
             return null;
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.Load(GXXmlReader reader)
         {
             Mode = (AutoConnectMode)reader.ReadElementContentAsInt("Mode");
@@ -443,6 +473,7 @@ namespace Gurux.DLMS.Objects
             Destinations = reader.ReadElementContentAsString("Destinations", "").Split(new char[] { ';' }, StringSplitOptions.RemoveEmptyEntries);
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.Save(GXXmlWriter writer)
         {
             writer.WriteElementString("Mode", (int)Mode);
@@ -466,6 +497,7 @@ namespace Gurux.DLMS.Objects
                 writer.WriteElementString("Destinations", string.Join(";", Destinations));
             }
         }
+        /// <inheritdoc />
         void IGXDLMSBase.PostLoad(GXXmlReader reader)
         {
         }

@@ -1,36 +1,29 @@
-//
 // --------------------------------------------------------------------------
-//  Gurux Ltd
+// Gurux Ltd
 //
+// Copyright (c) Gurux Ltd.
 //
+// This file is part of Gurux Device Framework.
 //
-// Filename:        $HeadURL$
+// Commit: $Format:%H$
+// Date:   $Format:%cI$
 //
-// Version:         $Revision$,
-//                  $Date$
-//                  $Author$
+// This software is available under either of the following licenses:
 //
-// Copyright (c) Gurux Ltd
+// 1. GNU General Public License, version 2 only (GPL-2.0-only).
+//    See the LICENSE file included with this distribution.
 //
-//---------------------------------------------------------------------------
+// 2. A commercial license granted by Gurux Ltd under a separate written
+//    agreement. Use under this option requires a valid commercial license
+//    and is governed by the terms of that agreement.
 //
-//  DESCRIPTION
+// If you have not obtained a commercial license from Gurux Ltd,
+// use of this software is governed by GPL-2.0-only.
 //
-// This file is a part of Gurux Device Framework.
+// Commercial licensing: https://www.gurux.fi/
 //
-// Gurux Device Framework is Open Source software; you can redistribute it
-// and/or modify it under the terms of the GNU General Public License
-// as published by the Free Software Foundation; version 2 of the License.
-// Gurux Device Framework is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
-// See the GNU General Public License for more details.
-//
-// More information of Gurux products: https://www.gurux.org
-//
-// This code is licensed under the GNU General Public License v2.
-// Full text may be retrieved at http://www.gnu.org/licenses/gpl-2.0.txt
-//---------------------------------------------------------------------------
+// SPDX-License-Identifier: GPL-2.0-only OR LicenseRef-Gurux-Commercial
+// --------------------------------------------------------------------------
 using System;
 #if !WINDOWS_UWP
 using System.Security.Cryptography;
@@ -46,17 +39,22 @@ using System.Linq;
 
 namespace Gurux.DLMS.Secure
 {
+    /// <summary>Provides DLMS authentication, AES key wrapping, and key-derivation helpers.</summary>
     internal class GXSecure
     {
 
         ///<summary>
-        /// Constructor.
-        ///</summary>
+        /// Prevents instantiation of the DLMS security utility.
+        /// </summary>
         private GXSecure()
         {
 
         }
 
+        /// <summary>Encrypts complete 16-byte blocks with AES in ECB mode without padding.</summary>
+        /// <param name="data">The block-aligned plaintext.</param>
+        /// <param name="secret">The authentication secret, padded with zeroes to a 16-byte AES key.</param>
+        /// <returns>The encrypted blocks.</returns>
         public static byte[] AesEncrypt(byte[] data, byte[] secret)
         {
             using (Aes aes = Aes.Create())
@@ -73,6 +71,10 @@ namespace Gurux.DLMS.Secure
             }
         }
 
+        /// <summary>Decrypts complete 16-byte blocks with AES in ECB mode without padding.</summary>
+        /// <param name="data">The block-aligned ciphertext.</param>
+        /// <param name="secret">The authentication secret, padded with zeroes to a 16-byte AES key.</param>
+        /// <returns>The decrypted blocks.</returns>
         public static byte[] AesDecrypt(byte[] data, byte[] secret)
         {
             using (Aes aes = Aes.Create())
@@ -91,7 +93,7 @@ namespace Gurux.DLMS.Secure
 
 
         ///<summary>
-        /// Chipher text.
+        /// Computes the high-level authentication response using the configured authentication mechanism.
         ///</summary>
         ///<param name="settings">
         ///DLMS settings.
@@ -139,7 +141,7 @@ namespace Gurux.DLMS.Secure
             else if (settings.Authentication == Authentication.HighSHA1)
             {
 #if !WINDOWS_UWP
-                using (SHA1 sha = new SHA1CryptoServiceProvider())
+                using (SHA1 sha = SHA1.Create())
                 {
                     tmp = sha.ComputeHash(tmp);
                     return tmp;
@@ -150,7 +152,7 @@ namespace Gurux.DLMS.Secure
             {
                 //Windows UWP, IOS ad Android don't support this.
 #if !WINDOWS_UWP && !__IOS__ && !__ANDROID__
-                using (SHA256 sha = new SHA256CryptoServiceProvider())
+                using (SHA256 sha = SHA256.Create())
                 {
                     tmp = sha.ComputeHash(tmp);
                     return tmp;
@@ -237,12 +239,11 @@ namespace Gurux.DLMS.Secure
             return result;
         }
 
-#if !WINDOWS_UWP
         /// <summary>
-        /// Generate KDF.
+        /// Derives key material from a shared secret and context information using the suite-specific hash.
         /// </summary>
         /// <remarks>
-        /// GB: Table 18 – Cryptographic algorithm ID-s 
+        /// GB: Table 18 ï¿½ Cryptographic algorithm ID-s
         /// </remarks>
         /// <param name="securitySuite">Used security suite.</param>
         /// <param name="z">Shared Secret.</param>
@@ -251,7 +252,8 @@ namespace Gurux.DLMS.Secure
         /// <param name="partyVInfo">Receiver system title.</param>
         /// <param name="suppPubInfo">Not used in DLMS.</param>
         /// <param name="suppPrivInfo">Not used in DLMS.</param>
-        /// <returns></returns>
+        /// <returns>The derived key material.</returns>
+#if !WINDOWS_UWP
         public static byte[] GenerateKDF(
                 SecuritySuite securitySuite,
                 byte[] z,
@@ -277,12 +279,12 @@ namespace Gurux.DLMS.Secure
         }
 
         /// <summary>
-        /// Generate KDF.
+        /// Derives key material from a shared secret and context information using the suite-specific hash.
         /// </summary>
         /// <param name="securitySuite">Security suite.</param>
         /// <param name="z">z Shared Secret.</param>
         /// <param name="otherInfo">Other info.</param>
-        /// <returns></returns>
+        /// <returns>The derived key material.</returns>
         public static byte[] GenerateKDF(SecuritySuite securitySuite, byte[] z, byte[] otherInfo)
         {
             GXByteBuffer bb = new GXByteBuffer();
@@ -291,14 +293,14 @@ namespace Gurux.DLMS.Secure
             bb.Set(otherInfo);
             if (securitySuite == SecuritySuite.Suite1)
             {
-                using (SHA256 sha = new SHA256CryptoServiceProvider())
+                using (SHA256 sha = SHA256.Create())
                 {
                     return sha.ComputeHash(bb.Array());
                 }
             }
             else if (securitySuite == SecuritySuite.Suite2)
             {
-                using (SHA384 sha = new SHA384CryptoServiceProvider())
+                using (SHA384 sha = SHA384.Create())
                 {
                     return sha.ComputeHash(bb.Array());
                 }
@@ -327,7 +329,6 @@ namespace Gurux.DLMS.Secure
             return epk.Array();
         }
 
-#if !WINDOWS_UWP
         /// <summary>
         /// Get Ephemeral Public Key Signature.
         /// </summary>
@@ -335,6 +336,7 @@ namespace Gurux.DLMS.Secure
         /// <param name="ephemeralKey">Ephemeral key.</param>
         /// <param name="signKey">Private Key.</param>
         /// <returns>Ephemeral Public Key Signature.</returns>
+#if !WINDOWS_UWP
         public static byte[] GetEphemeralPublicKeySignature(
             int keyId,
                 GXPublicKey ephemeralKey,
@@ -359,12 +361,6 @@ namespace Gurux.DLMS.Secure
             byte[] sign,
             GXPublicKey publicSigningKey)
         {
-            GXAsn1Integer a = new GXAsn1Integer(sign, 0, 32);
-            GXAsn1Integer b = new GXAsn1Integer(sign, 32, 32);
-            GXAsn1Sequence s = new GXAsn1Sequence();
-            s.Add(a);
-            s.Add(b);
-            byte[] tmp = GXAsn1Converter.ToByteArray(s);
             GXEcdsa c = new GXEcdsa(publicSigningKey);
             bool ret = c.Verify(sign, data);
             if (!ret)
@@ -376,6 +372,10 @@ namespace Gurux.DLMS.Secure
         }
 #endif //!WINDOWS_UWP
 
+        /// <summary>Encrypts or authenticates plaintext and constructs the requested DLMS ciphering output.</summary>
+        /// <param name="param">The security level, keys, nonce fields, and output selection.</param>
+        /// <param name="plainText">The plaintext message bytes.</param>
+        /// <returns>The ciphered data, tag, or complete packet selected by the parameters.</returns>
         static public byte[] EncryptAesGcm(AesGcmParameter param, byte[] plainText)
         {
             System.Diagnostics.Debug.WriteLine("Encrypt settings: " + param.ToString());
@@ -427,7 +427,7 @@ namespace Gurux.DLMS.Secure
                 return data.Array();
             }
 
-            GXGMac gmac = new GXGMac(param.AuthenticationKey, param.BlockCipherKey, param.SystemTitle, (UInt32)param.InvocationCounter);
+            GXGMac gmac = new GXGMac(param.AuthenticationKey, param.BlockCipherKey, param.SystemTitle, (UInt32)param.InvocationCounter, param.GeneralHeader);
             ciphertext = gmac.Encrypt(plainText, tag);
             if (param.Security == Security.Authentication)
             {
@@ -500,11 +500,11 @@ namespace Gurux.DLMS.Secure
         }
 
         /// <summary>
-        /// Are tags equals.
+        /// Compares the first 12 bytes of two authentication tags.
         /// </summary>
-        /// <param name="tag1"></param>
-        /// <param name="tag2"></param>
-        /// <returns></returns>
+        /// <param name="tag1">The first authentication tag.</param>
+        /// <param name="tag2">The second authentication tag.</param>
+        /// <returns>True if all 12 authentication-tag bytes match; otherwise, false.</returns>
         private static bool TagsEquals(byte[] tag1, byte[] tag2)
         {
             for (int pos = 0; pos != 12; ++pos)
@@ -517,11 +517,159 @@ namespace Gurux.DLMS.Secure
             return true;
         }
 
+        /// <summary>Reads a bounded field in a general-signing envelope.</summary>
+        private static byte[] ReadSignedField(GXByteBuffer data, int minimum, int maximum)
+        {
+            int start = data.Position;
+            int length = GXCommon.GetObjectCount(data);
+            if (length < minimum || length > maximum || length > data.Available ||
+                data.Position - start != GXCommon.GetObjectCountSizeInBytes(length) ||
+                (length == 0x80 && data.Data[start] == 0x80))
+            {
+                throw new ArgumentException("Invalid general-signing field length.");
+            }
+            byte[] result = new byte[length];
+            data.Get(result);
+            return result;
+        }
+
+        private static void CheckGeneralSigningPolicy(GXDLMSSettings settings, Security security)
+        {
+            SecurityPolicy authentication = SecurityPolicy.Authenticated |
+                (settings.IsServer ? SecurityPolicy.AuthenticatedRequest : SecurityPolicy.AuthenticatedResponse);
+            SecurityPolicy encryption = SecurityPolicy.Encrypted |
+                (settings.IsServer ? SecurityPolicy.EncryptedRequest : SecurityPolicy.EncryptedResponse);
+            SecurityPolicy policy = settings.Cipher.SecurityPolicy;
+            if (((policy & authentication) != 0 && (security & Security.Authentication) == 0) ||
+                ((policy & encryption) != 0 && (security & Security.Encryption) == 0))
+            {
+                throw new GXDLMSExceptionResponse(ExceptionStateError.ServiceNotAllowed,
+                    ExceptionServiceError.DecipheringError, 0);
+            }
+        }
+
+        /// <summary>Verifies the envelope and returns the bounded ciphered body when present.</summary>
+        private static GXByteBuffer VerifyGeneralSigning(AesGcmParameter p, GXByteBuffer data)
+        {
+            int headerStart = data.Position;
+            byte[] transaction = ReadSignedField(data, 0, 8);
+            byte[] originator = ReadSignedField(data, 8, 8);
+            byte[] recipient = ReadSignedField(data, 8, 8);
+            byte[] dateTime = ReadSignedField(data, 0, 12);
+            if (dateTime.Length != 0 && dateTime.Length != 12)
+            {
+                throw new ArgumentException("Invalid general-signing date-time length.");
+            }
+            byte[] otherInformation = ReadSignedField(data, 0, data.Available);
+            int headerLength = data.Position - headerStart;
+            byte[] content = ReadSignedField(data, 1, data.Available);
+            byte[] signature = ReadSignedField(data, 64, 96);
+            if (data.Available != 0 || (signature.Length != 64 && signature.Length != 96))
+            {
+                throw new ArgumentException("Invalid general-signing signature length.");
+            }
+
+            GXICipher cipher = p.Settings.Cipher;
+            SecuritySuite suite = signature.Length == 64 ? SecuritySuite.Suite1 : SecuritySuite.Suite2;
+            if (p.Xml == null)
+            {
+                byte[] expectedOriginator = p.SystemTitle ?? p.Settings.SourceSystemTitle ?? cipher.RecipientSystemTitle;
+                if (cipher.SecuritySuite != suite ||
+                    (expectedOriginator != null && !GXCommon.Compare(expectedOriginator, originator)) ||
+                    !GXCommon.Compare(cipher.SystemTitle, recipient))
+                {
+                    throw new GXDLMSCipherException("General-signing suite or system titles do not match the connection.");
+                }
+            }
+
+            GXPublicKey peer = cipher.SigningKeyPair.Key;
+            if (peer == null && p.Settings.CryptoNotifier != null)
+            {
+                peer = (GXPublicKey)p.Settings.GetKey(CertificateType.DigitalSignature, originator, false);
+            }
+            bool verified = false;
+#if !WINDOWS_UWP
+            if (peer != null && peer.Scheme == (suite == SecuritySuite.Suite1 ? Ecc.P256 : Ecc.P384) &&
+                (peer.SystemTitle == null || GXCommon.Compare(peer.SystemTitle, originator)))
+            {
+                // The encoded header and content are signed without the content length.
+                GXByteBuffer preimage = new GXByteBuffer();
+                preimage.Set(data.Data, headerStart, headerLength);
+                preimage.Set(content);
+                verified = new GXEcdsa(peer).Verify(signature, preimage.Array());
+            }
+#endif
+            if (!verified)
+            {
+                const string error = "Failed to verify general-signing signature with the peer key.";
+                if (p.Xml == null)
+                {
+                    throw new GXDLMSCipherException(error);
+                }
+                p.Xml.AppendComment(error);
+            }
+
+            GXByteBuffer ciphered = null;
+            Security security = Security.None;
+            if (GXDLMS.IsCiphered(content[0]))
+            {
+                ciphered = new GXByteBuffer(content) { Position = 1 };
+                int length = GXCommon.GetObjectCount(ciphered);
+                if (length < 6 || length != ciphered.Available)
+                {
+                    throw new ArgumentException("Invalid general-signing ciphered content length.");
+                }
+                byte control = ciphered.GetUInt8(ciphered.Position);
+                security = (Security)(control & 0x30);
+                if (security == Security.None || (control & 0x03) != (byte)suite ||
+                    ((security & Security.Authentication) != 0 && length < 18))
+                {
+                    throw new ArgumentException("Invalid general-signing security control.");
+                }
+            }
+            if (p.Xml == null)
+            {
+                CheckGeneralSigningPolicy(p.Settings, security);
+            }
+
+            ulong transactionId = 0;
+            foreach (byte value in transaction)
+            {
+                transactionId = (transactionId << 8) | value;
+            }
+            p.TransactionId = transactionId;
+            p.SystemTitle = originator;
+            p.RecipientSystemTitle = recipient;
+            p.DateTime = dateTime.Length == 0 ? null : dateTime;
+            p.OtherInformation = otherInformation.Length == 0 ? null : otherInformation;
+            p.CipheredContent = content;
+            p.Signature = signature;
+            p.SecuritySuite = suite;
+            p.Security = security;
+            p.GeneralHeader = null;
+            p.Broadcast = false;
+            p.Compression = false;
+            if (ciphered == null)
+            {
+                p.InvocationCounter = 0;
+            }
+            if (p.Xml != null)
+            {
+                p.Xml.AppendLine(TranslatorTags.TransactionId, null, p.Xml.IntegerToHex(transactionId, 16, true));
+                p.Xml.AppendLine(TranslatorTags.OriginatorSystemTitle, null, GXCommon.ToHex(originator, false));
+                p.Xml.AppendLine(TranslatorTags.RecipientSystemTitle, null, GXCommon.ToHex(recipient, false));
+                p.Xml.AppendLine(TranslatorTags.DateTime, null, GXCommon.ToHex(p.DateTime, false));
+                p.Xml.AppendLine(TranslatorTags.OtherInformation, null, GXCommon.ToHex(p.OtherInformation, false));
+            }
+            return ciphered;
+        }
+
         /// <summary>
         /// Decrypt data.
         /// </summary>
         /// <param name="p">Decryption parameters</param>
         /// <returns>Decrypted data.</returns>
+        /// <param name="data">The encoded data buffer.</param>
         public static byte[] DecryptAesGcm(AesGcmParameter p, GXByteBuffer data)
         {
             if (data == null || data.Size < 2)
@@ -530,7 +678,29 @@ namespace Gurux.DLMS.Secure
             }
             byte[] tmp;
             int len;
+            byte[] expectedOriginator = p.SystemTitle;
+            Signing? receivedSigning = null;
+            int start = data.Position;
             Command cmd = (Command)data.GetUInt8();
+            if (cmd == Command.GeneralSigning)
+            {
+                GXByteBuffer ciphered;
+                try
+                {
+                    ciphered = VerifyGeneralSigning(p, data);
+                }
+                catch
+                {
+                    data.Position = start;
+                    throw;
+                }
+                if (ciphered == null)
+                {
+                    return p.CipheredContent;
+                }
+                data = ciphered;
+            }
+            p.GeneralHeader = null;
             switch (cmd)
             {
                 case Command.GeneralGloCiphering:
@@ -596,21 +766,31 @@ namespace Gurux.DLMS.Secure
             GXPrivateKey key = null;
             GXPublicKey pub = null;
             GXByteBuffer transactionId = null;
-            if (cmd == Command.GeneralCiphering || cmd == Command.GeneralSigning)
+            if (cmd == Command.GeneralCiphering)
             {
+                int generalHeaderStart = data.Position;
                 transactionId = new GXByteBuffer();
                 len = GXCommon.GetObjectCount(data);
+                if (len < 0 || len > 8 || len > data.Available) throw new ArgumentException("Invalid transaction ID length.");
                 if (len != 0)
                 {
                     GXCommon.SetObjectCount(len, transactionId);
                     transactionId.Set(data, len);
-                    p.TransactionId = transactionId.GetUInt64(1);
+                    p.TransactionId = 0;
+                    for (int pos = 1; pos != transactionId.Size; ++pos)
+                    {
+                        p.TransactionId = (p.TransactionId << 8) | transactionId.Data[pos];
+                    }
                 }
                 else
                 {
                     p.TransactionId = 0;
                 }
                 len = GXCommon.GetObjectCount(data);
+                if (len != 8 || len > data.Available)
+                {
+                    throw new ArgumentException("Invalid originator system title length.");
+                }
                 if (len != 0)
                 {
                     tmp = new byte[len];
@@ -629,19 +809,31 @@ namespace Gurux.DLMS.Secure
                     }
                 }
                 len = GXCommon.GetObjectCount(data);
+                if (len != 8 || len > data.Available)
+                {
+                    throw new ArgumentException("Invalid recipient system title length.");
+                }
                 tmp = new byte[len];
                 data.Get(tmp);
                 p.RecipientSystemTitle = tmp;
                 // Get date time.
                 len = GXCommon.GetObjectCount(data);
+                if (len < 0 || len > 12 || len > data.Available)
+                {
+                    throw new ArgumentException("Invalid date-time length.");
+                }
                 if (len != 0)
                 {
                     tmp = new byte[len];
                     data.Get(tmp);
                     p.DateTime = tmp;
                 }
-                // other-information
-                len = data.GetUInt8();
+                // other-information is an A-XDR OCTET STRING, including long lengths.
+                len = GXCommon.GetObjectCount(data);
+                if (len < 0 || len > data.Available)
+                {
+                    throw new ArgumentException("Invalid other-information length.");
+                }
                 if (len != 0)
                 {
                     tmp = new byte[len];
@@ -650,54 +842,108 @@ namespace Gurux.DLMS.Secure
                 }
                 if (cmd == Command.GeneralCiphering)
                 {
-                    // KeyInfo OPTIONAL
-                    data.GetUInt8();
-                    // AgreedKey CHOICE tag.
-                    data.GetUInt8();
-                    // key-parameters
-                    data.GetUInt8();
-                    value = data.GetUInt8();
+                    p.GeneralHeader = data.SubArray(generalHeaderStart, data.Position - generalHeaderStart);
+                    if (p.Xml == null &&
+                        ((expectedOriginator != null && !GXCommon.Compare(expectedOriginator, p.SystemTitle)) ||
+                         (expectedOriginator == null && p.Settings.SourceSystemTitle != null && !GXCommon.Compare(p.Settings.SourceSystemTitle, p.SystemTitle)) ||
+                         p.Settings.Cipher.SystemTitle == null ||
+                         !GXCommon.Compare(p.Settings.Cipher.SystemTitle, p.RecipientSystemTitle)))
+                    {
+                        throw new System.Security.Cryptography.CryptographicException("General-ciphering system titles do not match the configured peer and recipient.");
+                    }
+                    int keyInfoPresent = data.GetUInt8();
+                    if (keyInfoPresent != 0 && keyInfoPresent != 1)
+                    {
+                        throw new ArgumentException("Invalid KeyInfo presence flag.");
+                    }
+                    int keyChoice = keyInfoPresent == 0 ? -1 : data.GetUInt8();
+                    if (keyChoice == 0)
+                    {
+                        int keyId = data.GetUInt8();
+                        if (keyId != 0 && keyId != 1)
+                        {
+                            throw new ArgumentException("Invalid identified-key ID.");
+                        }
+                        p.BlockCipherKey = keyId == 0 ? p.Settings.Cipher.BlockCipherKey : p.Settings.Cipher.BroadcastBlockCipherKey;
+                    }
+                    else if (keyChoice == 1)
+                    {
+                        if (data.GetUInt8() != 0)
+                        {
+                            throw new ArgumentException("Invalid wrapped-key ID.");
+                        }
+                        len = GXCommon.GetObjectCount(data);
+                        int keySize = p.Settings.Cipher.SecuritySuite == SecuritySuite.Suite2 ? 32 : 16;
+                        if (len != keySize + 8 || len > data.Available || p.Settings.Kek == null || p.Settings.Kek.Length != keySize)
+                        {
+                            throw new ArgumentException("Invalid wrapped-key length or KEK.");
+                        }
+                        byte[] wrapped = new byte[len];
+                        data.Get(wrapped);
+                        p.BlockCipherKey = GXDLMSSecureClient.Decrypt(p.Settings.Kek, wrapped);
+                    }
+                    else if (keyChoice == 2)
+                    {
+                        if (GXCommon.GetObjectCount(data) != 1)
+                        {
+                            throw new ArgumentException("Invalid key parameters.");
+                        }
+                        value = data.GetUInt8();
+                        if (value != 1 && value != 2)
+                        {
+                            throw new ArgumentException("Unsupported key agreement scheme.");
+                        }
+                    }
+                    else if (keyChoice != -1)
+                    {
+                        throw new ArgumentException("Invalid key information choice.");
+                    }
                     p.KeyParameters = value;
                     if (value == (int)KeyAgreementScheme.OnePassDiffieHellman)
                     {
                         //Update security because server needs it and client when push message is received.
-                        p.Settings.Cipher.Signing = Signing.OnePassDiffieHellman;
+                        receivedSigning = Signing.OnePassDiffieHellman;
                         // key-ciphered-data
                         len = GXCommon.GetObjectCount(data);
+                        int coordinateSize = p.Settings.Cipher.SecuritySuite == SecuritySuite.Suite2 ? 48 : 32;
+                        if (len != 4 * coordinateSize || len > data.Available)
+                        {
+                            throw new ArgumentException("Invalid ephemeral public key or signature length.");
+                        }
                         GXByteBuffer bb = new GXByteBuffer();
                         bb.Set(data, len);
                         if (p.Xml != null)
                         {
                             p.KeyCipheredData = bb.Array();
                         }
-                        kp = p.Settings.Cipher.KeyAgreementKeyPair;
-                        if (kp.Key == null)
+                        GXPublicKey signingKey = p.Settings.Cipher.SigningKeyPair.Key;
+                        if (signingKey == null)
                         {
-                            pub = (GXPublicKey)p.Settings.GetKey(CertificateType.KeyAgreement, p.SystemTitle, false);
-                            if (pub != null)
-                            {
-                                p.Settings.Cipher.KeyAgreementKeyPair = new KeyValuePair<GXPublicKey, GXPrivateKey>(pub, p.Settings.Cipher.KeyAgreementKeyPair.Value);
-                            }
+                            signingKey = (GXPublicKey)p.Settings.GetKey(CertificateType.DigitalSignature, p.SystemTitle, false);
                         }
-                        if (kp.Value == null)
+                        GXByteBuffer signedEphemeral = new GXByteBuffer();
+                        signedEphemeral.SetUInt8((byte)value);
+                        signedEphemeral.Set(bb.Data, 0, 2 * coordinateSize);
+                        if (signingKey == null ||
+                            (signingKey.SystemTitle != null && !GXCommon.Compare(signingKey.SystemTitle, p.SystemTitle)) ||
+                            !ValidateEphemeralPublicKeySignature(
+                            signedEphemeral.Array(), bb.SubArray(2 * coordinateSize, 2 * coordinateSize), signingKey))
                         {
-                            key = (GXPrivateKey)p.Settings.GetKey(CertificateType.KeyAgreement, p.SystemTitle, true);
-                            if (key != null)
-                            {
-                                p.Settings.Cipher.KeyAgreementKeyPair = new KeyValuePair<GXPublicKey, GXPrivateKey>(p.Settings.Cipher.KeyAgreementKeyPair.Key, key);
-                            }
+                            throw new System.Security.Cryptography.CryptographicException("Invalid ephemeral public key signature.");
                         }
-                        if (kp.Key != null)
+                        key = p.Settings.Cipher.KeyAgreementKeyPair.Value;
+                        if (key == null)
                         {
-                            //Get Ephemeral public key.
-                            int keySize = len / 2;
-                            kp = new KeyValuePair<GXPublicKey, GXPrivateKey>(GXPublicKey.FromRawBytes(bb.SubArray(0, keySize)), kp.Value);
+                            key = (GXPrivateKey)p.Settings.GetKey(CertificateType.KeyAgreement, p.RecipientSystemTitle, true);
                         }
+                        signedEphemeral.Data[0] = 4; // Uncompressed point, retaining both complete coordinates.
+                        kp = new KeyValuePair<GXPublicKey, GXPrivateKey>(
+                            GXPublicKey.FromRawBytes(signedEphemeral.Array()), key);
                     }
                     else if (value == (int)KeyAgreementScheme.StaticUnifiedModel)
                     {
                         //Update security because server needs it and client when push message is received.
-                        p.Settings.Cipher.Signing = Signing.StaticUnifiedModel;
+                        receivedSigning = Signing.StaticUnifiedModel;
                         len = GXCommon.GetObjectCount(data);
                         if (len != 0)
                         {
@@ -726,62 +972,19 @@ namespace Gurux.DLMS.Secure
                         }
                     }
                 }
-                else
-                {
-                    kp = p.Settings.Cipher.SigningKeyPair;
-                    if (kp.Key == null || kp.Value == null)
-                    {
-                        if (kp.Key == null)
-                        {
-                            key = p.Settings.Cipher.SigningKeyPair.Value;
-                            pub = (GXPublicKey)p.Settings.GetKey(CertificateType.DigitalSignature, p.SystemTitle, false);
-                            kp = p.Settings.Cipher.SigningKeyPair = new KeyValuePair<GXPublicKey, GXPrivateKey>(pub, key);
-                        }
-                        if (kp.Value == null)
-                        {
-                            pub = p.Settings.Cipher.SigningKeyPair.Key;
-                            key = (GXPrivateKey)p.Settings.GetKey(CertificateType.DigitalSignature, p.RecipientSystemTitle, true);
-                            kp = p.Settings.Cipher.SigningKeyPair = new KeyValuePair<GXPublicKey, GXPrivateKey>(pub, key);
-                        }
-                    }
-                }
-            }
-            int contentStart = data.Position;
-            //Content length is not add for the signed data.
-            len = GXCommon.GetObjectCount(data);
-            if (len > data.Available)
-            {
-                throw new Exception("Not enought data.");
-            }
-            p.CipheredContent = data.SubArray(data.Position, len);
-            if (cmd == Command.GeneralSigning && p.Xml != null)
-            {
-                p.Xml.AppendLine(TranslatorTags.TransactionId, null, p.Xml.IntegerToHex(p.TransactionId, 16, true));
-                p.Xml.AppendLine(TranslatorTags.OriginatorSystemTitle, null, GXCommon.ToHex(p.SystemTitle, false));
-                p.Xml.AppendLine(TranslatorTags.RecipientSystemTitle, null, GXCommon.ToHex(p.RecipientSystemTitle, false));
-                p.Xml.AppendLine(TranslatorTags.DateTime, null, GXCommon.ToHex(p.DateTime, false));
-                p.Xml.AppendLine(TranslatorTags.OtherInformation, null, GXCommon.ToHex(p.OtherInformation, false));
             }
             if (cmd == Command.GeneralSigning)
             {
-                if (!GXDLMS.IsCiphered(data.GetUInt8()))
-                {
-                    --data.Position;
-                    if (p.Settings.IsServer)
-                    {
-                        if ((p.Settings.Cipher.SecurityPolicy & (SecurityPolicy.EncryptedRequest | SecurityPolicy.AuthenticatedRequest)) != 0)
-                        {
-                            throw new GXDLMSExceptionResponse(ExceptionStateError.ServiceNotAllowed,
-                                    ExceptionServiceError.DecipheringError, 0);
-                        }
-                    }
-                    return data.Remaining();
-                }
+                len = data.Available;
+            }
+            else
+            {
                 len = GXCommon.GetObjectCount(data);
-                if (len > data.Available)
+                if (len > data.Available || (cmd == Command.GeneralCiphering && p.Xml == null && len != data.Available))
                 {
-                    throw new Exception("Not enought data.");
+                    throw new Exception("Invalid ciphered content length.");
                 }
+                p.CipheredContent = data.SubArray(data.Position, len);
             }
 
             byte sc = data.GetUInt8();
@@ -793,6 +996,11 @@ namespace Gurux.DLMS.Secure
                         ExceptionServiceError.DecipheringError, 0);
             }
             p.Security = (Security)(sc & 0x30);
+            if (cmd == Command.GeneralCiphering && p.Xml == null &&
+                (p.Security == Security.None || (sc & 0x40) != 0))
+            {
+                throw new ArgumentException("Invalid general-ciphering security control.");
+            }
             if ((sc & 0x80) != 0)
             {
                 System.Diagnostics.Debug.WriteLine("Compression is used.");
@@ -821,22 +1029,8 @@ namespace Gurux.DLMS.Secure
             {
                 return p.CipheredContent;
             }
-            if (cmd == Command.GeneralSigning && p.Security != Security.None)
-            {
-                if (!(p.Xml != null && (kp.Value == null || kp.Key == null)))
-                {
-                    if (kp.Value != null)
-                    {
-                        System.Diagnostics.Debug.WriteLine("Private signing key: " + kp.Value.ToHex());
-                    }
-                    if (kp.Key != null)
-                    {
-                        System.Diagnostics.Debug.WriteLine("Public signing key: " + kp.Key.ToHex());
-                    }
-                }
-            }
 #if !WINDOWS_UWP
-            else if (value == (int)KeyAgreementScheme.OnePassDiffieHellman)
+            if (value == (int)KeyAgreementScheme.OnePassDiffieHellman)
             {
                 GXEcdsa c = new GXEcdsa(kp.Value);
                 //Get Ephemeral signing key and verify it.
@@ -851,7 +1045,7 @@ namespace Gurux.DLMS.Secure
                     p.RecipientSystemTitle,
                     null, null));
                 System.Diagnostics.Debug.WriteLine("KDF:" + kdf.ToString());
-                p.BlockCipherKey = kdf.SubArray(0, 16);
+                p.BlockCipherKey = kdf.SubArray(0, p.SecuritySuite == SecuritySuite.Suite2 ? 32 : 16);
 
             }
             else if (value == (int)KeyAgreementScheme.StaticUnifiedModel)
@@ -870,7 +1064,7 @@ namespace Gurux.DLMS.Secure
                     null));
                 System.Diagnostics.Debug.WriteLine("KDF: " + kdf.ToString());
                 System.Diagnostics.Debug.WriteLine("Authentication key: " + GXCommon.ToHex(p.AuthenticationKey, true));
-                p.BlockCipherKey = kdf.SubArray(0, 16);
+                p.BlockCipherKey = kdf.SubArray(0, p.SecuritySuite == SecuritySuite.Suite2 ? 32 : 16);
             }
 #endif //!WINDOWS_UWP
             if (p.Xml == null && value != 0 && kp.Key == null)
@@ -882,15 +1076,27 @@ namespace Gurux.DLMS.Secure
             {
                 invocationCounter = data.GetUInt32();
             }
+            if (cmd == Command.GeneralCiphering && invocationCounter == UInt32.MaxValue)
+            {
+                throw new ArgumentOutOfRangeException("invocationCounter", "General-ciphering invocation counter is exhausted.");
+            }
+            if (cmd == Command.GeneralSigning && p.Xml == null && p.Settings.InvocationCounter == null &&
+                p.Settings.ExpectedInvocationCounter != 0 && invocationCounter < p.Settings.ExpectedInvocationCounter)
+            {
+                throw new GXDLMSCipherException("The signed invocation counter is lower than the required receive counter.");
+            }
             if (p.Settings != null && p.Settings.InvocationCounter != null)
             {
-                if (invocationCounter < Convert.ToUInt32(p.Settings.InvocationCounter.Value))
+                if (invocationCounter < Convert.ToUInt64(p.Settings.InvocationCounter.Value))
                 {
                     throw new GXDLMSExceptionResponse(ExceptionStateError.ServiceNotAllowed,
                             ExceptionServiceError.InvocationCounterError, p.Settings.InvocationCounter.Value);
                 }
-                // Update IC value.
-                p.Settings.InvocationCounter.Value = invocationCounter;
+                // General protection commits receive state after authentication succeeds.
+                if (!p.DeferInvocationCounterUpdate && cmd != Command.GeneralCiphering && cmd != Command.GeneralSigning)
+                {
+                    p.Settings.InvocationCounter.Value = invocationCounter;
+                }
             }
             p.InvocationCounter = invocationCounter;
 
@@ -960,6 +1166,15 @@ namespace Gurux.DLMS.Secure
                         p.Xml.AppendComment("Decrypt failed. Invalid authentication tag.");
                     }
                 }
+                if (cmd == Command.GeneralCiphering && p.Xml == null)
+                {
+                    if (p.Settings.InvocationCounter != null) p.Settings.InvocationCounter.Value = invocationCounter + 1;
+                    if (receivedSigning.HasValue) p.Settings.Cipher.Signing = receivedSigning.Value;
+                }
+                else if (cmd == Command.GeneralSigning && p.Xml == null)
+                {
+                    CommitSigningCounter(p.Settings, invocationCounter);
+                }
                 return encryptedData;
             }
             byte[] decrypted;
@@ -969,7 +1184,7 @@ namespace Gurux.DLMS.Secure
                 GXGMac gmac = new GXGMac(p.AuthenticationKey,
                     p.Broadcast ? p.BlockCipherKey : p.BlockCipherKey,
                     p.SystemTitle,
-                    invocationCounter);
+                    invocationCounter, p.GeneralHeader);
                 byte[] tmp2 = new byte[len - 5];
                 data.Get(tmp2);
                 byte tag2 = (byte)((byte)p.Security | (byte)p.SecuritySuite);
@@ -990,86 +1205,31 @@ namespace Gurux.DLMS.Secure
                 decrypted = new byte[length];
                 data.Get(decrypted);
             }
-            if (cmd == Command.GeneralSigning)
+            if (cmd == Command.GeneralCiphering && p.Xml == null)
             {
-                //Content length is not add for the signed data.
-                GXByteBuffer signedData = new GXByteBuffer();
-                signedData.Set(data.Data, 1, contentStart - 1);
-                signedData.Set(p.CipheredContent);
-                len = GXCommon.GetObjectCount(data);
-                if (len != 64 && len != 96)
-                {
-                    throw new ArgumentException("Invalid signing.");
-                }
-                p.Signature = new byte[len];
-                data.Get(p.Signature);
-                System.Diagnostics.Debug.WriteLine("Verifying signature for sender:" + GXCommon.ToHex(p.SystemTitle, true));
-                if (p.Xml == null)
-                {
-                    if (kp.Key == null)
-                    {
-                        throw new Exception("Public key is not set.");
-                    }
-                    if (kp.Key.SystemTitle != null && !GXCommon.Compare(kp.Key.SystemTitle, p.SystemTitle))
-                    {
-                        throw new Exception(string.Format("Invalid certificate. Expected certificate is for {0} and actual is for {1}",
-                            GXCommon.ToHex(p.SystemTitle, false),
-                            GXCommon.ToHex(kp.Key.SystemTitle, false)));
-                    }
-                    GXEcdsa c = new GXEcdsa(kp.Key);
-                    System.Diagnostics.Debug.WriteLine("Verifying signature: " + signedData);
-#if !WINDOWS_UWP
-
-                    if (!c.Verify(p.Signature, signedData.Array()))
-                    {
-                        throw new Exception("Invalid signature.");
-                    }
-#endif //!WINDOWS_UWP
-                }
-                else
-                {
-                    if (kp.Key == null && kp.Value == null)
-                    {
-                        p.Xml.AppendComment("Failed to verify signed data. Public key is not set.");
-                    }
-                    else if ((kp.Key != null && kp.Key.SystemTitle != null && !GXCommon.Compare(kp.Key.SystemTitle, p.SystemTitle)) &&
-                        kp.Value != null && kp.Value.SystemTitle != null && !GXCommon.Compare(kp.Value.SystemTitle, p.SystemTitle))
-                    {
-                        string st;
-                        if (kp.Key != null)
-                        {
-                            st = GXCommon.ToHex(kp.Key.SystemTitle, false);
-                        }
-                        else
-                        {
-                            st = GXCommon.ToHex(kp.Value.SystemTitle, false);
-                        }
-                        p.Xml.AppendComment(string.Format("Failed to verify signed data. Invalid certificate. Expected certificate is for {0} and actual is for {1}",
-                            GXCommon.ToHex(p.SystemTitle, false),
-                            st));
-                    }
-#if !WINDOWS_UWP
-                    else
-                    {
-                        GXEcdsa c;
-                        if (kp.Key != null && GXCommon.Compare(kp.Key.SystemTitle, p.SystemTitle))
-                        {
-                            c = new GXEcdsa(kp.Key);
-                        }
-                        else
-                        {
-                            c = new GXEcdsa(kp.Value);
-                        }
-                        System.Diagnostics.Debug.WriteLine("Verifying signature:" + signedData.ToString());
-                        if (!c.Verify(p.Signature, signedData.Array()))
-                        {
-                            p.Xml.AppendComment("Failed to verify signed data. Invalid signature.");
-                        }
-                    }
-#endif //!WINDOWS_UWP
-                }
+                if (p.Settings.InvocationCounter != null) p.Settings.InvocationCounter.Value = invocationCounter + 1;
+                if (receivedSigning.HasValue) p.Settings.Cipher.Signing = receivedSigning.Value;
+            }
+            else if (cmd == Command.GeneralSigning && p.Xml == null)
+            {
+                CommitSigningCounter(p.Settings, invocationCounter);
             }
             return decrypted;
+        }
+
+        // A receive floor denotes the next admissible counter. Keep a wide
+        // exhausted value instead of wrapping the final 32-bit wire counter.
+        private static void CommitSigningCounter(GXDLMSSettings settings, uint counter)
+        {
+            ulong next = (ulong)counter + 1;
+            if (settings.InvocationCounter != null)
+            {
+                settings.InvocationCounter.Value = next <= uint.MaxValue ? (object)(uint)next : next;
+            }
+            else if (settings.ExpectedInvocationCounter != 0)
+            {
+                settings.ExpectedInvocationCounter = next;
+            }
         }
     }
 }

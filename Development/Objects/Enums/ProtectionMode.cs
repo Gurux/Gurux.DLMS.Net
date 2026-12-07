@@ -35,21 +35,33 @@
 namespace Gurux.DLMS.Objects.Enums
 {
     /// <summary>
-    /// Enumerates communication port protection mode values.
+    /// Selects when the communication port is locked. ProtectionStatus reports the resulting current state.
     /// </summary>
+    /// <remarks>
+    /// Select one named value. Numeric values are protocol identifiers, not an ordering or a permission hierarchy.
+    /// </remarks>
     public enum ProtectionMode
     {
         /// <summary>
-        /// Port is locked. Communication is not possible.
+        /// Keeps the communication port locked so communication is not possible.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 0 (0x00).
+        /// </remarks>
         Locked = 0,
         /// <summary>
-        /// The port becomes temporarily locked when failed connections exceeds an allowed.
+        /// Locks the port temporarily after failed connection attempts exceed the configured limit.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 1 (0x01).
+        /// </remarks>
         LockedOnFailedAttempts = 1,
         /// <summary>
-        /// Port is unlocked.
+        /// Leaves the port unlocked by this protection mode.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 2 (0x02).
+        /// </remarks>
         Unlocked = 2,
     }
 }

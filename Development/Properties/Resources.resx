@@ -137,7 +137,7 @@
   </data>
   <assembly alias="System.Windows.Forms" name="System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" />
   <data name="India" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\India.txt;System.String, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089;Windows-1252</value>
+    <value>..\India.txt;System.String, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089;windows-1252</value>
   </data>
   <data name="InvalidKeyUsage" xml:space="preserve">
     <value>Invalid key usage. </value>
@@ -149,7 +149,7 @@
     <value>Invalid security suite version.</value>
   </data>
   <data name="Italy" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\Italy.txt;System.String, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089;Windows-1252</value>
+    <value>..\Italy.txt;System.String, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089;windows-1252</value>
   </data>
   <data name="LogicalNameTxt" xml:space="preserve">
     <value>Logical Name</value>
@@ -179,10 +179,10 @@
     <value>HDLC message rejected.</value>
   </data>
   <data name="SaudiArabia" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\SaudiArabia.txt;System.String, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089;Windows-1252</value>
+    <value>..\SaudiArabia.txt;System.String, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089;windows-1252</value>
   </data>
   <data name="Spain" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\Spain.txt;System.String, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089;Windows-1252</value>
+    <value>..\Spain.txt;System.String, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089;windows-1252</value>
   </data>
   <data name="TemporaryFailureTxt" xml:space="preserve">
     <value>Access Error : Device reports a temporary failure.</value>
@@ -375,5 +375,827 @@
   </data>
   <data name="DecryptFailedInvalidAuthenticationTag" xml:space="preserve">
     <value>Decrypt failed. Invalid authentication tag.</value>
+  </data>
+  <data name="RegisterTableInvalidDefinition" xml:space="preserve">
+    <value>Invalid Register table cell definition.</value>
+  </data>
+  <data name="RegisterTableInvalidScaler" xml:space="preserve">
+    <value>Scaler must be a power of ten with an Int8 exponent.</value>
+  </data>
+  <data name="RegisterTableInvalidAttributeIndex" xml:space="preserve">
+    <value>Invalid Register table attribute index.</value>
+  </data>
+  <data name="RegisterTableExpectedCollection" xml:space="preserve">
+    <value>Expected a DLMS array or structure.</value>
+  </data>
+  <data name="RegisterTableDefinitionFieldCount" xml:space="preserve">
+    <value>A cell definition must have four fields.</value>
+  </data>
+  <data name="RegisterTableScalerUnitFieldCount" xml:space="preserve">
+    <value>Scaler/unit must have two fields.</value>
+  </data>
+  <data name="RegisterTableInvalidSavedValues" xml:space="preserve">
+    <value>Invalid saved Register table values.</value>
+  </data>
+  <data name="RegisterTableCellValuesLabel" xml:space="preserve">
+    <value>Table cell values</value>
+  </data>
+  <data name="RegisterTableCellDefinitionLabel" xml:space="preserve">
+    <value>Table cell definition</value>
+  </data>
+  <data name="ScalerAndUnitLabel" xml:space="preserve">
+    <value>Scaler and unit</value>
+  </data>
+  <data name="ResetLabel" xml:space="preserve">
+    <value>Reset</value>
+  </data>
+  <data name="CaptureLabel" xml:space="preserve">
+    <value>Capture</value>
+  </data>
+  <data name="UnsupportedCompressionAlgorithm" xml:space="preserve">
+    <value>Unsupported compression algorithm.</value>
+  </data>
+  <data name="V44CodewordSizeOutOfRange" xml:space="preserve">
+    <value>The codeword size must be between 6 and 120.</value>
+  </data>
+  <data name="V44OrdinalSizeOutOfRange" xml:space="preserve">
+    <value>The ordinal size must be 7 or 8.</value>
+  </data>
+  <data name="CosemAckRxCounter" xml:space="preserve">
+    <value>Ack Rx Counter</value>
+  </data>
+  <data name="CosemAckTxCounter" xml:space="preserve">
+    <value>Ack Tx Counter</value>
+  </data>
+  <data name="CosemActiveDevices" xml:space="preserve">
+    <value>ActiveDevices</value>
+  </data>
+  <data name="CosemAdaptiveDataRateMode" xml:space="preserve">
+    <value>Adaptive Data Rate Mode</value>
+  </data>
+  <data name="CosemAdjustmentMethod" xml:space="preserve">
+    <value>AdjustmentMethod</value>
+  </data>
+  <data name="CosemApsInterframeDelay" xml:space="preserve">
+    <value>ApsInterframeDelay</value>
+  </data>
+  <data name="CosemApsMaxWindowSize" xml:space="preserve">
+    <value>ApsMaxWindowSize</value>
+  </data>
+  <data name="CosemAttestationToken" xml:space="preserve">
+    <value>AttestationToken</value>
+  </data>
+  <data name="CosemBackupPan" xml:space="preserve">
+    <value>BackupPan</value>
+  </data>
+  <data name="CosemCaptureTime" xml:space="preserve">
+    <value>CaptureTime</value>
+  </data>
+  <data name="CosemCertificates" xml:space="preserve">
+    <value>Certificates</value>
+  </data>
+  <data name="CosemChangeClass" xml:space="preserve">
+    <value>Change Class</value>
+  </data>
+  <data name="CosemChangeRegion" xml:space="preserve">
+    <value>Change Region</value>
+  </data>
+  <data name="CosemChannelFunction" xml:space="preserve">
+    <value>Channel Function</value>
+  </data>
+  <data name="CosemChannelMask" xml:space="preserve">
+    <value>ChannelMask</value>
+  </data>
+  <data name="CosemChannelPlan" xml:space="preserve">
+    <value>Channel Plan</value>
+  </data>
+  <data name="CosemClass" xml:space="preserve">
+    <value>Class</value>
+  </data>
+  <data name="CosemCloseTunnelTimeout" xml:space="preserve">
+    <value>CloseTunnelTimeout</value>
+  </data>
+  <data name="CosemCompressionDecompressionRules" xml:space="preserve">
+    <value>Compression Decompression Rules</value>
+  </data>
+  <data name="CosemControlMessageK" xml:space="preserve">
+    <value>Control Message K</value>
+  </data>
+  <data name="CosemControlMessageMaximumInterval" xml:space="preserve">
+    <value>Control Message Maximum Interval</value>
+  </data>
+  <data name="CosemControlMessageMinimumInterval" xml:space="preserve">
+    <value>Control Message Minimum Interval</value>
+  </data>
+  <data name="CosemControlMessageTimerExpirations" xml:space="preserve">
+    <value>Control Message Timer Expirations</value>
+  </data>
+  <data name="CosemCreatePan" xml:space="preserve">
+    <value>CreatePan</value>
+  </data>
+  <data name="CosemDataMessageK" xml:space="preserve">
+    <value>Data Message K</value>
+  </data>
+  <data name="CosemDataMessageMaximumInterval" xml:space="preserve">
+    <value>Data Message Maximum Interval</value>
+  </data>
+  <data name="CosemDataMessageMinimumInterval" xml:space="preserve">
+    <value>Data Message Minimum Interval</value>
+  </data>
+  <data name="CosemDataMessageTimerExpirations" xml:space="preserve">
+    <value>Data Message Timer Expirations</value>
+  </data>
+  <data name="CosemDefaultDioIntervalDoublings" xml:space="preserve">
+    <value>Default Dio Interval Doublings</value>
+  </data>
+  <data name="CosemDefaultDioIntervalMinimum" xml:space="preserve">
+    <value>Default Dio Interval Minimum</value>
+  </data>
+  <data name="CosemDeviceAddress" xml:space="preserve">
+    <value>Device Address</value>
+  </data>
+  <data name="CosemDeviceOperation" xml:space="preserve">
+    <value>Device Operation</value>
+  </data>
+  <data name="CosemDisconnectFromNetwork" xml:space="preserve">
+    <value>Disconnect From Network</value>
+  </data>
+  <data name="CosemDiscoveryMaximumInterval" xml:space="preserve">
+    <value>Discovery Maximum Interval</value>
+  </data>
+  <data name="CosemDiscoveryMinimumInterval" xml:space="preserve">
+    <value>Discovery Minimum Interval</value>
+  </data>
+  <data name="CosemDodagDestinationAdvertisementTriggerSequenceNumber" xml:space="preserve">
+    <value>Dodag Destination Advertisement Trigger Sequence Number</value>
+  </data>
+  <data name="CosemDodagId" xml:space="preserve">
+    <value>Dodag Id</value>
+  </data>
+  <data name="CosemDodagPreference" xml:space="preserve">
+    <value>Dodag Preference</value>
+  </data>
+  <data name="CosemDodagRank" xml:space="preserve">
+    <value>Dodag Rank</value>
+  </data>
+  <data name="CosemDodagVersionNumber" xml:space="preserve">
+    <value>Dodag Version Number</value>
+  </data>
+  <data name="CosemEnableDisableJoining" xml:space="preserve">
+    <value>EnableDisableJoining</value>
+  </data>
+  <data name="CosemExcludedChannels" xml:space="preserve">
+    <value>Excluded Channels</value>
+  </data>
+  <data name="CosemExtendedPanId" xml:space="preserve">
+    <value>ExtendedPanId</value>
+  </data>
+  <data name="CosemFragmentationReassemblyParameters" xml:space="preserve">
+    <value>Fragmentation Reassembly Parameters</value>
+  </data>
+  <data name="CosemFragmentsRxCounter" xml:space="preserve">
+    <value>Fragments Rx Counter</value>
+  </data>
+  <data name="CosemFragmentsTxCounter" xml:space="preserve">
+    <value>Fragments Tx Counter</value>
+  </data>
+  <data name="CosemGenerateAttestationToken" xml:space="preserve">
+    <value>GenerateAttestationToken</value>
+  </data>
+  <data name="CosemGrounded" xml:space="preserve">
+    <value>Grounded</value>
+  </data>
+  <data name="CosemIdentifyDevice" xml:space="preserve">
+    <value>IdentifyDevice</value>
+  </data>
+  <data name="CosemInFramesConfirmedCounter" xml:space="preserve">
+    <value>In Frames Confirmed Counter</value>
+  </data>
+  <data name="CosemInFramesUnconfirmedCounter" xml:space="preserve">
+    <value>In Frames Unconfirmed Counter</value>
+  </data>
+  <data name="CosemInMacAnswerErrorCounter" xml:space="preserve">
+    <value>In Mac Answer Error Counter</value>
+  </data>
+  <data name="CosemInMacCommandCounter" xml:space="preserve">
+    <value>In Mac Command Counter</value>
+  </data>
+  <data name="CosemInMacIgnoredCounter" xml:space="preserve">
+    <value>In Mac Ignored Counter</value>
+  </data>
+  <data name="CosemInterfaceNumber" xml:space="preserve">
+    <value>Interface Number</value>
+  </data>
+  <data name="CosemInterfaceTable" xml:space="preserve">
+    <value>Interface Table</value>
+  </data>
+  <data name="CosemInternalErrorCode" xml:space="preserve">
+    <value>Internal Error Code</value>
+  </data>
+  <data name="CosemInvalidAttributeIndex" xml:space="preserve">
+    <value>The COSEM attribute index is invalid.</value>
+  </data>
+  <data name="CosemJoinState" xml:space="preserve">
+    <value>Join State</value>
+  </data>
+  <data name="CosemJoinStrategy" xml:space="preserve">
+    <value>Join Strategy</value>
+  </data>
+  <data name="CosemJoinTimeout" xml:space="preserve">
+    <value>JoinTimeout</value>
+  </data>
+  <data name="CosemLinkKey" xml:space="preserve">
+    <value>LinkKey</value>
+  </data>
+  <data name="CosemLoginPassword" xml:space="preserve">
+    <value>LoginPassword</value>
+  </data>
+  <data name="CosemLpwanExclusiveChannels" xml:space="preserve">
+    <value>Channel exclusions must use either a mask or channel ranges.</value>
+  </data>
+  <data name="CosemLpwanInvalidStructure" xml:space="preserve">
+    <value>The COSEM structure has an invalid number or type of fields.</value>
+  </data>
+  <data name="CosemLpwanReference" xml:space="preserve">
+    <value>Lpwan Reference</value>
+  </data>
+  <data name="CosemLpwanTooManyRanges" xml:space="preserve">
+    <value>The number of channel ranges must fit in an integer value.</value>
+  </data>
+  <data name="CosemMaximumIncomingTransferSize" xml:space="preserve">
+    <value>MaximumIncomingTransferSize</value>
+  </data>
+  <data name="CosemMaximumOutgoingTransferSize" xml:space="preserve">
+    <value>MaximumOutgoingTransferSize</value>
+  </data>
+  <data name="CosemMaximumTransmitEirpSetting" xml:space="preserve">
+    <value>Maximum Transmit Eirp Setting</value>
+  </data>
+  <data name="CosemMeanRssiRx1" xml:space="preserve">
+    <value>Mean Rssi Rx1</value>
+  </data>
+  <data name="CosemMeanRssiRx2" xml:space="preserve">
+    <value>Mean Rssi Rx2</value>
+  </data>
+  <data name="CosemMeanSnrRx1" xml:space="preserve">
+    <value>Mean Snr Rx1</value>
+  </data>
+  <data name="CosemMeanSnrRx2" xml:space="preserve">
+    <value>Mean Snr Rx2</value>
+  </data>
+  <data name="CosemMeasurementInvalidSampleType" xml:space="preserve">
+    <value>The waveform sample type must be a supported integer or floating-point type.</value>
+  </data>
+  <data name="CosemMeasurementInvalidSamples" xml:space="preserve">
+    <value>Waveform samples must have one supported numeric type.</value>
+  </data>
+  <data name="CosemMeasurementInvalidScaler" xml:space="preserve">
+    <value>The waveform scaler must be a power of ten with an Int8 exponent.</value>
+  </data>
+  <data name="CosemMeasurementInvalidSource" xml:space="preserve">
+    <value>The trigger source must contain a supported origin and a valid event cause.</value>
+  </data>
+  <data name="CosemMeasurementSamplesAfter" xml:space="preserve">
+    <value>Number of samples after trigger</value>
+  </data>
+  <data name="CosemMeasurementSamplesBefore" xml:space="preserve">
+    <value>Number of samples before trigger</value>
+  </data>
+  <data name="CosemMeasurementSamplingRate" xml:space="preserve">
+    <value>Sampling rate</value>
+  </data>
+  <data name="CosemMeasurementStatus" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="CosemMeasurementTrigger" xml:space="preserve">
+    <value>Trigger</value>
+  </data>
+  <data name="CosemMeasurementTriggerSource" xml:space="preserve">
+    <value>Trigger source</value>
+  </data>
+  <data name="CosemMeasurementTriggerTime" xml:space="preserve">
+    <value>Trigger time</value>
+  </data>
+  <data name="CosemMeasurementWaveformData" xml:space="preserve">
+    <value>Waveform data</value>
+  </data>
+  <data name="CosemMetrologicalIdentification" xml:space="preserve">
+    <value>MetrologicalIdentification</value>
+  </data>
+  <data name="CosemModeOfOperation" xml:space="preserve">
+    <value>Mode Of Operation</value>
+  </data>
+  <data name="CosemModemVersions" xml:space="preserve">
+    <value>Modem Versions</value>
+  </data>
+  <data name="CosemMulticastParameters" xml:space="preserve">
+    <value>Multicast Parameters</value>
+  </data>
+  <data name="CosemNeighbourTableInformation" xml:space="preserve">
+    <value>Neighbour Table Information</value>
+  </data>
+  <data name="CosemNetworkKey" xml:space="preserve">
+    <value>NetworkKey</value>
+  </data>
+  <data name="CosemNetworkName" xml:space="preserve">
+    <value>Network Name</value>
+  </data>
+  <data name="CosemOutFramesConfirmedCounter" xml:space="preserve">
+    <value>Out Frames Confirmed Counter</value>
+  </data>
+  <data name="CosemOutFramesUnconfirmedCounter" xml:space="preserve">
+    <value>Out Frames Unconfirmed Counter</value>
+  </data>
+  <data name="CosemOutputType" xml:space="preserve">
+    <value>OutputType</value>
+  </data>
+  <data name="CosemPacketErrorRate" xml:space="preserve">
+    <value>Packet Error Rate</value>
+  </data>
+  <data name="CosemPacketsRxCounter" xml:space="preserve">
+    <value>Packets Rx Counter</value>
+  </data>
+  <data name="CosemPacketsTxCounter" xml:space="preserve">
+    <value>Packets Tx Counter</value>
+  </data>
+  <data name="CosemPanId" xml:space="preserve">
+    <value>Pan Id</value>
+  </data>
+  <data name="CosemPlcAdpBlacklistTable" xml:space="preserve">
+    <value>Adp Blacklist Table</value>
+  </data>
+  <data name="CosemPlcAdpClusterMinLqiRf" xml:space="preserve">
+    <value>Adp Cluster Min Lqi Rf</value>
+  </data>
+  <data name="CosemPlcAdpClusterTrickleIRf" xml:space="preserve">
+    <value>Adp Cluster Trickle IRf</value>
+  </data>
+  <data name="CosemPlcAdpClusterTrickleKRf" xml:space="preserve">
+    <value>Adp Cluster Trickle KRf</value>
+  </data>
+  <data name="CosemPlcAdpDelayHighLqiRf" xml:space="preserve">
+    <value>Adp Delay High Lqi Rf</value>
+  </data>
+  <data name="CosemPlcAdpDelayLowLqiRf" xml:space="preserve">
+    <value>Adp Delay Low Lqi Rf</value>
+  </data>
+  <data name="CosemPlcAdpHighLqiValueRf" xml:space="preserve">
+    <value>Adp High Lqi Value Rf</value>
+  </data>
+  <data name="CosemPlcAdpLastGasp" xml:space="preserve">
+    <value>Adp Last Gasp</value>
+  </data>
+  <data name="CosemPlcAdpLowLqiValueRf" xml:space="preserve">
+    <value>Adp Low Lqi Value Rf</value>
+  </data>
+  <data name="CosemPlcAdpProbingInterval" xml:space="preserve">
+    <value>Adp Probing Interval</value>
+  </data>
+  <data name="CosemPlcAdpRoutingConfigurationRf" xml:space="preserve">
+    <value>Adp Routing Configuration Rf</value>
+  </data>
+  <data name="CosemPlcAdpRoutingTable" xml:space="preserve">
+    <value>Adp Routing Table</value>
+  </data>
+  <data name="CosemPlcAdpRreqJitterHighLqiRf" xml:space="preserve">
+    <value>Adp Rreq Jitter High Lqi Rf</value>
+  </data>
+  <data name="CosemPlcAdpRreqJitterLowLqiRf" xml:space="preserve">
+    <value>Adp Rreq Jitter Low Lqi Rf</value>
+  </data>
+  <data name="CosemPlcAdpTrickleLqiThresholdHighRf" xml:space="preserve">
+    <value>Adp Trickle Lqi Threshold High Rf</value>
+  </data>
+  <data name="CosemPlcAdpTrickleLqiThresholdLowRf" xml:space="preserve">
+    <value>Adp Trickle Lqi Threshold Low Rf</value>
+  </data>
+  <data name="CosemPlcAdpUseBackupMedia" xml:space="preserve">
+    <value>Adp Use Backup Media</value>
+  </data>
+  <data name="CosemPlcAdpWeakLqiValueRf" xml:space="preserve">
+    <value>Adp Weak Lqi Value Rf</value>
+  </data>
+  <data name="CosemPlcBacklogOverflows" xml:space="preserve">
+    <value>Backlog Overflows</value>
+  </data>
+  <data name="CosemPlcComModuleState" xml:space="preserve">
+    <value>Com Module State</value>
+  </data>
+  <data name="CosemPlcCpasAddress" xml:space="preserve">
+    <value>Cpas Address</value>
+  </data>
+  <data name="CosemPlcCpasEtherType" xml:space="preserve">
+    <value>Cpas Ether Type</value>
+  </data>
+  <data name="CosemPlcDomainId" xml:space="preserve">
+    <value>Domain Id</value>
+  </data>
+  <data name="CosemPlcEncryptionMode" xml:space="preserve">
+    <value>Encryption Mode</value>
+  </data>
+  <data name="CosemPlcFrequencyInvalid" xml:space="preserve">
+    <value>Frequency Invalid</value>
+  </data>
+  <data name="CosemPlcGetPosTableEntry" xml:space="preserve">
+    <value>Get Pos Table Entry</value>
+  </data>
+  <data name="CosemPlcGroupId" xml:space="preserve">
+    <value>Group Id</value>
+  </data>
+  <data name="CosemPlcInactivityTimeout" xml:space="preserve">
+    <value>Inactivity Timeout</value>
+  </data>
+  <data name="CosemPlcInitialEncryptionKey" xml:space="preserve">
+    <value>Initial Encryption Key</value>
+  </data>
+  <data name="CosemPlcInvalidAttributeIndex" xml:space="preserve">
+    <value>Invalid Attribute Index</value>
+  </data>
+  <data name="CosemPlcIpAliveTime" xml:space="preserve">
+    <value>Ip Alive Time</value>
+  </data>
+  <data name="CosemPlcIpHeaderCompType" xml:space="preserve">
+    <value>Ip Header Comp Type</value>
+  </data>
+  <data name="CosemPlcLateAck" xml:space="preserve">
+    <value>Late Ack</value>
+  </data>
+  <data name="CosemPlcLayer2Received" xml:space="preserve">
+    <value>Layer2Received</value>
+  </data>
+  <data name="CosemPlcLayer3Received" xml:space="preserve">
+    <value>Layer3Received</value>
+  </data>
+  <data name="CosemPlcLostMessages" xml:space="preserve">
+    <value>Lost Messages</value>
+  </data>
+  <data name="CosemPlcMacAdaptivePowerHighBoundRf" xml:space="preserve">
+    <value>Mac Adaptive Power High Bound Rf</value>
+  </data>
+  <data name="CosemPlcMacAdaptivePowerLowBoundRf" xml:space="preserve">
+    <value>Mac Adaptive Power Low Bound Rf</value>
+  </data>
+  <data name="CosemPlcMacAdaptivePowerStepRf" xml:space="preserve">
+    <value>Mac Adaptive Power Step Rf</value>
+  </data>
+  <data name="CosemPlcMacAdditionalChannelScanTimeRf" xml:space="preserve">
+    <value>Mac Additional Channel Scan Time Rf</value>
+  </data>
+  <data name="CosemPlcMacBeaconRandomizationWindowLengthRf" xml:space="preserve">
+    <value>Mac Beacon Randomization Window Length Rf</value>
+  </data>
+  <data name="CosemPlcMacBroadcastIntervalDurationRf" xml:space="preserve">
+    <value>Mac Broadcast Interval Duration Rf</value>
+  </data>
+  <data name="CosemPlcMacBroadcastSlotDurationRf" xml:space="preserve">
+    <value>Mac Broadcast Slot Duration Rf</value>
+  </data>
+  <data name="CosemPlcMacChannelNumberRf" xml:space="preserve">
+    <value>Mac Channel Number Rf</value>
+  </data>
+  <data name="CosemPlcMacDisablePhyRf" xml:space="preserve">
+    <value>Mac Disable Phy Rf</value>
+  </data>
+  <data name="CosemPlcMacDuplicateDetectionTtlRf" xml:space="preserve">
+    <value>Mac Duplicate Detection Ttl Rf</value>
+  </data>
+  <data name="CosemPlcMacDuplicateFrameCountRf" xml:space="preserve">
+    <value>Mac Duplicate Frame Count Rf</value>
+  </data>
+  <data name="CosemPlcMacDutyCycleLimitRf" xml:space="preserve">
+    <value>Mac Duty Cycle Limit Rf</value>
+  </data>
+  <data name="CosemPlcMacDutyCyclePeriodRf" xml:space="preserve">
+    <value>Mac Duty Cycle Period Rf</value>
+  </data>
+  <data name="CosemPlcMacDutyCycleThresholdRf" xml:space="preserve">
+    <value>Mac Duty Cycle Threshold Rf</value>
+  </data>
+  <data name="CosemPlcMacDutyCycleUsageRf" xml:space="preserve">
+    <value>Mac Duty Cycle Usage Rf</value>
+  </data>
+  <data name="CosemPlcMacExtendedBitmapRf" xml:space="preserve">
+    <value>Mac Extended Bitmap Rf</value>
+  </data>
+  <data name="CosemPlcMacFcsErrorCountRf" xml:space="preserve">
+    <value>Mac Fcs Error Count Rf</value>
+  </data>
+  <data name="CosemPlcMacFhUnicastOffsetRf" xml:space="preserve">
+    <value>Mac Fh Unicast Offset Rf</value>
+  </data>
+  <data name="CosemPlcMacFhUnicastScheduleAddressRf" xml:space="preserve">
+    <value>Mac Fh Unicast Schedule Address Rf</value>
+  </data>
+  <data name="CosemPlcMacFhUnicastSlotNumberRf" xml:space="preserve">
+    <value>Mac Fh Unicast Slot Number Rf</value>
+  </data>
+  <data name="CosemPlcMacFrameCounterRf" xml:space="preserve">
+    <value>Mac Frame Counter Rf</value>
+  </data>
+  <data name="CosemPlcMacFrequencyBandRf" xml:space="preserve">
+    <value>Mac Frequency Band Rf</value>
+  </data>
+  <data name="CosemPlcMacHoppingEnabledRf" xml:space="preserve">
+    <value>Mac Hopping Enabled Rf</value>
+  </data>
+  <data name="CosemPlcMacInitialRetryTimeRf" xml:space="preserve">
+    <value>Mac Initial Retry Time Rf</value>
+  </data>
+  <data name="CosemPlcMacMaxBcastResyncWaitUnitRf" xml:space="preserve">
+    <value>Mac Max Bcast Resync Wait Unit Rf</value>
+  </data>
+  <data name="CosemPlcMacMaxBeRf" xml:space="preserve">
+    <value>Mac Max Be Rf</value>
+  </data>
+  <data name="CosemPlcMacMaxCcaAttemptsRetriesRf" xml:space="preserve">
+    <value>Mac Max Cca Attempts Retries Rf</value>
+  </data>
+  <data name="CosemPlcMacMaxClockDriftRf" xml:space="preserve">
+    <value>Mac Max Clock Drift Rf</value>
+  </data>
+  <data name="CosemPlcMacMaxCsmaBackoffsRf" xml:space="preserve">
+    <value>Mac Max Csma Backoffs Rf</value>
+  </data>
+  <data name="CosemPlcMacMaxFrameRetriesRf" xml:space="preserve">
+    <value>Mac Max Frame Retries Rf</value>
+  </data>
+  <data name="CosemPlcMacMaximumRetryTimeRf" xml:space="preserve">
+    <value>Mac Maximum Retry Time Rf</value>
+  </data>
+  <data name="CosemPlcMacMinBeRf" xml:space="preserve">
+    <value>Mac Min Be Rf</value>
+  </data>
+  <data name="CosemPlcMacMinGuardTimeRf" xml:space="preserve">
+    <value>Mac Min Guard Time Rf</value>
+  </data>
+  <data name="CosemPlcMacMinInterTxIntervalRf" xml:space="preserve">
+    <value>Mac Min Inter Tx Interval Rf</value>
+  </data>
+  <data name="CosemPlcMacMultipleRetryCountRf" xml:space="preserve">
+    <value>Mac Multiple Retry Count Rf</value>
+  </data>
+  <data name="CosemPlcMacOperatingModeRf" xml:space="preserve">
+    <value>Mac Operating Mode Rf</value>
+  </data>
+  <data name="CosemPlcMacPosRecentEntriesRf" xml:space="preserve">
+    <value>Mac Pos Recent Entries Rf</value>
+  </data>
+  <data name="CosemPlcMacPosTableRf" xml:space="preserve">
+    <value>Mac Pos Table Rf</value>
+  </data>
+  <data name="CosemPlcMacRetryCountRf" xml:space="preserve">
+    <value>Mac Retry Count Rf</value>
+  </data>
+  <data name="CosemPlcMacRxSuccessCountRf" xml:space="preserve">
+    <value>Mac Rx Success Count Rf</value>
+  </data>
+  <data name="CosemPlcMacSecurityFailureCountRf" xml:space="preserve">
+    <value>Mac Security Failure Count Rf</value>
+  </data>
+  <data name="CosemPlcMacTransmitAttenRf" xml:space="preserve">
+    <value>Mac Transmit Atten Rf</value>
+  </data>
+  <data name="CosemPlcMacTxFailCountRf" xml:space="preserve">
+    <value>Mac Tx Fail Count Rf</value>
+  </data>
+  <data name="CosemPlcMacTxSuccessCountRf" xml:space="preserve">
+    <value>Mac Tx Success Count Rf</value>
+  </data>
+  <data name="CosemPlcMacUnicastSlotDurationRf" xml:space="preserve">
+    <value>Mac Unicast Slot Duration Rf</value>
+  </data>
+  <data name="CosemPlcMasterStationCpasAddress" xml:space="preserve">
+    <value>Master Station Cpas Address</value>
+  </data>
+  <data name="CosemPlcMasterStationId" xml:space="preserve">
+    <value>Master Station Id</value>
+  </data>
+  <data name="CosemPlcMaxFrameLength" xml:space="preserve">
+    <value>Max Frame Length</value>
+  </data>
+  <data name="CosemPlcMessagesReceived" xml:space="preserve">
+    <value>Messages Received</value>
+  </data>
+  <data name="CosemPlcMessagesValidated" xml:space="preserve">
+    <value>Messages Validated</value>
+  </data>
+  <data name="CosemPlcMissedMessages" xml:space="preserve">
+    <value>Missed Messages</value>
+  </data>
+  <data name="CosemPlcNoReceiveBuffer" xml:space="preserve">
+    <value>No Receive Buffer</value>
+  </data>
+  <data name="CosemPlcNodeId" xml:space="preserve">
+    <value>Node Id</value>
+  </data>
+  <data name="CosemPlcParentStationId" xml:space="preserve">
+    <value>Parent Station Id</value>
+  </data>
+  <data name="CosemPlcPlcSignalQualityStatus" xml:space="preserve">
+    <value>Plc Signal Quality Status</value>
+  </data>
+  <data name="CosemPlcProgramId" xml:space="preserve">
+    <value>Program Id</value>
+  </data>
+  <data name="CosemPlcReceiveTxFull" xml:space="preserve">
+    <value>Receive Tx Full</value>
+  </data>
+  <data name="CosemPlcReceivedMessageStatus" xml:space="preserve">
+    <value>Received Message Status</value>
+  </data>
+  <data name="CosemPlcRepeaterStatus" xml:space="preserve">
+    <value>Repeater Status</value>
+  </data>
+  <data name="CosemPlcReplyStatusList" xml:space="preserve">
+    <value>Reply Status List</value>
+  </data>
+  <data name="CosemPlcRtsCts" xml:space="preserve">
+    <value>Rts Cts</value>
+  </data>
+  <data name="CosemPlcSecondaryGroupId" xml:space="preserve">
+    <value>Secondary Group Id</value>
+  </data>
+  <data name="CosemPlcStationId" xml:space="preserve">
+    <value>Station Id</value>
+  </data>
+  <data name="CosemPlcSubnetId" xml:space="preserve">
+    <value>Subnet Id</value>
+  </data>
+  <data name="CosemPlcTransmissionErrors" xml:space="preserve">
+    <value>Transmission Errors</value>
+  </data>
+  <data name="CosemPlcTransmitNoData" xml:space="preserve">
+    <value>Transmit No Data</value>
+  </data>
+  <data name="CosemPlcTransmitTxFailure" xml:space="preserve">
+    <value>Transmit Tx Failure</value>
+  </data>
+  <data name="CosemPlcTransmitTxRetries" xml:space="preserve">
+    <value>Transmit Tx Retries</value>
+  </data>
+  <data name="CosemPlcUniqueNodeId" xml:space="preserve">
+    <value>Unique Node Id</value>
+  </data>
+  <data name="CosemProactiveForwarding" xml:space="preserve">
+    <value>Proactive Forwarding</value>
+  </data>
+  <data name="CosemProcessedValue" xml:space="preserve">
+    <value>ProcessedValue</value>
+  </data>
+  <data name="CosemProcessedValueActions" xml:space="preserve">
+    <value>ProcessedValueActions</value>
+  </data>
+  <data name="CosemProcessedValueThresholds" xml:space="preserve">
+    <value>ProcessedValueThresholds</value>
+  </data>
+  <data name="CosemProtocolAddress" xml:space="preserve">
+    <value>ProtocolAddress</value>
+  </data>
+  <data name="CosemProtocolVersion" xml:space="preserve">
+    <value>ProtocolVersion</value>
+  </data>
+  <data name="CosemQualificationDeclaration" xml:space="preserve">
+    <value>QualificationDeclaration</value>
+  </data>
+  <data name="CosemRawValue" xml:space="preserve">
+    <value>RawValue</value>
+  </data>
+  <data name="CosemRawValueActions" xml:space="preserve">
+    <value>RawValueActions</value>
+  </data>
+  <data name="CosemRawValueThresholds" xml:space="preserve">
+    <value>RawValueThresholds</value>
+  </data>
+  <data name="CosemRegionalParameters" xml:space="preserve">
+    <value>Regional Parameters</value>
+  </data>
+  <data name="CosemRegisterDevice" xml:space="preserve">
+    <value>RegisterDevice</value>
+  </data>
+  <data name="CosemRegulatoryChannelExclusions" xml:space="preserve">
+    <value>Regulatory Channel Exclusions</value>
+  </data>
+  <data name="CosemRejoinInterval" xml:space="preserve">
+    <value>RejoinInterval</value>
+  </data>
+  <data name="CosemRejoinRetryInterval" xml:space="preserve">
+    <value>RejoinRetryInterval</value>
+  </data>
+  <data name="CosemRemoveMirror" xml:space="preserve">
+    <value>RemoveMirror</value>
+  </data>
+  <data name="CosemRemovePan" xml:space="preserve">
+    <value>RemovePan</value>
+  </data>
+  <data name="CosemResetJoinState" xml:space="preserve">
+    <value>Reset Join State</value>
+  </data>
+  <data name="CosemRestorePan" xml:space="preserve">
+    <value>RestorePan</value>
+  </data>
+  <data name="CosemRoutingMethod" xml:space="preserve">
+    <value>Routing Method</value>
+  </data>
+  <data name="CosemRplInstanceId" xml:space="preserve">
+    <value>Rpl Instance Id</value>
+  </data>
+  <data name="CosemScalerUnit" xml:space="preserve">
+    <value>ScalerUnit</value>
+  </data>
+  <data name="CosemScanAttempts" xml:space="preserve">
+    <value>ScanAttempts</value>
+  </data>
+  <data name="CosemSealingMethod" xml:space="preserve">
+    <value>SealingMethod</value>
+  </data>
+  <data name="CosemSeedEntryLifetime" xml:space="preserve">
+    <value>Seed Entry Lifetime</value>
+  </data>
+  <data name="CosemSenderAddress" xml:space="preserve">
+    <value>SenderAddress</value>
+  </data>
+  <data name="CosemSerialNumber" xml:space="preserve">
+    <value>SerialNumber</value>
+  </data>
+  <data name="CosemServerAddress" xml:space="preserve">
+    <value>ServerAddress</value>
+  </data>
+  <data name="CosemServerPort" xml:space="preserve">
+    <value>ServerPort</value>
+  </data>
+  <data name="CosemShortAddress" xml:space="preserve">
+    <value>ShortAddress</value>
+  </data>
+  <data name="CosemStackProfile" xml:space="preserve">
+    <value>StackProfile</value>
+  </data>
+  <data name="CosemStartUpControl" xml:space="preserve">
+    <value>StartUpControl</value>
+  </data>
+  <data name="CosemState" xml:space="preserve">
+    <value>State</value>
+  </data>
+  <data name="CosemSystemDescription" xml:space="preserve">
+    <value>System Description</value>
+  </data>
+  <data name="CosemTimeBetweenScans" xml:space="preserve">
+    <value>TimeBetweenScans</value>
+  </data>
+  <data name="CosemTimeUnit" xml:space="preserve">
+    <value>Time Unit</value>
+  </data>
+  <data name="CosemTransmissionInformation" xml:space="preserve">
+    <value>Transmission Information</value>
+  </data>
+  <data name="CosemTrustCenterAddress" xml:space="preserve">
+    <value>TrustCenterAddress</value>
+  </data>
+  <data name="CosemUnregisterAllDevices" xml:space="preserve">
+    <value>UnregisterAllDevices</value>
+  </data>
+  <data name="CosemUnregisterDevice" xml:space="preserve">
+    <value>UnregisterDevice</value>
+  </data>
+  <data name="CosemUpdateLinkKey" xml:space="preserve">
+    <value>UpdateLinkKey</value>
+  </data>
+  <data name="CosemUpdateNetworkKey" xml:space="preserve">
+    <value>UpdateNetworkKey</value>
+  </data>
+  <data name="CosemUseInsecureJoin" xml:space="preserve">
+    <value>UseInsecureJoin</value>
+  </data>
+  <data name="CosemUserName" xml:space="preserve">
+    <value>UserName</value>
+  </data>
+  <data name="CosemZ" xml:space="preserve">
+    <value>Z</value>
+  </data>
+  <data name="InvalidCipheringTransactionOrInvocationCounter" xml:space="preserve">
+    <value>Invalid general-ciphering transaction ID or exhausted invocation counter.</value>
+  </data>
+  <data name="InvalidRecipientSystemTitle" xml:space="preserve">
+    <value>Invalid Recipient System Title.</value>
+  </data>
+  <data name="InvalidCipheringSystemTitle" xml:space="preserve">
+    <value>Invalid System Title.</value>
+  </data>
+  <data name="InvalidCipheringSecurity" xml:space="preserve">
+    <value>Invalid security.</value>
+  </data>
+  <data name="InvalidCipheringSecuritySuite" xml:space="preserve">
+    <value>Invalid security suite.</value>
+  </data>
+  <data name="InvalidCipheringKeyId" xml:space="preserve">
+    <value>Invalid key-id.</value>
+  </data>
+  <data name="InvalidMessageInterfaceType" xml:space="preserve">
+    <value>The message interface type is not supported.</value>
+  </data>
+  <data name="ClientSigningKeyNotFound" xml:space="preserve">
+    <value>Cannot find the private signing key for client system title {0}.</value>
+  </data>
+  <data name="ServerSigningKeyNotFound" xml:space="preserve">
+    <value>Cannot find the public signing key for server system title {0}.</value>
   </data>
 </root>

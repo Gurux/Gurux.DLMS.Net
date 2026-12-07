@@ -37,13 +37,13 @@ using Gurux.DLMS.Enums;
 namespace Gurux.DLMS
 {
     /// <summary>
-    /// This class is used in DLMS data parsing.
+    /// Tracks the data type, element count and completion state while decoding a DLMS value.
     /// </summary>
     class GXDataInfo
     {
         ///<summary>
-        /// Last array index.
-        ///</summary>
+        /// Gets or sets the current collection element index while decoding an array or structure.
+        /// </summary>
         public int Index
         {
             get;
@@ -51,8 +51,8 @@ namespace Gurux.DLMS
         }
 
         ///<summary>
-        /// Items count in array.
-        ///</summary>
+        /// Gets or sets the number of elements expected in the decoded collection.
+        /// </summary>
         public int Count
         {
             get;
@@ -60,8 +60,8 @@ namespace Gurux.DLMS
         }
 
         ///<summary>
-        /// Object data type.
-        ///</summary>
+        /// Gets or sets the DLMS data type being decoded.
+        /// </summary>
         public DataType Type
         {
             get;
@@ -69,14 +69,17 @@ namespace Gurux.DLMS
         }
 
         ///<summary>
-        ///Is data parsed to the end.
-        ///</summary>
+        /// Gets or sets whether enough bytes were available to decode the current value completely.
+        /// </summary>
         public bool Complete
         {
             get;
             internal set;
         }
 
+        /// <summary>
+        /// Gets or sets the XML output used while decoding the value.
+        /// </summary>
         public GXDLMSTranslatorStructure xml
         {
             get;

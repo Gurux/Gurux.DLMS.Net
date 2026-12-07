@@ -37,7 +37,7 @@ using System;
 namespace Gurux.DLMS.ASN.Enums
 {
     /// <summary>
-    /// Key Usage.
+    /// Specifies the permitted operations for a certified public key; values can be combined.
     /// </summary>
     [Flags]
     public enum KeyUsage
@@ -47,23 +47,23 @@ namespace Gurux.DLMS.ASN.Enums
         ///</summary>
         None = 0,
         ///<summary>
-        ///Digital signature.
+        ///Permits verifying digital signatures other than certificate and CRL signatures.
         ///</summary>
         DigitalSignature = 0x1,
         ///<summary>
-        ///Non Repudiation.
+        ///Permits signatures providing content commitment (non-repudiation).
         ///</summary>
         NonRepudiation = 0x2,
         ///<summary>
-        ///Key encipherment.
+        ///Permits encrypting keys or other keying material.
         ///</summary>
         KeyEncipherment = 0x4,
         ///<summary>
-        ///Data encipherment.
+        ///Permits directly encrypting application data.
         ///</summary>
         DataEncipherment = 0x8,
         ///<summary>
-        ///Key agreement.
+        ///Permits deriving shared keying material through key agreement.
         ///</summary>
         KeyAgreement = 0x10,
         ///<summary>
@@ -71,15 +71,15 @@ namespace Gurux.DLMS.ASN.Enums
         ///</summary>
         KeyCertSign = 0x20,
         ///<summary>
-        ///Used when the subject public key is to verify a signature.
+        ///Permits verifying signatures on certificate revocation lists.
         ///</summary>
         CrlSign = 0x40,
         ///<summary>
-        ///Encipher only.
+        ///Restricts key agreement to enciphering data when KeyAgreement is also set.
         ///</summary>
         EncipherOnly = 0x80,
         ///<summary>
-        ///Decipher only.
+        ///Restricts key agreement to deciphering data when KeyAgreement is also set.
         ///</summary>
         DecipherOnly = 0x100
     }

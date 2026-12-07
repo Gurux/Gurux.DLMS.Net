@@ -35,21 +35,33 @@
 namespace Gurux.DLMS.Objects.Enums
 {
     /// <summary>
-    /// Used currency.
+    /// Identifies the kind of unit used for account amounts; the currency structure separately supplies the name and scale.
     /// </summary>
+    /// <remarks>
+    /// Select one named value. Numeric values are protocol identifiers, not an ordering or a permission hierarchy.
+    /// </remarks>
     public enum Currency : byte
     {
         /// <summary>
-        /// Time.
+        /// Account amounts are expressed as units of time.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 0 (0x00).
+        /// </remarks>
         Time,
         /// <summary>
-        /// Consumption.
+        /// Account amounts are expressed as units of consumption.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 1 (0x01).
+        /// </remarks>
         Consumption,
         /// <summary>
-        /// Monetary.
+        /// Account amounts are expressed as monetary currency.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 2 (0x02).
+        /// </remarks>
         Monetary
     }
 }

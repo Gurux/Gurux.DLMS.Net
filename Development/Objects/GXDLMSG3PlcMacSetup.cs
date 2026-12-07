@@ -1,36 +1,29 @@
-//
 // --------------------------------------------------------------------------
-//  Gurux Ltd
+// Gurux Ltd
 //
+// Copyright (c) Gurux Ltd.
 //
+// This file is part of Gurux Device Framework.
 //
-// Filename:        $HeadURL$
+// Commit: $Format:%H$
+// Date:   $Format:%cI$
 //
-// Version:         $Revision$,
-//                  $Date$
-//                  $Author$
+// This software is available under either of the following licenses:
 //
-// Copyright (c) Gurux Ltd
+// 1. GNU General Public License, version 2 only (GPL-2.0-only).
+//    See the LICENSE file included with this distribution.
 //
-//---------------------------------------------------------------------------
+// 2. A commercial license granted by Gurux Ltd under a separate written
+//    agreement. Use under this option requires a valid commercial license
+//    and is governed by the terms of that agreement.
 //
-//  DESCRIPTION
+// If you have not obtained a commercial license from Gurux Ltd,
+// use of this software is governed by GPL-2.0-only.
 //
-// This file is a part of Gurux Device Framework.
+// Commercial licensing: https://www.gurux.fi/
 //
-// Gurux Device Framework is Open Source software; you can redistribute it
-// and/or modify it under the terms of the GNU General Public License
-// as published by the Free Software Foundation; version 2 of the License.
-// Gurux Device Framework is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
-// See the GNU General Public License for more details.
-//
-// More information of Gurux products: https://www.gurux.org
-//
-// This code is licensed under the GNU General Public License v2.
-// Full text may be retrieved at http://www.gnu.org/licenses/gpl-2.0.txt
-//---------------------------------------------------------------------------
+// SPDX-License-Identifier: GPL-2.0-only OR LicenseRef-Gurux-Commercial
+// --------------------------------------------------------------------------
 
 using System;
 using System.Collections.Generic;
@@ -42,13 +35,21 @@ using Gurux.DLMS.Objects.Enums;
 namespace Gurux.DLMS.Objects
 {
     /// <summary>
-    /// Online help:
-    /// https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSG3PlcMacSetup
+    /// <para>Configures addressing, security and access to the shared power line channel for a G3 modem. Neighbour information helps the modem choose suitable transmission settings.</para>
     /// </summary>
+    /// <remarks>
+    /// <para><b>When to use it</b></para>
+    /// <para>For example, check the network identifier and neighbour table while commissioning a meter on a G3 network.</para>
+    /// <para><b>Versions</b></para>
+    /// <para>The installed component exposes attributes 1-22 for versions 0 and 1, attributes 1-25 for version 2, and attributes 1-26 for version 3. Version 3 changes attribute 10 to the POS table entry lifetime.</para>
+    /// <para>The component uses the version 1 field meanings for version 0 as well. It does not implement the original version 0 layout with 11 attributes and its different addressing, security and timer definitions.</para>
+    /// <para>Online help: <see href="https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSG3PlcMacSetup" />.</para>
+    /// <para>COSEM interface class 91.</para>
+    /// </remarks>
     public class GXDLMSG3PlcMacSetup : GXDLMSObject, IGXDLMSBase
     {
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSG3PlcMacSetup" /> class.
         /// </summary>
         public GXDLMSG3PlcMacSetup()
         : this("0.0.29.1.0.255", 0)
@@ -56,19 +57,19 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSG3PlcMacSetup" /> class.
         /// </summary>
-        /// <param name="ln">Logical Name of the object.</param>
+        /// <param name="ln">The six-part OBIS logical name identifying this object instance.</param>
         public GXDLMSG3PlcMacSetup(string ln)
         : this(ln, 0)
         {
         }
 
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSG3PlcMacSetup" /> class.
         /// </summary>
-        /// <param name="ln">Logical Name of the object.</param>
-        /// <param name="sn">Short Name of the object.</param>
+        /// <param name="ln">The six-part OBIS logical name identifying this object instance.</param>
+        /// <param name="sn">The base address for short-name referencing, or zero when using logical-name referencing.</param>
         public GXDLMSG3PlcMacSetup(string ln, ushort sn)
         : base(ObjectType.G3PlcMacSetup, ln, sn)
         {
@@ -96,10 +97,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// The 16-bit address the device is using to communicate through the PAN.
+        /// <para>Contains the short address used by this device on the local network.</para>
         /// </summary>
         /// <remarks>
         /// PIB attribute 0x53.
+        /// <para>COSEM attribute 2 (MacShortAddress).</para>
         /// </remarks>
         [XmlIgnore()]
         public UInt16 ShortAddress
@@ -107,11 +109,13 @@ namespace Gurux.DLMS.Objects
             get;
             set;
         }
+
         /// <summary>
-        /// Route cost to coordinator.
+        /// <para>Shows the route cost to the coordinator for use in beacon announcements.</para>
         /// </summary>
         /// <remarks>
         /// PIB attribute 0x10F.
+        /// <para>COSEM attribute 3 (MacRcCoord).</para>
         /// </remarks>
         [XmlIgnore()]
         public UInt16 RcCoord
@@ -121,10 +125,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// The 16-bit identifier of the PAN through which the device is operating.
+        /// <para>Identifies the personal area network to which the device belongs.</para>
         /// </summary>
         /// <remarks>
         /// PIB attribute 0x50.
+        /// <para>COSEM attribute 4 (MacPANId).</para>
         /// </remarks>
         [XmlIgnore()]
         public UInt16 PANId
@@ -134,10 +139,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// This attribute holds GMK keys required for MAC layer ciphering.
+        /// <para>Stores indexed encryption keys used to protect link layer frames.</para>
         /// </summary>
-        /// /// <remarks>
+        /// <remarks>
         /// PIB attribute 0x71.
+        /// <para>COSEM attribute 5 (MacKeyTable).</para>
         /// </remarks>
         [XmlIgnore()]
         public List<GXKeyValuePair<byte, byte[]>> KeyTable
@@ -147,10 +153,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// The outgoing frame counter for this device, used when ciphering frames at MAC layer.
+        /// <para>Tracks the security frame number used to distinguish new protected frames from replayed frames.</para>
         /// </summary>
         /// <remarks>
         /// PIB attribute 0x77.
+        /// <para>COSEM attribute 6 (MacFrameCounter).</para>
         /// </remarks>
         [XmlIgnore()]
         public UInt32 FrameCounter
@@ -160,10 +167,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Defines the tone mask to use during symbol formation.
+        /// <para>Selects which carrier frequencies the modem may use for communication.</para>
         /// </summary>
         /// <remarks>
         /// PIB attribute 0x110.
+        /// <para>COSEM attribute 7 (MacToneMask).</para>
         /// </remarks>
         [XmlIgnore()]
         public string ToneMask
@@ -173,10 +181,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Maximum time to live of tone map parameters entry in the neighbour table in minutes.
+        /// <para>Sets how long learned tone map settings remain usable before they need refreshing, in minutes.</para>
         /// </summary>
         /// <remarks>
         /// PIB attribute 0x10D.
+        /// <para>COSEM attribute 8 (MacTmrTtl).</para>
         /// </remarks>
         [XmlIgnore()]
         public byte TmrTtl
@@ -186,10 +195,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Maximum number of retransmissions.
+        /// <para>Limits how often a frame is sent again after an unsuccessful transmission.</para>
         /// </summary>
         /// <remarks>
         /// PIB attribute 0x59.
+        /// <para>COSEM attribute 9 (MacMaxFrameRetries).</para>
         /// </remarks>
         [XmlIgnore()]
         public byte MaxFrameRetries
@@ -199,10 +209,14 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Maximum time to live for an entry in the neighbour table in minutes
+        /// <para><b>MacNeighbourTableEntryTtl (versions 0-2)</b></para>
+        /// <para>Sets how long a neighbour table entry remains valid, in minutes.</para>
+        /// <para><b>MacPosTableEntryTtl (version 3)</b></para>
+        /// <para>Sets how long direct-neighbour reachability entries in the POS table remain valid, in minutes.</para>
         /// </summary>
         /// <remarks>
         /// PIB attribute 0x10E.
+        /// <para>COSEM attribute 10 (MacNeighbourTableEntryTtl).</para>
         /// </remarks>
         [XmlIgnore()]
         public byte NeighbourTableEntryTtl
@@ -212,10 +226,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// The neighbour table contains information about all the devices within the POS of the device
+        /// <para>Lists nearby devices and learned settings such as usable tones, modulation, gain and link quality.</para>
         /// </summary>
         /// <remarks>
         /// PIB attribute 0x010A.
+        /// <para>COSEM attribute 11 (MacNeighbourTable).</para>
         /// </remarks>
         [XmlIgnore()]
         public GXDLMSNeighbourTable[] NeighbourTable
@@ -225,10 +240,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// The high priority contention window size in number of slots.
+        /// <para>Sets the number of channel access slots reserved for high priority traffic.</para>
         /// </summary>
         /// <remarks>
-        ///PIB attribute 0x0100.
+        /// PIB attribute 0x0100.
+        /// <para>COSEM attribute 12 (MacHighPriorityWindowSize).</para>
         /// </remarks>
         [XmlIgnore()]
         public byte HighPriorityWindowSize
@@ -238,10 +254,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Channel access fairness limit.
+        /// <para>Sets the number of failed backoffs used by the fairness mechanism before resetting its waiting range.</para>
         /// </summary>
         /// <remarks>
-        ///PIB attribute 0x10C.
+        /// PIB attribute 0x10C.
+        /// <para>COSEM attribute 13 (MacCscmFairnessLimit).</para>
         /// </remarks>
         [XmlIgnore()]
         public byte CscmFairnessLimit
@@ -251,10 +268,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Duration time in seconds for the beacon randomization.
+        /// <para>Sets the time range over which beacon transmission is randomly delayed to reduce collisions.</para>
         /// </summary>
         /// <remarks>
-        ///PIB attribute 0x111.
+        /// PIB attribute 0x111.
+        /// <para>COSEM attribute 14 (MacBeaconRandomizationWindowLength).</para>
         /// </remarks>
         [XmlIgnore()]
         public byte BeaconRandomizationWindowLength
@@ -264,10 +282,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// This parameter controls the adaptive CW linear decrease.
+        /// <para>Controls how quickly the adaptive contention window is reduced after channel access conditions improve.</para>
         /// </summary>
         /// <remarks>
         /// PIB attribute 0x0112.
+        /// <para>COSEM attribute 15 (MacA).</para>
         /// </remarks>
         [XmlIgnore()]
         public byte A
@@ -277,10 +296,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Rate adaptation factor for channel access fairness limit.
+        /// <para>Adjusts the rate at which the channel access fairness limit adapts.</para>
         /// </summary>
         /// <remarks>
-        ///PIB attribute 0x113.
+        /// PIB attribute 0x113.
+        /// <para>COSEM attribute 16 (MacK).</para>
         /// </remarks>
         [XmlIgnore()]
         public byte K
@@ -290,10 +310,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Number of consecutive attempts while using minimum CW.
+        /// <para>Sets the number of consecutive transmission attempts made with the minimum contention window.</para>
         /// </summary>
         /// <remarks>
         /// PIB attribute 0x114.
+        /// <para>COSEM attribute 17 (MacMinCwAttempts).</para>
         /// </remarks>
         [XmlIgnore()]
         public byte MinCwAttempts
@@ -303,10 +324,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// This read only attribute indicates the capability of the node.
+        /// <para>Reports whether the modem uses older or newer interleaving behaviour in the CENELEC frequency band.</para>
         /// </summary>
         /// <remarks>
         /// PIB attribute 0x115.
+        /// <para>COSEM attribute 18 (MacCenelecLegacyMode).</para>
         /// </remarks>
         [XmlIgnore()]
         public byte CenelecLegacyMode
@@ -316,10 +338,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// This read only attribute indicates the capability of the node.
+        /// <para>Reports whether the modem uses older or newer modulation and interleaving behaviour in the FCC frequency band.</para>
         /// </summary>
         /// <remarks>
         /// PIB attribute 0x116.
+        /// <para>COSEM attribute 19 (MacFCCLegacyMode).</para>
         /// </remarks>
         [XmlIgnore()]
         public byte FccLegacyMode
@@ -329,10 +352,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Maximum value of backoff exponent.
+        /// <para>Sets the upper limit of the exponent that determines the random channel access waiting range.</para>
         /// </summary>
         /// <remarks>
         /// PIB attribute 0x47.
+        /// <para>COSEM attribute 20 (MacMaxBe).</para>
         /// </remarks>
         [XmlIgnore()]
         public byte MaxBe
@@ -342,10 +366,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Maximum number of backoff attempts.
+        /// <para>Limits the number of times channel access may be deferred before an attempt fails.</para>
         /// </summary>
         /// <remarks>
         /// PIB attribute 0x4E.
+        /// <para>COSEM attribute 21 (MacMaxCsmaBackoffs).</para>
         /// </remarks>
         [XmlIgnore()]
         public byte MaxCsmaBackoffs
@@ -355,10 +380,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Minimum value of backoff exponent.
+        /// <para>Sets the lower limit of the exponent that determines the random channel access waiting range.</para>
         /// </summary>
         /// <remarks>
         /// PIB attribute 0x4F.
+        /// <para>COSEM attribute 22 (MacMinBe).</para>
         /// </remarks>
         [XmlIgnore()]
         public byte MinBe
@@ -368,8 +394,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        ///  If true, MAC uses maximum contention window.
+        /// <para>Controls whether broadcast transmissions use the maximum contention window to reduce collisions.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 23 (MacBroadcastMaxCwEnabled).</para>
+        /// </remarks>
         [XmlIgnore()]
         public bool MacBroadcastMaxCwEnabled
         {
@@ -378,8 +407,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Attenuation of the output level in dB.
+        /// <para>Reduces the modem output level by the configured attenuation in decibels.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 24 (MacTransmitAtten).</para>
+        /// </remarks>
         [XmlIgnore()]
         public byte MacTransmitAtten
         {
@@ -388,9 +420,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// The neighbour table contains some information 
-        /// about all the devices within the POS of the device.
+        /// <para>Lists devices within direct communication range, with information used to track their reachability.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 25 (MacPosTable).</para>
+        /// </remarks>
         [XmlIgnore()]
         public GXDLMSMacPosTable[] MacPosTable
         {
@@ -399,8 +433,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Duplicate frame detection time in seconds.
+        /// <para>Sets how long received frame identifiers are retained to recognise and reject duplicate frames.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 26 (MacDuplicateDetectionTtl).</para>
+        /// </remarks>
         [XmlIgnore()]
         public byte MacDuplicateDetectionTtl
         {
@@ -408,7 +445,7 @@ namespace Gurux.DLMS.Objects
             set;
         }
 
-        /// <inheritdoc>
+        /// <inheritdoc />
         public override object[] GetValues()
         {
             return new object[] { LogicalName, ShortAddress, RcCoord, PANId, KeyTable , FrameCounter ,
@@ -418,6 +455,11 @@ namespace Gurux.DLMS.Objects
             MacBroadcastMaxCwEnabled, MacTransmitAtten, MacPosTable, MacDuplicateDetectionTtl};
         }
 
+        /// <summary>
+        /// Encodes G3-PLC MAC neighbour entries as a DLMS array.
+        /// </summary>
+        /// <param name="tables">The table entries to encode.</param>
+        /// <returns>The DLMS-encoded array of MAC neighbour entries.</returns>
         private static byte[] GetNeighbourTables(GXDLMSNeighbourTable[] tables)
         {
             GXByteBuffer bb = new GXByteBuffer();
@@ -449,6 +491,11 @@ namespace Gurux.DLMS.Objects
             return bb.Array();
         }
 
+        /// <summary>
+        /// Encodes G3-PLC MAC position entries as a DLMS array.
+        /// </summary>
+        /// <param name="tables">The table entries to encode.</param>
+        /// <returns>The DLMS-encoded array of MAC position entries.</returns>
         private static byte[] GetPosTables(GXDLMSMacPosTable[] tables)
         {
             GXByteBuffer bb = new GXByteBuffer();
@@ -474,6 +521,7 @@ namespace Gurux.DLMS.Objects
 
         #region IGXDLMSBase Members
 
+        /// <inheritdoc />
         byte[] IGXDLMSBase.Invoke(GXDLMSSettings settings, ValueEventArgs e)
         {
             if (e.Index == 1)
@@ -507,6 +555,7 @@ namespace Gurux.DLMS.Objects
             return null;
         }
 
+        /// <inheritdoc />
         int[] IGXDLMSBase.GetAttributeIndexToRead(bool all)
         {
             List<int> attributes = new List<int>();
@@ -649,15 +698,23 @@ namespace Gurux.DLMS.Objects
         /// <summary>
         /// Retrieves the MAC neighbour table.
         /// </summary>
-        /// <param name="client">DLMS client.</param>
+        /// <remarks>
+        /// <para>COSEM action 1. The returned frames must be sent to the device to execute the action.</para>
+        /// </remarks>
+        /// <param name="client">The DLMS client used to encode the action request.</param>
         /// <param name="address">MAC short address</param>
-        /// <returns>Generated bytes.</returns>
-        /// <seealso cref="ParseNeighbourTableEntry"/>
+        /// <returns>The encoded DLMS request frames to send to the device.</returns>
+        /// <seealso cref="ParseNeighbourTableEntry(GXByteBuffer)" />
         public byte[][] GetNeighbourTableEntry(GXDLMSClient client, UInt16 address)
         {
             return client.Method(this, 1, address);
         }
 
+        /// <summary>
+        /// Converts decoded G3-PLC MAC neighbour structures into local table entries.
+        /// </summary>
+        /// <param name="value">The decoded protocol value or input value to convert.</param>
+        /// <returns>The neighbour table entries decoded from the value.</returns>
         private static GXDLMSNeighbourTable[] ParseNeighbourTableEntry(object value)
         {
             List<GXDLMSNeighbourTable> list = new List<GXDLMSNeighbourTable>();
@@ -693,11 +750,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Parse neighbour table entry.
+        /// Decodes the neighbour-table entries returned by the device.
         /// </summary>
         /// <param name="reply">Received reply</param>
-        /// <returns></returns>
-        /// <seealso cref="GetNeighbourTableEntry"/>
+        /// <returns>The decoded neighbour-table entries.</returns>
+        /// <seealso cref="GetNeighbourTableEntry" />
         public GXDLMSNeighbourTable[] ParseNeighbourTableEntry(GXByteBuffer reply)
         {
             GXDataInfo info = new GXDataInfo();
@@ -708,15 +765,23 @@ namespace Gurux.DLMS.Objects
         /// <summary>
         /// Retrieves the mac POS table.
         /// </summary>
-        /// <param name="client">DLMS client.</param>
+        /// <remarks>
+        /// <para>COSEM action 2. The returned frames must be sent to the device to execute the action.</para>
+        /// </remarks>
+        /// <param name="client">The DLMS client used to encode the action request.</param>
         /// <param name="address">MAC short address</param>
-        /// <returns>Generated bytes.</returns>
-        /// <seealso cref="ParsePosTableEntry"/>
+        /// <returns>The encoded DLMS request frames to send to the device.</returns>
+        /// <seealso cref="ParsePosTableEntry(GXByteBuffer)" />
         public byte[][] GetPosTableEntry(GXDLMSClient client, UInt16 address)
         {
             return client.Method(this, 2, address);
         }
 
+        /// <summary>
+        /// Converts decoded G3-PLC MAC position structures into local table entries.
+        /// </summary>
+        /// <param name="value">The decoded protocol value or input value to convert.</param>
+        /// <returns>The MAC position entries decoded from the value.</returns>
         private static GXDLMSMacPosTable[] ParsePosTableEntry(object value)
         {
             List<GXDLMSMacPosTable> list = new List<GXDLMSMacPosTable>();
@@ -744,11 +809,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Parse MAC POS tables.
+        /// Decodes the MAC position-table entries returned by the device.
         /// </summary>
         /// <param name="reply">Received reply</param>
-        /// <returns></returns>
-        /// <seealso cref="GetPosTableEntry"/>
+        /// <returns>The decoded MAC position-table entries.</returns>
+        /// <seealso cref="GetPosTableEntry" />
         public GXDLMSMacPosTable[] ParsePosTableEntry(GXByteBuffer reply)
         {
             GXDataInfo info = new GXDataInfo();
@@ -772,11 +837,13 @@ namespace Gurux.DLMS.Objects
             return new string[] { "MAC get neighbour table entry", "MAC get POS tableentry" };
         }
 
+        /// <inheritdoc />
         int IGXDLMSBase.GetMaxSupportedVersion()
         {
             return 3;
         }
 
+        /// <inheritdoc />
         int IGXDLMSBase.GetAttributeCount()
         {
             if (Version == 3)
@@ -790,6 +857,7 @@ namespace Gurux.DLMS.Objects
             return 22;
         }
 
+        /// <inheritdoc />
         int IGXDLMSBase.GetMethodCount()
         {
             if (Version == 3)
@@ -885,6 +953,7 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <inheritdoc />
         object IGXDLMSBase.GetValue(GXDLMSSettings settings, ValueEventArgs e)
         {
             object ret;
@@ -995,6 +1064,7 @@ namespace Gurux.DLMS.Objects
             return ret;
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.SetValue(GXDLMSSettings settings, ValueEventArgs e)
         {
             switch (e.Index)
@@ -1103,6 +1173,10 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <summary>
+        /// Reads G3-PLC MAC key entries from the persisted XML content.
+        /// </summary>
+        /// <param name="reader">The XML reader positioned at the persisted object content.</param>
         private void LoadKeyTable(GXXmlReader reader)
         {
             KeyTable.Clear();
@@ -1118,6 +1192,10 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <summary>
+        /// Reads G3-PLC MAC neighbour entries from the persisted XML content.
+        /// </summary>
+        /// <param name="reader">The XML reader positioned at the persisted object content.</param>
         private void LoadNeighbourTable(GXXmlReader reader)
         {
             List<GXDLMSNeighbourTable> list = new List<GXDLMSNeighbourTable>();
@@ -1145,6 +1223,10 @@ namespace Gurux.DLMS.Objects
         }
 
 
+        /// <summary>
+        /// Reads the G3-PLC MAC position table from the persisted XML content.
+        /// </summary>
+        /// <param name="reader">The XML reader positioned at the persisted object content.</param>
         private void LoadMacPosTable(GXXmlReader reader)
         {
             List<GXDLMSMacPosTable> list = new List<GXDLMSMacPosTable>();
@@ -1163,6 +1245,7 @@ namespace Gurux.DLMS.Objects
             MacPosTable = list.ToArray();
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.Load(GXXmlReader reader)
         {
             ShortAddress = (UInt16)reader.ReadElementContentAsInt("ShortAddress");
@@ -1192,6 +1275,10 @@ namespace Gurux.DLMS.Objects
             MacDuplicateDetectionTtl = (byte)reader.ReadElementContentAsInt("MacDuplicateDetectionTtl");
         }
 
+        /// <summary>
+        /// Writes G3-PLC MAC key entries to the persisted XML content.
+        /// </summary>
+        /// <param name="writer">The XML writer receiving the persisted object content.</param>
         void SaveKeyTable(GXXmlWriter writer)
         {
             writer.WriteStartElement("KeyTable");
@@ -1208,6 +1295,10 @@ namespace Gurux.DLMS.Objects
             writer.WriteEndElement();//KeyTable
         }
 
+        /// <summary>
+        /// Writes G3-PLC MAC neighbour entries to the persisted XML content.
+        /// </summary>
+        /// <param name="writer">The XML writer receiving the persisted object content.</param>
         void SaveNeighbourTable(GXXmlWriter writer)
         {
             writer.WriteStartElement("NeighbourTable");
@@ -1233,6 +1324,10 @@ namespace Gurux.DLMS.Objects
             writer.WriteEndElement();//NeighbourTable
         }
 
+        /// <summary>
+        /// Writes the G3-PLC MAC position table to the persisted XML content.
+        /// </summary>
+        /// <param name="writer">The XML writer receiving the persisted object content.</param>
         void SaveMacPosTable(GXXmlWriter writer)
         {
             writer.WriteStartElement("MacPosTable");
@@ -1250,6 +1345,7 @@ namespace Gurux.DLMS.Objects
             writer.WriteEndElement();//MacPosTable
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.Save(GXXmlWriter writer)
         {
             writer.WriteElementString("ShortAddress", ShortAddress);
@@ -1279,6 +1375,7 @@ namespace Gurux.DLMS.Objects
             writer.WriteElementString("MacDuplicateDetectionTtl", MacDuplicateDetectionTtl);
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.PostLoad(GXXmlReader reader)
         {
         }

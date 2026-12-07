@@ -1,6 +1,8 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
     <PropertyGroup>
+        <GenerateDocumentationFile>true</GenerateDocumentationFile>
+        <LangVersion>12.0</LangVersion>
         <RootNamespace>Gurux.DLMS</RootNamespace>
         <AssemblyName>Gurux.DLMS</AssemblyName>
         <Company>Gurux Ltd</Company>
@@ -11,12 +13,13 @@
         <Version Condition=" '$(BUILD_BUILDNUMBER)' == '' ">0.0.1-local</Version>
         <Version Condition=" '$(BUILD_BUILDNUMBER)' != '' ">$(BUILD_BUILDNUMBER)</Version>
         <PackageRequireLicenseAcceptance>true</PackageRequireLicenseAcceptance>
-        <TargetFrameworks>net10.0;net9.0;net48;net472;net46;net462;netcoreapp3.1;netstandard2.1;netstandard2.0</TargetFrameworks>
+        <TargetFrameworks>net11.0;net10.0;net9.0;net48;net472;netstandard2.0</TargetFrameworks>
         <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
         <RepositoryUrl>https://github.com/gurux/gurux.dlms.net</RepositoryUrl>
         <PackageTags>DLMS AMR, AMI IOT</PackageTags>
         <PackageId>Gurux.DLMS</PackageId>
         <PackageIcon>Gurux.DLMS.png</PackageIcon>
+        <PackageReadmeFile>README.md</PackageReadmeFile>
         <PackageLicenseExpression>GPL-2.0-only</PackageLicenseExpression>
         <ApplicationIcon>Gurux.DLMS.ico</ApplicationIcon>
     </PropertyGroup>
@@ -24,10 +27,6 @@
         <IncludeSymbols>true</IncludeSymbols>
         <SymbolPackageFormat>snupkg</SymbolPackageFormat>
     </PropertyGroup>
-    <PropertyGroup Condition="'$(TargetFramework)' == 'net6.0-windows'">
-        <UseWindowsForms>true</UseWindowsForms>
-    </PropertyGroup>
-    
     <ItemGroup>
         <Compile Remove="UWP\**" />
         <EmbeddedResource Remove="Gurux.DLMS.Net.Android\**" />
@@ -35,8 +34,7 @@
         <None Remove="UWP\**" />
     </ItemGroup>
 
-    <ItemGroup Condition="'$(TargetFramework)' == 'net10.0' or '$(TargetFramework)' == 'net9.0' or  '$(TargetFramework)' == 'net6.0-windows' or '$(TargetFramework)' == 'net6.0' or '$(TargetFramework)' == 'netcoreapp3.1' or '$(TargetFramework)' == 'netstandard2.0' or '$(TargetFramework)' == 'netstandard2.1'">
-        <Compile Remove="IGXDataConcentrator.cs" />
+    <ItemGroup Condition="'$(TargetFramework)' != 'net48' and '$(TargetFramework)' != 'net472'">
         <Compile Remove="ManufacturerSettings\GXVersionUIEditor.cs" />
         <Compile Remove="ManufacturerSettings\GXVersionUIEditor.Designer.cs" />
         <Compile Remove="ManufacturerSettings\GXXmlEditor.cs" />
@@ -45,26 +43,14 @@
         <Compile Remove="ManufacturerSettings\GXXmlUIEditor.Designer.cs" />
     </ItemGroup>
 
-    <ItemGroup>
-        <Reference Condition="'$(TargetFramework)' == 'net10.0-windows'" Include="System.Windows.Forms" />
-        <Reference Condition="'$(TargetFramework)' == 'net9.0-windows'" Include="System.Windows.Forms" />
-        <Reference Condition="'$(TargetFramework)' == 'net48'" Include="System.Windows.Forms" />
-        <Reference Condition="'$(TargetFramework)' == 'net472'" Include="System.Windows.Forms" />
-        <Reference Condition="'$(TargetFramework)' == 'net46'" Include="System.Windows.Forms" />
-        <Reference Condition="'$(TargetFramework)' == 'net462'" Include="System.Windows.Forms" />
-        <Reference Condition="'$(TargetFramework)' == 'net6.0-windows'" Include="System.Windows.Forms" />
+    <ItemGroup Condition="'$(TargetFramework)' == 'net48' or '$(TargetFramework)' == 'net472'">
+        <Reference Include="System.Windows.Forms" />
+        <Reference Include="System.Drawing.Design" />
     </ItemGroup>
     <ItemGroup>
-        <Reference Condition="'$(TargetFramework)' == 'net10.0-windows'" Include="System.Drawing.Design" />
-        <Reference Condition="'$(TargetFramework)' == 'net9.0-windows'" Include="System.Drawing.Design" />
-        <Reference Condition="'$(TargetFramework)' == 'net48'" Include="System.Drawing.Design" />
-        <Reference Condition="'$(TargetFramework)' == 'net472'" Include="System.Drawing.Design" />
-        <Reference Condition="'$(TargetFramework)' == 'net46'" Include="System.Drawing.Design" />
-        <Reference Condition="'$(TargetFramework)' == 'net462'" Include="System.Drawing.Design" />
-        <Reference Condition="'$(TargetFramework)' == 'net6.0-windows'" Include="System.Drawing.Design" />
-    </ItemGroup>
-    <ItemGroup>
+        <InternalsVisibleTo Include="Gurux.DLMS.Tests" />
         <None Include="..\Gurux.DLMS.png" Pack="true" PackagePath="\" />
+        <None Include="..\README.md" Pack="true" PackagePath="\" />
     </ItemGroup>
     <ItemGroup>
         <Compile Update="Properties\Resources.Designer.cs">

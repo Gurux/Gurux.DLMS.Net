@@ -1,36 +1,29 @@
-//
 // --------------------------------------------------------------------------
-//  Gurux Ltd
+// Gurux Ltd
 //
+// Copyright (c) Gurux Ltd.
 //
+// This file is part of Gurux Device Framework.
 //
-// Filename:        $HeadURL$
+// Commit: $Format:%H$
+// Date:   $Format:%cI$
 //
-// Version:         $Revision$,
-//                  $Date$
-//                  $Author$
+// This software is available under either of the following licenses:
 //
-// Copyright (c) Gurux Ltd
+// 1. GNU General Public License, version 2 only (GPL-2.0-only).
+//    See the LICENSE file included with this distribution.
 //
-//---------------------------------------------------------------------------
+// 2. A commercial license granted by Gurux Ltd under a separate written
+//    agreement. Use under this option requires a valid commercial license
+//    and is governed by the terms of that agreement.
 //
-//  DESCRIPTION
+// If you have not obtained a commercial license from Gurux Ltd,
+// use of this software is governed by GPL-2.0-only.
 //
-// This file is a part of Gurux Device Framework.
+// Commercial licensing: https://www.gurux.fi/
 //
-// Gurux Device Framework is Open Source software; you can redistribute it
-// and/or modify it under the terms of the GNU General Public License
-// as published by the Free Software Foundation; version 2 of the License.
-// Gurux Device Framework is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
-// See the GNU General Public License for more details.
-//
-// More information of Gurux products: https://www.gurux.org
-//
-// This code is licensed under the GNU General Public License v2.
-// Full text may be retrieved at http://www.gnu.org/licenses/gpl-2.0.txt
-//---------------------------------------------------------------------------
+// SPDX-License-Identifier: GPL-2.0-only OR LicenseRef-Gurux-Commercial
+// --------------------------------------------------------------------------
 
 using System;
 using System.Collections.Generic;
@@ -40,19 +33,32 @@ using Gurux.DLMS.Enums;
 
 namespace Gurux.DLMS.ManufacturerSettings
 {
+    /// <summary>
+    /// Specifies the protocol used to start a meter connection.
+    /// </summary>
     public enum StartProtocolType
     {
+        /// <summary>
+        /// IEC.
+        /// </summary>
         IEC = 1,
+
+        /// <summary>
+        /// DLMS.
+        /// </summary>
         DLMS = 2
     }
 
+    /// <summary>
+    /// Contains manufacturer-specific communication settings and OBIS code definitions.
+    /// </summary>
 #if !WINDOWS_UWP
     [Serializable]
 #endif
     public class GXManufacturer
     {
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXManufacturer" /> class.
         /// </summary>
         public GXManufacturer()
         {
@@ -95,7 +101,7 @@ namespace Gurux.DLMS.ManufacturerSettings
         }
 
         /// <summary>
-        /// Manufacturer spesific OBIS codes.
+        /// Gets or sets the manufacturer-specific OBIS code definitions.
         /// </summary>
 #if !WINDOWS_UWP
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
@@ -141,7 +147,7 @@ namespace Gurux.DLMS.ManufacturerSettings
         }
 
         /// <summary>
-        /// Some meters are expecting that IEC address is send gefore communication is start with HDLC.
+        /// Gets or sets the IEC address sent before starting HDLC communication when required by the meter.
         /// </summary>
         [DefaultValue(null)]
         public string IecAddress
@@ -204,7 +210,7 @@ namespace Gurux.DLMS.ManufacturerSettings
         }
 
         /// <summary>
-        /// Initialize settings.
+        /// Gets or sets the available authentication configurations.
         /// </summary>
         // [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
         public List<GXAuthentication> Settings
@@ -223,7 +229,7 @@ namespace Gurux.DLMS.ManufacturerSettings
         }
 
         /// <summary>
-        /// Custom manufacture settings
+        /// Gets or sets the manufacturer-specific behavior flags.
         /// </summary>
         public ManufactureSettings ManucatureSettings
         {
@@ -311,6 +317,11 @@ namespace Gurux.DLMS.ManufacturerSettings
             set;
         }
 
+        /// <summary>
+        /// Finds the manufacturer authentication settings for the requested authentication level.
+        /// </summary>
+        /// <param name="authentication">The authentication.</param>
+        /// <returns>The first matching authentication settings, or null when no match exists.</returns>
         public GXAuthentication GetAuthentication(Authentication authentication)
         {
             foreach (GXAuthentication it in Settings)
@@ -323,6 +334,10 @@ namespace Gurux.DLMS.ManufacturerSettings
             return null;
         }
 
+        /// <summary>
+        /// Returns the selected authentication settings, or the first available settings.
+        /// </summary>
+        /// <returns>The selected settings, the first available settings if none are selected, or null when the list is empty.</returns>
         public GXAuthentication GetActiveAuthentication()
         {
             foreach (GXAuthentication it in Settings)
@@ -339,6 +354,11 @@ namespace Gurux.DLMS.ManufacturerSettings
             return null;
         }
 
+        /// <summary>
+        /// Finds the server address settings for the requested address type.
+        /// </summary>
+        /// <param name="type">The requested type.</param>
+        /// <returns>The first matching server address settings, or null when no match exists.</returns>
         public GXServerAddress GetServer(HDLCAddressType type)
         {
             foreach (GXServerAddress it in this.ServerSettings)
@@ -351,6 +371,10 @@ namespace Gurux.DLMS.ManufacturerSettings
             return null;
         }
 
+        /// <summary>
+        /// Returns the selected server address settings, or the first available settings.
+        /// </summary>
+        /// <returns>The selected server settings, the first available settings if none are selected, or null when the list is empty.</returns>
         public GXServerAddress GetActiveServer()
         {
             foreach (GXServerAddress it in this.ServerSettings)
@@ -367,6 +391,10 @@ namespace Gurux.DLMS.ManufacturerSettings
             return null;
         }
 
+        /// <summary>
+        /// Returns the manufacturer identification and display name.
+        /// </summary>
+        /// <returns>The identification in brackets followed by the manufacturer name.</returns>
         public override string ToString()
         {
             return "["+ Identification + "] " + Name;

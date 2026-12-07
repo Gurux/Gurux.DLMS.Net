@@ -1,36 +1,29 @@
-//
 // --------------------------------------------------------------------------
-//  Gurux Ltd
+// Gurux Ltd
 //
+// Copyright (c) Gurux Ltd.
 //
+// This file is part of Gurux Device Framework.
 //
-// Filename:        $HeadURL$
+// Commit: $Format:%H$
+// Date:   $Format:%cI$
 //
-// Version:         $Revision$,
-//                  $Date$
-//                  $Author$
+// This software is available under either of the following licenses:
 //
-// Copyright (c) Gurux Ltd
+// 1. GNU General Public License, version 2 only (GPL-2.0-only).
+//    See the LICENSE file included with this distribution.
 //
-//---------------------------------------------------------------------------
+// 2. A commercial license granted by Gurux Ltd under a separate written
+//    agreement. Use under this option requires a valid commercial license
+//    and is governed by the terms of that agreement.
 //
-//  DESCRIPTION
+// If you have not obtained a commercial license from Gurux Ltd,
+// use of this software is governed by GPL-2.0-only.
 //
-// This file is a part of Gurux Device Framework.
+// Commercial licensing: https://www.gurux.fi/
 //
-// Gurux Device Framework is Open Source software; you can redistribute it
-// and/or modify it under the terms of the GNU General Public License
-// as published by the Free Software Foundation; version 2 of the License.
-// Gurux Device Framework is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
-// See the GNU General Public License for more details.
-//
-// More information of Gurux products: https://www.gurux.org
-//
-// This code is licensed under the GNU General Public License v2.
-// Full text may be retrieved at http://www.gnu.org/licenses/gpl-2.0.txt
-//---------------------------------------------------------------------------
+// SPDX-License-Identifier: GPL-2.0-only OR LicenseRef-Gurux-Commercial
+// --------------------------------------------------------------------------
 using System;
 using System.Collections.Generic;
 using Gurux.DLMS.Enums;
@@ -39,13 +32,16 @@ using Gurux.DLMS.Internal;
 namespace Gurux.DLMS
 {
 
+    /// <summary>
+    /// Defines element names and error-value conversions for the Simple XML dialect.
+    /// </summary>
     class TranslatorSimpleTags
     {
         /// <summary>
-        /// Get general tags.
+        /// Adds association and initiate-service element names to the tag table.
         /// </summary>
-        /// <param name="type"></param>
-        /// <param name="list"></param>
+        /// <param name="type">The XML dialect used to format element names.</param>
+        /// <param name="list">The tag-name lookup table to populate or use for XML conversion.</param>
         internal static void GetGeneralTags(TranslatorOutputType type, SortedList<int, string> list)
         {
             GXDLMSTranslator.AddTag(list, Command.Snrm, "Snrm");
@@ -114,10 +110,10 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Get SN tags.
+        /// Adds short-name read and write service element names to the tag table.
         /// </summary>
-        /// <param name="type"></param>
-        /// <param name="list"></param>
+        /// <param name="type">The XML dialect used to format element names.</param>
+        /// <param name="list">The tag-name lookup table to populate or use for XML conversion.</param>
         internal static void GetSnTags(TranslatorOutputType type, SortedList<int, string> list)
         {
             list.Add((int)Command.ReadRequest, "ReadRequest");
@@ -139,10 +135,10 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Get LN tags.
+        /// Adds logical-name get, set, action and access service element names to the tag table.
         /// </summary>
-        /// <param name="type"></param>
-        /// <param name="list"></param>
+        /// <param name="type">The XML dialect used to format element names.</param>
+        /// <param name="list">The tag-name lookup table to populate or use for XML conversion.</param>
         internal static void GetLnTags(TranslatorOutputType type, SortedList<int, string> list)
         {
             GXDLMSTranslator.AddTag(list, Command.GetRequest, "GetRequest");
@@ -166,6 +162,7 @@ namespace Gurux.DLMS
             list.Add((int)(Command.MethodResponse) << 8 | (byte)ActionResponseType.WithBlock, "ActionResponseWithPBlock");
             list.Add((int)(Command.MethodResponse) << 8 | (byte)ActionResponseType.WithList, "ActionResponseWithList");
             list.Add((int)(Command.MethodResponse) << 8 | (byte)ActionResponseType.NextBlock, "ActionResponseNextBlock");
+            list.Add((int)Command.DataNotificationConfirm, "DataNotificationConfirm");
             list.Add((int)Command.DataNotification, "DataNotification");
             list.Add((int)Command.GetResponse, "GetResponse");
             list.Add((int)Command.GetResponse << 8 | (byte)GetCommandType.Normal, "GetResponseNormal");
@@ -199,10 +196,10 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Get PLC tags.
+        /// Adds PLC management service element names to the tag table.
         /// </summary>
-        /// <param name="type"></param>
-        /// <param name="list"></param>
+        ///
+        /// <param name="list">The tag-name lookup table to populate or use for XML conversion.</param>
         internal static void GetPlcTags(SortedList<int, string> list)
         {
             GXDLMSTranslator.AddTag(list, Command.DiscoverRequest, "DiscoverRequest");
@@ -213,10 +210,10 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Get glo tags.
+        /// Adds globally ciphered service element names to the tag table.
         /// </summary>
-        /// <param name="type"></param>
-        /// <param name="list"></param>
+        /// <param name="type">The XML dialect used to format element names.</param>
+        /// <param name="list">The tag-name lookup table to populate or use for XML conversion.</param>
         internal static void GetGloTags(TranslatorOutputType type, SortedList<int, string> list)
         {
             GXDLMSTranslator.AddTag(list, Command.GloInitiateRequest, "glo_InitiateRequest");
@@ -238,10 +235,10 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Get ded tags.
+        /// Adds dedicated-key ciphered service element names to the tag table.
         /// </summary>
-        /// <param name="type"></param>
-        /// <param name="list"></param>
+        /// <param name="type">The XML dialect used to format element names.</param>
+        /// <param name="list">The tag-name lookup table to populate or use for XML conversion.</param>
         internal static void GetDedTags(TranslatorOutputType type, SortedList<int, string> list)
         {
             GXDLMSTranslator.AddTag(list, Command.DedInitiateRequest, "ded_InitiateRequest");
@@ -257,10 +254,10 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Get translator tags.
+        /// Adds framing, descriptor and data-container element names to the tag table.
         /// </summary>
-        /// <param name="type"></param>
-        /// <param name="list"></param>
+        /// <param name="type">The XML dialect used to format element names.</param>
+        /// <param name="list">The tag-name lookup table to populate or use for XML conversion.</param>
         internal static void GetTranslatorTags(TranslatorOutputType type, SortedList<int, string> list)
         {
             GXDLMSTranslator.AddTag(list, TranslatorTags.Wrapper, "Wrapper");
@@ -340,6 +337,10 @@ namespace Gurux.DLMS
             GXDLMSTranslator.AddTag(list, TranslatorTags.CalledAEQualifier, "CalledAEQualifier");
         }
 
+        /// <summary>
+        /// Adds the XML element names for DLMS data types to the translator tag table.
+        /// </summary>
+        /// <param name="list">The destination collection to populate.</param>
         public static void GetDataTypeTags(SortedList<int, string> list)
         {
             list.Add(GXDLMS.DataTypeOffset + (int)DataType.None, "None");
@@ -388,6 +389,11 @@ namespace Gurux.DLMS
             list.Add(GXDLMS.DataTypeOffset + (int)DataType.DeltaUInt32, "Delta-UInt32");
         }
 
+        /// <summary>
+        /// Formats a DLMS data-access error code using the selected XML dialect.
+        /// </summary>
+        /// <param name="value">The protocol value or XML name to convert using this dialect.</param>
+        /// <returns>The XML name corresponding to the protocol value.</returns>
         public static String ErrorCodeToString(ErrorCode value)
         {
             String str;
@@ -447,6 +453,11 @@ namespace Gurux.DLMS
             return str;
         }
 
+        /// <summary>
+        /// Parses an XML data-access error name into its DLMS error code.
+        /// </summary>
+        /// <param name="value">The protocol value or XML name to convert using this dialect.</param>
+        /// <returns>The protocol value corresponding to the XML name.</returns>
         public static ErrorCode ValueOfErrorCode(String value)
         {
             ErrorCode v;
@@ -522,6 +533,10 @@ namespace Gurux.DLMS
             return v;
         }
 
+        /// <summary>
+        /// Builds the XML name table for service errors values.
+        /// </summary>
+        /// <returns>The mapping from protocol enumeration values to XML names.</returns>
         private static Dictionary<ServiceError, String> GetServiceErrors()
         {
             Dictionary<ServiceError, String> list = new Dictionary<ServiceError, String>();
@@ -537,6 +552,10 @@ namespace Gurux.DLMS
             return list;
         }
 
+        /// <summary>
+        /// Builds the XML name table for application reference values.
+        /// </summary>
+        /// <returns>The mapping from protocol enumeration values to XML names.</returns>
         static Dictionary<ApplicationReference, String> GetApplicationReference()
         {
             Dictionary<ApplicationReference, String> list =
@@ -555,6 +574,10 @@ namespace Gurux.DLMS
             return list;
         }
 
+        /// <summary>
+        /// Builds the XML name table for hardware resource values.
+        /// </summary>
+        /// <returns>The mapping from protocol enumeration values to XML names.</returns>
         static Dictionary<HardwareResource, String> GetHardwareResource()
         {
             Dictionary<HardwareResource, String> list =
@@ -570,6 +593,10 @@ namespace Gurux.DLMS
             return list;
         }
 
+        /// <summary>
+        /// Builds the XML name table for vde state error values.
+        /// </summary>
+        /// <returns>The mapping from protocol enumeration values to XML names.</returns>
         static Dictionary<VdeStateError, String> GetVdeStateError()
         {
             Dictionary<VdeStateError, String> list = new Dictionary<VdeStateError, String>();
@@ -581,6 +608,10 @@ namespace Gurux.DLMS
             return list;
         }
 
+        /// <summary>
+        /// Builds the XML name table for service values.
+        /// </summary>
+        /// <returns>The mapping from protocol enumeration values to XML names.</returns>
         static Dictionary<Service, String> GetService()
         {
             Dictionary<Service, String> list = new Dictionary<Service, String>();
@@ -590,6 +621,10 @@ namespace Gurux.DLMS
             return list;
         }
 
+        /// <summary>
+        /// Builds the XML name table for definition values.
+        /// </summary>
+        /// <returns>The mapping from protocol enumeration values to XML names.</returns>
         static Dictionary<Definition, String> GetDefinition()
         {
             Dictionary<Definition, String> list = new Dictionary<Definition, String>();
@@ -602,6 +637,10 @@ namespace Gurux.DLMS
             return list;
         }
 
+        /// <summary>
+        /// Builds the XML name table for access values.
+        /// </summary>
+        /// <returns>The mapping from protocol enumeration values to XML names.</returns>
         static Dictionary<Access, String> GetAccess()
         {
             Dictionary<Access, String> list = new Dictionary<Access, String>();
@@ -613,6 +652,10 @@ namespace Gurux.DLMS
             return list;
         }
 
+        /// <summary>
+        /// Builds the XML name table for initiate values.
+        /// </summary>
+        /// <returns>The mapping from protocol enumeration values to XML names.</returns>
         static Dictionary<Initiate, String> GetInitiate()
         {
             Dictionary<Initiate, String> list = new Dictionary<Initiate, String>();
@@ -624,6 +667,10 @@ namespace Gurux.DLMS
             return list;
         }
 
+        /// <summary>
+        /// Builds the XML name table for load data set values.
+        /// </summary>
+        /// <returns>The mapping from protocol enumeration values to XML names.</returns>
         static Dictionary<LoadDataSet, String> GetLoadDataSet()
         {
             Dictionary<LoadDataSet, String> list = new Dictionary<LoadDataSet, String>();
@@ -639,6 +686,10 @@ namespace Gurux.DLMS
             return list;
         }
 
+        /// <summary>
+        /// Builds the XML name table for task values.
+        /// </summary>
+        /// <returns>The mapping from protocol enumeration values to XML names.</returns>
         static Dictionary<Task, String> GetTask()
         {
             Dictionary<Task, String> list = new Dictionary<Task, String>();
@@ -650,6 +701,12 @@ namespace Gurux.DLMS
             return list;
         }
 
+        /// <summary>
+        /// Formats an error detail using the naming table for its service-error category.
+        /// </summary>
+        /// <param name="error">The service-error category selecting the detail naming table.</param>
+        /// <param name="value">The protocol value or XML name to convert using this dialect.</param>
+        /// <returns>The XML name corresponding to the protocol value.</returns>
         internal static String GetServiceErrorValue(ServiceError error,
                 byte value)
         {
@@ -708,6 +765,11 @@ namespace Gurux.DLMS
             throw new ArgumentException();
         }
 
+        /// <summary>
+        /// Parses an XML name in the application reference category.
+        /// </summary>
+        /// <param name="value">The protocol value or XML name to convert using this dialect.</param>
+        /// <returns>The numeric protocol value associated with the XML name.</returns>
         private static int GetApplicationReferenceByName(String value)
         {
             int ret = -1;
@@ -726,6 +788,11 @@ namespace Gurux.DLMS
             return ret;
         }
 
+        /// <summary>
+        /// Parses an XML name in the hardware resource category.
+        /// </summary>
+        /// <param name="value">The protocol value or XML name to convert using this dialect.</param>
+        /// <returns>The numeric protocol value associated with the XML name.</returns>
         private static int GetHardwareResourceByName(String value)
         {
             int ret = -1;
@@ -744,6 +811,11 @@ namespace Gurux.DLMS
             return ret;
         }
 
+        /// <summary>
+        /// Parses an XML name in the vde state error category.
+        /// </summary>
+        /// <param name="value">The protocol value or XML name to convert using this dialect.</param>
+        /// <returns>The numeric protocol value associated with the XML name.</returns>
         private static int GetVdeStateErrorByName(String value)
         {
             int ret = -1;
@@ -762,6 +834,11 @@ namespace Gurux.DLMS
             return ret;
         }
 
+        /// <summary>
+        /// Parses an XML name in the service category.
+        /// </summary>
+        /// <param name="value">The protocol value or XML name to convert using this dialect.</param>
+        /// <returns>The numeric protocol value associated with the XML name.</returns>
         private static int GetServiceByName(String value)
         {
             int ret = -1;
@@ -780,6 +857,11 @@ namespace Gurux.DLMS
             return ret;
         }
 
+        /// <summary>
+        /// Parses an XML name in the definition category.
+        /// </summary>
+        /// <param name="value">The protocol value or XML name to convert using this dialect.</param>
+        /// <returns>The numeric protocol value associated with the XML name.</returns>
         private static int GetDefinitionByName(String value)
         {
             int ret = -1;
@@ -798,6 +880,11 @@ namespace Gurux.DLMS
             return ret;
         }
 
+        /// <summary>
+        /// Parses an XML name in the access category.
+        /// </summary>
+        /// <param name="value">The protocol value or XML name to convert using this dialect.</param>
+        /// <returns>The numeric protocol value associated with the XML name.</returns>
         private static int GetAccessByName(String value)
         {
             int ret = -1;
@@ -816,6 +903,11 @@ namespace Gurux.DLMS
             return ret;
         }
 
+        /// <summary>
+        /// Parses an XML name in the initiate category.
+        /// </summary>
+        /// <param name="value">The protocol value or XML name to convert using this dialect.</param>
+        /// <returns>The numeric protocol value associated with the XML name.</returns>
         public static int GetInitiateByName(String value)
         {
             int ret = -1;
@@ -834,6 +926,11 @@ namespace Gurux.DLMS
             return ret;
         }
 
+        /// <summary>
+        /// Parses an XML name in the load data set category.
+        /// </summary>
+        /// <param name="value">The protocol value or XML name to convert using this dialect.</param>
+        /// <returns>The numeric protocol value associated with the XML name.</returns>
         private static int GetLoadDataSetByName(String value)
         {
             int ret = -1;
@@ -852,6 +949,11 @@ namespace Gurux.DLMS
             return ret;
         }
 
+        /// <summary>
+        /// Parses an XML name in the task category.
+        /// </summary>
+        /// <param name="value">The protocol value or XML name to convert using this dialect.</param>
+        /// <returns>The numeric protocol value associated with the XML name.</returns>
         private static int GetTaskByName(String value)
         {
             int ret = -1;
@@ -870,6 +972,12 @@ namespace Gurux.DLMS
             return ret;
         }
 
+        /// <summary>
+        /// Parses an XML error-detail name within the specified service-error category.
+        /// </summary>
+        /// <param name="serviceError">The service-error category selecting the detail naming table.</param>
+        /// <param name="value">The protocol value or XML name to convert using this dialect.</param>
+        /// <returns>The protocol value corresponding to the XML name.</returns>
         internal static byte GetError(ServiceError serviceError, String value)
         {
             int ret = 0;
@@ -911,6 +1019,11 @@ namespace Gurux.DLMS
             return (byte)ret;
         }
 
+        /// <summary>
+        /// Formats an association release-response reason as its XML name.
+        /// </summary>
+        /// <param name="value">The protocol value or XML name to convert using this dialect.</param>
+        /// <returns>The XML name corresponding to the protocol value.</returns>
         public static string ReleaseResponseReasonToString(ReleaseResponseReason value)
         {
             String str;
@@ -931,6 +1044,11 @@ namespace Gurux.DLMS
             return str;
         }
 
+        /// <summary>
+        /// Parses an XML association release-response reason.
+        /// </summary>
+        /// <param name="value">The protocol value or XML name to convert using this dialect.</param>
+        /// <returns>The protocol value corresponding to the XML name.</returns>
         public static ReleaseResponseReason ValueOfReleaseResponseReason(string value)
         {
             ReleaseResponseReason ret;
@@ -953,6 +1071,11 @@ namespace Gurux.DLMS
             return ret;
         }
 
+        /// <summary>
+        /// Formats an association release-request reason as its XML name.
+        /// </summary>
+        /// <param name="value">The protocol value or XML name to convert using this dialect.</param>
+        /// <returns>The XML name corresponding to the protocol value.</returns>
         public static String ReleaseRequestReasonToString(ReleaseRequestReason value)
         {
             String str;
@@ -973,6 +1096,11 @@ namespace Gurux.DLMS
             return str;
         }
 
+        /// <summary>
+        /// Parses an XML association release-request reason.
+        /// </summary>
+        /// <param name="value">The protocol value or XML name to convert using this dialect.</param>
+        /// <returns>The protocol value corresponding to the XML name.</returns>
         public static ReleaseRequestReason ValueOfReleaseRequestReason(string value)
         {
             ReleaseRequestReason ret;
@@ -1013,6 +1141,7 @@ namespace Gurux.DLMS
                     throw new ArgumentOutOfRangeException();
             }
         }
+
         /// <summary>
         ///  Gets service error description.
         /// </summary>

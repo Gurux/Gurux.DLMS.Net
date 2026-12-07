@@ -1,36 +1,29 @@
-//
 // --------------------------------------------------------------------------
-//  Gurux Ltd
+// Gurux Ltd
 //
+// Copyright (c) Gurux Ltd.
 //
+// This file is part of Gurux Device Framework.
 //
-// Filename:        $HeadURL$
+// Commit: $Format:%H$
+// Date:   $Format:%cI$
 //
-// Version:         $Revision$,
-//                  $Date$
-//                  $Author$
+// This software is available under either of the following licenses:
 //
-// Copyright (c) Gurux Ltd
+// 1. GNU General Public License, version 2 only (GPL-2.0-only).
+//    See the LICENSE file included with this distribution.
 //
-//---------------------------------------------------------------------------
+// 2. A commercial license granted by Gurux Ltd under a separate written
+//    agreement. Use under this option requires a valid commercial license
+//    and is governed by the terms of that agreement.
 //
-//  DESCRIPTION
+// If you have not obtained a commercial license from Gurux Ltd,
+// use of this software is governed by GPL-2.0-only.
 //
-// This file is a part of Gurux Device Framework.
+// Commercial licensing: https://www.gurux.fi/
 //
-// Gurux Device Framework is Open Source software; you can redistribute it
-// and/or modify it under the terms of the GNU General Public License
-// as published by the Free Software Foundation; version 2 of the License.
-// Gurux Device Framework is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
-// See the GNU General Public License for more details.
-//
-// More information of Gurux products: https://www.gurux.org
-//
-// This code is licensed under the GNU General Public License v2.
-// Full text may be retrieved at http://www.gnu.org/licenses/gpl-2.0.txt
-//---------------------------------------------------------------------------
+// SPDX-License-Identifier: GPL-2.0-only OR LicenseRef-Gurux-Commercial
+// --------------------------------------------------------------------------
 
 using System;
 using System.Collections.Generic;
@@ -43,21 +36,22 @@ using Gurux.DLMS.Enums;
 
 namespace Gurux.DLMS.Objects
 {
-    /// <summary>
-    /// Notifiest that user has change value.
-    /// </summary>
-    public delegate void ObjectChangeEventHandler(GXDLMSObject sender, bool Dirty, int attributeIndex, object value);
 
     /// <summary>
-    /// GXDLMSObject provides an base class for DLMS COSEM objects.
+    /// Provides the base implementation of a DLMS/COSEM interface object.
     /// </summary>
+    /// <remarks>
+    /// <para>COSEM interface classes describe the application data exposed by a meter; the communication services are defined separately by DLMS.</para>
+    /// <para>To support a manufacturer-specific interface class, derive from this class, implement <see cref="IGXDLMSBase" />, and register a handler for <see cref="GXDLMSClient.OnCustomObject" /> to create instances when reading the association view.</para>
+    /// <para>Online help: <see href="https://www.gurux.fi/Gurux.DLMS.Objects" /> and <see href="https://www.gurux.fi/Gurux.DLMS.Objects.custom">manufacturer-specific objects</see>.</para>
+    /// </remarks>
     public class GXDLMSObject
     {
         /// <summary>
-        /// Is attribute read.
+        /// Determines whether an attribute can be treated as already read, including attributes that cannot be read.
         /// </summary>
         /// <param name="index">Attribute index to read.</param>
-        /// <returns>Returns true if attribute is read.</returns>
+        /// <returns>True if the attribute is unreadable, or has a recorded read time and no pending status entry; otherwise false.</returns>
         virtual public bool IsRead(int index)
         {
             if (!CanRead(index))
@@ -73,7 +67,7 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Is attribute of the object readable.
+        /// Determines whether the configured access rights allow an attribute to be read.
         /// </summary>
         /// <param name="index">Attribute index of the object.</param>
         /// <returns>True, if attribute of the object is readable.</returns>
@@ -90,10 +84,13 @@ namespace Gurux.DLMS.Objects
 
         SortedDictionary<int, GXStatusInfo> Status = new SortedDictionary<int, GXStatusInfo>();
 
-        public event ObjectChangeEventHandler OnChange;
+        /// <summary>
+        /// Occurs when an object attribute value changes.
+        /// </summary>
+        public event Action<GXDLMSObject, bool, int, object> OnChange;
 
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSObject" /> class.
         /// </summary>
         public GXDLMSObject()
         : this(ObjectType.None, null, 0)
@@ -111,7 +108,7 @@ namespace Gurux.DLMS.Objects
         /// <summary>
         /// Validate logical name.
         /// </summary>
-        /// <param name="ln"></param>
+        /// <param name="ln">The six-part OBIS logical name of the object.</param>
         public static void ValidateLogicalName(String ln)
         {
             string[] items = ln.Split('.');
@@ -137,6 +134,9 @@ namespace Gurux.DLMS.Objects
             this.LogicalName = ln;
         }
 
+        /// <summary>
+        /// Gets the object collection that owns this COSEM object, or null if it is not assigned to a collection.
+        /// </summary>
 #if !WINDOWS_UWP
         [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
 #endif
@@ -199,7 +199,7 @@ namespace Gurux.DLMS.Objects
         /// <summary>
         /// Logical or Short Name of DLMS object.
         /// </summary>
-        /// <returns></returns>
+        /// <returns>The object name and description.</returns>
         public override string ToString()
         {
             if (ShortName != 0)
@@ -225,7 +225,7 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Gets or sets the object that contains data about the control.
+        /// Gets or sets application-defined data associated with this COSEM object.
         /// </summary>
 #if !WINDOWS_UWP
         [ReadOnly(true)]
@@ -240,7 +240,7 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// DLMS version number.
+        /// Gets or sets the COSEM interface-class version, which determines the available attributes, actions and their representations.
         /// </summary>
 #if !WINDOWS_UWP
         [ReadOnly(true)]
@@ -271,7 +271,7 @@ namespace Gurux.DLMS.Objects
         /// <summary>
         /// Logical or Short Name of DLMS object.
         /// </summary>
-        /// <returns></returns>
+        ///
         public object Name
         {
             get
@@ -285,8 +285,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Logical Name of DLMS object.
+        /// Identifies this object instance by its six-part OBIS code. Use it to distinguish instances of the same COSEM interface class.
         /// </summary>
+        /// <remarks>
+        /// COSEM attribute 1 for every interface class.
+        /// </remarks>
         public virtual string LogicalName
         {
             get;
@@ -319,7 +322,7 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// object attribute collection.
+        /// Gets or sets metadata and access settings for the COSEM methods.
         /// </summary>
 #if !WINDOWS_UWP
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
@@ -334,7 +337,7 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Clear dirty flag from selected attribute.
+        /// Clears pending value changes for the selected attribute, or all attributes when the index is zero.
         /// </summary>
         /// <param name="attributeIndex">Attribute index of the object.</param>
         [EditorBrowsable(EditorBrowsableState.Never)]
@@ -364,7 +367,7 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Clears status information.
+        /// Removes read-time and pending-change status for the selected attribute, or all attributes when the index is zero.
         /// </summary>
         /// <param name="attributeIndex">Attribute index of the COSEM object.</param>
         [EditorBrowsable(EditorBrowsableState.Never)]
@@ -391,10 +394,10 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Is value of selected attribute changed.
+        /// Determines whether the selected attribute has a pending value change.
         /// </summary>
         /// <param name="attributeIndex">Attribute index of the object.</param>
-        /// <param name="value"></param>
+        /// <param name="value">Receives the pending value, or null if no non-null pending value is recorded.</param>
         /// <returns>Returns True if attribute is changed.</returns>
         [EditorBrowsable(EditorBrowsableState.Never)]
         public bool GetDirty(int attributeIndex, out object value)
@@ -412,7 +415,7 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Returns collection of dirty attribute indexes.
+        /// Returns the indices of attributes with non-null pending values.
         /// </summary>
         /// <returns>Collection of dirty attribute index.</returns>
         [EditorBrowsable(EditorBrowsableState.Never)]
@@ -435,8 +438,8 @@ namespace Gurux.DLMS.Objects
         /// <summary>
         /// Update dirty state of attribute index.
         /// </summary>
-        /// <param name="attributeIndex"></param>
-        /// <param name="value"></param>
+        /// <param name="attributeIndex">The one-based index of the target attribute.</param>
+        /// <param name="value">The value to encode or assign.</param>
         [EditorBrowsable(EditorBrowsableState.Never)]
         public void UpdateDirty(int attributeIndex, object value)
         {
@@ -461,9 +464,9 @@ namespace Gurux.DLMS.Objects
 
         /// <summary>
         /// Returns time when attribute was last time read.
-        /// </summary>-
+        /// </summary>
         /// <param name="attributeIndex">Attribute index.</param>
-        /// <returns>Is attribute read only.</returns>
+        /// <returns>Time when the attribute was last read, or DateTime.MinValue if it has not been read.</returns>
         public DateTime GetLastReadTime(int attributeIndex)
         {
             lock (Status)
@@ -479,8 +482,8 @@ namespace Gurux.DLMS.Objects
         /// <summary>
         /// Set time when attribute was last time read.
         /// </summary>
-        /// <param name="attributeIndex"></param>
-        /// <param name="tm"></param>
+        /// <param name="attributeIndex">The one-based index of the target attribute.</param>
+        /// <param name="tm">Timestamp to record for the attribute.</param>
         [EditorBrowsable(EditorBrowsableState.Never)]
         public void SetLastReadTime(int attributeIndex, DateTime tm)
         {
@@ -501,7 +504,7 @@ namespace Gurux.DLMS.Objects
 
         /// <summary>
         /// Returns last error.
-        /// </summary>-
+        /// </summary>
         /// <param name="attributeIndex">Attribute index.</param>
         /// <returns>Last exception.</returns>
         public Exception GetLastError(int attributeIndex)
@@ -518,7 +521,7 @@ namespace Gurux.DLMS.Objects
 
         /// <summary>
         /// Returns last errors.
-        /// </summary>-
+        /// </summary>
         /// <returns>Last exception.</returns>
         public SortedDictionary<int, Exception> GetLastErrors()
         {
@@ -561,9 +564,9 @@ namespace Gurux.DLMS.Objects
 
         /// <summary>
         /// Returns attribute access mode.
-        /// </summary>-
+        /// </summary>
         /// <param name="index">Attribute index.</param>
-        /// <returns>Is attribute read only.</returns>
+        /// <returns>Access permissions configured for the selected attribute.</returns>
         public AccessMode GetAccess(int index)
         {
             GXDLMSAttributeSettings att = GetAttribute(index, null);
@@ -573,8 +576,8 @@ namespace Gurux.DLMS.Objects
         /// <summary>
         /// Set attribute access.
         /// </summary>
-        /// <param name="index"></param>
-        /// <param name="access"></param>
+        /// <param name="index">The one-based attribute index.</param>
+        /// <param name="access">Access permissions to assign.</param>
         public void SetAccess(int index, AccessMode access)
         {
             if (access > AccessMode.AuthenticatedReadWrite)
@@ -588,10 +591,10 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Returns is attribute read only.
-        /// </summary>-
+        /// Returns the configured access permissions.
+        /// </summary>
         /// <param name="index">Attribute index.</param>
-        /// <returns>Is attribute read only.</returns>
+        /// <returns>Access permissions configured for the selected attribute.</returns>
         public AccessMode3 GetAccess3(int index)
         {
             GXDLMSAttributeSettings att = GetAttribute(index, null);
@@ -601,8 +604,8 @@ namespace Gurux.DLMS.Objects
         /// <summary>
         /// Set attribute access.
         /// </summary>
-        /// <param name="index"></param>
-        /// <param name="access"></param>
+        /// <param name="index">The one-based attribute index.</param>
+        /// <param name="access">Access permissions to assign.</param>
         public void SetAccess3(int index, AccessMode3 access)
         {
             GXDLMSAttributeSettings att = GetAttribute(index, Attributes);
@@ -612,9 +615,9 @@ namespace Gurux.DLMS.Objects
 
         /// <summary>
         /// Returns is Method attribute read only.
-        /// </summary>-
+        /// </summary>
         /// <param name="index">Method Attribute index.</param>
-        /// <returns>Is attribute read only.</returns>
+        /// <returns>Access permissions configured for the selected method.</returns>
         public MethodAccessMode GetMethodAccess(int index)
         {
             GXDLMSAttributeSettings att = MethodAttributes.Find(index);
@@ -648,9 +651,9 @@ namespace Gurux.DLMS.Objects
 
         /// <summary>
         /// Returns is Method attribute read only.
-        /// </summary>-
+        /// </summary>
         /// <param name="index">Method Attribute index.</param>
-        /// <returns>Is attribute read only.</returns>
+        /// <returns>Access permissions configured for the selected method.</returns>
         public MethodAccessMode3 GetMethodAccess3(int index)
         {
             GXDLMSAttributeSettings att = MethodAttributes.Find(index);
@@ -664,8 +667,8 @@ namespace Gurux.DLMS.Objects
         /// <summary>
         /// Set Method attribute access.
         /// </summary>
-        /// <param name="index"></param>
-        /// <param name="access"></param>
+        /// <param name="index">The one-based attribute index.</param>
+        /// <param name="access">Access permissions to assign.</param>
         public void SetMethodAccess3(int index, MethodAccessMode3 access)
         {
             GXDLMSAttributeSettings att = MethodAttributes.Find(index);
@@ -703,11 +706,19 @@ namespace Gurux.DLMS.Objects
         /// <summary>
         /// Returns an array containing the COSEM object's attribute values.
         /// </summary>
+        /// <returns>Attribute values in attribute index order.</returns>
+        /// <exception cref="NotImplementedException">The base implementation must be overridden by the COSEM object class.</exception>
         public virtual object[] GetValues()
         {
             throw new NotImplementedException("GetValues");
         }
 
+        /// <summary>
+        /// Finds attribute settings or creates default settings when none are defined.
+        /// </summary>
+        /// <param name="index">One-based attribute index.</param>
+        /// <param name="attributes">Collection to receive newly created settings, or null to leave them unrecorded.</param>
+        /// <returns>Existing or new attribute settings. Attribute 1 defaults to read-only access.</returns>
         protected GXDLMSAttributeSettings GetAttribute(int index, GXAttributeCollection attributes)
         {
             GXDLMSAttributeSettings att = this.Attributes.Find(index);
@@ -728,22 +739,34 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// 
+        /// Sets the DLMS data type used to encode the selected attribute.
         /// </summary>
-        /// <param name="index"></param>
-        /// <param name="type"></param>
+        /// <param name="index">The one-based attribute index.</param>
+        /// <param name="type">The data type or interface class to use.</param>
         public void SetDataType(int index, DataType type)
         {
             GXDLMSAttributeSettings att = GetAttribute(index, Attributes);
             att.Type = type;
         }
 
+        /// <summary>
+        /// Sets the data type used to present an attribute value to the application.
+        /// </summary>
+        ///
+        /// <param name="index">The one-based attribute index.</param>
+        /// <param name="type">The data type or interface class to use.</param>
         public void SetUIDataType(int index, DataType type)
         {
             GXDLMSAttributeSettings att = GetAttribute(index, Attributes);
             att.UIType = type;
         }
 
+        /// <summary>
+        /// Marks an attribute as static or dynamic for subsequent read selection.
+        /// </summary>
+        ///
+        /// <param name="index">The one-based attribute index.</param>
+        /// <param name="isStatic">Whether the attribute is static and can be read only once.</param>
         public void SetStatic(int index, bool isStatic)
         {
             GXDLMSAttributeSettings att = GetAttribute(index, Attributes);
@@ -753,8 +776,8 @@ namespace Gurux.DLMS.Objects
         /// <summary>
         /// Update enumeration values.
         /// </summary>
-        /// <param name="index"></param>
-        /// <param name="values"></param>
+        /// <param name="index">The one-based attribute index.</param>
+        /// <param name="values">Enumeration values and their display names.</param>
         public void SetValues(int index, GXObisValueItemCollection values)
         {
             GXDLMSAttributeSettings att = GetAttribute(index, Attributes);
@@ -765,8 +788,8 @@ namespace Gurux.DLMS.Objects
         /// <summary>
         /// Update XML template.
         /// </summary>
-        /// <param name="index"></param>
-        /// <param name="values"></param>
+        /// <param name="index">The one-based attribute index.</param>
+        /// <param name="xml">XML template for displaying or editing the attribute.</param>
         public void SetXml(int index, string xml)
         {
             GXDLMSAttributeSettings att = GetAttribute(index, Attributes);
@@ -776,6 +799,8 @@ namespace Gurux.DLMS.Objects
         /// <summary>
         /// How this value is visualized on the UI.
         /// </summary>
+        /// <param name="index">The one-based attribute index.</param>
+        /// <param name="value">The value to encode or assign.</param>
         public void SetUIValueType(int index, ValueFieldType value)
         {
             GXDLMSAttributeSettings att = GetAttribute(index, Attributes);
@@ -785,14 +810,20 @@ namespace Gurux.DLMS.Objects
         /// <summary>
         /// How this value is visualized on the UI.
         /// </summary>
-        /// <param name="index"></param>
-        /// <returns></returns>
+        /// <param name="index">The one-based attribute index.</param>
+        /// <returns>Presentation field type configured for the selected attribute.</returns>
         public ValueFieldType GetUIValueType(int index)
         {
             GXDLMSAttributeSettings att = GetAttribute(index, null);
             return att.UIValueType;
         }
 
+        /// <summary>
+        /// Determines whether an attribute has been marked as static.
+        /// </summary>
+        ///
+        /// <param name="index">The one-based attribute index.</param>
+        /// <returns><see langword="true" /> if the attribute is static; otherwise, <see langword="false" />.</returns>
         public bool GetStatic(int index)
         {
             GXDLMSAttributeSettings att = GetAttribute(index, null);

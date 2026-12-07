@@ -35,16 +35,37 @@
 namespace Gurux.DLMS.Plc.Enums
 {
     /// <summary>
-    ///  Sequence number of MAC sub frame.
+    /// Identifies the encoded MAC marker for a PLC subframe count.
     /// </summary>
     enum PlcMacSubframes
     {
+        /// <summary>
+        /// Identifies the one-subframe MAC encoding.
+        /// </summary>
         One = 0x6C6C,
+        /// <summary>
+        /// Identifies the two-subframe MAC encoding.
+        /// </summary>
         Two = 0x3A3A,
+        /// <summary>
+        /// Identifies the three-subframe MAC encoding.
+        /// </summary>
         Three = 0x5656,
+        /// <summary>
+        /// Identifies the four-subframe MAC encoding.
+        /// </summary>
         Four = 0x7171,
+        /// <summary>
+        /// Identifies the five-subframe MAC encoding.
+        /// </summary>
         Five = 0x1D1D,
+        /// <summary>
+        /// Identifies the six-subframe MAC encoding.
+        /// </summary>
         Six = 0x4B4B,
+        /// <summary>
+        /// Identifies the seven-subframe MAC encoding.
+        /// </summary>
         Seven = 0x2727,
     }
 }

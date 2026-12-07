@@ -35,25 +35,40 @@
 namespace Gurux.DLMS.Objects.Enums
 {
     /// <summary>
-    /// MIB variable initiator electrical phase.
+    /// Identifies the electrical phase reported for the S-FSK initiator.
     /// </summary>
+    /// <remarks>
+    /// Select one named value. Numeric values are protocol identifiers, not an ordering or a permission hierarchy.
+    /// </remarks>
     public enum InitiatorElectricalPhase
     {
         /// <summary>
-        /// Not defined.
+        /// The initiator's electrical phase is not defined.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 0 (0x00).
+        /// </remarks>
         NotDefined = 0,
         /// <summary>
-        /// Phase 1.
+        /// The initiator is connected to electrical phase 1.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 1 (0x01).
+        /// </remarks>
         Phase1,
         /// <summary>
-        /// Phase 2.
+        /// The initiator is connected to electrical phase 2.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 2 (0x02).
+        /// </remarks>
         Phase2,
         /// <summary>
-        /// Phase 3.
+        /// The initiator is connected to electrical phase 3.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 3 (0x03).
+        /// </remarks>
         Phase3
     }
 }

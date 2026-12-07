@@ -41,6 +41,7 @@ using System.Collections.Generic;
 
 namespace Gurux.DLMS.Secure
 {
+    /// <summary>Defines the security settings, key material, and lifecycle used by DLMS ciphering.</summary>
     internal interface GXICipher
     {
         /// <summary>
@@ -49,7 +50,7 @@ namespace Gurux.DLMS.Secure
         void Reset();
 
         /// <summary>
-        /// Used security level.
+        /// Gets or sets the message authentication and encryption level.
         /// </summary>
         Security Security
         {
@@ -58,7 +59,7 @@ namespace Gurux.DLMS.Secure
         }
 
         /// <summary>
-        /// Security level can't be changed during the connection.
+        /// Gets whether security-level changes are checked during the connection.
         /// </summary>
         bool SecurityChangeCheck
         {
@@ -75,7 +76,7 @@ namespace Gurux.DLMS.Secure
         }
 
         /// <summary>
-        /// Used security suite.
+        /// Gets or sets the DLMS cryptographic security suite.
         /// </summary>
         SecuritySuite SecuritySuite
         {
@@ -138,7 +139,7 @@ namespace Gurux.DLMS.Secure
         }
 
         /// <summary>
-        /// Invocation counter.
+        /// Gets or sets the invocation counter for outgoing ciphered messages.
         /// </summary>
         UInt32 InvocationCounter
         {
@@ -181,6 +182,7 @@ namespace Gurux.DLMS.Secure
             get;
         }
 
+        /// <summary>Gets or sets the peer public key and local private key used for digital signatures.</summary>
         KeyValuePair<GXPublicKey, GXPrivateKey> SigningKeyPair
         {
             get;
@@ -197,7 +199,7 @@ namespace Gurux.DLMS.Secure
         }
 
         /// <summary>
-        /// Used signing.
+        /// Gets or sets the digital-signature mode.
         /// </summary>
         Signing Signing
         {
@@ -206,7 +208,7 @@ namespace Gurux.DLMS.Secure
         }
 
         /// <summary>
-        /// Used signing and ciphering order.
+        /// Gets or sets the order in which signing and ciphering are applied.
         /// </summary>
         SignCipherOrder SignCipherOrder
         {
@@ -215,7 +217,7 @@ namespace Gurux.DLMS.Secure
         }
 
         /// <summary>
-        /// Are Initiate Request and Response signed.
+        /// Gets or sets whether association initiate requests and responses are signed.
         /// </summary>
         bool SignInitiateRequestResponse
         {

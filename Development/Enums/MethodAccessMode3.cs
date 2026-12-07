@@ -38,49 +38,76 @@ using System.Xml.Serialization;
 namespace Gurux.DLMS.Enums
 {
     /// <summary>
-    /// The MethodAccessMode enumerates the method access modes for logical name association version 3.
+    /// Combines method invocation permission and request/response protection requirements for Logical Name Association version 3.
     /// </summary>
+    /// <remarks>
+    /// Combine independent flags using bitwise OR. Zero means no flags are set; named composite or sentinel values must be interpreted according to their descriptions.
+    /// </remarks>
     [Flags]
     public enum MethodAccessMode3
     {
         /// <summary>
-        /// Client can't use method.
+        /// The association does not permit invoking the method.
         /// </summary>
+        /// <remarks>
+        /// COSEM flag mask: 0 (0x00).
+        /// </remarks>
         [XmlEnum("0")]
         NoAccess = 0x0,
         /// <summary>
-        /// Access is allowed.
+        /// Permits invoking the method, subject to any protection requirements in the other set bits.
         /// </summary>
+        /// <remarks>
+        /// COSEM flag mask: 1 (0x01).
+        /// </remarks>
         [XmlEnum("1")]
         Access = 0x1,
         /// <summary>
-        /// Authenticated request.
+        /// Requires request messages to be authenticated.
         /// </summary>
+        /// <remarks>
+        /// COSEM flag mask: 4 (0x04).
+        /// </remarks>
         [XmlEnum("4")]
         AuthenticatedRequest = 0x4,
         /// <summary>
-        /// Encrypted request.
+        /// Requires request messages to be encrypted.
         /// </summary>
+        /// <remarks>
+        /// COSEM flag mask: 8 (0x08).
+        /// </remarks>
         [XmlEnum("8")]
         EncryptedRequest = 0x8,
         /// <summary>
-        /// Digitally signed request.
+        /// Requires request messages to carry a digital signature.
         /// </summary>
+        /// <remarks>
+        /// COSEM flag mask: 16 (0x10).
+        /// </remarks>
         [XmlEnum("16")]
         DigitallySignedRequest = 0x10,
         /// <summary>
-        /// Authenticated response.
+        /// Requires response messages to be authenticated.
         /// </summary>
+        /// <remarks>
+        /// COSEM flag mask: 32 (0x20).
+        /// </remarks>
         [XmlEnum("32")]
         AuthenticatedResponse = 0x20,
         /// <summary>
-        /// Encrypted response.
+        /// Requires response messages to be encrypted.
         /// </summary>
+        /// <remarks>
+        /// COSEM flag mask: 64 (0x40).
+        /// </remarks>
         [XmlEnum("64")]
         EncryptedResponse = 0x40,
         /// <summary>
-        /// Digitally signed response.
+        /// Requires response messages to carry a digital signature.
         /// </summary>
+        /// <remarks>
+        /// COSEM flag mask: 128 (0x80).
+        /// </remarks>
         [XmlEnum("128")]
         DigitallySignedResponse = 0x80
     }

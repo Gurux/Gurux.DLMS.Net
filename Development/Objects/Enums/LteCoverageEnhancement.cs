@@ -35,21 +35,33 @@
 namespace Gurux.DLMS.Objects.Enums
 {
     /// <summary>
-    /// Lte coverage enhancement.
+    /// Reports the LTE coverage-enhancement mode, with the interpretation depending on whether the modem uses LTE-M or NB-IoT.
     /// </summary>
+    /// <remarks>
+    /// Select one named value. Numeric values are protocol identifiers, not an ordering or a permission hierarchy.
+    /// </remarks>
     public enum LteCoverageEnhancement
     {
         /// <summary>
-        /// CE Mode A in LTE Cat M1 and CE Level 0 in NB-Iot.
+        /// Indicates CE mode A for LTE category M1, or coverage-enhancement level 0 for NB-IoT.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 0 (0x00).
+        /// </remarks>
         Level0 = 0,
         /// <summary>
-        /// CE Mode B in LTE Cat M1 and CE Level 1 in NB-Iot.
+        /// Indicates CE mode B for LTE category M1, or coverage-enhancement level 1 for NB-IoT.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 1 (0x01).
+        /// </remarks>
         Level1,
         /// <summary>
-        /// CE Level 2 in NB-Iot.
+        /// Indicates coverage-enhancement level 2 for NB-IoT.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 2 (0x02).
+        /// </remarks>
         Level2
 
     }

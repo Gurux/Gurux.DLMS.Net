@@ -1,36 +1,29 @@
-//
 // --------------------------------------------------------------------------
-//  Gurux Ltd
-// 
+// Gurux Ltd
 //
+// Copyright (c) Gurux Ltd.
 //
-// Filename:        $HeadURL$
+// This file is part of Gurux Device Framework.
 //
-// Version:         $Revision$,
-//                  $Date$
-//                  $Author$
+// Commit: $Format:%H$
+// Date:   $Format:%cI$
 //
-// Copyright (c) Gurux Ltd
+// This software is available under either of the following licenses:
 //
-//---------------------------------------------------------------------------
+// 1. GNU General Public License, version 2 only (GPL-2.0-only).
+//    See the LICENSE file included with this distribution.
 //
-//  DESCRIPTION
+// 2. A commercial license granted by Gurux Ltd under a separate written
+//    agreement. Use under this option requires a valid commercial license
+//    and is governed by the terms of that agreement.
 //
-// This file is a part of Gurux Device Framework.
+// If you have not obtained a commercial license from Gurux Ltd,
+// use of this software is governed by GPL-2.0-only.
 //
-// Gurux Device Framework is Open Source software; you can redistribute it
-// and/or modify it under the terms of the GNU General Public License 
-// as published by the Free Software Foundation; version 2 of the License.
-// Gurux Device Framework is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of 
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. 
-// See the GNU General Public License for more details.
+// Commercial licensing: https://www.gurux.fi/
 //
-// More information of Gurux products: https://www.gurux.org
-//
-// This code is licensed under the GNU General Public License v2. 
-// Full text may be retrieved at http://www.gnu.org/licenses/gpl-2.0.txt
-//---------------------------------------------------------------------------
+// SPDX-License-Identifier: GPL-2.0-only OR LicenseRef-Gurux-Commercial
+// --------------------------------------------------------------------------
 
 using System;
 using System.Xml.Serialization;
@@ -38,10 +31,13 @@ using Gurux.DLMS.Enums;
 
 namespace Gurux.DLMS.Objects
 {
+    /// <summary>
+    /// Identifies the authentication mechanism used by a DLMS association.
+    /// </summary>
     public class GXAuthenticationMechanismName
     {       
         /// <summary>
-        /// Constuctor.
+        /// Initializes a new instance of the <see cref="GXAuthenticationMechanismName" /> class.
         /// </summary>
         public GXAuthenticationMechanismName()
         {
@@ -54,24 +50,39 @@ namespace Gurux.DLMS.Objects
             MechanismId = Authentication.None;
         }
 
+        /// <summary>
+        /// Gets or sets the joint ISO/ITU-T branch of the object identifier.
+        /// </summary>
         [XmlIgnore()]
         public byte JointIsoCtt
         {
             get;
             set;
         }
+
+        /// <summary>
+        /// Gets or sets the country branch of the object identifier.
+        /// </summary>
         [XmlIgnore()]
         public byte Country
         {
             get;
             set;
         }
+
+        /// <summary>
+        /// Gets or sets the country identifier in the object identifier.
+        /// </summary>
         [XmlIgnore()]
         public UInt16 CountryName
         {
             get;
             set;
         }
+
+        /// <summary>
+        /// Gets or sets the organization branch of the object identifier.
+        /// </summary>
         [XmlIgnore()]
         public byte IdentifiedOrganization
         {
@@ -79,24 +90,36 @@ namespace Gurux.DLMS.Objects
             set;
         }
 
+        /// <summary>
+        /// Gets or sets the DLMS User Association identifier component.
+        /// </summary>
         [XmlIgnore()]
         public byte DlmsUA
         {
             get;
             set;
         }
+
+        /// <summary>
+        /// Gets or sets the authentication-mechanism branch of the object identifier.
+        /// </summary>
         [XmlIgnore()]
         public byte AuthenticationMechanismName
         {
             get;
             set;
         }
+
+        /// <summary>
+        /// Gets or sets the authentication mechanism identifier.
+        /// </summary>
         public Authentication MechanismId
         {
             get;
             set;
         }
 
+        /// <inheritdoc />
         public override string ToString()
         {
             return JointIsoCtt.ToString() + " " + Country.ToString() + " " + 

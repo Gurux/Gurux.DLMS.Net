@@ -35,49 +35,75 @@
 namespace Gurux.DLMS.Objects.Enums
 {
     /// <summary>
-    /// Enumerates token status codes.
+    /// Reports the last completed processing stage or failure for a received payment token; a format success does not imply successful execution.
     /// </summary>
-    ///  <remarks>
-    ///  Online help:<br/>
-    ///  https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSTokenGateway
+    /// <remarks>
+    /// Select one named value. Numeric values are protocol identifiers, not an ordering or a permission hierarchy.
     /// </remarks>
     public enum TokenStatusCode : int
     {
         /// <summary>
-        /// Token format result OK.
+        /// The token passed the format check.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 0 (0x00).
+        /// </remarks>
         FormatOk,
         /// <summary>
-        /// Authentication result OK.
+        /// The token passed authentication.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 1 (0x01).
+        /// </remarks>
         AuthenticationOk,
         /// <summary>
-        /// Validation result OK.
+        /// The token passed validation.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 2 (0x02).
+        /// </remarks>
         ValidationOk,
         /// <summary>
-        /// Token execution result OK.
+        /// The token was executed successfully.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 3 (0x03).
+        /// </remarks>
         TokenExecutionOk,
         /// <summary>
-        /// Token format failure.
+        /// The token failed the format check.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 4 (0x04).
+        /// </remarks>
         TokenFormatFailure,
         /// <summary>
-        /// Authentication failure.
+        /// The token failed authentication.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 5 (0x05).
+        /// </remarks>
         AuthenticationFailure,
         /// <summary>
-        /// Validation result failure.
+        /// The token failed validation.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 6 (0x06).
+        /// </remarks>
         ValidationResultFailure,
         /// <summary>
-        /// Token execution result failure.
+        /// Execution of the token failed.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 7 (0x07).
+        /// </remarks>
         TokenExecutionResultFailure,
         /// <summary>
-        /// Token received and not yet processed.
+        /// The token has been received but has not yet been processed.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 8 (0x08).
+        /// </remarks>
         TokenReceived
     }
 }

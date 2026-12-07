@@ -1,36 +1,29 @@
-//
 // --------------------------------------------------------------------------
-//  Gurux Ltd
+// Gurux Ltd
 //
+// Copyright (c) Gurux Ltd.
 //
+// This file is part of Gurux Device Framework.
 //
-// Filename:        $HeadURL$
+// Commit: $Format:%H$
+// Date:   $Format:%cI$
 //
-// Version:         $Revision$,
-//                  $Date$
-//                  $Author$
+// This software is available under either of the following licenses:
 //
-// Copyright (c) Gurux Ltd
+// 1. GNU General Public License, version 2 only (GPL-2.0-only).
+//    See the LICENSE file included with this distribution.
 //
-//---------------------------------------------------------------------------
+// 2. A commercial license granted by Gurux Ltd under a separate written
+//    agreement. Use under this option requires a valid commercial license
+//    and is governed by the terms of that agreement.
 //
-//  DESCRIPTION
+// If you have not obtained a commercial license from Gurux Ltd,
+// use of this software is governed by GPL-2.0-only.
 //
-// This file is a part of Gurux Device Framework.
+// Commercial licensing: https://www.gurux.fi/
 //
-// Gurux Device Framework is Open Source software; you can redistribute it
-// and/or modify it under the terms of the GNU General Public License
-// as published by the Free Software Foundation; version 2 of the License.
-// Gurux Device Framework is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
-// See the GNU General Public License for more details.
-//
-// More information of Gurux products: https://www.gurux.org
-//
-// This code is licensed under the GNU General Public License v2.
-// Full text may be retrieved at http://www.gnu.org/licenses/gpl-2.0.txt
-//---------------------------------------------------------------------------
+// SPDX-License-Identifier: GPL-2.0-only OR LicenseRef-Gurux-Commercial
+// --------------------------------------------------------------------------
 
 using System;
 using System.Collections.Generic;
@@ -48,16 +41,24 @@ namespace Gurux.DLMS.Objects
 {
 
     /// <summary>
-    /// Online help:
-    /// https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSAssociationLogicalName
+    /// <para>This object describes the connection between a client and a meter when objects are addressed by logical name. It defines which objects and operations the client can use, together with authentication and session settings.</para>
     /// </summary>
+    /// <remarks>
+    /// <para><b>When to use it</b></para>
+    /// <para>Use it when discovering the objects available to a meter reading client or checking why that client cannot write an attribute.</para>
+    /// <para><b>Versions</b></para>
+    /// <para>Attribute availability depends on the object version reported by the meter (version 0: attributes 1-8; version 1: attributes 1-9; version 2: attributes 1-11; version 3: attributes 1-11). Use the version-specific descriptions above when an attribute's meaning or representation differs.</para>
+    /// <para>Online help: <see href="https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSAssociationLogicalName" />.</para>
+    /// <para>High-level authentication uses the challenge-response exchange exposed by <see cref="GXDLMSClient.GetApplicationAssociationRequest()" />.</para>
+    /// <para>COSEM interface class 15.</para>
+    /// </remarks>
     public class GXDLMSAssociationLogicalName : GXDLMSObject, IGXDLMSBase
     {
         private Dictionary<GXDLMSObject, int[]> accessRights = new Dictionary<GXDLMSObject, int[]>();
         private Dictionary<GXDLMSObject, int[]> methodAccessRights = new Dictionary<GXDLMSObject, int[]>();
 
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSAssociationLogicalName" /> class.
         /// </summary>
         public GXDLMSAssociationLogicalName()
         : this("0.0.40.0.0.255")
@@ -65,9 +66,9 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSAssociationLogicalName" /> class.
         /// </summary>
-        /// <param name="ln">Logical Name of the object.</param>
+        /// <param name="ln">The six-part OBIS logical name identifying this object instance.</param>
         public GXDLMSAssociationLogicalName(string ln)
         : base(ObjectType.AssociationLogicalName, ln, 0)
         {
@@ -89,6 +90,15 @@ namespace Gurux.DLMS.Objects
             set;
         }
 
+        /// <summary>
+        /// <para><b>Object list (versions 0-2)</b></para>
+        /// <para>Lists the objects visible through this association, including their class, version, logical name and attribute and method access rights.</para>
+        /// <para><b>Object list (version 3)</b></para>
+        /// <para>Lists the objects visible through this association, including their class, version, logical name and access rights. Access rights specify permitted operations and their authentication, encryption and digital signature requirements.</para>
+        /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 2 (Object list).</para>
+        /// </remarks>
         [XmlIgnore()]
         public GXDLMSObjectCollection ObjectList
         {
@@ -97,9 +107,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Contains the identifiers of the COSEM client APs within the physical devices hosting these APs,
-        /// which belong to the AA modelled by the Association LN object.
+        /// Identifies the client application partner's service access point in the associated partners ID attribute.
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 3 (Associated partners ID).</para>
+        /// </remarks>
         [XmlIgnore()]
         public byte ClientSAP
         {
@@ -108,9 +120,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Contains the identifiers of the COSEM server (logical device) APs within the physical
-        /// devices hosting these APs, which belong to the AA modelled by the Association LN object.
+        /// Identifies the server application partner's service access point in the associated partners ID attribute.
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 3 (Associated partners ID).</para>
+        /// </remarks>
         [XmlIgnore()]
         public UInt16 ServerSAP
         {
@@ -118,6 +132,12 @@ namespace Gurux.DLMS.Objects
             set;
         }
 
+        /// <summary>
+        /// <para>Identifies the application context, including logical name referencing and whether protected communication is used.</para>
+        /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 4 (Application context name).</para>
+        /// </remarks>
         [XmlIgnore()]
         public GXApplicationContextName ApplicationContextName
         {
@@ -125,6 +145,13 @@ namespace Gurux.DLMS.Objects
             set;
         }
 
+        /// <summary>
+        /// <para>Describes supported services, message size limits and protocol settings used when establishing the session.</para>
+        /// <para>The supported services are described by the <see href="https://www.gurux.fi/Gurux.DLMS.Conformance">conformance settings</see>.</para>
+        /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 5 (xDLMS context information).</para>
+        /// </remarks>
         [XmlIgnore()]
         public GXxDLMSContextType XDLMSContextInfo
         {
@@ -133,6 +160,12 @@ namespace Gurux.DLMS.Objects
         }
 
 
+        /// <summary>
+        /// <para>Identifies the authentication method required to establish this association.</para>
+        /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 6 (Authentication mechanism name).</para>
+        /// </remarks>
         [XmlIgnore()]
         public GXAuthenticationMechanismName AuthenticationMechanismName
         {
@@ -141,8 +174,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Low Level Security secret.
+        /// <para>Holds the password or shared secret used by the selected authentication method. Some methods manage their keys through Security setup instead.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 7 (Secret).</para>
+        /// </remarks>
         [XmlIgnore()]
         public byte[] Secret
         {
@@ -150,6 +186,12 @@ namespace Gurux.DLMS.Objects
             set;
         }
 
+        /// <summary>
+        /// <para>Shows whether the association is disconnected, being established or established.</para>
+        /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 8 (Association status).</para>
+        /// </remarks>
         [XmlIgnore()]
         public AssociationStatus AssociationStatus
         {
@@ -157,6 +199,13 @@ namespace Gurux.DLMS.Objects
             set;
         }
 
+        /// <summary>
+        /// <para>Identifies the Security setup object that manages protection for this association.</para>
+        /// <para>See <see href="https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSSecuritySetup">Security setup</see> for the protection settings referenced by this association.</para>
+        /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 9 (Security setup reference).</para>
+        /// </remarks>
         [XmlIgnore()]
         public string SecuritySetupReference
         {
@@ -164,7 +213,7 @@ namespace Gurux.DLMS.Objects
             set;
         }
 
-        /// <inheritdoc>
+        /// <inheritdoc />
         public override object[] GetValues()
         {
             return new object[] { LogicalName, ObjectList, new object[]{ClientSAP, ServerSAP }, ApplicationContextName,
@@ -172,6 +221,12 @@ namespace Gurux.DLMS.Objects
                             UserList, CurrentUser};
         }
 
+        /// <summary>
+        /// <para>Lists the user identifiers and names allowed to use the association. An empty list allows any user identifier.</para>
+        /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 10 (User list).</para>
+        /// </remarks>
         [XmlIgnore()]
         public List<KeyValuePair<byte, string>> UserList
         {
@@ -179,6 +234,12 @@ namespace Gurux.DLMS.Objects
             set;
         }
 
+        /// <summary>
+        /// <para>Identifies the user of the current association.</para>
+        /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 11 (Current user).</para>
+        /// </remarks>
         [XmlIgnore()]
         public KeyValuePair<byte, string> CurrentUser
         {
@@ -187,10 +248,14 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Updates secret.
+        /// Builds the request to invoke the update secret action.
+        /// <para>This action is used to change HLS password.</para>
         /// </summary>
-        /// <param name="client">DLMS client.</param>
-        /// <returns>Action bytes.</returns>
+        /// <remarks>
+        /// <para>COSEM action 2. The returned frames must be sent to the device to execute the action.</para>
+        /// </remarks>
+        /// <param name="client">The DLMS client used to encode the action request.</param>
+        /// <returns>The encoded DLMS request frames to send to the device.</returns>
         public byte[][] UpdateSecret(GXDLMSClient client)
         {
             if (AuthenticationMechanismName.MechanismId == Authentication.None)
@@ -210,11 +275,15 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Add object to object list.
+        /// Builds the request to invoke the add object action.
+        /// <para>Add new object to object list..</para>
         /// </summary>
-        /// <param name="client">DLMS client.</param>
-        /// <param name="obj">COSEM object.</param>
-        /// <returns>Action bytes.</returns>
+        /// <remarks>
+        /// <para>COSEM action 3. The returned frames must be sent to the device to execute the action.</para>
+        /// </remarks>
+        /// <param name="client">The DLMS client used to encode the action request.</param>
+        /// <param name="obj">The COSEM object to add to the association view, including its access rights.</param>
+        /// <returns>The encoded DLMS request frames to send to the device.</returns>
         public byte[][] AddObject(GXDLMSClient client, GXDLMSObject obj)
         {
             GXByteBuffer data = new GXByteBuffer();
@@ -233,11 +302,15 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Remove object from object list.
+        /// Builds the request to invoke the remove object action.
+        /// <para>Remove object from the object list..</para>
         /// </summary>
-        /// <param name="client">DLMS client.</param>
-        /// <param name="obj">COSEM object.</param>
-        /// <returns>Action bytes.</returns>
+        /// <remarks>
+        /// <para>COSEM action 4. The returned frames must be sent to the device to execute the action.</para>
+        /// </remarks>
+        /// <param name="client">The DLMS client used to encode the action request.</param>
+        /// <param name="obj">The COSEM object to remove from the association view.</param>
+        /// <returns>The encoded DLMS request frames to send to the device.</returns>
         public byte[][] RemoveObject(GXDLMSClient client, GXDLMSObject obj)
         {
             GXByteBuffer data = new GXByteBuffer();
@@ -257,12 +330,16 @@ namespace Gurux.DLMS.Objects
 
 
         /// <summary>
-        /// Add user to user list.
+        /// Builds the request to invoke the add user action.
+        /// <para>Add new user to user list..</para>
         /// </summary>
-        /// <param name="client">DLMS client.</param>
-        /// <param name="id">User ID.</param>
-        /// <param name="name">User name.</param>
-        /// <returns>Action bytes.</returns>
+        /// <remarks>
+        /// <para>COSEM action 5. The returned frames must be sent to the device to execute the action.</para>
+        /// </remarks>
+        /// <param name="client">The DLMS client used to encode the action request.</param>
+        /// <param name="id">The identifier of the user in the association user list.</param>
+        /// <param name="name">The name of the user in the association user list.</param>
+        /// <returns>The encoded DLMS request frames to send to the device.</returns>
         public byte[][] AddUser(GXDLMSClient client, byte id, string name)
         {
             GXByteBuffer data = new GXByteBuffer();
@@ -275,12 +352,16 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Remove user from user list.
+        /// Builds the request to invoke the remove user action.
+        /// <para>Remove user from the user list..</para>
         /// </summary>
-        /// <param name="client">DLMS client.</param>
-        /// <param name="id">User ID.</param>
-        /// <param name="name">User name.</param>
-        /// <returns>Action bytes.</returns>
+        /// <remarks>
+        /// <para>COSEM action 6. The returned frames must be sent to the device to execute the action.</para>
+        /// </remarks>
+        /// <param name="client">The DLMS client used to encode the action request.</param>
+        /// <param name="id">The identifier of the user in the association user list.</param>
+        /// <param name="name">The name of the user in the association user list.</param>
+        /// <returns>The encoded DLMS request frames to send to the device.</returns>
         public byte[][] RemoveUser(GXDLMSClient client, byte id, string name)
         {
             GXByteBuffer data = new GXByteBuffer();
@@ -295,6 +376,7 @@ namespace Gurux.DLMS.Objects
 
         #region IGXDLMSBase Members
 
+        /// <inheritdoc />
         byte[] IGXDLMSBase.Invoke(GXDLMSSettings settings, ValueEventArgs e)
         {
             //Check reply_to_HLS_authentication
@@ -324,6 +406,12 @@ namespace Gurux.DLMS.Objects
             return null;
         }
 
+        /// <summary>
+        /// Verifies the client HLS authentication response and generates the server response.
+        /// </summary>
+        /// <param name="settings">The session settings used for object resolution and protocol value conversion.</param>
+        /// <param name="e">The action or attribute event arguments containing decoded input values and receiving the error result.</param>
+        /// <returns>The server HLS response, or null when authentication fails.</returns>
         private byte[] ReplyToHlsAuthentication(GXDLMSSettings settings, ValueEventArgs e)
         {
             uint ic = 0;
@@ -424,6 +512,10 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <summary>
+        /// Removes the association user identified by the action parameters.
+        /// </summary>
+        /// <param name="e">The action or attribute event arguments containing decoded input values and receiving the error result.</param>
         private void RemoveUser(ValueEventArgs e)
         {
             List<object> tmp = e.Parameters as List<object>;
@@ -437,6 +529,10 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <summary>
+        /// Adds the association user supplied in the action parameters.
+        /// </summary>
+        /// <param name="e">The action or attribute event arguments containing decoded input values and receiving the error result.</param>
         private void AddUser(ValueEventArgs e)
         {
             List<object> tmp = e.Parameters as List<object>;
@@ -450,6 +546,11 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <summary>
+        /// Removes the object identified by the action parameters from the association view.
+        /// </summary>
+        /// <param name="settings">The session settings used for object resolution and protocol value conversion.</param>
+        /// <param name="e">The action or attribute event arguments containing decoded input values and receiving the error result.</param>
         private void RemoveObject(GXDLMSSettings settings, ValueEventArgs e)
         {
             //Remove COSEM object.
@@ -465,6 +566,11 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <summary>
+        /// Adds the object described by the action parameters to the association view.
+        /// </summary>
+        /// <param name="settings">The session settings used for object resolution and protocol value conversion.</param>
+        /// <param name="e">The action or attribute event arguments containing decoded input values and receiving the error result.</param>
         private void AddObject(GXDLMSSettings settings, ValueEventArgs e)
         {
             //Add COSEM object.
@@ -545,6 +651,10 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <summary>
+        /// Updates the HLS secret from the action parameters.
+        /// </summary>
+        /// <param name="e">The action or attribute event arguments containing decoded input values and receiving the error result.</param>
         private void ChangeHlsSecret(ValueEventArgs e)
         {
             byte[] tmp = e.Parameters as byte[];
@@ -558,6 +668,7 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <inheritdoc />
         int[] IGXDLMSBase.GetAttributeIndexToRead(bool all)
         {
             List<int> attributes = new List<int>();
@@ -678,11 +789,13 @@ namespace Gurux.DLMS.Objects
                 "Add object", "Remove object"};
         }
 
+        /// <inheritdoc />
         int IGXDLMSBase.GetMaxSupportedVersion()
         {
             return 3;
         }
 
+        /// <inheritdoc />
         int IGXDLMSBase.GetAttributeCount()
         {
             if (Version > 1)
@@ -693,6 +806,7 @@ namespace Gurux.DLMS.Objects
             return 8;
         }
 
+        /// <inheritdoc />
         int IGXDLMSBase.GetMethodCount()
         {
             if (Version > 1)
@@ -703,6 +817,8 @@ namespace Gurux.DLMS.Objects
         /// <summary>
         /// Returns Association View.
         /// </summary>
+        /// <param name="settings">The DLMS session settings used to encode or decode the values.</param>
+        /// <param name="e">The attribute-access arguments, including the value and block-transfer state.</param>
         private GXByteBuffer GetObjects(GXDLMSSettings settings, ValueEventArgs e)
         {
             bool found = false;
@@ -800,6 +916,13 @@ namespace Gurux.DLMS.Objects
             return data;
         }
 
+        /// <summary>
+        /// Encodes the attribute and method access rights of an association-view object.
+        /// </summary>
+        /// <param name="settings">The session settings used for object resolution and protocol value conversion.</param>
+        /// <param name="item">The association-view object whose access rights are encoded.</param>
+        /// <param name="server">The server providing capture values or access-right callbacks.</param>
+        /// <param name="data">The destination or source buffer containing DLMS-encoded data.</param>
         private void GetAccessRights(GXDLMSSettings settings, GXDLMSObject item, GXDLMSServer server, GXByteBuffer data)
         {
             data.SetUInt8((byte)DataType.Structure);
@@ -895,6 +1018,11 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <summary>
+        /// Applies decoded attribute and method access-right descriptions to association objects.
+        /// </summary>
+        /// <param name="obj">The COSEM object whose access rights are updated.</param>
+        /// <param name="buff">The decoded access-right descriptions.</param>
         void UpdateAccessRights(GXDLMSObject obj, List<object> buff)
         {
             //Some meters return only supported access rights.
@@ -997,6 +1125,7 @@ namespace Gurux.DLMS.Objects
         /// <summary>
         /// Returns User list.
         /// </summary>
+        /// <param name="settings">The DLMS session settings used to encode or decode the values.</param>
         private GXByteBuffer GetUserList(GXDLMSSettings settings)
         {
             GXByteBuffer data = new GXByteBuffer();
@@ -1079,6 +1208,7 @@ namespace Gurux.DLMS.Objects
             throw new ArgumentException("GetDataType failed. Invalid attribute index.");
         }
 
+        /// <inheritdoc />
         object IGXDLMSBase.GetValue(GXDLMSSettings settings, ValueEventArgs e)
         {
             if (e.Index == 1)
@@ -1183,7 +1313,7 @@ namespace Gurux.DLMS.Objects
         /// <summary>
         /// Get object.
         /// </summary>
-        /// <param name="settings">DLMS settings.</param>
+        /// <param name="settings">The DLMS session settings used to encode or decode the values.</param>
         /// <param name="item">Received data.</param>
         /// <param name="add">Is data added to settings object list.</param>
         private GXDLMSObject GetObject(GXDLMSSettings settings, List<object> item, bool add)
@@ -1225,6 +1355,7 @@ namespace Gurux.DLMS.Objects
             return obj;
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.SetValue(GXDLMSSettings settings, ValueEventArgs e)
         {
             if (e.Index == 1)
@@ -1567,6 +1698,11 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <summary>
+        /// Replaces the association view with objects described by a decoded attribute value.
+        /// </summary>
+        /// <param name="settings">The session settings used for object resolution and protocol value conversion.</param>
+        /// <param name="e">The action or attribute event arguments containing decoded input values and receiving the error result.</param>
         private void UpdateObjectList(GXDLMSSettings settings, ValueEventArgs e)
         {
             ObjectList.Clear();
@@ -1602,6 +1738,7 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.Load(GXXmlReader reader)
         {
             string str;
@@ -1766,6 +1903,7 @@ namespace Gurux.DLMS.Objects
             MultipleAssociationViews = reader.ReadElementContentAsInt("MultipleAssociationViews") != 0;
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.Save(GXXmlWriter writer)
         {
             //Save objects.
@@ -1938,13 +2076,14 @@ namespace Gurux.DLMS.Objects
             writer.WriteElementString("MultipleAssociationViews", MultipleAssociationViews);
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.PostLoad(GXXmlReader reader)
         {
         }
         #endregion
 
         /// <summary>
-        ///  Returns default attribute access mode for the selected object.
+        /// Returns default attribute access mode for the selected object.
         /// </summary>
         /// <param name="target">target object.</param>
         /// <param name="attributeIndex">Attribute index.</param>
@@ -2021,12 +2160,6 @@ namespace Gurux.DLMS.Objects
                 case ObjectType.RegisterActivation:
                     break;
                 case ObjectType.RegisterMonitor:
-                    break;
-                case ObjectType.Iec8802LlcType1Setup:
-                    break;
-                case ObjectType.Iec8802LlcType2Setup:
-                    break;
-                case ObjectType.Iec8802LlcType3Setup:
                     break;
                 case ObjectType.DisconnectControl:
                     break;
@@ -2126,7 +2259,7 @@ namespace Gurux.DLMS.Objects
         /// Are access right sets for the given object.
         /// </summary>
         /// <param name="target">Target object.</param>
-        /// <returns></returns>
+        /// <returns><see langword="true" /> when the requested condition holds; otherwise, <see langword="false" />.</returns>
         public bool IsAccessRightSet(GXDLMSObject target)
         {
             return accessRights.ContainsKey(target);
@@ -2373,7 +2506,7 @@ namespace Gurux.DLMS.Objects
         /// <summary>
         /// Logical or Short Name of DLMS object.
         /// </summary>
-        /// <returns></returns>
+        /// <returns>The text read from the XML input.</returns>
         public override string ToString()
         {
             string str = base.ToString();
@@ -2463,12 +2596,19 @@ namespace Gurux.DLMS.Objects
                 return MethodAccessMode3.Access;
             }
             if (target == this ||
-                (target is GXDLMSAssociationLogicalName && target.LogicalName == "0.0.40.0.0.255")
-                || methodAccessRights[target] == null)
+                (target is GXDLMSAssociationLogicalName && target.LogicalName == "0.0.40.0.0.255"))
             {
                 return (MethodAccessMode3)GetMethodAccess3(index);
             }
-            return (MethodAccessMode3)methodAccessRights[target][index - 1];
+            if (!methodAccessRights.TryGetValue(target, out int[] rights))
+            {
+                return MethodAccessMode3.NoAccess;
+            }
+            if (rights == null)
+            {
+                return (MethodAccessMode3)GetMethodAccess3(index);
+            }
+            return index > 0 && index <= rights.Length ? (MethodAccessMode3)rights[index - 1] : MethodAccessMode3.NoAccess;
         }
 
         /// <summary>

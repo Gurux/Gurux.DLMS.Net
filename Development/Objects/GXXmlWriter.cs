@@ -1,36 +1,29 @@
-//
 // --------------------------------------------------------------------------
-//  Gurux Ltd
+// Gurux Ltd
 //
+// Copyright (c) Gurux Ltd.
 //
+// This file is part of Gurux Device Framework.
 //
-// Filename:        $HeadURL$
+// Commit: $Format:%H$
+// Date:   $Format:%cI$
 //
-// Version:         $Revision$,
-//                  $Date$
-//                  $Author$
+// This software is available under either of the following licenses:
 //
-// Copyright (c) Gurux Ltd
+// 1. GNU General Public License, version 2 only (GPL-2.0-only).
+//    See the LICENSE file included with this distribution.
 //
-//---------------------------------------------------------------------------
+// 2. A commercial license granted by Gurux Ltd under a separate written
+//    agreement. Use under this option requires a valid commercial license
+//    and is governed by the terms of that agreement.
 //
-//  DESCRIPTION
+// If you have not obtained a commercial license from Gurux Ltd,
+// use of this software is governed by GPL-2.0-only.
 //
-// This file is a part of Gurux Device Framework.
+// Commercial licensing: https://www.gurux.fi/
 //
-// Gurux Device Framework is Open Source software; you can redistribute it
-// and/or modify it under the terms of the GNU General Public License
-// as published by the Free Software Foundation; version 2 of the License.
-// Gurux Device Framework is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
-// See the GNU General Public License for more details.
-//
-// More information of Gurux products: https://www.gurux.org
-//
-// This code is licensed under the GNU General Public License v2.
-// Full text may be retrieved at http://www.gnu.org/licenses/gpl-2.0.txt
-//---------------------------------------------------------------------------
+// SPDX-License-Identifier: GPL-2.0-only OR LicenseRef-Gurux-Commercial
+// --------------------------------------------------------------------------
 
 using Gurux.DLMS.Enums;
 using System;
@@ -50,6 +43,9 @@ namespace Gurux.DLMS.Objects
         Stream stream = null;
         GXXmlWriterSettings Settings = null;
 
+        /// <summary>
+        /// Gets whether XML output omits values equal to their defaults.
+        /// </summary>
         private bool IgnoreDefaultValues
         {
             get
@@ -63,6 +59,9 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <summary>
+        /// Gets whether date and time values are serialized using meter time.
+        /// </summary>
         private bool UseMeterTime
         {
             get
@@ -76,6 +75,9 @@ namespace Gurux.DLMS.Objects
         }
 
 
+        /// <summary>
+        /// Releases the resources held by the underlying XML stream.
+        /// </summary>
         public void Dispose()
         {
             if (writer != null)
@@ -98,7 +100,7 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXXmlWriter" /> class.
         /// </summary>
         /// <param name="filename">File name.</param>
         public GXXmlWriter(string filename) : this(filename, null)
@@ -107,7 +109,7 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXXmlWriter" /> class.
         /// </summary>
         /// <param name="filename">File name.</param>
         /// <param name="settings">Serialization settings.</param>
@@ -132,7 +134,7 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXXmlWriter" /> class.
         /// </summary>
         /// <param name="s">Stream.</param>
         public GXXmlWriter(Stream s) : this(s, null)
@@ -141,7 +143,7 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXXmlWriter" /> class.
         /// </summary>
         /// <param name="s">Stream.</param>
         /// <param name="settings">Serialization settings.</param>
@@ -157,20 +159,42 @@ namespace Gurux.DLMS.Objects
             writer = XmlWriter.Create(s, s2);
         }
 
+        /// <summary>
+        /// Writes the XML declaration at the start of the document.
+        /// </summary>
         public void WriteStartDocument()
         {
             writer.WriteStartDocument();
         }
 
+        /// <summary>
+        /// Writes the start tag of the named XML element.
+        /// </summary>
+        ///
+        /// <param name="name">The XML element or attribute name.</param>
         public void WriteStartElement(string name)
         {
             writer.WriteStartElement(name);
         }
+
+        /// <summary>
+        /// Writes an XML attribute with the specified name and value.
+        /// </summary>
+        ///
+        /// <param name="name">The XML element or attribute name.</param>
+        /// <param name="value">The value to encode or assign.</param>
         public void WriteAttributeString(string name, string value)
         {
             writer.WriteAttributeString(name, value);
         }
 
+        /// <summary>
+        /// Writes a named XML element containing the supplied value.
+        /// </summary>
+        ///
+        /// <param name="name">The XML element or attribute name.</param>
+        /// <param name="value">The value to encode or assign.</param>
+        /// <remarks>Zero values are omitted when default values are ignored.</remarks>
         public void WriteElementString(string name, UInt64 value)
         {
             if (!IgnoreDefaultValues || value != 0)
@@ -179,11 +203,26 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <summary>
+        /// Writes a named XML element containing the supplied value.
+        /// </summary>
+        ///
+        /// <param name="name">The XML element or attribute name.</param>
+        /// <param name="value">The value to encode or assign.</param>
+        /// <remarks>Numbers use the invariant culture. Values equal to the default are omitted when default values are ignored.</remarks>
         public void WriteElementString(string name, double value)
         {
             WriteElementString(name, value, 0);
         }
 
+        /// <summary>
+        /// Writes a named XML element containing the supplied value.
+        /// </summary>
+        ///
+        /// <param name="name">The XML element or attribute name.</param>
+        /// <param name="value">The value to encode or assign.</param>
+        /// <param name="defaultValue">Value that causes the element to be omitted when default values are ignored.</param>
+        /// <remarks>Numbers use the invariant culture. Values equal to the default are omitted when default values are ignored.</remarks>
         public void WriteElementString(string name, double value, double defaultValue)
         {
             if (!IgnoreDefaultValues || value != defaultValue)
@@ -192,6 +231,13 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <summary>
+        /// Writes a named XML element containing the supplied value.
+        /// </summary>
+        ///
+        /// <param name="name">The XML element or attribute name.</param>
+        /// <param name="value">The value to encode or assign.</param>
+        /// <remarks>Zero values are omitted when default values are ignored.</remarks>
         public void WriteElementString(string name, int value)
         {
             if (!IgnoreDefaultValues || value != 0)
@@ -200,6 +246,13 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <summary>
+        /// Writes a named XML element containing the supplied value.
+        /// </summary>
+        ///
+        /// <param name="name">The XML element or attribute name.</param>
+        /// <param name="value">The value to encode or assign.</param>
+        /// <remarks>Text is truncated at the first null character. Null or empty strings are omitted when default values are ignored.</remarks>
         public void WriteElementString(string name, string value)
         {
             if (!string.IsNullOrEmpty(value))
@@ -217,6 +270,13 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <summary>
+        /// Writes a named XML element containing the supplied value.
+        /// </summary>
+        ///
+        /// <param name="name">The XML element or attribute name.</param>
+        /// <param name="value">The value to encode or assign.</param>
+        /// <remarks>Boolean values are written as 1 or 0. False is omitted when default values are ignored.</remarks>
         public void WriteElementString(string name, bool value)
         {
             if (!IgnoreDefaultValues || value)
@@ -225,6 +285,13 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <summary>
+        /// Writes a named XML element containing the supplied value.
+        /// </summary>
+        ///
+        /// <param name="name">The XML element or attribute name.</param>
+        /// <param name="value">The value to encode or assign.</param>
+        /// <remarks>Date and time values use the invariant culture and the configured meter or local time zone. Null and minimum date values are omitted when default values are ignored.</remarks>
         public void WriteElementString(string name, GXDateTime value)
         {
             if (value != null && value != DateTime.MinValue)
@@ -246,6 +313,10 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <summary>
+        /// Writes an array or structure and its nested values as typed XML items.
+        /// </summary>
+        /// <param name="data">The destination or source buffer containing DLMS-encoded data.</param>
         void WriteArray(object data)
         {
             if (data is List<object>)
@@ -282,6 +353,12 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <summary>
+        /// Writes a named XML element containing the supplied typed value.
+        /// </summary>
+        ///
+        /// <param name="name">The XML element or attribute name.</param>
+        /// <param name="value">The value to encode or assign.</param>
         public void WriteElementObject(string name, object value)
         {
             if (value != null || !IgnoreDefaultValues)
@@ -296,7 +373,8 @@ namespace Gurux.DLMS.Objects
         /// </summary>
         /// <param name="name">Object name.</param>
         /// <param name="value">Object value.</param>
-        /// <param name="skipDefaultValue">Is default value serialized.</param>
+        /// <param name="dt">DLMS data type written in the Type attribute.</param>
+        /// <param name="uiType">Data type used to format the value and, when needed, written in the UIType attribute.</param>
         public void WriteElementObject(string name, object value, DataType dt, DataType uiType)
         {
             if (value != null)
@@ -379,6 +457,9 @@ namespace Gurux.DLMS.Objects
             writer.WriteEndDocument();
         }
 
+        /// <summary>
+        /// Flushes buffered XML output to the underlying stream.
+        /// </summary>
         public void Flush()
         {
             writer.Flush();

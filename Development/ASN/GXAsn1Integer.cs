@@ -1,49 +1,43 @@
+// --------------------------------------------------------------------------
+// Gurux Ltd
+//
+// Copyright (c) Gurux Ltd.
+//
+// This file is part of Gurux Device Framework.
+//
+// Commit: $Format:%H$
+// Date:   $Format:%cI$
+//
+// This software is available under either of the following licenses:
+//
+// 1. GNU General Public License, version 2 only (GPL-2.0-only).
+//    See the LICENSE file included with this distribution.
+//
+// 2. A commercial license granted by Gurux Ltd under a separate written
+//    agreement. Use under this option requires a valid commercial license
+//    and is governed by the terms of that agreement.
+//
+// If you have not obtained a commercial license from Gurux Ltd,
+// use of this software is governed by GPL-2.0-only.
+//
+// Commercial licensing: https://www.gurux.fi/
+//
+// SPDX-License-Identifier: GPL-2.0-only OR LicenseRef-Gurux-Commercial
+// --------------------------------------------------------------------------
+
 using System;
 using System.Numerics;
 
-//
-// --------------------------------------------------------------------------
-//  Gurux Ltd
-//
-//
-//
-// Filename:        $HeadURL$
-//
-// Version:         $Revision$,
-//                  $Date$
-//                  $Author$
-//
-// Copyright (c) Gurux Ltd
-//
-//---------------------------------------------------------------------------
-//
-//  DESCRIPTION
-//
-// This file is a part of Gurux Device Framework.
-//
-// Gurux Device Framework is Open Source software; you can redistribute it
-// and/or modify it under the terms of the GNU General Public License
-// as published by the Free Software Foundation; version 2 of the License.
-// Gurux Device Framework is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
-// See the GNU General Public License for more details.
-//
-// More information of Gurux products: https://www.gurux.org
-//
-// This code is licensed under the GNU General Public License v2.
-// Full text may be retrieved at http://www.gnu.org/licenses/gpl-2.0.txt
-//---------------------------------------------------------------------------
 
 namespace Gurux.DLMS.ASN
 {
     /// <summary>
-    /// ASN1 integer value.
+    /// Stores an ASN.1 INTEGER as big-endian bytes and provides numeric conversions.
     /// </summary>
     public class GXAsn1Integer
     {
         /// <summary>
-        /// Bit string.
+        /// Gets the big-endian bytes representing the integer value.
         /// </summary>
         public byte[] Value
         {
@@ -52,7 +46,7 @@ namespace Gurux.DLMS.ASN
         }
 
         /// <summary>
-        /// Constructor.
+        /// Initializes an ASN.1 integer with no encoded value assigned.
         /// </summary>
         public GXAsn1Integer()
         {
@@ -60,7 +54,7 @@ namespace Gurux.DLMS.ASN
         }
 
         /// <summary>
-        /// Constructor
+        /// Initializes an ASN.1 integer using the supplied big-endian byte array.
         /// </summary>
         /// <param name="data">Integer. </param>
         public GXAsn1Integer(byte[] data)
@@ -73,7 +67,7 @@ namespace Gurux.DLMS.ASN
         }
 
         /// <summary>
-        /// Constructor
+        /// Initializes an ASN.1 integer from a signed arbitrary-precision value.
         /// </summary>
         /// <param name="data">Integer. </param>
         public GXAsn1Integer(BigInteger data)
@@ -83,7 +77,7 @@ namespace Gurux.DLMS.ASN
         }
 
         /// <summary>
-        /// Constructor
+        /// Copies the selected byte range into the stored big-endian integer value.
         /// </summary>
         ///  <param name="data">Data.</param>
         ///  <param name="index">Index.</param>
@@ -99,7 +93,7 @@ namespace Gurux.DLMS.ASN
         }
 
         /// <summary>
-        /// Constructor
+        /// Parses an unsigned decimal integer and stores it in eight big-endian bytes.
         /// </summary>
         /// <param name="data">Integer. </param>
         public GXAsn1Integer(string data)
@@ -114,7 +108,7 @@ namespace Gurux.DLMS.ASN
         }
 
         /// <summary>
-        /// Constructor
+        /// Stores an unsigned 64-bit integer in eight big-endian bytes.
         /// </summary>
         /// <param name="data">Integer. </param>
         public GXAsn1Integer(UInt64 data)
@@ -124,8 +118,9 @@ namespace Gurux.DLMS.ASN
             Value = bb.Array();
         }
 
+        /// <summary>Returns the stored integer as a big integer.</summary>
         /// <returns>
-        /// Get integer value as a big integer.
+        /// The signed integer represented by the stored bytes.
         /// </returns>
         public BigInteger ToBigInteger()
         {
@@ -134,6 +129,7 @@ namespace Gurux.DLMS.ASN
             return new BigInteger(tmp);
         }
 
+        /// <summary>Reads the stored value as a signed 8-bit integer.</summary>
         /// <returns>
         /// Get integer value as int.
         /// </returns>
@@ -143,8 +139,9 @@ namespace Gurux.DLMS.ASN
             return bb.GetInt8();
         }
 
+        /// <summary>Reads the stored value as a signed 16-bit integer.</summary>
         /// <returns>
-        /// Get integer value as short.
+        /// The signed value read from the first two stored bytes.
         /// </returns>
         public short ToShort()
         {
@@ -152,6 +149,7 @@ namespace Gurux.DLMS.ASN
             return bb.GetInt16();
         }
 
+        /// <summary>Reads the stored value as a signed 32-bit integer.</summary>
         /// <returns>
         /// Get integer value as int.
         /// </returns>
@@ -161,8 +159,9 @@ namespace Gurux.DLMS.ASN
             return bb.GetInt32();
         }
 
+        /// <summary>Reads the stored value as a signed 64-bit integer.</summary>
         /// <returns>
-        /// Get integer value as long.
+        /// The signed value read from the first eight stored bytes.
         /// </returns>
         public long ToLong()
         {
@@ -170,6 +169,10 @@ namespace Gurux.DLMS.ASN
             return bb.GetInt64();
         }
 
+        /// <summary>
+        /// Returns a textual representation of this value.
+        /// </summary>
+        /// <returns>The formatted value.</returns>
         public override sealed string ToString()
         {
             string str;

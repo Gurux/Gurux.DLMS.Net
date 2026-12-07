@@ -37,88 +37,139 @@ using System.Xml.Serialization;
 namespace Gurux.DLMS.Objects.Enums
 {
     /// <summary>
-    /// M-Bus device type enumerations.
+    /// Identifies the M-Bus device medium or meter category; the code is not a DLMS/COSEM class identifier.
     /// </summary>
+    /// <remarks>
+    /// Select one named value. Numeric values are protocol identifiers, not an ordering or a permission hierarchy.
+    /// </remarks>
     public enum MBusDeviceType : byte
     {
         /// <summary>
-        /// Other.
+        /// Reports an M-Bus device outside the listed meter categories.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 0 (0x00).
+        /// </remarks>
         [XmlEnum("0")]
         Other,
         /// <summary>
-        /// Oil meter.
+        /// Reports the M-Bus medium or meter category as oil.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 1 (0x01).
+        /// </remarks>
         [XmlEnum("1")]
         Oil,
         /// <summary>
-        /// Electricity meter.
+        /// Reports the M-Bus medium or meter category as electricity.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 2 (0x02).
+        /// </remarks>
         [XmlEnum("2")]
         Electricity,
         /// <summary>
-        /// Gas meter.
+        /// Reports the M-Bus medium or meter category as gas.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 3 (0x03).
+        /// </remarks>
         [XmlEnum("3")]
         Gas,
         /// <summary>
-        /// Heat meter.
+        /// Reports the M-Bus medium or meter category as heat.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 4 (0x04).
+        /// </remarks>
         [XmlEnum("4")]
         Heat,
         /// <summary>
-        /// Steam meter.
+        /// Reports the M-Bus medium or meter category as steam.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 5 (0x05).
+        /// </remarks>
         [XmlEnum("5")]
         Steam,
         /// <summary>
-        /// Hot water meter.
+        /// Reports the M-Bus medium or meter category as hot water.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 6 (0x06).
+        /// </remarks>
         [XmlEnum("6")]
         HotWater,
         /// <summary>
-        /// Water meter.
+        /// Reports the M-Bus medium or meter category as water.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 7 (0x07).
+        /// </remarks>
         [XmlEnum("7")]
         Water,
         /// <summary>
-        /// Heat cost allocator meter.
+        /// Reports the M-Bus medium or meter category as heat cost allocator.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 8 (0x08).
+        /// </remarks>
         [XmlEnum("8")]
         HeatCostAllocator,
         /// <summary>
-        /// Reserved.
+        /// Reserved medium code; no meter category is assigned.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 9 (0x09).
+        /// </remarks>
         [XmlEnum("9")]
         Reserved,
         /// <summary>
-        /// Gas mode 2 meter.
+        /// Reports the M-Bus medium or meter category as gas mode 2.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 10 (0x0A).
+        /// </remarks>
         [XmlEnum("10")]
         GasMode2,
         /// <summary>
-        /// Heat mode 2 meter.
+        /// Reports the M-Bus medium or meter category as heat mode 2.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 11 (0x0B).
+        /// </remarks>
         [XmlEnum("11")]
         HeatMode2,
         /// <summary>
-        /// Hot water mode 2 meter.
+        /// Reports the M-Bus medium or meter category as hot water mode 2.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 12 (0x0C).
+        /// </remarks>
         [XmlEnum("12")]
         HotWaterMode2,
         /// <summary>
-        /// Water mode 2 meter.
+        /// Reports the M-Bus medium or meter category as water mode 2.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 13 (0x0D).
+        /// </remarks>
         [XmlEnum("13")]
         WaterMode2,
         /// <summary>
-        /// Heat cost allocator mode 2 meter.
+        /// Reports the M-Bus medium or meter category as heat cost allocator mode 2.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 14 (0x0E).
+        /// </remarks>
         [XmlEnum("14")]
         HeatCostAllocatorMode2,
         /// <summary>
-        /// Reserver.
+        /// Reserved medium code; no meter category is assigned.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 15 (0x0F).
+        /// </remarks>
         [XmlEnum("15")]
         Reserved2
     }

@@ -1,36 +1,29 @@
-//
 // --------------------------------------------------------------------------
-//  Gurux Ltd
+// Gurux Ltd
 //
+// Copyright (c) Gurux Ltd.
 //
+// This file is part of Gurux Device Framework.
 //
-// Filename:        $HeadURL$
+// Commit: $Format:%H$
+// Date:   $Format:%cI$
 //
-// Version:         $Revision$,
-//                  $Date$
-//                  $Author$
+// This software is available under either of the following licenses:
 //
-// Copyright (c) Gurux Ltd
+// 1. GNU General Public License, version 2 only (GPL-2.0-only).
+//    See the LICENSE file included with this distribution.
 //
-//---------------------------------------------------------------------------
+// 2. A commercial license granted by Gurux Ltd under a separate written
+//    agreement. Use under this option requires a valid commercial license
+//    and is governed by the terms of that agreement.
 //
-//  DESCRIPTION
+// If you have not obtained a commercial license from Gurux Ltd,
+// use of this software is governed by GPL-2.0-only.
 //
-// This file is a part of Gurux Device Framework.
+// Commercial licensing: https://www.gurux.fi/
 //
-// Gurux Device Framework is Open Source software; you can redistribute it
-// and/or modify it under the terms of the GNU General Public License
-// as published by the Free Software Foundation; version 2 of the License.
-// Gurux Device Framework is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
-// See the GNU General Public License for more details.
-//
-// More information of Gurux products: https://www.gurux.org
-//
-// This code is licensed under the GNU General Public License v2.
-// Full text may be retrieved at http://www.gnu.org/licenses/gpl-2.0.txt
-//---------------------------------------------------------------------------
+// SPDX-License-Identifier: GPL-2.0-only OR LicenseRef-Gurux-Commercial
+// --------------------------------------------------------------------------
 
 using System;
 using System.Text;
@@ -40,13 +33,15 @@ using Gurux.DLMS.Objects.Enums;
 
 namespace Gurux.DLMS.Secure
 {
+    /// <summary>Holds the keys, counters, security controls, and envelope fields for an AES-GCM operation.</summary>
     internal class AesGcmParameter
     {
         /// <summary>
-        /// Enumerated security level.
+        /// The authentication and encryption level applied to the message.
         /// </summary>
         private Security _security;
 
+        /// <summary>Gets or sets the DLMS command tag used for the ciphered envelope.</summary>
         public byte Tag
         {
             get;
@@ -63,6 +58,7 @@ namespace Gurux.DLMS.Secure
         }
 
 
+        /// <summary>Gets or sets the communication settings associated with the operation.</summary>
         public GXDLMSSettings Settings
         {
             get;
@@ -70,7 +66,7 @@ namespace Gurux.DLMS.Secure
         }
 
         /// <summary>
-        /// Enumerated security level.
+        /// The authentication and encryption level applied to the message.
         /// </summary>
         public Security Security
         {
@@ -88,14 +84,19 @@ namespace Gurux.DLMS.Secure
             }
         }
 
+        /// <summary>Gets or sets the invocation counter used with the originator system title to form the nonce.</summary>
         public UInt64 InvocationCounter
         {
             get;
             set;
         }
 
+        /// <summary>The association parser validates the peer and policy before advancing the receive counter.</summary>
+        internal bool DeferInvocationCounterUpdate { get; set; }
+
         byte[] systemTitle, blockCipherKey, authenticationKey, recipientSystemTitle;
 
+        /// <summary>Gets or sets the originator system title used to construct the AES-GCM nonce.</summary>
         public byte[] SystemTitle
         {
             get
@@ -108,6 +109,7 @@ namespace Gurux.DLMS.Secure
             }
         }
 
+        /// <summary>Gets or sets the AES key used to encrypt or decrypt message content.</summary>
         public byte[] BlockCipherKey
         {
             get
@@ -120,6 +122,7 @@ namespace Gurux.DLMS.Secure
             }
         }
 
+        /// <summary>Gets or sets the authentication key included in the additional authenticated data.</summary>
         public byte[] AuthenticationKey
         {
             get
@@ -133,7 +136,7 @@ namespace Gurux.DLMS.Secure
         }
 
         /// <summary>
-        /// Is data send as a broadcast or unicast.
+        /// Gets or sets whether the message uses broadcast security.
         /// </summary>
         public bool Broadcast
         {
@@ -142,7 +145,7 @@ namespace Gurux.DLMS.Secure
         }
 
         /// <summary>
-        /// V.44 Compression is used.
+        /// Gets or sets whether the ciphered content uses V.44 compression.
         /// </summary>
         public bool Compression
         {
@@ -150,11 +153,20 @@ namespace Gurux.DLMS.Secure
             set;
         }
 
+        /// <summary>
+        /// A-XDR encoded general-ciphering fields from transaction-id through
+        /// other-information, authenticated in addition to SC and AK.
+        /// Null for service-specific and general-glo/ded ciphering.
+        /// </summary>
+        public byte[] GeneralHeader { get; set; }
+
+        /// <summary>Gets or sets which packet, data, and authentication-tag components to produce.</summary>
         public CountType Type
         {
             get;
             set;
         }
+        /// <summary>Gets or sets the authentication tag calculated for the operation.</summary>
         public byte[] CountTag
         {
             get;
@@ -162,7 +174,7 @@ namespace Gurux.DLMS.Secure
         }
 
         /// <summary>
-        /// Recipient system title.
+        /// Gets or sets the eight-byte recipient system title; an empty array clears the title.
         /// </summary>
         public byte[] RecipientSystemTitle
         {
@@ -188,15 +200,16 @@ namespace Gurux.DLMS.Secure
         }
 
         /// <summary>
-        /// Date time.
+        /// Gets or sets the encoded date-time field of a general-ciphering message.
         /// </summary>
         public byte[] DateTime
         {
             get;
             set;
         }
+
         /// <summary>
-        /// Other information.
+        /// Gets or sets the optional other-information field of a general-ciphering message.
         /// </summary>
         public byte[] OtherInformation
         {
@@ -205,7 +218,7 @@ namespace Gurux.DLMS.Secure
         }
 
         /// <summary>
-        /// Key parameters.
+        /// Gets or sets the key-agreement parameters carried by general ciphering.
         /// </summary>
         public int KeyParameters
         {
@@ -214,7 +227,7 @@ namespace Gurux.DLMS.Secure
         }
 
         /// <summary>
-        /// Key ciphered data.
+        /// Gets or sets the ciphered key-agreement data.
         /// </summary>
         public byte[] KeyCipheredData
         {
@@ -224,7 +237,7 @@ namespace Gurux.DLMS.Secure
 
 
         /// <summary>
-        /// Ciphered content.
+        /// Gets or sets the encrypted message content.
         /// </summary>
         public byte[] CipheredContent
         {
@@ -233,7 +246,7 @@ namespace Gurux.DLMS.Secure
         }
 
         /// <summary>
-        /// Signature.
+        /// Gets or sets the digital signature associated with the ciphered message.
         /// </summary>
         public byte[] Signature
         {
@@ -243,7 +256,7 @@ namespace Gurux.DLMS.Secure
 
 
         /// <summary>
-        ///       Used security suite.
+        /// Gets or sets the DLMS security suite used for the operation.
         /// </summary>
         public SecuritySuite SecuritySuite
         {
@@ -252,7 +265,7 @@ namespace Gurux.DLMS.Secure
         }
 
         ///<summary>
-        /// xml settings. This is used only on xml parser.
+        /// Gets or sets the translator output used when parsing ciphered messages as XML.
         ///</summary>
         internal GXDLMSTranslatorStructure Xml
         {
@@ -261,7 +274,7 @@ namespace Gurux.DLMS.Secure
         }
 
         /// <summary>
-        /// System title is not send on pre-established connections.
+        /// Gets or sets whether to omit the system title for a pre-established connection.
         /// </summary>
         public bool IgnoreSystemTitle
         {
@@ -270,14 +283,14 @@ namespace Gurux.DLMS.Secure
         }
 
         /// <summary>
-        /// Constructor.
+        /// Initializes general-ciphering parameters with the security keys, counter, system titles, and optional envelope fields.
         /// </summary>
         /// <param name="tag">Tag.</param>
         /// <param name="settings">DLMS settings.</param>
         /// <param name="security">Security level.</param>
         /// <param name="securitySuite">Security suite.</param>
         /// <param name="invocationCounter">Invocation counter.</param>
-        /// <param name="kdf">KDF.</param>
+        /// <param name="kdf">The derived block cipher key.</param>
         /// <param name="authenticationKey">Authentication key.</param>
         /// <param name="originatorSystemTitle">Originator system title.</param>
         /// <param name="recipientSystemTitle">Recipient system title.</param>
@@ -310,14 +323,16 @@ namespace Gurux.DLMS.Secure
         }
 
         /// <summary>
-        /// Constructor.
+        /// Initializes service-specific ciphering parameters with the supplied security level, keys, and invocation counter.
         /// </summary>
         /// <param name="tag">Command.</param>
         /// <param name="security">Security level.</param>
         /// <param name="invocationCounter">Invocation counter.</param>
-        /// <param name="systemTitle"></param>
-        /// <param name="blockCipherKey"></param>
-        /// <param name="authenticationKey"></param>
+        /// <param name="systemTitle">The system title.</param>
+        /// <param name="blockCipherKey">The block cipher key.</param>
+        /// <param name="authenticationKey">The authentication key.</param>
+        /// <param name="settings">The DLMS communication settings.</param>
+        /// <param name="securitySuite">The cryptographic security suite.</param>
         public AesGcmParameter(
             byte tag,
             GXDLMSSettings settings,
@@ -344,12 +359,12 @@ namespace Gurux.DLMS.Secure
         }
 
         /// <summary>
-        /// Constructor.
+        /// Initializes ciphering parameters using the security level and suite from the communication settings.
         /// </summary>
         /// <param name="settings">DLMS settings.</param>
-        /// <param name="systemTitle"></param>
-        /// <param name="blockCipherKey"></param>
-        /// <param name="authenticationKey"></param>
+        /// <param name="systemTitle">The system title.</param>
+        /// <param name="blockCipherKey">The block cipher key.</param>
+        /// <param name="authenticationKey">The authentication key.</param>
         public AesGcmParameter(
             GXDLMSSettings settings,
             byte[] systemTitle,
@@ -365,6 +380,8 @@ namespace Gurux.DLMS.Secure
             SecuritySuite = settings.Cipher.SecuritySuite;
         }
 
+        /// <summary>Formats the security level, invocation counter, system title, and keys for diagnostics.</summary>
+        /// <returns>A diagnostic string that includes the authentication and block cipher keys.</returns>
         public override string ToString()
         {
             StringBuilder sb = new StringBuilder();

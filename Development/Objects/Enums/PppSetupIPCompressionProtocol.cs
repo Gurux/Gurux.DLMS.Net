@@ -1,56 +1,70 @@
-//
 // --------------------------------------------------------------------------
-//  Gurux Ltd
-// 
+// Gurux Ltd
 //
+// Copyright (c) Gurux Ltd.
 //
-// Filename:        $HeadURL$
+// This file is part of Gurux Device Framework.
 //
-// Version:         $Revision$,
-//                  $Date$
-//                  $Author$
+// Commit: $Format:%H$
+// Date:   $Format:%cI$
 //
-// Copyright (c) Gurux Ltd
+// This software is available under either of the following licenses:
 //
-//---------------------------------------------------------------------------
+// 1. GNU General Public License, version 2 only (GPL-2.0-only).
+//    See the LICENSE file included with this distribution.
 //
-//  DESCRIPTION
+// 2. A commercial license granted by Gurux Ltd under a separate written
+//    agreement. Use under this option requires a valid commercial license
+//    and is governed by the terms of that agreement.
 //
-// This file is a part of Gurux Device Framework.
+// If you have not obtained a commercial license from Gurux Ltd,
+// use of this software is governed by GPL-2.0-only.
 //
-// Gurux Device Framework is Open Source software; you can redistribute it
-// and/or modify it under the terms of the GNU General Public License 
-// as published by the Free Software Foundation; version 2 of the License.
-// Gurux Device Framework is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of 
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. 
-// See the GNU General Public License for more details.
+// Commercial licensing: https://www.gurux.fi/
 //
-// More information of Gurux products: https://www.gurux.org
-//
-// This code is licensed under the GNU General Public License v2. 
-// Full text may be retrieved at http://www.gnu.org/licenses/gpl-2.0.txt
-//---------------------------------------------------------------------------
+// SPDX-License-Identifier: GPL-2.0-only OR LicenseRef-Gurux-Commercial
+// --------------------------------------------------------------------------
 
 namespace Gurux.DLMS.Objects.Enums
 {
+    /// <summary>
+    /// Identifies the compression protocol carried by the PPP IPCP compression option.
+    /// </summary>
+    /// <remarks>
+    /// Select one named value. Numeric values are protocol identifiers, not an ordering or a permission hierarchy.
+    /// </remarks>
     public enum PppSetupIPCompressionProtocol
     {
         /// <summary>
-        /// No IP Compression is used (default).
+        /// Does not use IP compression.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 0 (0x00).
+        /// </remarks>
         None = 0,
+
         /// <summary>
-        /// Van Jacobson (RFC 1332).
+        /// Uses Van Jacobson TCP/IP header compression.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 45 (0x2D).
+        /// </remarks>
         VanJacobson = 0x002d,
+
         /// <summary>
-        /// IP Header Compression (RFC 2507, 3544).
+        /// Uses IP header compression as specified by RFC 2507 and RFC 3544.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 97 (0x61).
+        /// </remarks>
         IPHeaderCompression = 0x0061,
+
         /// <summary>
-        /// Robust Header Compression (RFC 3241).
+        /// Uses robust header compression as specified by RFC 3241.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 3 (0x03).
+        /// </remarks>
         RobustHeaderCompression = 0x0003
     }
 }

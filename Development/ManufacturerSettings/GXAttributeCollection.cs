@@ -1,36 +1,29 @@
-//
 // --------------------------------------------------------------------------
-//  Gurux Ltd
+// Gurux Ltd
 //
+// Copyright (c) Gurux Ltd.
 //
+// This file is part of Gurux Device Framework.
 //
-// Filename:        $HeadURL$
+// Commit: $Format:%H$
+// Date:   $Format:%cI$
 //
-// Version:         $Revision$,
-//                  $Date$
-//                  $Author$
+// This software is available under either of the following licenses:
 //
-// Copyright (c) Gurux Ltd
+// 1. GNU General Public License, version 2 only (GPL-2.0-only).
+//    See the LICENSE file included with this distribution.
 //
-//---------------------------------------------------------------------------
+// 2. A commercial license granted by Gurux Ltd under a separate written
+//    agreement. Use under this option requires a valid commercial license
+//    and is governed by the terms of that agreement.
 //
-//  DESCRIPTION
+// If you have not obtained a commercial license from Gurux Ltd,
+// use of this software is governed by GPL-2.0-only.
 //
-// This file is a part of Gurux Device Framework.
+// Commercial licensing: https://www.gurux.fi/
 //
-// Gurux Device Framework is Open Source software; you can redistribute it
-// and/or modify it under the terms of the GNU General Public License
-// as published by the Free Software Foundation; version 2 of the License.
-// Gurux Device Framework is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
-// See the GNU General Public License for more details.
-//
-// More information of Gurux products: https://www.gurux.org
-//
-// This code is licensed under the GNU General Public License v2.
-// Full text may be retrieved at http://www.gnu.org/licenses/gpl-2.0.txt
-//---------------------------------------------------------------------------
+// SPDX-License-Identifier: GPL-2.0-only OR LicenseRef-Gurux-Commercial
+// --------------------------------------------------------------------------
 
 using System;
 using System.Collections.Generic;
@@ -40,12 +33,16 @@ using System.Xml.Serialization;
 namespace Gurux.DLMS.ManufacturerSettings
 {
 #if !WINDOWS_UWP
+    /// <summary>
+    /// Provides property grid metadata for an indexed collection entry.
+    /// </summary>
     internal class GXCollectionPropertyDescriptor : PropertyDescriptor
     {
         /// <summary>
         /// Internal list of properties.
         /// </summary>
         protected System.Collections.IList _list = null;
+
         /// <summary>
         /// Index of the current instance.
         /// </summary>
@@ -66,6 +63,7 @@ namespace Gurux.DLMS.ManufacturerSettings
         /// <summary>
         /// Can always reset the value.
         /// </summary>
+        /// <param name="component">The component.</param>
         public override bool CanResetValue(object component)
         {
             return false;
@@ -85,6 +83,7 @@ namespace Gurux.DLMS.ManufacturerSettings
         /// <summary>
         /// Returns value of property of the component in at position Index.
         /// </summary>
+        /// <param name="component">The component.</param>
         public override object GetValue(object component)
         {
             if (_list.Count <= Index)
@@ -119,6 +118,7 @@ namespace Gurux.DLMS.ManufacturerSettings
         /// <summary>
         /// Always true.
         /// </summary>
+        /// <param name="component">The component.</param>
         public override bool ShouldSerializeValue(object component)
         {
             return true;
@@ -127,6 +127,7 @@ namespace Gurux.DLMS.ManufacturerSettings
         /// <summary>
         /// Not used, just for compiler
         /// </summary>
+        /// <param name="component">The component.</param>
         public override void ResetValue(object component)
         {
             //Not used, just for compiler
@@ -135,6 +136,8 @@ namespace Gurux.DLMS.ManufacturerSettings
         /// <summary>
         /// Not used, just for compiler
         /// </summary>
+        /// <param name="component">The component.</param>
+        /// <param name="value">The input value.</param>
         public override void SetValue(object component, object value)
         {
             //Not used, just for compiler
@@ -151,11 +154,19 @@ namespace Gurux.DLMS.ManufacturerSettings
     /// </remarks>
     internal class GXAttributeCollectionPropertyDescriptor : GXCollectionPropertyDescriptor
     {
+        /// <summary>
+        /// Initializes a descriptor for an attribute collection entry.
+        /// </summary>
+        /// <param name="coll">The collection containing the entry.</param>
+        /// <param name="idx">The zero-based index of the entry.</param>
         public GXAttributeCollectionPropertyDescriptor(GXAttributeCollection coll, int idx)
             : base(idx, coll)
         {
         }
 
+        /// <summary>
+        /// Gets the attribute collection represented by this property descriptor.
+        /// </summary>
         GXAttributeCollection List
         {
             get
@@ -164,6 +175,9 @@ namespace Gurux.DLMS.ManufacturerSettings
             }
         }
 
+        /// <summary>
+        /// Gets the attribute label, or an empty string when the entry is unavailable.
+        /// </summary>
         public override string DisplayName
         {
             get
@@ -176,6 +190,9 @@ namespace Gurux.DLMS.ManufacturerSettings
             }
         }
 
+        /// <summary>
+        /// Gets the attribute name followed by the property description, or an empty string for an unavailable entry.
+        /// </summary>
         public override string Description
         {
             get
@@ -191,6 +208,7 @@ namespace Gurux.DLMS.ManufacturerSettings
         /// <summary>
         /// Returns value of property of the component in at position Index.
         /// </summary>
+        /// <param name="component">The component.</param>
         public override object GetValue(object component)
         {
             if (_list.Count <= Index)
@@ -201,6 +219,9 @@ namespace Gurux.DLMS.ManufacturerSettings
             return a.Access.ToString() + "[" + a.Type + " / " + a.UIType + "]";
         }
 
+        /// <summary>
+        /// Gets the attribute name, or an empty string when the entry is unavailable.
+        /// </summary>
         public override string Name
         {
             get
@@ -213,6 +234,10 @@ namespace Gurux.DLMS.ManufacturerSettings
             }
         }
 
+        /// <summary>
+        /// Leaves the attribute settings unchanged; resetting is not supported by this descriptor.
+        /// </summary>
+        /// <param name="component">The component associated with the descriptor.</param>
         public override void ResetValue(object component)
         {
 
@@ -286,6 +311,9 @@ namespace Gurux.DLMS.ManufacturerSettings
     }
 #endif //WINDOWS_UWP
 
+    /// <summary>
+    /// Contains attribute settings indexed by DLMS attribute number.
+    /// </summary>
 #if !WINDOWS_UWP
     [Serializable]
     [TypeConverter(typeof(AllowedGXAttributesConverter))]
@@ -305,6 +333,11 @@ namespace Gurux.DLMS.ManufacturerSettings
             set;
         }
 
+        /// <summary>
+        /// Finds attribute settings by attribute index.
+        /// </summary>
+        /// <param name="index">The one-based attribute index.</param>
+        /// <returns>The first settings entry with the requested index, or null when no entry matches.</returns>
         public GXDLMSAttributeSettings Find(int index)
         {
             foreach (GXDLMSAttributeSettings it in this)
@@ -320,9 +353,9 @@ namespace Gurux.DLMS.ManufacturerSettings
         #region ICollection<GXDLMSObject> Members
 
         /// <summary>
-        /// Add new GXDLMSAttributeSettings item to the collection.
+        /// Adds attribute settings to the collection and assigns this collection as their parent.
         /// </summary>
-        /// <param name="item"></param>
+        /// <param name="item">The item.</param>
         public new void Add(GXDLMSAttributeSettings item)
         {
             item.Parent = this;

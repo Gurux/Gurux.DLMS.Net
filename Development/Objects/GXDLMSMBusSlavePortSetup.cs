@@ -1,36 +1,29 @@
-//
 // --------------------------------------------------------------------------
-//  Gurux Ltd
+// Gurux Ltd
 //
+// Copyright (c) Gurux Ltd.
 //
+// This file is part of Gurux Device Framework.
 //
-// Filename:        $HeadURL$
+// Commit: $Format:%H$
+// Date:   $Format:%cI$
 //
-// Version:         $Revision$,
-//                  $Date$
-//                  $Author$
+// This software is available under either of the following licenses:
 //
-// Copyright (c) Gurux Ltd
+// 1. GNU General Public License, version 2 only (GPL-2.0-only).
+//    See the LICENSE file included with this distribution.
 //
-//---------------------------------------------------------------------------
+// 2. A commercial license granted by Gurux Ltd under a separate written
+//    agreement. Use under this option requires a valid commercial license
+//    and is governed by the terms of that agreement.
 //
-//  DESCRIPTION
+// If you have not obtained a commercial license from Gurux Ltd,
+// use of this software is governed by GPL-2.0-only.
 //
-// This file is a part of Gurux Device Framework.
+// Commercial licensing: https://www.gurux.fi/
 //
-// Gurux Device Framework is Open Source software; you can redistribute it
-// and/or modify it under the terms of the GNU General Public License
-// as published by the Free Software Foundation; version 2 of the License.
-// Gurux Device Framework is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
-// See the GNU General Public License for more details.
-//
-// More information of Gurux products: https://www.gurux.org
-//
-// This code is licensed under the GNU General Public License v2.
-// Full text may be retrieved at http://www.gnu.org/licenses/gpl-2.0.txt
-//---------------------------------------------------------------------------
+// SPDX-License-Identifier: GPL-2.0-only OR LicenseRef-Gurux-Commercial
+// --------------------------------------------------------------------------
 
 using System;
 using System.Collections.Generic;
@@ -42,14 +35,18 @@ using Gurux.DLMS.Internal;
 namespace Gurux.DLMS.Objects
 {
     /// <summary>
-    /// Model and configure communication channels.
-    /// Online help:
-    /// https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSMBusSlavePortSetup
+    /// <para>Configures the speed and address of a device responding as an M-Bus slave.</para>
     /// </summary>
+    /// <remarks>
+    /// <para><b>When to use it</b></para>
+    /// <para>For example, set a meter address so an M-Bus master can select it individually.</para>
+    /// <para>Online help: <see href="https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSMBusSlavePortSetup" />.</para>
+    /// <para>COSEM interface class 25.</para>
+    /// </remarks>
     public class GXDLMSMBusSlavePortSetup : GXDLMSObject, IGXDLMSBase
     {
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSMBusSlavePortSetup" /> class.
         /// </summary>
         public GXDLMSMBusSlavePortSetup()
         : base(ObjectType.MBusSlavePortSetup)
@@ -57,27 +54,30 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSMBusSlavePortSetup" /> class.
         /// </summary>
-        /// <param name="ln">Logical Name of the object.</param>
+        /// <param name="ln">The six-part OBIS logical name identifying this object instance.</param>
         public GXDLMSMBusSlavePortSetup(string ln)
         : base(ObjectType.MBusSlavePortSetup, ln, 0)
         {
         }
 
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSMBusSlavePortSetup" /> class.
         /// </summary>
-        /// <param name="ln">Logical Name of the object.</param>
-        /// <param name="sn">Short Name of the object.</param>
+        /// <param name="ln">The six-part OBIS logical name identifying this object instance.</param>
+        /// <param name="sn">The base address for short-name referencing, or zero when using logical-name referencing.</param>
         public GXDLMSMBusSlavePortSetup(string ln, ushort sn)
         : base(ObjectType.MBusSlavePortSetup, ln, sn)
         {
         }
 
         /// <summary>
-        /// Defines the baud rate for the opening sequence.
+        /// <para>Selects the baud rate used when the port starts or returns to its default state.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 2 (Default Baud Rate).</para>
+        /// </remarks>
         [XmlIgnore()]
         public BaudRate DefaultBaud
         {
@@ -86,8 +86,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Defines the baud rate for the opening sequence.
+        /// <para>Shows the communication speed available for operation on the port.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 3 (Available Baud rate).</para>
+        /// </remarks>
         [XmlIgnore()]
         public BaudRate AvailableBaud
         {
@@ -96,9 +99,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Defines whether or not the device has been assigned an address
-        /// since last power up of the device.
+        /// <para>Reports whether an address has been assigned to the device since power up.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 4 (Address State).</para>
+        /// </remarks>
         [XmlIgnore()]
         public AddressState AddressState
         {
@@ -108,8 +113,11 @@ namespace Gurux.DLMS.Objects
 
 
         /// <summary>
-        /// The currently assigned device address.
+        /// <para>Contains the bus address used by the master to select this slave.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 5 (Bus Address).</para>
+        /// </remarks>
         [XmlIgnore()]
         public int BusAddress
         {
@@ -117,7 +125,7 @@ namespace Gurux.DLMS.Objects
             set;
         }
 
-        /// <inheritdoc>
+        /// <inheritdoc />
         public override object[] GetValues()
         {
             return new Object[] { LogicalName, DefaultBaud, AvailableBaud, AddressState, BusAddress };
@@ -125,12 +133,14 @@ namespace Gurux.DLMS.Objects
 
         #region IGXDLMSBase Members
 
+        /// <inheritdoc />
         byte[] IGXDLMSBase.Invoke(GXDLMSSettings settings, ValueEventArgs e)
         {
             e.Error = ErrorCode.ReadWriteDenied;
             return null;
         }
 
+        /// <inheritdoc />
         int[] IGXDLMSBase.GetAttributeIndexToRead(bool all)
         {
             List<int> attributes = new List<int>();
@@ -176,16 +186,19 @@ namespace Gurux.DLMS.Objects
             return new string[0];
         }
 
+        /// <inheritdoc />
         int IGXDLMSBase.GetMaxSupportedVersion()
         {
             return 0;
         }
 
+        /// <inheritdoc />
         int IGXDLMSBase.GetAttributeCount()
         {
             return 5;
         }
 
+        /// <inheritdoc />
         int IGXDLMSBase.GetMethodCount()
         {
             return 0;
@@ -217,6 +230,7 @@ namespace Gurux.DLMS.Objects
             throw new ArgumentException("GetDataType failed. Invalid attribute index.");
         }
 
+        /// <inheritdoc />
         object IGXDLMSBase.GetValue(GXDLMSSettings settings, ValueEventArgs e)
         {
             if (e.Index == 1)
@@ -243,6 +257,7 @@ namespace Gurux.DLMS.Objects
             return null;
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.SetValue(GXDLMSSettings settings, ValueEventArgs e)
         {
             if (e.Index == 1)
@@ -299,6 +314,7 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.Load(GXXmlReader reader)
         {
             DefaultBaud = (BaudRate)reader.ReadElementContentAsInt("DefaultBaud");
@@ -307,6 +323,7 @@ namespace Gurux.DLMS.Objects
             BusAddress = reader.ReadElementContentAsInt("BusAddress");
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.Save(GXXmlWriter writer)
         {
             writer.WriteElementString("DefaultBaud", (int)DefaultBaud);
@@ -315,6 +332,7 @@ namespace Gurux.DLMS.Objects
             writer.WriteElementString("BusAddress", BusAddress);
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.PostLoad(GXXmlReader reader)
         {
         }

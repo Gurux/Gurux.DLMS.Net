@@ -1,46 +1,42 @@
-//
 // --------------------------------------------------------------------------
-//  Gurux Ltd
+// Gurux Ltd
 //
+// Copyright (c) Gurux Ltd.
 //
+// This file is part of Gurux Device Framework.
 //
-// Filename:        $HeadURL$
+// Commit: $Format:%H$
+// Date:   $Format:%cI$
 //
-// Version:         $Revision$,
-//                  $Date$
-//                  $Author$
+// This software is available under either of the following licenses:
 //
-// Copyright (c) Gurux Ltd
+// 1. GNU General Public License, version 2 only (GPL-2.0-only).
+//    See the LICENSE file included with this distribution.
 //
-//---------------------------------------------------------------------------
+// 2. A commercial license granted by Gurux Ltd under a separate written
+//    agreement. Use under this option requires a valid commercial license
+//    and is governed by the terms of that agreement.
 //
-//  DESCRIPTION
+// If you have not obtained a commercial license from Gurux Ltd,
+// use of this software is governed by GPL-2.0-only.
 //
-// This file is a part of Gurux Device Framework.
+// Commercial licensing: https://www.gurux.fi/
 //
-// Gurux Device Framework is Open Source software; you can redistribute it
-// and/or modify it under the terms of the GNU General Public License
-// as published by the Free Software Foundation; version 2 of the License.
-// Gurux Device Framework is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
-// See the GNU General Public License for more details.
-//
-// More information of Gurux products: https://www.gurux.org
-//
-// This code is licensed under the GNU General Public License v2.
-// Full text may be retrieved at http://www.gnu.org/licenses/gpl-2.0.txt
-//---------------------------------------------------------------------------
+// SPDX-License-Identifier: GPL-2.0-only OR LicenseRef-Gurux-Commercial
+// --------------------------------------------------------------------------
 using System;
 using System.Collections.Generic;
 using Gurux.DLMS.Enums;
 
 namespace Gurux.DLMS
 {
+    /// <summary>
+    /// Stores parsed response data and the state of a DLMS transfer.
+    /// </summary>
     public class GXReplyData
     {
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXReplyData" /> class with the specified configuration.
         /// </summary>
         /// <param name="more">Is more data available.</param>
         /// <param name="cmd"> Received command.</param>
@@ -59,8 +55,8 @@ namespace Gurux.DLMS
         }
 
         ///<summary>
-        /// XML settings. This is used only on xml parser.
-        ///</summary>
+        /// Gets or sets the XML output builder used when translating incoming data.
+        /// </summary>
         internal GXDLMSTranslatorStructure Xml
         {
             get;
@@ -68,7 +64,7 @@ namespace Gurux.DLMS
         }
 
         ///<summary>
-        /// Constructor.
+        /// Initializes a new instance of <see cref="GXReplyData"/> with default values.
         ///</summary>
         public GXReplyData()
         {
@@ -77,7 +73,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Is data send as a broadcast or unicast.
+        /// Gets or sets whether the received message uses broadcast addressing or protection.
         /// </summary>
         public bool Broadcast
         {
@@ -85,6 +81,9 @@ namespace Gurux.DLMS
             set;
         }
 
+        /// <summary>
+        /// Gets or sets the DLMS data type of the parsed value.
+        /// </summary>
         public DataType DataType
         {
             get;
@@ -92,8 +91,8 @@ namespace Gurux.DLMS
         }
 
         ///<summary>
-        /// Read value.
-        ///</summary>
+        /// Gets or sets the decoded value returned by the device.
+        /// </summary>
         public object Value
         {
             get;
@@ -101,8 +100,8 @@ namespace Gurux.DLMS
         }
 
         ///<summary>
-        /// Last read position. This is used in peek to solve how far data is read.
-        ///</summary>
+        /// Gets or sets the saved decode position used when peeking at partial data.
+        /// </summary>
         public int ReadPosition
         {
             get;
@@ -110,8 +109,8 @@ namespace Gurux.DLMS
         }
 
         ///<summary>
-        /// Packet length.
-        ///</summary>
+        /// Gets or sets the length in bytes of the transport frame being parsed.
+        /// </summary>
         public int PacketLength
         {
             get;
@@ -119,8 +118,8 @@ namespace Gurux.DLMS
         }
 
         ///<summary>
-        /// PDU is not parsed and it's returned as it is.
-        ///</summary>
+        /// Gets or sets whether the PDU is returned as encoded bytes without decoding its data values.
+        /// </summary>
         public bool RawPdu
         {
             get;
@@ -129,8 +128,8 @@ namespace Gurux.DLMS
 
 
         ///<summary>
-        /// Received command.
-        ///</summary>
+        /// Gets or sets the command identified in the received PDU.
+        /// </summary>
         public Command Command
         {
             get;
@@ -138,7 +137,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Received command type.
+        /// Gets or sets the service-specific request or response variant.
         /// </summary>
         internal byte CommandType
         {
@@ -147,8 +146,8 @@ namespace Gurux.DLMS
         }
 
         ///<summary>
-        /// Received Ciphered command.
-        ///</summary>
+        /// Gets or sets the outer ciphered command associated with the decrypted PDU.
+        /// </summary>
         public Command CipheredCommand
         {
             get;
@@ -157,8 +156,8 @@ namespace Gurux.DLMS
 
 
         ///<summary>
-        /// Received data.
-        ///</summary>
+        /// Gets or sets the buffer containing received PDU bytes and accumulated block data.
+        /// </summary>
         public GXByteBuffer Data
         {
             get;
@@ -166,8 +165,8 @@ namespace Gurux.DLMS
         }
 
         ///<summary>
-        /// Is frame complete.
-        ///</summary>
+        /// Gets or sets whether a complete transport frame has been received.
+        /// </summary>
         public bool IsComplete
         {
             get;
@@ -175,8 +174,8 @@ namespace Gurux.DLMS
         }
 
         ///<summary>
-        /// HDLC frame ID.
-        ///</summary>
+        /// Gets or sets the control field of the received HDLC frame.
+        /// </summary>
         public byte FrameId
         {
             get;
@@ -184,8 +183,8 @@ namespace Gurux.DLMS
         }
 
         ///<summary>
-        /// Received invoke ID.
-        ///</summary>
+        /// Gets or sets the invocation identifier received with the response.
+        /// </summary>
         public UInt32 InvokeId
         {
             get;
@@ -193,8 +192,8 @@ namespace Gurux.DLMS
         }
 
         ///<summary>
-        /// System title of the received PDU.
-        ///</summary>
+        /// Gets or sets the sender's system title extracted from a protected notification.
+        /// </summary>
         ///<remarks>
         /// System title is set when ciphered notify packet is received.
         ///</remarks>
@@ -205,8 +204,8 @@ namespace Gurux.DLMS
         }
 
         ///<summary>
-        /// Received error.
-        ///</summary>
+        /// Gets or sets the access result code reported by the device; zero indicates success.
+        /// </summary>
         public short Error
         {
             get;
@@ -214,8 +213,8 @@ namespace Gurux.DLMS
         }
 
         ///<summary>
-        /// True, if there are empty frames or blocks.
-        ///</summary>
+        /// Gets or sets the flags identifying empty frames or blocks encountered during the transfer.
+        /// </summary>
         public RequestTypes EmptyResponses
         {
             get;
@@ -224,8 +223,8 @@ namespace Gurux.DLMS
 
 
         ///<summary>
-        /// Expected count of elements in the array.
-        ///</summary>
+        /// Gets or sets the expected number of elements in the decoded collection.
+        /// </summary>
         /// <seealso cref="Count"/>
         ///<seealso cref="Peek"/>
         public int TotalCount
@@ -235,7 +234,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Cipher index is position where data is decrypted or GBT is read.
+        /// Gets or sets the buffer position used when resuming ciphered or general block transfer processing.
         /// </summary>
         public int CipherIndex
         {
@@ -260,6 +259,7 @@ namespace Gurux.DLMS
             get;
             set;
         }
+
         /// <summary>
         /// GBT block number ACK.
         /// </summary>
@@ -382,7 +382,7 @@ namespace Gurux.DLMS
         /// <summary>
         /// Is GBT or HDLC streaming used.
         /// </summary>
-        /// <returns></returns>
+        /// <returns>True if the transfer can continue without an acknowledgement; otherwise false.</returns>
         public bool IsStreaming()
         {
             return ((MoreData & RequestTypes.Frame) == 0 &&
@@ -417,7 +417,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Is more data available.
+        /// Gets whether further frames or blocks are expected and no access error has occurred.
         /// </summary>
         public bool IsMoreData
         {
@@ -428,7 +428,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Is notify message.
+        /// Gets whether the received frame or command is an unsolicited notification.
         /// </summary>
         public bool IsNotify
         {
@@ -439,7 +439,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Is more data available. Return None if more data is not available or Frame or Block type.
+        /// Gets the flags indicating which frame or block continuations are still expected.
         /// </summary>
         public RequestTypes MoreData
         {
@@ -447,6 +447,9 @@ namespace Gurux.DLMS
             internal set;
         }
 
+        /// <summary>
+        /// Gets the text describing the response error.
+        /// </summary>
         public string ErrorMessage
         {
             get
@@ -456,7 +459,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Get count of read elements. If this method is used peek must be set true.
+        /// Gets the number of decoded list elements currently available when peeking at partial data.
         /// </summary>
         /// <seealso cref="Peek"/>
         /// <seealso cref="TotalCount"/>
@@ -486,7 +489,7 @@ namespace Gurux.DLMS
         /// <summary>
         /// Get content of reply data as string.
         /// </summary>
-        /// <returns></returns>
+        /// <returns>Text representation of the value.</returns>
         public override string ToString()
         {
             if (Xml != null)

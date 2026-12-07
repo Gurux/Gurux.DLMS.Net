@@ -34,6 +34,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Xml.Serialization;
 using Gurux.DLMS.Enums;
 using Gurux.DLMS.Internal;
@@ -41,9 +42,9 @@ using Gurux.DLMS.Internal;
 namespace Gurux.DLMS.Objects
 {
     /// <summary>
-    /// Online help:
-    /// https://www.gurux.fi/Gurux.DLMS.Objects.GXIec8802LlcType1Setup
+    /// Configures the ISO/IEC 8802-2 LLC layer for unacknowledged connectionless operation.
     /// </summary>
+    /// <remarks>COSEM interface class 57, version 0.</remarks>
     public class GXDLMSIec8802LlcType1Setup : GXDLMSObject, IGXDLMSBase
     {
         /// <summary>
@@ -84,7 +85,7 @@ namespace Gurux.DLMS.Objects
             set;
         }
 
-        /// <inheritdoc>
+        /// <inheritdoc />
         public override object[] GetValues()
         {
             return new object[] { LogicalName, MaximumOctetsUiPdu };
@@ -172,28 +173,36 @@ namespace Gurux.DLMS.Objects
 
         void IGXDLMSBase.SetValue(GXDLMSSettings settings, ValueEventArgs e)
         {
-            switch (e.Index)
+            try
             {
-                case 1:
-                    LogicalName = GXCommon.ToLogicalName(e.Value);
-                    break;
-                case 2:
-                    MaximumOctetsUiPdu = Convert.ToUInt16(e.Value);
-                    break;
-                default:
-                    e.Error = ErrorCode.ReadWriteDenied;
-                    break;
+                switch (e.Index)
+                {
+                    case 1:
+                        LogicalName = GXCommon.ToLogicalName(e.Value);
+                        break;
+                    case 2:
+                        MaximumOctetsUiPdu = Convert.ToUInt16(e.Value, CultureInfo.InvariantCulture);
+                        break;
+                    default:
+                        e.Error = ErrorCode.ReadWriteDenied;
+                        break;
+                }
+            }
+            catch (Exception ex) when (ex is OverflowException or FormatException or InvalidCastException or ArgumentException)
+            {
+                e.Error = ErrorCode.UnmatchedType;
             }
         }
 
         void IGXDLMSBase.Load(GXXmlReader reader)
         {
-            MaximumOctetsUiPdu = (UInt16)reader.ReadElementContentAsInt("MaximumOctetsUiPdu");
+            MaximumOctetsUiPdu = checked((UInt16)reader.ReadElementContentAsInt(nameof(MaximumOctetsUiPdu)));
         }
 
         void IGXDLMSBase.Save(GXXmlWriter writer)
         {
-            writer.WriteElementString("MaximumOctetsUiPdu", MaximumOctetsUiPdu);
+            // Write these fields even when zero so loading can distinguish them from an object saved without values.
+            writer.WriteElementString(nameof(MaximumOctetsUiPdu), MaximumOctetsUiPdu.ToString(CultureInfo.InvariantCulture));
         }
         void IGXDLMSBase.PostLoad(GXXmlReader reader)
         {

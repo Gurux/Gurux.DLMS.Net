@@ -1,36 +1,29 @@
-//
 // --------------------------------------------------------------------------
-//  Gurux Ltd
+// Gurux Ltd
 //
+// Copyright (c) Gurux Ltd.
 //
+// This file is part of Gurux Device Framework.
 //
-// Filename:        $HeadURL$
+// Commit: $Format:%H$
+// Date:   $Format:%cI$
 //
-// Version:         $Revision$,
-//                  $Date$
-//                  $Author$
+// This software is available under either of the following licenses:
 //
-// Copyright (c) Gurux Ltd
+// 1. GNU General Public License, version 2 only (GPL-2.0-only).
+//    See the LICENSE file included with this distribution.
 //
-//---------------------------------------------------------------------------
+// 2. A commercial license granted by Gurux Ltd under a separate written
+//    agreement. Use under this option requires a valid commercial license
+//    and is governed by the terms of that agreement.
 //
-//  DESCRIPTION
+// If you have not obtained a commercial license from Gurux Ltd,
+// use of this software is governed by GPL-2.0-only.
 //
-// This file is a part of Gurux Device Framework.
+// Commercial licensing: https://www.gurux.fi/
 //
-// Gurux Device Framework is Open Source software; you can redistribute it
-// and/or modify it under the terms of the GNU General Public License
-// as published by the Free Software Foundation; version 2 of the License.
-// Gurux Device Framework is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
-// See the GNU General Public License for more details.
-//
-// More information of Gurux products: https://www.gurux.org
-//
-// This code is licensed under the GNU General Public License v2.
-// Full text may be retrieved at http://www.gnu.org/licenses/gpl-2.0.txt
-//---------------------------------------------------------------------------
+// SPDX-License-Identifier: GPL-2.0-only OR LicenseRef-Gurux-Commercial
+// --------------------------------------------------------------------------
 
 using Gurux.DLMS.Internal;
 using System;
@@ -39,14 +32,16 @@ using System.Text;
 namespace Gurux.DLMS
 {
     /// <summary>
-    /// BitString class is used with Bit strings.
+    /// Represents a DLMS bit string as packed bytes and a count of unused trailing bits.
     /// </summary>
     public class GXBitString : IConvertible
     {
         /// <summary>Number of extra bits at the end of the string. </summary>
         private int padBits;
 
-        /// <summary>Number of extra bits at the end of the string. </summary>
+        /// <summary>
+        /// Gets the number of unused trailing bits in the last byte.
+        /// </summary>
         public int PadBits
         {
             get
@@ -63,23 +58,23 @@ namespace Gurux.DLMS
             }
         }
 
-        /// <summary>Bit string. </summary>
+        /// <summary>
+        /// Gets the packed bytes containing the bit string, excluding the padding count.
+        /// </summary>
         public byte[] Value
         {
             get;
             private set;
         }
 
-        /// <summary>Constructor. </summary>
+        /// <summary>Initializes a bit string without an assigned byte value.</summary>
         public GXBitString()
         {
 
         }
 
-        /// <summary>
-        /// Constructor.
-        /// </summary>
-        /// <param name="bitString">Bit string.</param>
+        /// <summary>Packs a sequence of binary digits into bytes, padding the final byte with trailing zero bits.</summary>
+        /// <param name="bitString">The binary digits, with the most significant bit of each byte first.</param>
         public GXBitString(string bitString)
         {
             PadBits = 8 - (bitString.Length % 8);
@@ -96,11 +91,9 @@ namespace Gurux.DLMS
             }
         }
 
-        /// <summary>
-        /// Constructor
-        /// </summary>
-        /// <param name="value">Bit string.</param>
-        /// <param name="padCount">Number of extra bits at the end of the string.</param>
+        /// <summary>Initializes a bit string from packed payload bytes and a separate unused-bit count.</summary>
+        /// <param name="value">The payload bytes, excluding a leading padding-count byte; the array is stored by reference.</param>
+        /// <param name="padCount">The number of unused low-order bits in the last payload byte.</param>
         public GXBitString(byte[] value, int padCount)
         {
             if (value == null)
@@ -115,10 +108,8 @@ namespace Gurux.DLMS
             PadBits = padCount;
         }
 
-        /// <summary>
-        /// Constructor
-        /// </summary>
-        /// <param name="value">Bit string.</param>
+        /// <summary>Initializes a bit string from an ASN.1 BIT STRING content value containing a leading padding-count byte.</summary>
+        /// <param name="value">The unused-bit count (0 to 7), followed by the packed payload bytes, which are copied.</param>
         public GXBitString(byte[] value)
         {
             if (value == null)
@@ -134,11 +125,9 @@ namespace Gurux.DLMS
             Array.Copy(value, 1, Value, 0, value.Length - 1);
         }
 
-        /// <summary>
-        /// Constructor
-        /// </summary>
-        /// <param name="value">Interer value.</param>
-        /// <param name="padCount">Number of extra bits (zero) at the begin of the string.</param>
+        /// <summary>Packs an integer into bytes with the bits of each byte reversed for DLMS bit-string order.</summary>
+        /// <param name="value">The integer whose low-order bytes are packed first.</param>
+        /// <param name="padCount">The packing length parameter; its remainder modulo eight sets the unused trailing-bit count.</param>
         public GXBitString(UInt32 value, byte padCount)
         {
             PadBits = padCount % 8;
@@ -164,7 +153,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Number of extra bits at the end of the string.
+        /// Gets the number of meaningful bits, excluding unused trailing bits.
         /// </summary>
         public int Length
         {
@@ -178,7 +167,8 @@ namespace Gurux.DLMS
             }
         }
 
-        /// <inheritdoc/>
+        /// <summary>Formats the meaningful bits as binary digits, excluding unused trailing bits.</summary>
+        /// <returns>The binary digits, or an empty string when no value is assigned.</returns>
         public override sealed string ToString()
         {
             if (Value == null)
@@ -188,11 +178,9 @@ namespace Gurux.DLMS
             return ToString(false);
         }
 
-        /// <summary>
-        /// Convert bit string to string.
-        /// </summary>
-        /// <param name="showBits">Is the number of the bits shown.</param>
-        /// <returns>Bit string as an string.</returns>
+        /// <summary>Formats the meaningful bits, optionally prefixed by their count.</summary>
+        /// <param name="showBits">Whether to prefix the binary digits with their bit count.</param>
+        /// <returns>The formatted binary digits, or an empty string when no value is assigned.</returns>
         public string ToString(bool showBits)
         {
             if (Value == null)
@@ -212,9 +200,8 @@ namespace Gurux.DLMS
             return sb.ToString();
         }
 
-        /// <summary>
-        /// Converts ASN1 bit-string to integer value.
-        /// </summary>
+        /// <summary>Interprets the bit string as a 32-bit integer, reversing bits in each byte and placing the first byte in the lowest eight bits.</summary>
+        /// <returns>Integer represented by the bit string.</returns>
         public int ToInteger()
         {
             UInt32 ret = 0;
@@ -230,85 +217,145 @@ namespace Gurux.DLMS
             return (int)ret;
         }
 
+        /// <summary>This conversion is not implemented for this DLMS value.</summary>
+        /// <returns>No value is returned because this method always throws.</returns>
+        /// <exception cref="NotImplementedException">This conversion is not implemented.</exception>
         TypeCode IConvertible.GetTypeCode()
         {
             throw new NotImplementedException();
         }
 
+        /// <summary>This conversion is not implemented for this DLMS value.</summary>
+        /// <param name="provider">The format provider; this argument is not used.</param>
+        /// <returns>No value is returned because this method always throws.</returns>
+        /// <exception cref="NotImplementedException">This conversion is not implemented.</exception>
         bool IConvertible.ToBoolean(IFormatProvider provider)
         {
             throw new NotImplementedException();
         }
 
+        /// <summary>This conversion is not implemented for this DLMS value.</summary>
+        /// <param name="provider">The format provider; this argument is not used.</param>
+        /// <returns>No value is returned because this method always throws.</returns>
+        /// <exception cref="NotImplementedException">This conversion is not implemented.</exception>
         char IConvertible.ToChar(IFormatProvider provider)
         {
             throw new NotImplementedException();
         }
 
+        /// <summary>This conversion is not implemented for this DLMS value.</summary>
+        /// <param name="provider">The format provider; this argument is not used.</param>
+        /// <returns>No value is returned because this method always throws.</returns>
+        /// <exception cref="NotImplementedException">This conversion is not implemented.</exception>
         sbyte IConvertible.ToSByte(IFormatProvider provider)
         {
             throw new NotImplementedException();
         }
 
+        /// <summary>Converts the 32-bit bit-string integer to the requested numeric type.</summary>
+        /// <param name="provider">The format provider; this argument is not used.</param>
+        /// <returns>The result of casting the value returned by <see cref="ToInteger"/>.</returns>
         byte IConvertible.ToByte(IFormatProvider provider)
         {
             return (byte)ToInteger();
         }
 
+        /// <summary>Converts the 32-bit bit-string integer to the requested numeric type.</summary>
+        /// <param name="provider">The format provider; this argument is not used.</param>
+        /// <returns>The result of casting the value returned by <see cref="ToInteger"/>.</returns>
         short IConvertible.ToInt16(IFormatProvider provider)
         {
             return (Int16)ToInteger();
         }
 
+        /// <summary>Converts the 32-bit bit-string integer to the requested numeric type.</summary>
+        /// <param name="provider">The format provider; this argument is not used.</param>
+        /// <returns>The result of casting the value returned by <see cref="ToInteger"/>.</returns>
         ushort IConvertible.ToUInt16(IFormatProvider provider)
         {
             return (UInt16)ToInteger();
         }
 
+        /// <summary>Converts the 32-bit bit-string integer to the requested numeric type.</summary>
+        /// <param name="provider">The format provider; this argument is not used.</param>
+        /// <returns>The result of casting the value returned by <see cref="ToInteger"/>.</returns>
         int IConvertible.ToInt32(IFormatProvider provider)
         {
             return (Int32)ToInteger();
         }
 
+        /// <summary>Converts the 32-bit bit-string integer to the requested numeric type.</summary>
+        /// <param name="provider">The format provider; this argument is not used.</param>
+        /// <returns>The result of casting the value returned by <see cref="ToInteger"/>.</returns>
         uint IConvertible.ToUInt32(IFormatProvider provider)
         {
             return (UInt32)ToInteger();
         }
 
+        /// <summary>Converts the 32-bit bit-string integer to the requested numeric type.</summary>
+        /// <param name="provider">The format provider; this argument is not used.</param>
+        /// <returns>The result of casting the value returned by <see cref="ToInteger"/>.</returns>
         long IConvertible.ToInt64(IFormatProvider provider)
         {
             return (Int64)ToInteger();
         }
 
+        /// <summary>Converts the 32-bit bit-string integer to the requested numeric type.</summary>
+        /// <param name="provider">The format provider; this argument is not used.</param>
+        /// <returns>The result of casting the value returned by <see cref="ToInteger"/>.</returns>
         ulong IConvertible.ToUInt64(IFormatProvider provider)
         {
             return (UInt64)ToInteger();
         }
 
+        /// <summary>This conversion is not implemented for this DLMS value.</summary>
+        /// <param name="provider">The format provider; this argument is not used.</param>
+        /// <returns>No value is returned because this method always throws.</returns>
+        /// <exception cref="NotImplementedException">This conversion is not implemented.</exception>
         float IConvertible.ToSingle(IFormatProvider provider)
         {
             throw new NotImplementedException();
         }
 
+        /// <summary>This conversion is not implemented for this DLMS value.</summary>
+        /// <param name="provider">The format provider; this argument is not used.</param>
+        /// <returns>No value is returned because this method always throws.</returns>
+        /// <exception cref="NotImplementedException">This conversion is not implemented.</exception>
         double IConvertible.ToDouble(IFormatProvider provider)
         {
             throw new NotImplementedException();
         }
 
+        /// <summary>This conversion is not implemented for this DLMS value.</summary>
+        /// <param name="provider">The format provider; this argument is not used.</param>
+        /// <returns>No value is returned because this method always throws.</returns>
+        /// <exception cref="NotImplementedException">This conversion is not implemented.</exception>
         decimal IConvertible.ToDecimal(IFormatProvider provider)
         {
             throw new NotImplementedException();
         }
 
+        /// <summary>This conversion is not implemented for this DLMS value.</summary>
+        /// <param name="provider">The format provider; this argument is not used.</param>
+        /// <returns>No value is returned because this method always throws.</returns>
+        /// <exception cref="NotImplementedException">This conversion is not implemented.</exception>
         DateTime IConvertible.ToDateTime(IFormatProvider provider)
         {
             throw new NotImplementedException();
         }
 
+        /// <summary>Formats the meaningful bits as binary digits.</summary>
+        /// <param name="provider">The format provider; this argument is not used.</param>
+        /// <returns>The binary digits without a bit-count prefix.</returns>
         string IConvertible.ToString(IFormatProvider provider)
         {
             return ToString();
         }
+        /// <summary>This conversion is not implemented for this DLMS value.</summary>
+        /// <param name="conversionType">The requested target type; this argument is not used.</param>
+        /// <param name="provider">The format provider; this argument is not used.</param>
+        /// <returns>No value is returned because this method always throws.</returns>
+        /// <exception cref="NotImplementedException">This conversion is not implemented.</exception>
         object IConvertible.ToType(Type conversionType, IFormatProvider provider)
         {
             throw new NotImplementedException();

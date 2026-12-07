@@ -37,7 +37,7 @@ using System;
 namespace Gurux.DLMS.ASN.Enums
 {
     /// <summary>
-    /// Extended key usage.
+    /// Specifies additional certificate purposes for TLS peer authentication.
     /// </summary>
     [Flags]
     public enum ExtendedKeyUsage
@@ -47,11 +47,11 @@ namespace Gurux.DLMS.ASN.Enums
         /// </summary>
         None,
         /// <summary>
-        /// Certificate can be used as an TLS server certificate.
+        /// Permits TLS server authentication.
         /// </summary>
         ServerAuth,
         /// <summary>
-        /// Certificate can be used as an TLS client certificate.
+        /// Permits TLS client authentication.
         /// </summary>
         ClientAuth
     }

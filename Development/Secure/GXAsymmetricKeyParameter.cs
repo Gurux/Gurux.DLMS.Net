@@ -34,14 +34,17 @@
 
 namespace Gurux.DLMS.Secure
 {
+    /// <summary>Stores the modulus and public exponent of an asymmetric key.</summary>
     class GXAsymmetricKeyParameter
     {
+        /// <summary>Gets or sets the key modulus.</summary>
         public int Modulus
         {
             get;
             set;
         }
 
+        /// <summary>Gets or sets the public exponent.</summary>
         public int PublicExponent
         {
             get;

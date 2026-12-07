@@ -1,36 +1,29 @@
-﻿//
+﻿// --------------------------------------------------------------------------
+// Gurux Ltd
+//
+// Copyright (c) Gurux Ltd.
+//
+// This file is part of Gurux Device Framework.
+//
+// Commit: $Format:%H$
+// Date:   $Format:%cI$
+//
+// This software is available under either of the following licenses:
+//
+// 1. GNU General Public License, version 2 only (GPL-2.0-only).
+//    See the LICENSE file included with this distribution.
+//
+// 2. A commercial license granted by Gurux Ltd under a separate written
+//    agreement. Use under this option requires a valid commercial license
+//    and is governed by the terms of that agreement.
+//
+// If you have not obtained a commercial license from Gurux Ltd,
+// use of this software is governed by GPL-2.0-only.
+//
+// Commercial licensing: https://www.gurux.fi/
+//
+// SPDX-License-Identifier: GPL-2.0-only OR LicenseRef-Gurux-Commercial
 // --------------------------------------------------------------------------
-//  Gurux Ltd
-//
-//
-//
-// Filename:        $HeadURL$
-//
-// Version:         $Revision$,
-//                  $Date$
-//                  $Author$
-//
-// Copyright (c) Gurux Ltd
-//
-//---------------------------------------------------------------------------
-//
-//  DESCRIPTION
-//
-// This file is a part of Gurux Device Framework.
-//
-// Gurux Device Framework is Open Source software; you can redistribute it
-// and/or modify it under the terms of the GNU General Public License
-// as published by the Free Software Foundation; version 2 of the License.
-// Gurux Device Framework is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
-// See the GNU General Public License for more details.
-//
-// More information of Gurux products: https://www.gurux.org
-//
-// This code is licensed under the GNU General Public License v2.
-// Full text may be retrieved at http://www.gnu.org/licenses/gpl-2.0.txt
-//---------------------------------------------------------------------------
 
 using System;
 using System.Collections.Generic;
@@ -45,7 +38,7 @@ using Gurux.DLMS.Objects.Enums;
 namespace Gurux.DLMS
 {
     /// <summary>
-    /// DLMS Converter is used to get string value for enumeration types.
+    /// Converts DLMS types and values and resolves OBIS descriptions and unit names.
     /// </summary>
     public class GXDLMSConverter
     {
@@ -56,16 +49,19 @@ namespace Gurux.DLMS
         Standard Standard;
 
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of <see cref="GXDLMSConverter"/> with default values.
         /// </summary>
+
         public GXDLMSConverter() : this(Standard.DLMS)
         {
 
         }
 
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSConverter" /> class with the specified value.
         /// </summary>
+        /// <param name="standard">DLMS standard to use.</param>
+
         public GXDLMSConverter(Standard standard)
         {
             Standard = standard;
@@ -187,6 +183,11 @@ namespace Gurux.DLMS
             return list.ToArray();
         }
 
+        /// <summary>
+        /// Selects the first numeric component of an OBIS field definition to form an example code.
+        /// </summary>
+        /// <returns>The portion before the first dot, hyphen or comma, or the unchanged value if none is present.</returns>
+        /// <param name="value">The OBIS field definition from which an example numeric value is selected.</param>
         private string GetCode(string value)
         {
             int index = value.IndexOfAny(new char[] { '.', '-', ',' });
@@ -263,6 +264,7 @@ namespace Gurux.DLMS
         /// Read standard OBIS code information from the file.
         /// </summary>
         /// <param name="codes">Collection of standard OBIS codes.</param>
+        /// <param name="standard">DLMS standard defining the OBIS codes.</param>
         private static void ReadStandardObisInfo(Standard standard, GXStandardObisCodeCollection codes)
         {
 #if !WINDOWS_UWP
@@ -299,6 +301,12 @@ namespace Gurux.DLMS
 #endif
         }
 
+        /// <summary>
+        /// Updates an object's description and data type information from matching OBIS definitions.
+        /// </summary>
+        /// <param name="codes">The OBIS definitions used to resolve object metadata.</param>
+        /// <param name="it">The COSEM object whose description and type information are updated.</param>
+        /// <param name="standard">The standard used when interpreting the OBIS definitions.</param>
         private static void UpdateOBISCodeInfo(GXStandardObisCodeCollection codes, GXDLMSObject it, Standard standard)
         {
             GXStandardObisCode[] list = codes.Find(it.LogicalName, it.ObjectType, standard);
@@ -415,12 +423,12 @@ namespace Gurux.DLMS
             }
         }
 
-
         /// <summary>
         /// Returns unit text.
         /// </summary>
-        /// <param name="value"></param>
-        /// <returns></returns>
+        /// <param name="value">Value to convert.</param>
+        /// <returns>Display text for the specified DLMS unit.</returns>
+
         public static string GetUnit(Unit value)
         {
 #if !WINDOWS_UWP && !__MOBILE__
@@ -911,8 +919,9 @@ namespace Gurux.DLMS
         /// <summary>
         /// Convert DLMS data type to .Net data type.
         /// </summary>
-        /// <param name="type"></param>
-        /// <returns></returns>
+        /// <param name="type">CLR type whose DLMS representation is requested.</param>
+        /// <returns>DLMS data type corresponding to the CLR type.</returns>
+
         static public Type GetDataType(DataType type)
         {
             switch (type)
@@ -991,6 +1000,12 @@ namespace Gurux.DLMS
             return GXCommon.GetDLMSDataType(type);
         }
 
+        /// <summary>
+        /// Encodes a value using the specified DLMS data type.
+        /// </summary>
+        /// <param name="value">Value to process.</param>
+        /// <param name="type">Interface or translation type to use.</param>
+        /// <returns>Encoded response bytes.</returns>
         static public byte[] GetBytes(object value, DataType type)
         {
             GXByteBuffer bb = new GXByteBuffer();
@@ -1124,6 +1139,13 @@ namespace Gurux.DLMS
             return GXCommon.LogicalNameToBytes(value);
         }
 
+        /// <summary>
+        /// Converts a value to the CLR representation of the specified DLMS data type.
+        /// </summary>
+        /// <param name="value">Value to process.</param>
+        /// <param name="type">Interface or translation type to use.</param>
+        /// <param name="cultureInfo">Culture used when converting the value.</param>
+        /// <returns>The value converted to the CLR type corresponding to the DLMS type.</returns>
         static public object ChangeType(object value, DataType type, CultureInfo cultureInfo)
         {
             object ret;
@@ -1236,6 +1258,7 @@ namespace Gurux.DLMS
                     throw new ArgumentOutOfRangeException();
             }
         }
+
         /// <summary>
         /// Convert key usage to certificate type.
         /// </summary>

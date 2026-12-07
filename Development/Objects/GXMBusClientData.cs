@@ -58,7 +58,7 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Data.
+        /// Gets or sets the decoded M-Bus value described by the data and value information blocks.
         /// </summary>
         public object Data
         {

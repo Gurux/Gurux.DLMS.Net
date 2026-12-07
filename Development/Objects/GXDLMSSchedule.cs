@@ -1,36 +1,29 @@
-//
 // --------------------------------------------------------------------------
-//  Gurux Ltd
+// Gurux Ltd
 //
+// Copyright (c) Gurux Ltd.
 //
+// This file is part of Gurux Device Framework.
 //
-// Filename:        $HeadURL$
+// Commit: $Format:%H$
+// Date:   $Format:%cI$
 //
-// Version:         $Revision$,
-//                  $Date$
-//                  $Author$
+// This software is available under either of the following licenses:
 //
-// Copyright (c) Gurux Ltd
+// 1. GNU General Public License, version 2 only (GPL-2.0-only).
+//    See the LICENSE file included with this distribution.
 //
-//---------------------------------------------------------------------------
+// 2. A commercial license granted by Gurux Ltd under a separate written
+//    agreement. Use under this option requires a valid commercial license
+//    and is governed by the terms of that agreement.
 //
-//  DESCRIPTION
+// If you have not obtained a commercial license from Gurux Ltd,
+// use of this software is governed by GPL-2.0-only.
 //
-// This file is a part of Gurux Device Framework.
+// Commercial licensing: https://www.gurux.fi/
 //
-// Gurux Device Framework is Open Source software; you can redistribute it
-// and/or modify it under the terms of the GNU General Public License
-// as published by the Free Software Foundation; version 2 of the License.
-// Gurux Device Framework is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
-// See the GNU General Public License for more details.
-//
-// More information of Gurux products: https://www.gurux.org
-//
-// This code is licensed under the GNU General Public License v2.
-// Full text may be retrieved at http://www.gnu.org/licenses/gpl-2.0.txt
-//---------------------------------------------------------------------------
+// SPDX-License-Identifier: GPL-2.0-only OR LicenseRef-Gurux-Commercial
+// --------------------------------------------------------------------------
 
 using System;
 using System.Collections.Generic;
@@ -42,13 +35,18 @@ using Gurux.DLMS.Objects.Enums;
 namespace Gurux.DLMS.Objects
 {
     /// <summary>
-    /// Online help:
-    /// https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSSchedule
+    /// <para>A schedule contains individual entries that run scripts at specified times under weekday, date-range and special-day conditions. Each entry can be enabled independently.</para>
     /// </summary>
+    /// <remarks>
+    /// <para><b>When to use it</b></para>
+    /// <para>Use it to run a control script on selected weekdays during a defined part of the year.</para>
+    /// <para>Online help: <see href="https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSSchedule" />.</para>
+    /// <para>COSEM interface class 10.</para>
+    /// </remarks>
     public class GXDLMSSchedule : GXDLMSObject, IGXDLMSBase
     {
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSSchedule" /> class.
         /// </summary>
         public GXDLMSSchedule()
         : this("0.0.12.0.0.255", 0)
@@ -56,19 +54,19 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSSchedule" /> class.
         /// </summary>
-        /// <param name="ln">Logical Name of the object.</param>
+        /// <param name="ln">The six-part OBIS logical name identifying this object instance.</param>
         public GXDLMSSchedule(string ln)
         : this(ln, 0)
         {
         }
 
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSSchedule" /> class.
         /// </summary>
-        /// <param name="ln">Logical Name of the object.</param>
-        /// <param name="sn">Short Name of the object.</param>
+        /// <param name="ln">The six-part OBIS logical name identifying this object instance.</param>
+        /// <param name="sn">The base address for short-name referencing, or zero when using logical-name referencing.</param>
         public GXDLMSSchedule(string ln, ushort sn)
         : base(ObjectType.Schedule, ln, sn)
         {
@@ -76,8 +74,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Specifies the scripts to be executed at given times.
+        /// <para>Contains the schedule entries, including their identifiers, enable flags, script references, switching times, validity windows and day or date conditions.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 2 (Entries).</para>
+        /// </remarks>
         [XmlIgnore()]
         public List<GXScheduleEntry> Entries
         {
@@ -85,7 +86,7 @@ namespace Gurux.DLMS.Objects
             set;
         }
 
-        /// <inheritdoc>
+        /// <inheritdoc />
         public override object[] GetValues()
         {
             return new object[] { LogicalName, Entries };
@@ -94,9 +95,12 @@ namespace Gurux.DLMS.Objects
         /// <summary>
         /// Add entry to entries list.
         /// </summary>
-        /// <param name="client">DLMS client.</param>
-        /// <param name="entry">Schedule entry.</param>
-        /// <returns>Action bytes.</returns>
+        /// <remarks>
+        /// <para>COSEM action 2. The returned frames must be sent to the device to execute the action.</para>
+        /// </remarks>
+        /// <param name="client">The DLMS client used to encode the action request.</param>
+        /// <param name="entry">The schedule entry to insert, including its index, timing and script reference.</param>
+        /// <returns>The encoded DLMS request frames to send to the device.</returns>
         public byte[][] Insert(GXDLMSClient client, GXScheduleEntry entry)
         {
             GXByteBuffer data = new GXByteBuffer();
@@ -107,9 +111,12 @@ namespace Gurux.DLMS.Objects
         /// <summary>
         /// Remove entry from entries list.
         /// </summary>
-        /// <param name="client">DLMS client.</param>
-        /// <param name="entry">Schedule entry.</param>
-        /// <returns>Action bytes.</returns>
+        /// <remarks>
+        /// <para>COSEM action 3. The returned frames must be sent to the device to execute the action.</para>
+        /// </remarks>
+        /// <param name="client">The DLMS client used to encode the action request.</param>
+        /// <param name="entry">The schedule entry whose index identifies the entry to delete.</param>
+        /// <returns>The encoded DLMS request frames to send to the device.</returns>
         public byte[][] Delete(GXDLMSClient client, GXScheduleEntry entry)
         {
             GXByteBuffer data = new GXByteBuffer();
@@ -126,9 +133,12 @@ namespace Gurux.DLMS.Objects
         /// <summary>
         /// Enable entry from entries list.
         /// </summary>
-        /// <param name="client">DLMS client.</param>
-        /// <param name="entry">Schedule entries.</param>
-        /// <returns>Action bytes.</returns>
+        /// <remarks>
+        /// <para>COSEM action 1. The returned frames must be sent to the device to execute the action.</para>
+        /// </remarks>
+        /// <param name="client">The DLMS client used to encode the action request.</param>
+        /// <param name="entry">The schedule entry whose index identifies the entry to enable.</param>
+        /// <returns>The encoded DLMS request frames to send to the device.</returns>
         public byte[][] Enable(GXDLMSClient client, GXScheduleEntry entry)
         {
             GXByteBuffer data = new GXByteBuffer();
@@ -147,9 +157,12 @@ namespace Gurux.DLMS.Objects
         /// <summary>
         /// Disable entry from entries list.
         /// </summary>
-        /// <param name="client">DLMS client.</param>
-        /// <param name="entry">Schedule entries.</param>
-        /// <returns>Action bytes.</returns>
+        /// <remarks>
+        /// <para>COSEM action 1. The returned frames must be sent to the device to execute the action.</para>
+        /// </remarks>
+        /// <param name="client">The DLMS client used to encode the action request.</param>
+        /// <param name="entry">The schedule entry whose index identifies the entry to disable.</param>
+        /// <returns>The encoded DLMS request frames to send to the device.</returns>
         public byte[][] Disable(GXDLMSClient client, GXScheduleEntry entry)
         {
             GXByteBuffer data = new GXByteBuffer();
@@ -167,6 +180,10 @@ namespace Gurux.DLMS.Objects
 
         #region IGXDLMSBase Members
 
+        /// <summary>
+        /// Removes the schedule entry with the specified entry identifier.
+        /// </summary>
+        /// <param name="index">The selected entry or element index.</param>
         private void RemoveEntry(UInt16 index)
         {
             foreach (GXScheduleEntry it in Entries)
@@ -179,6 +196,7 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <inheritdoc />
         byte[] IGXDLMSBase.Invoke(GXDLMSSettings settings, ValueEventArgs e)
         {
             switch (e.Index)
@@ -242,6 +260,7 @@ namespace Gurux.DLMS.Objects
             return null;
         }
 
+        /// <inheritdoc />
         int[] IGXDLMSBase.GetAttributeIndexToRead(bool all)
         {
             List<int> attributes = new List<int>();
@@ -270,16 +289,19 @@ namespace Gurux.DLMS.Objects
             return new string[] { "Enable/disable", "Insert", "Delete" };
         }
 
+        /// <inheritdoc />
         int IGXDLMSBase.GetMaxSupportedVersion()
         {
             return 0;
         }
 
+        /// <inheritdoc />
         int IGXDLMSBase.GetAttributeCount()
         {
             return 2;
         }
 
+        /// <inheritdoc />
         int IGXDLMSBase.GetMethodCount()
         {
             return 3;
@@ -299,6 +321,12 @@ namespace Gurux.DLMS.Objects
             throw new ArgumentException("GetDataType failed. Invalid attribute index.");
         }
 
+        /// <summary>
+        /// Appends the DLMS encoding of a schedule entry to a buffer.
+        /// </summary>
+        /// <param name="settings">The session settings used for object resolution and protocol value conversion.</param>
+        /// <param name="it">The schedule entry to encode.</param>
+        /// <param name="data">The destination or source buffer containing DLMS-encoded data.</param>
         private void AddEntry(GXDLMSSettings settings, GXScheduleEntry it, GXByteBuffer data)
         {
             data.SetUInt8((byte)DataType.Structure);
@@ -338,6 +366,7 @@ namespace Gurux.DLMS.Objects
             GXCommon.SetData(settings, data, DataType.OctetString, it.EndDate);
         }
 
+        /// <inheritdoc />
         object IGXDLMSBase.GetValue(GXDLMSSettings settings, ValueEventArgs e)
         {
             if (e.Index == 1)
@@ -362,6 +391,8 @@ namespace Gurux.DLMS.Objects
         /// <summary>
         /// Create a new entry.
         /// </summary>
+        /// <param name="settings">The DLMS session settings used to encode or decode the values.</param>
+        /// <param name="it">The decoded fields of the schedule entry.</param>
         private GXScheduleEntry CreateEntry(GXDLMSSettings settings, List<object> it)
         {
             GXScheduleEntry item = new GXScheduleEntry();
@@ -386,6 +417,7 @@ namespace Gurux.DLMS.Objects
             return item;
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.SetValue(GXDLMSSettings settings, ValueEventArgs e)
         {
             if (e.Index == 1)
@@ -410,6 +442,7 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.Load(GXXmlReader reader)
         {
             Entries.Clear();
@@ -438,6 +471,7 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.Save(GXXmlWriter writer)
         {
             if (Entries != null)
@@ -465,6 +499,7 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.PostLoad(GXXmlReader reader)
         {
             //Upload entries Value after load.

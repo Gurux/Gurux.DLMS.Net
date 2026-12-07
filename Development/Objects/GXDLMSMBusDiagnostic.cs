@@ -1,36 +1,29 @@
-//
 // --------------------------------------------------------------------------
-//  Gurux Ltd
+// Gurux Ltd
 //
+// Copyright (c) Gurux Ltd.
 //
+// This file is part of Gurux Device Framework.
 //
-// Filename:        $HeadURL$
+// Commit: $Format:%H$
+// Date:   $Format:%cI$
 //
-// Version:         $Revision$,
-//                  $Date$
-//                  $Author$
+// This software is available under either of the following licenses:
 //
-// Copyright (c) Gurux Ltd
+// 1. GNU General Public License, version 2 only (GPL-2.0-only).
+//    See the LICENSE file included with this distribution.
 //
-//---------------------------------------------------------------------------
+// 2. A commercial license granted by Gurux Ltd under a separate written
+//    agreement. Use under this option requires a valid commercial license
+//    and is governed by the terms of that agreement.
 //
-//  DESCRIPTION
+// If you have not obtained a commercial license from Gurux Ltd,
+// use of this software is governed by GPL-2.0-only.
 //
-// This file is a part of Gurux Device Framework.
+// Commercial licensing: https://www.gurux.fi/
 //
-// Gurux Device Framework is Open Source software; you can redistribute it
-// and/or modify it under the terms of the GNU General Public License
-// as published by the Free Software Foundation; version 2 of the License.
-// Gurux Device Framework is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
-// See the GNU General Public License for more details.
-//
-// More information of Gurux products: https://www.gurux.org
-//
-// This code is licensed under the GNU General Public License v2.
-// Full text may be retrieved at http://www.gnu.org/licenses/gpl-2.0.txt
-//---------------------------------------------------------------------------
+// SPDX-License-Identifier: GPL-2.0-only OR LicenseRef-Gurux-Commercial
+// --------------------------------------------------------------------------
 
 using System;
 using System.Collections;
@@ -44,13 +37,18 @@ using Gurux.DLMS.Objects.Enums;
 namespace Gurux.DLMS.Objects
 {      
     /// <summary>
-    /// Online help:
-    /// https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSMBusDiagnostic
+    /// <para>Shows the health and traffic statistics of an M-Bus communication link.</para>
     /// </summary>
+    /// <remarks>
+    /// <para><b>When to use it</b></para>
+    /// <para>For example, compare received signal strength and failed frames when investigating missed wireless meter readings.</para>
+    /// <para>Online help: <see href="https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSMBusDiagnostic" />.</para>
+    /// <para>COSEM interface class 77.</para>
+    /// </remarks>
     public class GXDLMSMBusDiagnostic : GXDLMSObject, IGXDLMSBase
     {
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSMBusDiagnostic" /> class.
         /// </summary>
         public GXDLMSMBusDiagnostic()
         : this("0.0.24.9.0.255", 0)
@@ -58,19 +56,19 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSMBusDiagnostic" /> class.
         /// </summary>
-        /// <param name="ln">Logical Name of the object.</param>
+        /// <param name="ln">The six-part OBIS logical name identifying this object instance.</param>
         public GXDLMSMBusDiagnostic(string ln)
         : this(ln, 0)
         {
         }
 
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSMBusDiagnostic" /> class.
         /// </summary>
-        /// <param name="ln">Logical Name of the object.</param>
-        /// <param name="sn">Short Name of the object.</param>
+        /// <param name="ln">The six-part OBIS logical name identifying this object instance.</param>
+        /// <param name="sn">The base address for short-name referencing, or zero when using logical-name referencing.</param>
         public GXDLMSMBusDiagnostic(string ln, ushort sn)
         : base(ObjectType.MBusDiagnostic, ln, sn)
         {
@@ -79,8 +77,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Received signal strength in dBm.
+        /// <para>Shows the strength of the last received wireless M-Bus signal in dBm. This applies to bidirectional wireless communication.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 2 (Received signal strength).</para>
+        /// </remarks>
         [XmlIgnore()]
         public byte ReceivedSignalStrength
         {
@@ -89,8 +90,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Currently used channel ID.
+        /// <para>Identifies the channel on which communication is taking place.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 3 (Channel Id).</para>
+        /// </remarks>
         [XmlIgnore()]
         public byte ChannelId
         {
@@ -99,8 +103,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Link status.
+        /// <para>Reports the current condition of the communication link.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 4 (Link status).</para>
+        /// </remarks>
         [XmlIgnore()]
         public MBusLinkStatus LinkStatus
         {
@@ -109,8 +116,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Broadcast frame counters.
+        /// <para>Records broadcast reception counts separately for each client identifier, together with the time of the last received frame.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 5 (Broadcast frames).</para>
+        /// </remarks>
         [XmlIgnore()]
         public List<GXBroadcastFrameCounter> BroadcastFrames
         {
@@ -119,8 +129,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Transmitted frames.
+        /// <para>Counts frames transmitted by the interface.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 6 (Transmissions).</para>
+        /// </remarks>
         [XmlIgnore()]
         public UInt32 Transmissions
         {
@@ -129,8 +142,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Received frames with a correct checksum.
+        /// <para>Counts received frames that passed their checksum check.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 7 (Received frames).</para>
+        /// </remarks>
         [XmlIgnore()]
         public UInt32 ReceivedFrames
         {
@@ -139,8 +155,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Received frames with a incorrect checksum.
+        /// <para>Counts received frames that failed their checksum check.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 8 (Failed received frames).</para>
+        /// </remarks>
         [XmlIgnore()]
         public UInt32 FailedReceivedFrames
         {
@@ -149,13 +168,16 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Last time when ReceivedSignalStrength, LinkStatus, Transmissions, ReceivedFrames or FailedReceivedFrames was changed.
+        /// <para>Identifies the most recently changed diagnostic attribute and records when it changed.</para>
         /// </summary>
-        /// <seealso cref="ReceivedSignalStrength"/>
-        /// <seealso cref="LinkStatus"/>
-        /// <seealso cref="Transmissions"/>
-        /// <seealso cref="ReceivedFrames"/>
-        /// <seealso cref="FailedReceivedFrames"/>
+        /// <remarks>
+        /// <para>COSEM attribute 9 (Capture time).</para>
+        /// </remarks>
+        /// <seealso cref="ReceivedSignalStrength" />
+        /// <seealso cref="LinkStatus" />
+        /// <seealso cref="Transmissions" />
+        /// <seealso cref="ReceivedFrames" />
+        /// <seealso cref="FailedReceivedFrames" />
         [XmlIgnore()]
         public GXCaptureTime CaptureTime
         {
@@ -166,14 +188,17 @@ namespace Gurux.DLMS.Objects
         /// <summary>
         /// Reset value.
         /// </summary>
-        /// <param name="client">DLMS client.</param>
-        /// <returns>Action bytes.</returns>
+        /// <remarks>
+        /// <para>COSEM action 1. The returned frames must be sent to the device to execute the action.</para>
+        /// </remarks>
+        /// <param name="client">The DLMS client used to encode the action request.</param>
+        /// <returns>The encoded DLMS request frames to send to the device.</returns>
         public byte[][] Reset(GXDLMSClient client)
         {
             return client.Method(this, 1, (sbyte)0);
         }
 
-        /// <inheritdoc>
+        /// <inheritdoc />
         public override object[] GetValues()
         {
             return new object[] { LogicalName, ReceivedSignalStrength ,ChannelId
@@ -183,6 +208,7 @@ namespace Gurux.DLMS.Objects
 
         #region IGXDLMSBase Members
 
+        /// <inheritdoc />
         byte[] IGXDLMSBase.Invoke(GXDLMSSettings settings, ValueEventArgs e)
         {
             if (e.Index == 1)
@@ -200,6 +226,7 @@ namespace Gurux.DLMS.Objects
             return null;
         }
 
+        /// <inheritdoc />
         int[] IGXDLMSBase.GetAttributeIndexToRead(bool all)
         {
             List<int> attributes = new List<int>();
@@ -265,16 +292,19 @@ namespace Gurux.DLMS.Objects
             return new string[] { "Reset" };
         }
 
+        /// <inheritdoc />
         int IGXDLMSBase.GetMaxSupportedVersion()
         {
             return 0;
         }
 
+        /// <inheritdoc />
         int IGXDLMSBase.GetAttributeCount()
         {
             return 9;
         }
 
+        /// <inheritdoc />
         int IGXDLMSBase.GetMethodCount()
         {
             return 1;
@@ -308,6 +338,7 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <inheritdoc />
         object IGXDLMSBase.GetValue(GXDLMSSettings settings, ValueEventArgs e)
         {
             switch (e.Index)
@@ -363,6 +394,7 @@ namespace Gurux.DLMS.Objects
             return null;
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.SetValue(GXDLMSSettings settings, ValueEventArgs e)
         {
             switch (e.Index)
@@ -456,6 +488,7 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.Load(GXXmlReader reader)
         {
             string str;
@@ -504,6 +537,7 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.Save(GXXmlWriter writer)
         {
             writer.WriteElementString("ReceivedSignalStrength", ReceivedSignalStrength);
@@ -532,6 +566,7 @@ namespace Gurux.DLMS.Objects
             writer.WriteEndElement();
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.PostLoad(GXXmlReader reader)
         {
         }

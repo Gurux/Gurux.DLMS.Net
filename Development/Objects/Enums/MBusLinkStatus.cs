@@ -37,28 +37,43 @@ using System.Xml.Serialization;
 namespace Gurux.DLMS.Objects.Enums
 {
     /// <summary>
-    /// M-Bus link status.
+    /// Reports whether M-Bus data has been received and whether communication is currently interrupted.
     /// </summary>
+    /// <remarks>
+    /// Select one named value. Numeric values are protocol identifiers, not an ordering or a permission hierarchy.
+    /// </remarks>
     public enum MBusLinkStatus : byte
     {
         /// <summary>
-        /// Data never received.
+        /// No data has yet been received from the M-Bus device.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 0 (0x00).
+        /// </remarks>
         [XmlEnum("0")]
         None,
         /// <summary>
-        /// Normal operation.
+        /// The M-Bus link is operating normally.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 1 (0x01).
+        /// </remarks>
         [XmlEnum("1")]
         Normal,
         /// <summary>
-        /// Link temporarily interrupted.
+        /// Communication on the M-Bus link is temporarily interrupted.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 2 (0x02).
+        /// </remarks>
         [XmlEnum("2")]
         TemporarilyInterrupted,
         /// <summary>
-        /// Link permanently interrupted.
+        /// The link reports a permanent communication interruption.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 3 (0x03).
+        /// </remarks>
         [XmlEnum("3")]
         PermanentlyInterrupted,
     }

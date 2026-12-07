@@ -19,7 +19,7 @@ namespace Gurux.DLMS.Properties {
     // class via a tool like ResGen or Visual Studio.
     // To add or remove a member, edit your .ResX file then rerun ResGen
     // with the /str option, or rebuild your VS project.
-    [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Resources.Tools.StronglyTypedResourceBuilder", "17.0.0.0")]
+    [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Resources.Tools.StronglyTypedResourceBuilder", "18.0.0.0")]
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
     [global::System.Runtime.CompilerServices.CompilerGeneratedAttribute()]
     internal class Resources {
@@ -60,12 +60,2315 @@ namespace Gurux.DLMS.Properties {
             }
         }
         
+        /// <summary>Returns the embedded India OBIS table.</summary>
+        internal static string India {
+            get {
+                return ResourceManager.GetString("India", resourceCulture);
+            }
+        }
+        
+        /// <summary>Returns the embedded Italy OBIS table.</summary>
+        internal static string Italy {
+            get {
+                return ResourceManager.GetString("Italy", resourceCulture);
+            }
+        }
+        
+        /// <summary>Returns the embedded OBISCodes OBIS table.</summary>
+        internal static string OBISCodes {
+            get {
+                return ResourceManager.GetString("OBISCodes", resourceCulture);
+            }
+        }
+        
+        /// <summary>Returns the embedded SaudiArabia OBIS table.</summary>
+        internal static string SaudiArabia {
+            get {
+                return ResourceManager.GetString("SaudiArabia", resourceCulture);
+            }
+        }
+        
+        /// <summary>Returns the embedded Spain OBIS table.</summary>
+        internal static string Spain {
+            get {
+                return ResourceManager.GetString("Spain", resourceCulture);
+            }
+        }
+        
         /// <summary>
         ///   Looks up a localized string similar to Access Error : Device reports scope of access violated..
         /// </summary>
         internal static string AccessViolatedTxt {
             get {
                 return ResourceManager.GetString("AccessViolatedTxt", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Capture.
+        /// </summary>
+        internal static string CaptureLabel {
+            get {
+                return ResourceManager.GetString("CaptureLabel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Cannot find the private signing key for client system title {0}..
+        /// </summary>
+        internal static string ClientSigningKeyNotFound {
+            get {
+                return ResourceManager.GetString("ClientSigningKeyNotFound", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ack Rx Counter.
+        /// </summary>
+        internal static string CosemAckRxCounter {
+            get {
+                return ResourceManager.GetString("CosemAckRxCounter", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ack Tx Counter.
+        /// </summary>
+        internal static string CosemAckTxCounter {
+            get {
+                return ResourceManager.GetString("CosemAckTxCounter", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to ActiveDevices.
+        /// </summary>
+        internal static string CosemActiveDevices {
+            get {
+                return ResourceManager.GetString("CosemActiveDevices", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Adaptive Data Rate Mode.
+        /// </summary>
+        internal static string CosemAdaptiveDataRateMode {
+            get {
+                return ResourceManager.GetString("CosemAdaptiveDataRateMode", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to AdjustmentMethod.
+        /// </summary>
+        internal static string CosemAdjustmentMethod {
+            get {
+                return ResourceManager.GetString("CosemAdjustmentMethod", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to ApsInterframeDelay.
+        /// </summary>
+        internal static string CosemApsInterframeDelay {
+            get {
+                return ResourceManager.GetString("CosemApsInterframeDelay", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to ApsMaxWindowSize.
+        /// </summary>
+        internal static string CosemApsMaxWindowSize {
+            get {
+                return ResourceManager.GetString("CosemApsMaxWindowSize", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to AttestationToken.
+        /// </summary>
+        internal static string CosemAttestationToken {
+            get {
+                return ResourceManager.GetString("CosemAttestationToken", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to BackupPan.
+        /// </summary>
+        internal static string CosemBackupPan {
+            get {
+                return ResourceManager.GetString("CosemBackupPan", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to CaptureTime.
+        /// </summary>
+        internal static string CosemCaptureTime {
+            get {
+                return ResourceManager.GetString("CosemCaptureTime", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Certificates.
+        /// </summary>
+        internal static string CosemCertificates {
+            get {
+                return ResourceManager.GetString("CosemCertificates", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Change Class.
+        /// </summary>
+        internal static string CosemChangeClass {
+            get {
+                return ResourceManager.GetString("CosemChangeClass", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Change Region.
+        /// </summary>
+        internal static string CosemChangeRegion {
+            get {
+                return ResourceManager.GetString("CosemChangeRegion", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Channel Function.
+        /// </summary>
+        internal static string CosemChannelFunction {
+            get {
+                return ResourceManager.GetString("CosemChannelFunction", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to ChannelMask.
+        /// </summary>
+        internal static string CosemChannelMask {
+            get {
+                return ResourceManager.GetString("CosemChannelMask", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Channel Plan.
+        /// </summary>
+        internal static string CosemChannelPlan {
+            get {
+                return ResourceManager.GetString("CosemChannelPlan", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Class.
+        /// </summary>
+        internal static string CosemClass {
+            get {
+                return ResourceManager.GetString("CosemClass", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to CloseTunnelTimeout.
+        /// </summary>
+        internal static string CosemCloseTunnelTimeout {
+            get {
+                return ResourceManager.GetString("CosemCloseTunnelTimeout", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Compression Decompression Rules.
+        /// </summary>
+        internal static string CosemCompressionDecompressionRules {
+            get {
+                return ResourceManager.GetString("CosemCompressionDecompressionRules", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Control Message K.
+        /// </summary>
+        internal static string CosemControlMessageK {
+            get {
+                return ResourceManager.GetString("CosemControlMessageK", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Control Message Maximum Interval.
+        /// </summary>
+        internal static string CosemControlMessageMaximumInterval {
+            get {
+                return ResourceManager.GetString("CosemControlMessageMaximumInterval", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Control Message Minimum Interval.
+        /// </summary>
+        internal static string CosemControlMessageMinimumInterval {
+            get {
+                return ResourceManager.GetString("CosemControlMessageMinimumInterval", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Control Message Timer Expirations.
+        /// </summary>
+        internal static string CosemControlMessageTimerExpirations {
+            get {
+                return ResourceManager.GetString("CosemControlMessageTimerExpirations", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to CreatePan.
+        /// </summary>
+        internal static string CosemCreatePan {
+            get {
+                return ResourceManager.GetString("CosemCreatePan", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Data Message K.
+        /// </summary>
+        internal static string CosemDataMessageK {
+            get {
+                return ResourceManager.GetString("CosemDataMessageK", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Data Message Maximum Interval.
+        /// </summary>
+        internal static string CosemDataMessageMaximumInterval {
+            get {
+                return ResourceManager.GetString("CosemDataMessageMaximumInterval", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Data Message Minimum Interval.
+        /// </summary>
+        internal static string CosemDataMessageMinimumInterval {
+            get {
+                return ResourceManager.GetString("CosemDataMessageMinimumInterval", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Data Message Timer Expirations.
+        /// </summary>
+        internal static string CosemDataMessageTimerExpirations {
+            get {
+                return ResourceManager.GetString("CosemDataMessageTimerExpirations", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Default Dio Interval Doublings.
+        /// </summary>
+        internal static string CosemDefaultDioIntervalDoublings {
+            get {
+                return ResourceManager.GetString("CosemDefaultDioIntervalDoublings", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Default Dio Interval Minimum.
+        /// </summary>
+        internal static string CosemDefaultDioIntervalMinimum {
+            get {
+                return ResourceManager.GetString("CosemDefaultDioIntervalMinimum", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Device Address.
+        /// </summary>
+        internal static string CosemDeviceAddress {
+            get {
+                return ResourceManager.GetString("CosemDeviceAddress", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Device Operation.
+        /// </summary>
+        internal static string CosemDeviceOperation {
+            get {
+                return ResourceManager.GetString("CosemDeviceOperation", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Disconnect From Network.
+        /// </summary>
+        internal static string CosemDisconnectFromNetwork {
+            get {
+                return ResourceManager.GetString("CosemDisconnectFromNetwork", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Discovery Maximum Interval.
+        /// </summary>
+        internal static string CosemDiscoveryMaximumInterval {
+            get {
+                return ResourceManager.GetString("CosemDiscoveryMaximumInterval", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Discovery Minimum Interval.
+        /// </summary>
+        internal static string CosemDiscoveryMinimumInterval {
+            get {
+                return ResourceManager.GetString("CosemDiscoveryMinimumInterval", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Dodag Destination Advertisement Trigger Sequence Number.
+        /// </summary>
+        internal static string CosemDodagDestinationAdvertisementTriggerSequenceNumber {
+            get {
+                return ResourceManager.GetString("CosemDodagDestinationAdvertisementTriggerSequenceNumber", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Dodag Id.
+        /// </summary>
+        internal static string CosemDodagId {
+            get {
+                return ResourceManager.GetString("CosemDodagId", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Dodag Preference.
+        /// </summary>
+        internal static string CosemDodagPreference {
+            get {
+                return ResourceManager.GetString("CosemDodagPreference", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Dodag Rank.
+        /// </summary>
+        internal static string CosemDodagRank {
+            get {
+                return ResourceManager.GetString("CosemDodagRank", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Dodag Version Number.
+        /// </summary>
+        internal static string CosemDodagVersionNumber {
+            get {
+                return ResourceManager.GetString("CosemDodagVersionNumber", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to EnableDisableJoining.
+        /// </summary>
+        internal static string CosemEnableDisableJoining {
+            get {
+                return ResourceManager.GetString("CosemEnableDisableJoining", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Excluded Channels.
+        /// </summary>
+        internal static string CosemExcludedChannels {
+            get {
+                return ResourceManager.GetString("CosemExcludedChannels", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to ExtendedPanId.
+        /// </summary>
+        internal static string CosemExtendedPanId {
+            get {
+                return ResourceManager.GetString("CosemExtendedPanId", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Fragmentation Reassembly Parameters.
+        /// </summary>
+        internal static string CosemFragmentationReassemblyParameters {
+            get {
+                return ResourceManager.GetString("CosemFragmentationReassemblyParameters", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Fragments Rx Counter.
+        /// </summary>
+        internal static string CosemFragmentsRxCounter {
+            get {
+                return ResourceManager.GetString("CosemFragmentsRxCounter", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Fragments Tx Counter.
+        /// </summary>
+        internal static string CosemFragmentsTxCounter {
+            get {
+                return ResourceManager.GetString("CosemFragmentsTxCounter", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to GenerateAttestationToken.
+        /// </summary>
+        internal static string CosemGenerateAttestationToken {
+            get {
+                return ResourceManager.GetString("CosemGenerateAttestationToken", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Grounded.
+        /// </summary>
+        internal static string CosemGrounded {
+            get {
+                return ResourceManager.GetString("CosemGrounded", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to IdentifyDevice.
+        /// </summary>
+        internal static string CosemIdentifyDevice {
+            get {
+                return ResourceManager.GetString("CosemIdentifyDevice", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to In Frames Confirmed Counter.
+        /// </summary>
+        internal static string CosemInFramesConfirmedCounter {
+            get {
+                return ResourceManager.GetString("CosemInFramesConfirmedCounter", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to In Frames Unconfirmed Counter.
+        /// </summary>
+        internal static string CosemInFramesUnconfirmedCounter {
+            get {
+                return ResourceManager.GetString("CosemInFramesUnconfirmedCounter", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to In Mac Answer Error Counter.
+        /// </summary>
+        internal static string CosemInMacAnswerErrorCounter {
+            get {
+                return ResourceManager.GetString("CosemInMacAnswerErrorCounter", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to In Mac Command Counter.
+        /// </summary>
+        internal static string CosemInMacCommandCounter {
+            get {
+                return ResourceManager.GetString("CosemInMacCommandCounter", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to In Mac Ignored Counter.
+        /// </summary>
+        internal static string CosemInMacIgnoredCounter {
+            get {
+                return ResourceManager.GetString("CosemInMacIgnoredCounter", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Interface Number.
+        /// </summary>
+        internal static string CosemInterfaceNumber {
+            get {
+                return ResourceManager.GetString("CosemInterfaceNumber", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Interface Table.
+        /// </summary>
+        internal static string CosemInterfaceTable {
+            get {
+                return ResourceManager.GetString("CosemInterfaceTable", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Internal Error Code.
+        /// </summary>
+        internal static string CosemInternalErrorCode {
+            get {
+                return ResourceManager.GetString("CosemInternalErrorCode", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The COSEM attribute index is invalid..
+        /// </summary>
+        internal static string CosemInvalidAttributeIndex {
+            get {
+                return ResourceManager.GetString("CosemInvalidAttributeIndex", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Join State.
+        /// </summary>
+        internal static string CosemJoinState {
+            get {
+                return ResourceManager.GetString("CosemJoinState", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Join Strategy.
+        /// </summary>
+        internal static string CosemJoinStrategy {
+            get {
+                return ResourceManager.GetString("CosemJoinStrategy", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to JoinTimeout.
+        /// </summary>
+        internal static string CosemJoinTimeout {
+            get {
+                return ResourceManager.GetString("CosemJoinTimeout", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to LinkKey.
+        /// </summary>
+        internal static string CosemLinkKey {
+            get {
+                return ResourceManager.GetString("CosemLinkKey", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to LoginPassword.
+        /// </summary>
+        internal static string CosemLoginPassword {
+            get {
+                return ResourceManager.GetString("CosemLoginPassword", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Channel exclusions must use either a mask or channel ranges..
+        /// </summary>
+        internal static string CosemLpwanExclusiveChannels {
+            get {
+                return ResourceManager.GetString("CosemLpwanExclusiveChannels", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The COSEM structure has an invalid number or type of fields..
+        /// </summary>
+        internal static string CosemLpwanInvalidStructure {
+            get {
+                return ResourceManager.GetString("CosemLpwanInvalidStructure", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Lpwan Reference.
+        /// </summary>
+        internal static string CosemLpwanReference {
+            get {
+                return ResourceManager.GetString("CosemLpwanReference", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The number of channel ranges must fit in an integer value..
+        /// </summary>
+        internal static string CosemLpwanTooManyRanges {
+            get {
+                return ResourceManager.GetString("CosemLpwanTooManyRanges", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to MaximumIncomingTransferSize.
+        /// </summary>
+        internal static string CosemMaximumIncomingTransferSize {
+            get {
+                return ResourceManager.GetString("CosemMaximumIncomingTransferSize", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to MaximumOutgoingTransferSize.
+        /// </summary>
+        internal static string CosemMaximumOutgoingTransferSize {
+            get {
+                return ResourceManager.GetString("CosemMaximumOutgoingTransferSize", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Maximum Transmit Eirp Setting.
+        /// </summary>
+        internal static string CosemMaximumTransmitEirpSetting {
+            get {
+                return ResourceManager.GetString("CosemMaximumTransmitEirpSetting", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Mean Rssi Rx1.
+        /// </summary>
+        internal static string CosemMeanRssiRx1 {
+            get {
+                return ResourceManager.GetString("CosemMeanRssiRx1", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Mean Rssi Rx2.
+        /// </summary>
+        internal static string CosemMeanRssiRx2 {
+            get {
+                return ResourceManager.GetString("CosemMeanRssiRx2", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Mean Snr Rx1.
+        /// </summary>
+        internal static string CosemMeanSnrRx1 {
+            get {
+                return ResourceManager.GetString("CosemMeanSnrRx1", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Mean Snr Rx2.
+        /// </summary>
+        internal static string CosemMeanSnrRx2 {
+            get {
+                return ResourceManager.GetString("CosemMeanSnrRx2", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Waveform samples must have one supported numeric type..
+        /// </summary>
+        internal static string CosemMeasurementInvalidSamples {
+            get {
+                return ResourceManager.GetString("CosemMeasurementInvalidSamples", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The waveform sample type must be a supported integer or floating-point type..
+        /// </summary>
+        internal static string CosemMeasurementInvalidSampleType {
+            get {
+                return ResourceManager.GetString("CosemMeasurementInvalidSampleType", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The waveform scaler must be a power of ten with an Int8 exponent..
+        /// </summary>
+        internal static string CosemMeasurementInvalidScaler {
+            get {
+                return ResourceManager.GetString("CosemMeasurementInvalidScaler", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The trigger source must contain a supported origin and a valid event cause..
+        /// </summary>
+        internal static string CosemMeasurementInvalidSource {
+            get {
+                return ResourceManager.GetString("CosemMeasurementInvalidSource", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Number of samples after trigger.
+        /// </summary>
+        internal static string CosemMeasurementSamplesAfter {
+            get {
+                return ResourceManager.GetString("CosemMeasurementSamplesAfter", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Number of samples before trigger.
+        /// </summary>
+        internal static string CosemMeasurementSamplesBefore {
+            get {
+                return ResourceManager.GetString("CosemMeasurementSamplesBefore", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Sampling rate.
+        /// </summary>
+        internal static string CosemMeasurementSamplingRate {
+            get {
+                return ResourceManager.GetString("CosemMeasurementSamplingRate", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Status.
+        /// </summary>
+        internal static string CosemMeasurementStatus {
+            get {
+                return ResourceManager.GetString("CosemMeasurementStatus", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Trigger.
+        /// </summary>
+        internal static string CosemMeasurementTrigger {
+            get {
+                return ResourceManager.GetString("CosemMeasurementTrigger", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Trigger source.
+        /// </summary>
+        internal static string CosemMeasurementTriggerSource {
+            get {
+                return ResourceManager.GetString("CosemMeasurementTriggerSource", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Trigger time.
+        /// </summary>
+        internal static string CosemMeasurementTriggerTime {
+            get {
+                return ResourceManager.GetString("CosemMeasurementTriggerTime", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Waveform data.
+        /// </summary>
+        internal static string CosemMeasurementWaveformData {
+            get {
+                return ResourceManager.GetString("CosemMeasurementWaveformData", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to MetrologicalIdentification.
+        /// </summary>
+        internal static string CosemMetrologicalIdentification {
+            get {
+                return ResourceManager.GetString("CosemMetrologicalIdentification", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Modem Versions.
+        /// </summary>
+        internal static string CosemModemVersions {
+            get {
+                return ResourceManager.GetString("CosemModemVersions", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Mode Of Operation.
+        /// </summary>
+        internal static string CosemModeOfOperation {
+            get {
+                return ResourceManager.GetString("CosemModeOfOperation", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Multicast Parameters.
+        /// </summary>
+        internal static string CosemMulticastParameters {
+            get {
+                return ResourceManager.GetString("CosemMulticastParameters", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Neighbour Table Information.
+        /// </summary>
+        internal static string CosemNeighbourTableInformation {
+            get {
+                return ResourceManager.GetString("CosemNeighbourTableInformation", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to NetworkKey.
+        /// </summary>
+        internal static string CosemNetworkKey {
+            get {
+                return ResourceManager.GetString("CosemNetworkKey", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Network Name.
+        /// </summary>
+        internal static string CosemNetworkName {
+            get {
+                return ResourceManager.GetString("CosemNetworkName", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Out Frames Confirmed Counter.
+        /// </summary>
+        internal static string CosemOutFramesConfirmedCounter {
+            get {
+                return ResourceManager.GetString("CosemOutFramesConfirmedCounter", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Out Frames Unconfirmed Counter.
+        /// </summary>
+        internal static string CosemOutFramesUnconfirmedCounter {
+            get {
+                return ResourceManager.GetString("CosemOutFramesUnconfirmedCounter", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to OutputType.
+        /// </summary>
+        internal static string CosemOutputType {
+            get {
+                return ResourceManager.GetString("CosemOutputType", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Packet Error Rate.
+        /// </summary>
+        internal static string CosemPacketErrorRate {
+            get {
+                return ResourceManager.GetString("CosemPacketErrorRate", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Packets Rx Counter.
+        /// </summary>
+        internal static string CosemPacketsRxCounter {
+            get {
+                return ResourceManager.GetString("CosemPacketsRxCounter", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Packets Tx Counter.
+        /// </summary>
+        internal static string CosemPacketsTxCounter {
+            get {
+                return ResourceManager.GetString("CosemPacketsTxCounter", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Pan Id.
+        /// </summary>
+        internal static string CosemPanId {
+            get {
+                return ResourceManager.GetString("CosemPanId", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Adp Blacklist Table.
+        /// </summary>
+        internal static string CosemPlcAdpBlacklistTable {
+            get {
+                return ResourceManager.GetString("CosemPlcAdpBlacklistTable", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Adp Cluster Min Lqi Rf.
+        /// </summary>
+        internal static string CosemPlcAdpClusterMinLqiRf {
+            get {
+                return ResourceManager.GetString("CosemPlcAdpClusterMinLqiRf", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Adp Cluster Trickle IRf.
+        /// </summary>
+        internal static string CosemPlcAdpClusterTrickleIRf {
+            get {
+                return ResourceManager.GetString("CosemPlcAdpClusterTrickleIRf", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Adp Cluster Trickle KRf.
+        /// </summary>
+        internal static string CosemPlcAdpClusterTrickleKRf {
+            get {
+                return ResourceManager.GetString("CosemPlcAdpClusterTrickleKRf", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Adp Delay High Lqi Rf.
+        /// </summary>
+        internal static string CosemPlcAdpDelayHighLqiRf {
+            get {
+                return ResourceManager.GetString("CosemPlcAdpDelayHighLqiRf", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Adp Delay Low Lqi Rf.
+        /// </summary>
+        internal static string CosemPlcAdpDelayLowLqiRf {
+            get {
+                return ResourceManager.GetString("CosemPlcAdpDelayLowLqiRf", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Adp High Lqi Value Rf.
+        /// </summary>
+        internal static string CosemPlcAdpHighLqiValueRf {
+            get {
+                return ResourceManager.GetString("CosemPlcAdpHighLqiValueRf", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Adp Last Gasp.
+        /// </summary>
+        internal static string CosemPlcAdpLastGasp {
+            get {
+                return ResourceManager.GetString("CosemPlcAdpLastGasp", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Adp Low Lqi Value Rf.
+        /// </summary>
+        internal static string CosemPlcAdpLowLqiValueRf {
+            get {
+                return ResourceManager.GetString("CosemPlcAdpLowLqiValueRf", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Adp Probing Interval.
+        /// </summary>
+        internal static string CosemPlcAdpProbingInterval {
+            get {
+                return ResourceManager.GetString("CosemPlcAdpProbingInterval", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Adp Routing Configuration Rf.
+        /// </summary>
+        internal static string CosemPlcAdpRoutingConfigurationRf {
+            get {
+                return ResourceManager.GetString("CosemPlcAdpRoutingConfigurationRf", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Adp Routing Table.
+        /// </summary>
+        internal static string CosemPlcAdpRoutingTable {
+            get {
+                return ResourceManager.GetString("CosemPlcAdpRoutingTable", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Adp Rreq Jitter High Lqi Rf.
+        /// </summary>
+        internal static string CosemPlcAdpRreqJitterHighLqiRf {
+            get {
+                return ResourceManager.GetString("CosemPlcAdpRreqJitterHighLqiRf", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Adp Rreq Jitter Low Lqi Rf.
+        /// </summary>
+        internal static string CosemPlcAdpRreqJitterLowLqiRf {
+            get {
+                return ResourceManager.GetString("CosemPlcAdpRreqJitterLowLqiRf", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Adp Trickle Lqi Threshold High Rf.
+        /// </summary>
+        internal static string CosemPlcAdpTrickleLqiThresholdHighRf {
+            get {
+                return ResourceManager.GetString("CosemPlcAdpTrickleLqiThresholdHighRf", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Adp Trickle Lqi Threshold Low Rf.
+        /// </summary>
+        internal static string CosemPlcAdpTrickleLqiThresholdLowRf {
+            get {
+                return ResourceManager.GetString("CosemPlcAdpTrickleLqiThresholdLowRf", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Adp Use Backup Media.
+        /// </summary>
+        internal static string CosemPlcAdpUseBackupMedia {
+            get {
+                return ResourceManager.GetString("CosemPlcAdpUseBackupMedia", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Adp Weak Lqi Value Rf.
+        /// </summary>
+        internal static string CosemPlcAdpWeakLqiValueRf {
+            get {
+                return ResourceManager.GetString("CosemPlcAdpWeakLqiValueRf", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Backlog Overflows.
+        /// </summary>
+        internal static string CosemPlcBacklogOverflows {
+            get {
+                return ResourceManager.GetString("CosemPlcBacklogOverflows", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Com Module State.
+        /// </summary>
+        internal static string CosemPlcComModuleState {
+            get {
+                return ResourceManager.GetString("CosemPlcComModuleState", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Cpas Address.
+        /// </summary>
+        internal static string CosemPlcCpasAddress {
+            get {
+                return ResourceManager.GetString("CosemPlcCpasAddress", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Cpas Ether Type.
+        /// </summary>
+        internal static string CosemPlcCpasEtherType {
+            get {
+                return ResourceManager.GetString("CosemPlcCpasEtherType", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Domain Id.
+        /// </summary>
+        internal static string CosemPlcDomainId {
+            get {
+                return ResourceManager.GetString("CosemPlcDomainId", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Encryption Mode.
+        /// </summary>
+        internal static string CosemPlcEncryptionMode {
+            get {
+                return ResourceManager.GetString("CosemPlcEncryptionMode", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Frequency Invalid.
+        /// </summary>
+        internal static string CosemPlcFrequencyInvalid {
+            get {
+                return ResourceManager.GetString("CosemPlcFrequencyInvalid", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Get Pos Table Entry.
+        /// </summary>
+        internal static string CosemPlcGetPosTableEntry {
+            get {
+                return ResourceManager.GetString("CosemPlcGetPosTableEntry", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Group Id.
+        /// </summary>
+        internal static string CosemPlcGroupId {
+            get {
+                return ResourceManager.GetString("CosemPlcGroupId", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Inactivity Timeout.
+        /// </summary>
+        internal static string CosemPlcInactivityTimeout {
+            get {
+                return ResourceManager.GetString("CosemPlcInactivityTimeout", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Initial Encryption Key.
+        /// </summary>
+        internal static string CosemPlcInitialEncryptionKey {
+            get {
+                return ResourceManager.GetString("CosemPlcInitialEncryptionKey", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Invalid Attribute Index.
+        /// </summary>
+        internal static string CosemPlcInvalidAttributeIndex {
+            get {
+                return ResourceManager.GetString("CosemPlcInvalidAttributeIndex", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ip Alive Time.
+        /// </summary>
+        internal static string CosemPlcIpAliveTime {
+            get {
+                return ResourceManager.GetString("CosemPlcIpAliveTime", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ip Header Comp Type.
+        /// </summary>
+        internal static string CosemPlcIpHeaderCompType {
+            get {
+                return ResourceManager.GetString("CosemPlcIpHeaderCompType", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Late Ack.
+        /// </summary>
+        internal static string CosemPlcLateAck {
+            get {
+                return ResourceManager.GetString("CosemPlcLateAck", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Layer2Received.
+        /// </summary>
+        internal static string CosemPlcLayer2Received {
+            get {
+                return ResourceManager.GetString("CosemPlcLayer2Received", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Layer3Received.
+        /// </summary>
+        internal static string CosemPlcLayer3Received {
+            get {
+                return ResourceManager.GetString("CosemPlcLayer3Received", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Lost Messages.
+        /// </summary>
+        internal static string CosemPlcLostMessages {
+            get {
+                return ResourceManager.GetString("CosemPlcLostMessages", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Mac Adaptive Power High Bound Rf.
+        /// </summary>
+        internal static string CosemPlcMacAdaptivePowerHighBoundRf {
+            get {
+                return ResourceManager.GetString("CosemPlcMacAdaptivePowerHighBoundRf", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Mac Adaptive Power Low Bound Rf.
+        /// </summary>
+        internal static string CosemPlcMacAdaptivePowerLowBoundRf {
+            get {
+                return ResourceManager.GetString("CosemPlcMacAdaptivePowerLowBoundRf", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Mac Adaptive Power Step Rf.
+        /// </summary>
+        internal static string CosemPlcMacAdaptivePowerStepRf {
+            get {
+                return ResourceManager.GetString("CosemPlcMacAdaptivePowerStepRf", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Mac Additional Channel Scan Time Rf.
+        /// </summary>
+        internal static string CosemPlcMacAdditionalChannelScanTimeRf {
+            get {
+                return ResourceManager.GetString("CosemPlcMacAdditionalChannelScanTimeRf", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Mac Beacon Randomization Window Length Rf.
+        /// </summary>
+        internal static string CosemPlcMacBeaconRandomizationWindowLengthRf {
+            get {
+                return ResourceManager.GetString("CosemPlcMacBeaconRandomizationWindowLengthRf", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Mac Broadcast Interval Duration Rf.
+        /// </summary>
+        internal static string CosemPlcMacBroadcastIntervalDurationRf {
+            get {
+                return ResourceManager.GetString("CosemPlcMacBroadcastIntervalDurationRf", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Mac Broadcast Slot Duration Rf.
+        /// </summary>
+        internal static string CosemPlcMacBroadcastSlotDurationRf {
+            get {
+                return ResourceManager.GetString("CosemPlcMacBroadcastSlotDurationRf", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Mac Channel Number Rf.
+        /// </summary>
+        internal static string CosemPlcMacChannelNumberRf {
+            get {
+                return ResourceManager.GetString("CosemPlcMacChannelNumberRf", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Mac Disable Phy Rf.
+        /// </summary>
+        internal static string CosemPlcMacDisablePhyRf {
+            get {
+                return ResourceManager.GetString("CosemPlcMacDisablePhyRf", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Mac Duplicate Detection Ttl Rf.
+        /// </summary>
+        internal static string CosemPlcMacDuplicateDetectionTtlRf {
+            get {
+                return ResourceManager.GetString("CosemPlcMacDuplicateDetectionTtlRf", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Mac Duplicate Frame Count Rf.
+        /// </summary>
+        internal static string CosemPlcMacDuplicateFrameCountRf {
+            get {
+                return ResourceManager.GetString("CosemPlcMacDuplicateFrameCountRf", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Mac Duty Cycle Limit Rf.
+        /// </summary>
+        internal static string CosemPlcMacDutyCycleLimitRf {
+            get {
+                return ResourceManager.GetString("CosemPlcMacDutyCycleLimitRf", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Mac Duty Cycle Period Rf.
+        /// </summary>
+        internal static string CosemPlcMacDutyCyclePeriodRf {
+            get {
+                return ResourceManager.GetString("CosemPlcMacDutyCyclePeriodRf", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Mac Duty Cycle Threshold Rf.
+        /// </summary>
+        internal static string CosemPlcMacDutyCycleThresholdRf {
+            get {
+                return ResourceManager.GetString("CosemPlcMacDutyCycleThresholdRf", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Mac Duty Cycle Usage Rf.
+        /// </summary>
+        internal static string CosemPlcMacDutyCycleUsageRf {
+            get {
+                return ResourceManager.GetString("CosemPlcMacDutyCycleUsageRf", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Mac Extended Bitmap Rf.
+        /// </summary>
+        internal static string CosemPlcMacExtendedBitmapRf {
+            get {
+                return ResourceManager.GetString("CosemPlcMacExtendedBitmapRf", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Mac Fcs Error Count Rf.
+        /// </summary>
+        internal static string CosemPlcMacFcsErrorCountRf {
+            get {
+                return ResourceManager.GetString("CosemPlcMacFcsErrorCountRf", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Mac Fh Unicast Offset Rf.
+        /// </summary>
+        internal static string CosemPlcMacFhUnicastOffsetRf {
+            get {
+                return ResourceManager.GetString("CosemPlcMacFhUnicastOffsetRf", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Mac Fh Unicast Schedule Address Rf.
+        /// </summary>
+        internal static string CosemPlcMacFhUnicastScheduleAddressRf {
+            get {
+                return ResourceManager.GetString("CosemPlcMacFhUnicastScheduleAddressRf", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Mac Fh Unicast Slot Number Rf.
+        /// </summary>
+        internal static string CosemPlcMacFhUnicastSlotNumberRf {
+            get {
+                return ResourceManager.GetString("CosemPlcMacFhUnicastSlotNumberRf", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Mac Frame Counter Rf.
+        /// </summary>
+        internal static string CosemPlcMacFrameCounterRf {
+            get {
+                return ResourceManager.GetString("CosemPlcMacFrameCounterRf", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Mac Frequency Band Rf.
+        /// </summary>
+        internal static string CosemPlcMacFrequencyBandRf {
+            get {
+                return ResourceManager.GetString("CosemPlcMacFrequencyBandRf", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Mac Hopping Enabled Rf.
+        /// </summary>
+        internal static string CosemPlcMacHoppingEnabledRf {
+            get {
+                return ResourceManager.GetString("CosemPlcMacHoppingEnabledRf", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Mac Initial Retry Time Rf.
+        /// </summary>
+        internal static string CosemPlcMacInitialRetryTimeRf {
+            get {
+                return ResourceManager.GetString("CosemPlcMacInitialRetryTimeRf", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Mac Max Bcast Resync Wait Unit Rf.
+        /// </summary>
+        internal static string CosemPlcMacMaxBcastResyncWaitUnitRf {
+            get {
+                return ResourceManager.GetString("CosemPlcMacMaxBcastResyncWaitUnitRf", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Mac Max Be Rf.
+        /// </summary>
+        internal static string CosemPlcMacMaxBeRf {
+            get {
+                return ResourceManager.GetString("CosemPlcMacMaxBeRf", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Mac Max Cca Attempts Retries Rf.
+        /// </summary>
+        internal static string CosemPlcMacMaxCcaAttemptsRetriesRf {
+            get {
+                return ResourceManager.GetString("CosemPlcMacMaxCcaAttemptsRetriesRf", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Mac Max Clock Drift Rf.
+        /// </summary>
+        internal static string CosemPlcMacMaxClockDriftRf {
+            get {
+                return ResourceManager.GetString("CosemPlcMacMaxClockDriftRf", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Mac Max Csma Backoffs Rf.
+        /// </summary>
+        internal static string CosemPlcMacMaxCsmaBackoffsRf {
+            get {
+                return ResourceManager.GetString("CosemPlcMacMaxCsmaBackoffsRf", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Mac Max Frame Retries Rf.
+        /// </summary>
+        internal static string CosemPlcMacMaxFrameRetriesRf {
+            get {
+                return ResourceManager.GetString("CosemPlcMacMaxFrameRetriesRf", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Mac Maximum Retry Time Rf.
+        /// </summary>
+        internal static string CosemPlcMacMaximumRetryTimeRf {
+            get {
+                return ResourceManager.GetString("CosemPlcMacMaximumRetryTimeRf", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Mac Min Be Rf.
+        /// </summary>
+        internal static string CosemPlcMacMinBeRf {
+            get {
+                return ResourceManager.GetString("CosemPlcMacMinBeRf", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Mac Min Guard Time Rf.
+        /// </summary>
+        internal static string CosemPlcMacMinGuardTimeRf {
+            get {
+                return ResourceManager.GetString("CosemPlcMacMinGuardTimeRf", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Mac Min Inter Tx Interval Rf.
+        /// </summary>
+        internal static string CosemPlcMacMinInterTxIntervalRf {
+            get {
+                return ResourceManager.GetString("CosemPlcMacMinInterTxIntervalRf", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Mac Multiple Retry Count Rf.
+        /// </summary>
+        internal static string CosemPlcMacMultipleRetryCountRf {
+            get {
+                return ResourceManager.GetString("CosemPlcMacMultipleRetryCountRf", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Mac Operating Mode Rf.
+        /// </summary>
+        internal static string CosemPlcMacOperatingModeRf {
+            get {
+                return ResourceManager.GetString("CosemPlcMacOperatingModeRf", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Mac Pos Recent Entries Rf.
+        /// </summary>
+        internal static string CosemPlcMacPosRecentEntriesRf {
+            get {
+                return ResourceManager.GetString("CosemPlcMacPosRecentEntriesRf", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Mac Pos Table Rf.
+        /// </summary>
+        internal static string CosemPlcMacPosTableRf {
+            get {
+                return ResourceManager.GetString("CosemPlcMacPosTableRf", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Mac Retry Count Rf.
+        /// </summary>
+        internal static string CosemPlcMacRetryCountRf {
+            get {
+                return ResourceManager.GetString("CosemPlcMacRetryCountRf", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Mac Rx Success Count Rf.
+        /// </summary>
+        internal static string CosemPlcMacRxSuccessCountRf {
+            get {
+                return ResourceManager.GetString("CosemPlcMacRxSuccessCountRf", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Mac Security Failure Count Rf.
+        /// </summary>
+        internal static string CosemPlcMacSecurityFailureCountRf {
+            get {
+                return ResourceManager.GetString("CosemPlcMacSecurityFailureCountRf", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Mac Transmit Atten Rf.
+        /// </summary>
+        internal static string CosemPlcMacTransmitAttenRf {
+            get {
+                return ResourceManager.GetString("CosemPlcMacTransmitAttenRf", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Mac Tx Fail Count Rf.
+        /// </summary>
+        internal static string CosemPlcMacTxFailCountRf {
+            get {
+                return ResourceManager.GetString("CosemPlcMacTxFailCountRf", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Mac Tx Success Count Rf.
+        /// </summary>
+        internal static string CosemPlcMacTxSuccessCountRf {
+            get {
+                return ResourceManager.GetString("CosemPlcMacTxSuccessCountRf", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Mac Unicast Slot Duration Rf.
+        /// </summary>
+        internal static string CosemPlcMacUnicastSlotDurationRf {
+            get {
+                return ResourceManager.GetString("CosemPlcMacUnicastSlotDurationRf", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Master Station Cpas Address.
+        /// </summary>
+        internal static string CosemPlcMasterStationCpasAddress {
+            get {
+                return ResourceManager.GetString("CosemPlcMasterStationCpasAddress", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Master Station Id.
+        /// </summary>
+        internal static string CosemPlcMasterStationId {
+            get {
+                return ResourceManager.GetString("CosemPlcMasterStationId", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Max Frame Length.
+        /// </summary>
+        internal static string CosemPlcMaxFrameLength {
+            get {
+                return ResourceManager.GetString("CosemPlcMaxFrameLength", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Messages Received.
+        /// </summary>
+        internal static string CosemPlcMessagesReceived {
+            get {
+                return ResourceManager.GetString("CosemPlcMessagesReceived", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Messages Validated.
+        /// </summary>
+        internal static string CosemPlcMessagesValidated {
+            get {
+                return ResourceManager.GetString("CosemPlcMessagesValidated", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Missed Messages.
+        /// </summary>
+        internal static string CosemPlcMissedMessages {
+            get {
+                return ResourceManager.GetString("CosemPlcMissedMessages", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Node Id.
+        /// </summary>
+        internal static string CosemPlcNodeId {
+            get {
+                return ResourceManager.GetString("CosemPlcNodeId", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No Receive Buffer.
+        /// </summary>
+        internal static string CosemPlcNoReceiveBuffer {
+            get {
+                return ResourceManager.GetString("CosemPlcNoReceiveBuffer", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Parent Station Id.
+        /// </summary>
+        internal static string CosemPlcParentStationId {
+            get {
+                return ResourceManager.GetString("CosemPlcParentStationId", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Plc Signal Quality Status.
+        /// </summary>
+        internal static string CosemPlcPlcSignalQualityStatus {
+            get {
+                return ResourceManager.GetString("CosemPlcPlcSignalQualityStatus", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Program Id.
+        /// </summary>
+        internal static string CosemPlcProgramId {
+            get {
+                return ResourceManager.GetString("CosemPlcProgramId", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Received Message Status.
+        /// </summary>
+        internal static string CosemPlcReceivedMessageStatus {
+            get {
+                return ResourceManager.GetString("CosemPlcReceivedMessageStatus", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Receive Tx Full.
+        /// </summary>
+        internal static string CosemPlcReceiveTxFull {
+            get {
+                return ResourceManager.GetString("CosemPlcReceiveTxFull", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Repeater Status.
+        /// </summary>
+        internal static string CosemPlcRepeaterStatus {
+            get {
+                return ResourceManager.GetString("CosemPlcRepeaterStatus", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Reply Status List.
+        /// </summary>
+        internal static string CosemPlcReplyStatusList {
+            get {
+                return ResourceManager.GetString("CosemPlcReplyStatusList", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Rts Cts.
+        /// </summary>
+        internal static string CosemPlcRtsCts {
+            get {
+                return ResourceManager.GetString("CosemPlcRtsCts", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Secondary Group Id.
+        /// </summary>
+        internal static string CosemPlcSecondaryGroupId {
+            get {
+                return ResourceManager.GetString("CosemPlcSecondaryGroupId", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Station Id.
+        /// </summary>
+        internal static string CosemPlcStationId {
+            get {
+                return ResourceManager.GetString("CosemPlcStationId", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Subnet Id.
+        /// </summary>
+        internal static string CosemPlcSubnetId {
+            get {
+                return ResourceManager.GetString("CosemPlcSubnetId", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Transmission Errors.
+        /// </summary>
+        internal static string CosemPlcTransmissionErrors {
+            get {
+                return ResourceManager.GetString("CosemPlcTransmissionErrors", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Transmit No Data.
+        /// </summary>
+        internal static string CosemPlcTransmitNoData {
+            get {
+                return ResourceManager.GetString("CosemPlcTransmitNoData", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Transmit Tx Failure.
+        /// </summary>
+        internal static string CosemPlcTransmitTxFailure {
+            get {
+                return ResourceManager.GetString("CosemPlcTransmitTxFailure", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Transmit Tx Retries.
+        /// </summary>
+        internal static string CosemPlcTransmitTxRetries {
+            get {
+                return ResourceManager.GetString("CosemPlcTransmitTxRetries", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Unique Node Id.
+        /// </summary>
+        internal static string CosemPlcUniqueNodeId {
+            get {
+                return ResourceManager.GetString("CosemPlcUniqueNodeId", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Proactive Forwarding.
+        /// </summary>
+        internal static string CosemProactiveForwarding {
+            get {
+                return ResourceManager.GetString("CosemProactiveForwarding", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to ProcessedValue.
+        /// </summary>
+        internal static string CosemProcessedValue {
+            get {
+                return ResourceManager.GetString("CosemProcessedValue", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to ProcessedValueActions.
+        /// </summary>
+        internal static string CosemProcessedValueActions {
+            get {
+                return ResourceManager.GetString("CosemProcessedValueActions", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to ProcessedValueThresholds.
+        /// </summary>
+        internal static string CosemProcessedValueThresholds {
+            get {
+                return ResourceManager.GetString("CosemProcessedValueThresholds", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to ProtocolAddress.
+        /// </summary>
+        internal static string CosemProtocolAddress {
+            get {
+                return ResourceManager.GetString("CosemProtocolAddress", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to ProtocolVersion.
+        /// </summary>
+        internal static string CosemProtocolVersion {
+            get {
+                return ResourceManager.GetString("CosemProtocolVersion", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to QualificationDeclaration.
+        /// </summary>
+        internal static string CosemQualificationDeclaration {
+            get {
+                return ResourceManager.GetString("CosemQualificationDeclaration", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to RawValue.
+        /// </summary>
+        internal static string CosemRawValue {
+            get {
+                return ResourceManager.GetString("CosemRawValue", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to RawValueActions.
+        /// </summary>
+        internal static string CosemRawValueActions {
+            get {
+                return ResourceManager.GetString("CosemRawValueActions", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to RawValueThresholds.
+        /// </summary>
+        internal static string CosemRawValueThresholds {
+            get {
+                return ResourceManager.GetString("CosemRawValueThresholds", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Regional Parameters.
+        /// </summary>
+        internal static string CosemRegionalParameters {
+            get {
+                return ResourceManager.GetString("CosemRegionalParameters", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to RegisterDevice.
+        /// </summary>
+        internal static string CosemRegisterDevice {
+            get {
+                return ResourceManager.GetString("CosemRegisterDevice", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Regulatory Channel Exclusions.
+        /// </summary>
+        internal static string CosemRegulatoryChannelExclusions {
+            get {
+                return ResourceManager.GetString("CosemRegulatoryChannelExclusions", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to RejoinInterval.
+        /// </summary>
+        internal static string CosemRejoinInterval {
+            get {
+                return ResourceManager.GetString("CosemRejoinInterval", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to RejoinRetryInterval.
+        /// </summary>
+        internal static string CosemRejoinRetryInterval {
+            get {
+                return ResourceManager.GetString("CosemRejoinRetryInterval", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to RemoveMirror.
+        /// </summary>
+        internal static string CosemRemoveMirror {
+            get {
+                return ResourceManager.GetString("CosemRemoveMirror", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to RemovePan.
+        /// </summary>
+        internal static string CosemRemovePan {
+            get {
+                return ResourceManager.GetString("CosemRemovePan", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Reset Join State.
+        /// </summary>
+        internal static string CosemResetJoinState {
+            get {
+                return ResourceManager.GetString("CosemResetJoinState", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to RestorePan.
+        /// </summary>
+        internal static string CosemRestorePan {
+            get {
+                return ResourceManager.GetString("CosemRestorePan", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Routing Method.
+        /// </summary>
+        internal static string CosemRoutingMethod {
+            get {
+                return ResourceManager.GetString("CosemRoutingMethod", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Rpl Instance Id.
+        /// </summary>
+        internal static string CosemRplInstanceId {
+            get {
+                return ResourceManager.GetString("CosemRplInstanceId", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to ScalerUnit.
+        /// </summary>
+        internal static string CosemScalerUnit {
+            get {
+                return ResourceManager.GetString("CosemScalerUnit", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to ScanAttempts.
+        /// </summary>
+        internal static string CosemScanAttempts {
+            get {
+                return ResourceManager.GetString("CosemScanAttempts", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to SealingMethod.
+        /// </summary>
+        internal static string CosemSealingMethod {
+            get {
+                return ResourceManager.GetString("CosemSealingMethod", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Seed Entry Lifetime.
+        /// </summary>
+        internal static string CosemSeedEntryLifetime {
+            get {
+                return ResourceManager.GetString("CosemSeedEntryLifetime", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to SenderAddress.
+        /// </summary>
+        internal static string CosemSenderAddress {
+            get {
+                return ResourceManager.GetString("CosemSenderAddress", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to SerialNumber.
+        /// </summary>
+        internal static string CosemSerialNumber {
+            get {
+                return ResourceManager.GetString("CosemSerialNumber", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to ServerAddress.
+        /// </summary>
+        internal static string CosemServerAddress {
+            get {
+                return ResourceManager.GetString("CosemServerAddress", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to ServerPort.
+        /// </summary>
+        internal static string CosemServerPort {
+            get {
+                return ResourceManager.GetString("CosemServerPort", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to ShortAddress.
+        /// </summary>
+        internal static string CosemShortAddress {
+            get {
+                return ResourceManager.GetString("CosemShortAddress", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to StackProfile.
+        /// </summary>
+        internal static string CosemStackProfile {
+            get {
+                return ResourceManager.GetString("CosemStackProfile", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to StartUpControl.
+        /// </summary>
+        internal static string CosemStartUpControl {
+            get {
+                return ResourceManager.GetString("CosemStartUpControl", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to State.
+        /// </summary>
+        internal static string CosemState {
+            get {
+                return ResourceManager.GetString("CosemState", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to System Description.
+        /// </summary>
+        internal static string CosemSystemDescription {
+            get {
+                return ResourceManager.GetString("CosemSystemDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to TimeBetweenScans.
+        /// </summary>
+        internal static string CosemTimeBetweenScans {
+            get {
+                return ResourceManager.GetString("CosemTimeBetweenScans", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Time Unit.
+        /// </summary>
+        internal static string CosemTimeUnit {
+            get {
+                return ResourceManager.GetString("CosemTimeUnit", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Transmission Information.
+        /// </summary>
+        internal static string CosemTransmissionInformation {
+            get {
+                return ResourceManager.GetString("CosemTransmissionInformation", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to TrustCenterAddress.
+        /// </summary>
+        internal static string CosemTrustCenterAddress {
+            get {
+                return ResourceManager.GetString("CosemTrustCenterAddress", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to UnregisterAllDevices.
+        /// </summary>
+        internal static string CosemUnregisterAllDevices {
+            get {
+                return ResourceManager.GetString("CosemUnregisterAllDevices", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to UnregisterDevice.
+        /// </summary>
+        internal static string CosemUnregisterDevice {
+            get {
+                return ResourceManager.GetString("CosemUnregisterDevice", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to UpdateLinkKey.
+        /// </summary>
+        internal static string CosemUpdateLinkKey {
+            get {
+                return ResourceManager.GetString("CosemUpdateLinkKey", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to UpdateNetworkKey.
+        /// </summary>
+        internal static string CosemUpdateNetworkKey {
+            get {
+                return ResourceManager.GetString("CosemUpdateNetworkKey", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to UseInsecureJoin.
+        /// </summary>
+        internal static string CosemUseInsecureJoin {
+            get {
+                return ResourceManager.GetString("CosemUseInsecureJoin", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to UserName.
+        /// </summary>
+        internal static string CosemUserName {
+            get {
+                return ResourceManager.GetString("CosemUserName", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Z.
+        /// </summary>
+        internal static string CosemZ {
+            get {
+                return ResourceManager.GetString("CosemZ", resourceCulture);
             }
         }
         
@@ -124,26 +2427,6 @@ namespace Gurux.DLMS.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to # IC | OBIS | VERSION | DESCRIPTION | UI Type
-        ///1;0.0.0.1.0.255;0;Cum. Billing Count
-        ///1;0.0.0.1.1.255;0;Available Billing Periods
-        ///1;0.0.42.0.0.255;0;COSEM Logical Device Name;10
-        ///1;0.0.43.1.1.255;0;Invocation Counter #1 (PC)
-        ///1;0.0.43.1.2.255;0;Invocation Counter #2 (MR)
-        ///1;0.0.43.1.3.255;0;Invocation Counter #3 (US)
-        ///1;0.0.43.1.4.255;0;Invocation Counter #4 (Push)
-        ///1;0.0.43.1.5.255;0;Invocation Counter #5 (FW)
-        ///1;0.0.43.1.6.255;0;Invocation Counter #6 (IHD)
-        ///1;0.0.94.91.0.255;0;Cumulative Tamper Count
-        ///1;0.0.94.91.9. [rest of string was truncated]&quot;;.
-        /// </summary>
-        internal static string India {
-            get {
-                return ResourceManager.GetString("India", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Invalid authentication key. Authentication key size is 16 or 32 bytes..
         /// </summary>
         internal static string InvalidAuthenticationKey {
@@ -158,6 +2441,51 @@ namespace Gurux.DLMS.Properties {
         internal static string InvalidBlockCipherKey {
             get {
                 return ResourceManager.GetString("InvalidBlockCipherKey", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Invalid key-id..
+        /// </summary>
+        internal static string InvalidCipheringKeyId {
+            get {
+                return ResourceManager.GetString("InvalidCipheringKeyId", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Invalid security..
+        /// </summary>
+        internal static string InvalidCipheringSecurity {
+            get {
+                return ResourceManager.GetString("InvalidCipheringSecurity", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Invalid security suite..
+        /// </summary>
+        internal static string InvalidCipheringSecuritySuite {
+            get {
+                return ResourceManager.GetString("InvalidCipheringSecuritySuite", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Invalid System Title..
+        /// </summary>
+        internal static string InvalidCipheringSystemTitle {
+            get {
+                return ResourceManager.GetString("InvalidCipheringSystemTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Invalid general-ciphering transaction ID or exhausted invocation counter..
+        /// </summary>
+        internal static string InvalidCipheringTransactionOrInvocationCounter {
+            get {
+                return ResourceManager.GetString("InvalidCipheringTransactionOrInvocationCounter", resourceCulture);
             }
         }
         
@@ -180,31 +2508,29 @@ namespace Gurux.DLMS.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to The message interface type is not supported..
+        /// </summary>
+        internal static string InvalidMessageInterfaceType {
+            get {
+                return ResourceManager.GetString("InvalidMessageInterfaceType", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Invalid Recipient System Title..
+        /// </summary>
+        internal static string InvalidRecipientSystemTitle {
+            get {
+                return ResourceManager.GetString("InvalidRecipientSystemTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Invalid security suite version..
         /// </summary>
         internal static string InvalidSecuritySuiteVersion {
             get {
                 return ResourceManager.GetString("InvalidSecuritySuiteVersion", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to 1;0.0.96.1.0.255;0;Manufacturing number
-        ///1;0.0.96.1.10.255;0;Metering Point Identifier
-        ///1;0.0.96.1.3.255;0;Equipment Class Identifier
-        ///1;0.0.96.1.5.255;0;UNI/TS Reference version
-        ///17;0.0.41.0.0.255;0;SAP assigment
-        ///1;0.0.42.0.0.255;0;Logical Device Name
-        ///15;0.0.40.0.1.255;2;Management Association
-        ///15;0.0.40.0.16.255;2;Public Association
-        ///15;0.0.40.0.3.255;2;Installer/Maintainer Association
-        ///15;0.0.40.0.48.255;2;Guarantor Authority Association
-        ///15;0.0.40.0.64.255;2;Gateway Association
-        ///15;0.0.40.0.32.255;2;B [rest of string was truncated]&quot;;.
-        /// </summary>
-        internal static string Italy {
-            get {
-                return ResourceManager.GetString("Italy", resourceCulture);
             }
         }
         
@@ -254,21 +2580,6 @@ namespace Gurux.DLMS.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 0.0-64.0.1.0.0-99,255;1,3,4;6,17,18;Ch. $B;Billing period counter (1);;;#$F
-        ///0.0-64.0.1.1.255;1,3,4;6,17,18;Ch. $B;No. of available billing periods (1);;;
-        ///0.0-64.0.1.2.0-99;1,3,4;6,9,21,25;Ch. $B;Time stamp of the billing period (1);;;#$F
-        ///0.0-64.0.1.2.255;1,3,4;6,9,21,25;Ch. $B;Time stamp of the most recent billing period (1) closed;;;
-        ///0.0-64.0.1.3.0-99,255;1,3,4;6,17,18;Ch. $B;Billing period counter (2), VZ;;;#$F
-        ///0.0-64.0.1.4.255;1,3,4;6,17,18;Ch. $B;No. of available billing periods (2);;;
-        ///0.0-64.0.1. [rest of string was truncated]&quot;;.
-        /// </summary>
-        internal static string OBISCodes {
-            get {
-                return ResourceManager.GetString("OBISCodes", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Access Error : Other Reason..
         /// </summary>
         internal static string OtherReasonTxt {
@@ -287,6 +2598,87 @@ namespace Gurux.DLMS.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Table cell definition.
+        /// </summary>
+        internal static string RegisterTableCellDefinitionLabel {
+            get {
+                return ResourceManager.GetString("RegisterTableCellDefinitionLabel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Table cell values.
+        /// </summary>
+        internal static string RegisterTableCellValuesLabel {
+            get {
+                return ResourceManager.GetString("RegisterTableCellValuesLabel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to A cell definition must have four fields..
+        /// </summary>
+        internal static string RegisterTableDefinitionFieldCount {
+            get {
+                return ResourceManager.GetString("RegisterTableDefinitionFieldCount", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Expected a DLMS array or structure..
+        /// </summary>
+        internal static string RegisterTableExpectedCollection {
+            get {
+                return ResourceManager.GetString("RegisterTableExpectedCollection", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Invalid Register table attribute index..
+        /// </summary>
+        internal static string RegisterTableInvalidAttributeIndex {
+            get {
+                return ResourceManager.GetString("RegisterTableInvalidAttributeIndex", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Invalid Register table cell definition..
+        /// </summary>
+        internal static string RegisterTableInvalidDefinition {
+            get {
+                return ResourceManager.GetString("RegisterTableInvalidDefinition", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Invalid saved Register table values..
+        /// </summary>
+        internal static string RegisterTableInvalidSavedValues {
+            get {
+                return ResourceManager.GetString("RegisterTableInvalidSavedValues", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Scaler must be a power of ten with an Int8 exponent..
+        /// </summary>
+        internal static string RegisterTableInvalidScaler {
+            get {
+                return ResourceManager.GetString("RegisterTableInvalidScaler", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Scaler/unit must have two fields..
+        /// </summary>
+        internal static string RegisterTableScalerUnitFieldCount {
+            get {
+                return ResourceManager.GetString("RegisterTableScalerUnitFieldCount", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to HDLC message rejected..
         /// </summary>
         internal static string Rejected {
@@ -296,35 +2688,29 @@ namespace Gurux.DLMS.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 1;0.1.94.96.2.255;0;Storage Device Failure Date/Time
-        ///1;0.1.94.96.22.255;0;LCD time-to-return to default screen
-        ///1;0.1.94.96.23.255;0;LCD auto scroll time
-        ///1;0.1.94.96.24.255;0;LCD night off option
-        ///1;0.1.94.96.25.255;0;Start-stop time setting of LCD night off
-        ///9;0.1.94.96.10.255;0;Meter Program Configuration
-        ///9;0.1.94.96.11.255;0;Meter Program Configuration Status
-        ///1;0.96.94.96.8.255;0;Remote output relay control Selection of the input control signals
-        ///1;0.96.94.96.9.255;0;Auto recovery operation times of  [rest of string was truncated]&quot;;.
+        ///   Looks up a localized string similar to Reset.
         /// </summary>
-        internal static string SaudiArabia {
+        internal static string ResetLabel {
             get {
-                return ResourceManager.GetString("SaudiArabia", resourceCulture);
+                return ResourceManager.GetString("ResetLabel", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to # IC | OBIS | VERSION | DESCRIPTION | UI Type
-        ///3;1.1.94.34.1.255;0;Clock Time Shift Invalid Limit
-        ///3;0.1.94.34.1.255;0;Active Demand Control Threshold Rate 1 Contract 1
-        ///3;0.1.94.34.2.255;0;Active Demand Control Threshold Rate 2 Contract 1
-        ///3;0.1.94.34.3.255;0;Active Demand Control Threshold Rate 3 Contract 1
-        ///3;0.1.94.34.4.255;0;Active Demand Control Threshold Rate 4 Contract 1
-        ///3;0.1.94.34.21.255;0;Active Demand Control Threshold Rate 1 Contract 3
-        ///3;0.1.94.34.22.255;0;Active Demand Control Threshold Rate 2 Cont [rest of string was truncated]&quot;;.
+        ///   Looks up a localized string similar to Scaler and unit.
         /// </summary>
-        internal static string Spain {
+        internal static string ScalerAndUnitLabel {
             get {
-                return ResourceManager.GetString("Spain", resourceCulture);
+                return ResourceManager.GetString("ScalerAndUnitLabel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Cannot find the public signing key for server system title {0}..
+        /// </summary>
+        internal static string ServerSigningKeyNotFound {
+            get {
+                return ResourceManager.GetString("ServerSigningKeyNotFound", resourceCulture);
             }
         }
         
@@ -874,6 +3260,33 @@ namespace Gurux.DLMS.Properties {
         internal static string UnmatchedTypeTxt {
             get {
                 return ResourceManager.GetString("UnmatchedTypeTxt", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Unsupported compression algorithm..
+        /// </summary>
+        internal static string UnsupportedCompressionAlgorithm {
+            get {
+                return ResourceManager.GetString("UnsupportedCompressionAlgorithm", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The codeword size must be between 6 and 120..
+        /// </summary>
+        internal static string V44CodewordSizeOutOfRange {
+            get {
+                return ResourceManager.GetString("V44CodewordSizeOutOfRange", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The ordinal size must be 7 or 8..
+        /// </summary>
+        internal static string V44OrdinalSizeOutOfRange {
+            get {
+                return ResourceManager.GetString("V44OrdinalSizeOutOfRange", resourceCulture);
             }
         }
     }

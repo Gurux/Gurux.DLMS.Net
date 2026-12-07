@@ -1,36 +1,29 @@
-//
 // --------------------------------------------------------------------------
-//  Gurux Ltd
+// Gurux Ltd
 //
+// Copyright (c) Gurux Ltd.
 //
+// This file is part of Gurux Device Framework.
 //
-// Filename:        $HeadURL$
+// Commit: $Format:%H$
+// Date:   $Format:%cI$
 //
-// Version:         $Revision$,
-//                  $Date$
-//                  $Author$
+// This software is available under either of the following licenses:
 //
-// Copyright (c) Gurux Ltd
+// 1. GNU General Public License, version 2 only (GPL-2.0-only).
+//    See the LICENSE file included with this distribution.
 //
-//---------------------------------------------------------------------------
+// 2. A commercial license granted by Gurux Ltd under a separate written
+//    agreement. Use under this option requires a valid commercial license
+//    and is governed by the terms of that agreement.
 //
-//  DESCRIPTION
+// If you have not obtained a commercial license from Gurux Ltd,
+// use of this software is governed by GPL-2.0-only.
 //
-// This file is a part of Gurux Device Framework.
+// Commercial licensing: https://www.gurux.fi/
 //
-// Gurux Device Framework is Open Source software; you can redistribute it
-// and/or modify it under the terms of the GNU General Public License
-// as published by the Free Software Foundation; version 2 of the License.
-// Gurux Device Framework is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
-// See the GNU General Public License for more details.
-//
-// More information of Gurux products: https://www.gurux.org
-//
-// This code is licensed under the GNU General Public License v2.
-// Full text may be retrieved at http://www.gnu.org/licenses/gpl-2.0.txt
-//---------------------------------------------------------------------------
+// SPDX-License-Identifier: GPL-2.0-only OR LicenseRef-Gurux-Commercial
+// --------------------------------------------------------------------------
 
 using System;
 using System.Collections.Generic;
@@ -42,13 +35,18 @@ using Gurux.DLMS.Internal;
 namespace Gurux.DLMS.Objects
 {
     /// <summary>
-    /// Online help:
-    /// https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSFunctionControl
+    /// <para>Function control groups device features into named functional blocks that can be enabled or disabled together. A block can refer to several objects.</para>
     /// </summary>
+    /// <remarks>
+    /// <para><b>When to use it</b></para>
+    /// <para>Use it to manage whether a named metering or communication function is active.</para>
+    /// <para>Online help: <see href="https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSFunctionControl" />.</para>
+    /// <para>COSEM interface class 122.</para>
+    /// </remarks>
     public class GXDLMSFunctionControl : GXDLMSObject, IGXDLMSBase
     {
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSFunctionControl" /> class.
         /// </summary>
         public GXDLMSFunctionControl()
         : this("0.0.44.1.0.255", 0)
@@ -56,27 +54,30 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSFunctionControl" /> class.
         /// </summary>
-        /// <param name="ln">Logical Name of the object.</param>
+        /// <param name="ln">The six-part OBIS logical name identifying this object instance.</param>
         public GXDLMSFunctionControl(string ln)
         : this(ln, 0)
         {
         }
 
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSFunctionControl" /> class.
         /// </summary>
-        /// <param name="ln">Logical Name of the object.</param>
-        /// <param name="sn">Short Name of the object.</param>
+        /// <param name="ln">The six-part OBIS logical name identifying this object instance.</param>
+        /// <param name="sn">The base address for short-name referencing, or zero when using logical-name referencing.</param>
         public GXDLMSFunctionControl(string ln, ushort sn)
         : base(ObjectType.FunctionControl, ln, sn)
         {
         }
 
         /// <summary>
-        /// The current status of each functional block defined in the functions property.
+        /// Lists the names of functional blocks and whether each block is enabled.
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 2 (Activation status).</para>
+        /// </remarks>
         [XmlIgnore()]
         public List<GXKeyValuePair<string, bool>> ActivationStatus
         {
@@ -85,8 +86,11 @@ namespace Gurux.DLMS.Objects
         } = new List<GXKeyValuePair<string, bool>>();
 
         /// <summary>
-        /// List of modified functions.
+        /// Defines named functional blocks and the COSEM objects participating in each block.
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 3 (Function list).</para>
+        /// </remarks>
         [XmlIgnore()]
         public List<KeyValuePair<string, List<GXDLMSObject>>> FunctionList
         {
@@ -95,19 +99,23 @@ namespace Gurux.DLMS.Objects
         } = new List<KeyValuePair<string, List<GXDLMSObject>>>();
 
 
-        /// <inheritdoc>
+        /// <inheritdoc />
         public override object[] GetValues()
         {
             return new object[] { LogicalName, ActivationStatus, FunctionList };
         }
 
         /// <summary>
-        /// Adjusts the value of the current credit amount attribute.
+        /// Builds the request to invoke the set function status action.
+        /// <para>Enables or disables the named functional blocks in the activation status list.</para>
         /// </summary>
-        /// <param name="client">DLMS client.</param>
-        /// <param name="functions">Enabled or disabled functions.</param>
-        /// <returns>Action bytes.</returns>
-        /// <summary>
+        /// <remarks>
+        /// <para>COSEM action 1. The returned frames must be sent to the device to execute the action.</para>
+        /// </remarks>
+        /// <param name="client">The DLMS client used to encode the action request.</param>
+        /// <param name="functions">The functional block names and their requested enabled or disabled states.</param>
+        /// <returns>The encoded DLMS request frames to send to the device.</returns>
+
         public byte[][] SetFunctionStatus(
             GXDLMSClient client,
             List<GXKeyValuePair<string, bool>> functions)
@@ -117,13 +125,17 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Adds a new functions to the attribute function list. 
+        /// Builds the request to invoke the add function action.
+        /// <para>Adds or replaces a named functional block and its list of participating COSEM objects.</para>
         /// </summary>
-        /// <param name="client">DLMS client.</param>
-        /// <param name="name">Attribute name.</param>
-        /// <param name="functions">Added functions.</param>
-        /// <returns>Action bytes.</returns>
-        /// <summary>
+        /// <remarks>
+        /// <para>COSEM action 2. The returned frames must be sent to the device to execute the action.</para>
+        /// </remarks>
+        /// <param name="client">The DLMS client used to encode the action request.</param>
+        /// <param name="name">The name identifying the functional block to add or replace.</param>
+        /// <param name="functions">The COSEM objects belonging to the named functional block.</param>
+        /// <returns>The encoded DLMS request frames to send to the device.</returns>
+
         public byte[][] AddFunction(
             GXDLMSClient client,
             string name,
@@ -148,12 +160,15 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Removes a function from the attribute function list.
+        /// Builds the request to invoke the remove function action.
+        /// <para>Removes a named functional block from the function list and activation status list.</para>
         /// </summary>
-        /// <param name="client">DLMS client.</param>
-        /// <param name="functions">Removed function name.</param>
-        /// <returns>Action bytes.</returns>
-        /// <summary>
+        /// <remarks>
+        /// <para>COSEM action 3. The returned frames must be sent to the device to execute the action.</para>
+        /// </remarks>
+        /// <param name="client">The DLMS client used to encode the action request.</param>
+        /// <returns>The encoded DLMS request frames to send to the device.</returns>
+        /// <param name="name">The name of the functional block to remove.</param>
         public byte[][] RemoveFunction(GXDLMSClient client, string name)
         {
             GXByteBuffer bb = new GXByteBuffer();
@@ -166,8 +181,8 @@ namespace Gurux.DLMS.Objects
         /// <summary>
         /// Convert function states to byte array.
         /// </summary>
-        /// <param name="functions">Functions.</param>
-        /// <returns></returns>
+        /// <param name="functions">The functional block names and their requested enabled or disabled states.</param>
+        /// <returns>The DLMS-encoded array of functional block names and activation states.</returns>
         private static byte[] FunctionStatusToByteArray(
            List<GXKeyValuePair<string, bool>> functions)
         {
@@ -205,11 +220,11 @@ namespace Gurux.DLMS.Objects
 
 
         /// <summary>
-        /// Convert function list to byte array.
+        /// Encodes named function blocks and their COSEM object references as a DLMS array.
         /// </summary>
-        /// <param name="functions">Functions.</param>
-        /// <returns>Action bytes.</returns>
-        /// <summary>
+        /// <param name="functions">The COSEM objects belonging to the named functional block.</param>
+        /// <returns>The encoded DLMS array.</returns>
+
         private static byte[] FunctionListToByteArray(
             List<KeyValuePair<string, List<GXDLMSObject>>> functions)
         {
@@ -241,11 +256,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Convert function list to byte array.
+        /// Decodes function blocks from their DLMS array representation.
         /// </summary>
-        /// <param name="functions">Functions.</param>
-        /// <returns>Action bytes.</returns>
-        /// <summary>
+        /// <param name="values">The decoded DLMS structures containing function names and object references.</param>
+        /// <returns>The function names and their associated COSEM objects.</returns>
+
         private static List<KeyValuePair<string, List<GXDLMSObject>>> FunctionListFromByteArray(List<object> values)
         {
             List<KeyValuePair<string, List<GXDLMSObject>>> functions = new List<KeyValuePair<string, List<GXDLMSObject>>>();
@@ -386,6 +401,7 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <inheritdoc />
         object IGXDLMSBase.GetValue(GXDLMSSettings settings, ValueEventArgs e)
         {
             switch (e.Index)
@@ -403,6 +419,7 @@ namespace Gurux.DLMS.Objects
             return null;
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.SetValue(GXDLMSSettings settings, ValueEventArgs e)
         {
             switch (e.Index)

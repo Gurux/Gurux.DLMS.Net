@@ -46,18 +46,26 @@ using Gurux.DLMS.Enums;
 namespace Gurux.DLMS.Objects.Enums
 {
     /// <summary>
-    /// Defines the minimum time between the reception of a request 
-    /// (end of request telegram) and the transmission of the response (begin of response telegram).
+    /// Encodes the minimum delay between the end of a local-port request and the beginning of the response.
     /// </summary>
+    /// <remarks>
+    /// Select one named value. Numeric values are protocol identifiers, not an ordering or a permission hierarchy.
+    /// </remarks>
     public enum LocalPortResponseTime
     {
         /// <summary>
-        /// Minimium time is 20 ms.
+        /// Waits at least 20 milliseconds before starting the response.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 0 (0x00).
+        /// </remarks>
         ms20 = 0,
         /// <summary>
-        /// Minimium time is 200 ms.
+        /// Waits at least 200 milliseconds before starting the response.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 1 (0x01).
+        /// </remarks>
         ms200 = 1
     }
 }

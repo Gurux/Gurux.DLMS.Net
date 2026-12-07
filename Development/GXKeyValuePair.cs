@@ -1,41 +1,39 @@
-//
 // --------------------------------------------------------------------------
-//  Gurux Ltd
-// 
+// Gurux Ltd
 //
+// Copyright (c) Gurux Ltd.
 //
-// Filename:        $HeadURL$
+// This file is part of Gurux Device Framework.
 //
-// Version:         $Revision$,
-//                  $Date$
-//                  $Author$
+// Commit: $Format:%H$
+// Date:   $Format:%cI$
 //
-// Copyright (c) Gurux Ltd
+// This software is available under either of the following licenses:
 //
-//---------------------------------------------------------------------------
+// 1. GNU General Public License, version 2 only (GPL-2.0-only).
+//    See the LICENSE file included with this distribution.
 //
-//  DESCRIPTION
+// 2. A commercial license granted by Gurux Ltd under a separate written
+//    agreement. Use under this option requires a valid commercial license
+//    and is governed by the terms of that agreement.
 //
-// This file is a part of Gurux Device Framework.
+// If you have not obtained a commercial license from Gurux Ltd,
+// use of this software is governed by GPL-2.0-only.
 //
-// Gurux Device Framework is Open Source software; you can redistribute it
-// and/or modify it under the terms of the GNU General Public License 
-// as published by the Free Software Foundation; version 2 of the License.
-// Gurux Device Framework is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of 
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. 
-// See the GNU General Public License for more details.
+// Commercial licensing: https://www.gurux.fi/
 //
-// More information of Gurux products: https://www.gurux.org
-//
-// This code is licensed under the GNU General Public License v2. 
-// Full text may be retrieved at http://www.gnu.org/licenses/gpl-2.0.txt
-//---------------------------------------------------------------------------
+// SPDX-License-Identifier: GPL-2.0-only OR LicenseRef-Gurux-Commercial
+// --------------------------------------------------------------------------
 
 namespace Gurux.DLMS
 {
     using System;
 
+    /// <summary>
+    /// Represents a mutable key and value pair.
+    /// </summary>
+    /// <typeparam name="K">Type of the key.</typeparam>
+    /// <typeparam name="V">Type of the value.</typeparam>
 #if !WINDOWS_UWP
     [Serializable]
 #endif
@@ -44,6 +42,9 @@ namespace Gurux.DLMS
         private K _key;
         private V _value;
 
+        /// <summary>
+        /// Gets or sets the key of the pair.
+        /// </summary>
         public K Key
         {
             get
@@ -55,6 +56,10 @@ namespace Gurux.DLMS
                 _key = value;
             }
         }
+
+        /// <summary>
+        /// Gets or sets the value of the pair.
+        /// </summary>
         public V Value
         {
             get
@@ -68,10 +73,10 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Constructor.
+        /// Initializes a mutable key and value pair with the specified key and value.
         /// </summary>
-        /// <param name="key"></param>
-        /// <param name="value"></param>
+        /// <param name="key">The non-null key of the pair.</param>
+        /// <param name="value">The value to associate with the key.</param>
         public GXKeyValuePair(K key, V value)
         {
             if (key == null)

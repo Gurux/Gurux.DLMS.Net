@@ -1,36 +1,29 @@
-//
 // --------------------------------------------------------------------------
-//  Gurux Ltd
+// Gurux Ltd
 //
+// Copyright (c) Gurux Ltd.
 //
+// This file is part of Gurux Device Framework.
 //
-// Filename:        $HeadURL$
+// Commit: $Format:%H$
+// Date:   $Format:%cI$
 //
-// Version:         $Revision$,
-//                  $Date$
-//                  $Author$
+// This software is available under either of the following licenses:
 //
-// Copyright (c) Gurux Ltd
+// 1. GNU General Public License, version 2 only (GPL-2.0-only).
+//    See the LICENSE file included with this distribution.
 //
-//---------------------------------------------------------------------------
+// 2. A commercial license granted by Gurux Ltd under a separate written
+//    agreement. Use under this option requires a valid commercial license
+//    and is governed by the terms of that agreement.
 //
-//  DESCRIPTION
+// If you have not obtained a commercial license from Gurux Ltd,
+// use of this software is governed by GPL-2.0-only.
 //
-// This file is a part of Gurux Device Framework.
+// Commercial licensing: https://www.gurux.fi/
 //
-// Gurux Device Framework is Open Source software; you can redistribute it
-// and/or modify it under the terms of the GNU General Public License
-// as published by the Free Software Foundation; version 2 of the License.
-// Gurux Device Framework is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
-// See the GNU General Public License for more details.
-//
-// More information of Gurux products: https://www.gurux.org
-//
-// This code is licensed under the GNU General Public License v2.
-// Full text may be retrieved at http://www.gnu.org/licenses/gpl-2.0.txt
-//---------------------------------------------------------------------------
+// SPDX-License-Identifier: GPL-2.0-only OR LicenseRef-Gurux-Commercial
+// --------------------------------------------------------------------------
 
 using System;
 using System.Collections.Generic;
@@ -43,13 +36,18 @@ using System.Globalization;
 namespace Gurux.DLMS.Objects
 {
     /// <summary>
-    /// Online help:
-    /// https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSActivityCalendar
+    /// <para>An activity calendar chooses daily actions through season, week and day profiles. Separate active and passive calendars allow a new timetable to be prepared before it takes effect.</para>
     /// </summary>
+    /// <remarks>
+    /// <para><b>When to use it</b></para>
+    /// <para>Use it to switch between daytime and night-time tariffs, with different schedules for summer, winter and weekends.</para>
+    /// <para>Online help: <see href="https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSActivityCalendar" />.</para>
+    /// <para>COSEM interface class 20.</para>
+    /// </remarks>
     public class GXDLMSActivityCalendar : GXDLMSObject, IGXDLMSBase
     {
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSActivityCalendar" /> class.
         /// </summary>
         public GXDLMSActivityCalendar()
         : this("0.0.13.0.0.255", 0)
@@ -57,24 +55,30 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSActivityCalendar" /> class.
         /// </summary>
-        /// <param name="ln">Logical Name of the object.</param>
+        /// <param name="ln">The six-part OBIS logical name identifying this object instance.</param>
         public GXDLMSActivityCalendar(string ln)
         : this(ln, 0)
         {
         }
 
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSActivityCalendar" /> class.
         /// </summary>
-        /// <param name="ln">Logical Name of the object.</param>
-        /// <param name="sn">Short Name of the object.</param>
+        /// <param name="ln">The six-part OBIS logical name identifying this object instance.</param>
+        /// <param name="sn">The base address for short-name referencing, or zero when using logical-name referencing.</param>
         public GXDLMSActivityCalendar(string ln, ushort sn)
         : base(ObjectType.ActivityCalendar, ln, sn)
         {
         }
 
+        /// <summary>
+        /// <para>Names the calendar currently in operation.</para>
+        /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 2 (Active calendar name).</para>
+        /// </remarks>
         [XmlIgnore()]
         public string CalendarNameActive
         {
@@ -82,6 +86,12 @@ namespace Gurux.DLMS.Objects
             set;
         }
 
+        /// <summary>
+        /// <para>Defines when each active season starts and which week profile it uses.</para>
+        /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 3 (Active season profile).</para>
+        /// </remarks>
         [XmlIgnore()]
         public GXDLMSSeasonProfile[] SeasonProfileActive
         {
@@ -89,6 +99,12 @@ namespace Gurux.DLMS.Objects
             set;
         }
 
+        /// <summary>
+        /// <para>Maps weekdays to day profiles for the active calendar.</para>
+        /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 4 (Active week profile table).</para>
+        /// </remarks>
         [System.Xml.Serialization.XmlIgnore()]
         public GXDLMSWeekProfile[] WeekProfileTableActive
         {
@@ -96,18 +112,39 @@ namespace Gurux.DLMS.Objects
             set;
         }
 
+        /// <summary>
+        /// <para>Defines the timed script actions in each active day profile.</para>
+        /// <para>Prepare changes in the passive day profile table, then use the Activate passive calendar action to make the new calendar active.</para>
+        /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 5 (Active day profile table).</para>
+        /// </remarks>
         [System.Xml.Serialization.XmlIgnore()]
         public GXDLMSDayProfile[] DayProfileTableActive
         {
             get;
             set;
         }
+
+        /// <summary>
+        /// <para>Names the calendar being prepared for later use.</para>
+        /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 6 (Passive calendar name).</para>
+        /// </remarks>
         [XmlIgnore()]
         public string CalendarNamePassive
         {
             get;
             set;
         }
+
+        /// <summary>
+        /// <para>Defines the seasons and their week profiles in the passive calendar.</para>
+        /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 7 (Passive season profile).</para>
+        /// </remarks>
         [XmlIgnore()]
         public GXDLMSSeasonProfile[] SeasonProfilePassive
         {
@@ -115,6 +152,12 @@ namespace Gurux.DLMS.Objects
             set;
         }
 
+        /// <summary>
+        /// <para>Maps weekdays to day profiles in the passive calendar.</para>
+        /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 8 (Passive week profile table).</para>
+        /// </remarks>
         [System.Xml.Serialization.XmlIgnore()]
         public GXDLMSWeekProfile[] WeekProfileTablePassive
         {
@@ -122,6 +165,12 @@ namespace Gurux.DLMS.Objects
             set;
         }
 
+        /// <summary>
+        /// <para>Defines the timed script actions in the passive day profiles.</para>
+        /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 9 (Passive day profile table).</para>
+        /// </remarks>
         [System.Xml.Serialization.XmlIgnore()]
         public GXDLMSDayProfile[] DayProfileTablePassive
         {
@@ -130,8 +179,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Activate Passive Calendar Time.
+        /// <para>Sets the date and time for activating the passive calendar.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 10 (Time).</para>
+        /// </remarks>
         [XmlIgnore()]
         public GXDateTime Time
         {
@@ -139,7 +191,7 @@ namespace Gurux.DLMS.Objects
             set;
         }
 
-        /// <inheritdoc>
+        /// <inheritdoc />
         public override object[] GetValues()
         {
             return new object[] { LogicalName, CalendarNameActive, SeasonProfileActive,
@@ -149,10 +201,14 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// This method copies all passive parameter to the active parameter.
+        /// Builds the request to invoke the activate passive calendar action.
+        /// <para>Copy all passive calendar targets to active.</para>
         /// </summary>
-        /// <param name="client">DLMS client.</param>
-        /// <returns>Action bytes.</returns>
+        /// <remarks>
+        /// <para>COSEM action 1. The returned frames must be sent to the device to execute the action.</para>
+        /// </remarks>
+        /// <param name="client">The DLMS client used to encode the action request.</param>
+        /// <returns>The encoded DLMS request frames to send to the device.</returns>
         public byte[][] ActivatePassiveCalendar(GXDLMSClient client)
         {
             return client.Method(this, 1, (sbyte)0);
@@ -160,6 +216,7 @@ namespace Gurux.DLMS.Objects
 
         #region IGXDLMSBase Members
 
+        /// <inheritdoc />
         int[] IGXDLMSBase.GetAttributeIndexToRead(bool all)
         {
             List<int> attributes = new List<int>();
@@ -232,27 +289,35 @@ namespace Gurux.DLMS.Objects
                 "Time"};
 
         }
+
         /// <inheritdoc />
         string[] IGXDLMSBase.GetMethodNames()
         {
             return new string[] { "Activate passive calendar" };
         }
 
+        /// <inheritdoc />
         int IGXDLMSBase.GetMaxSupportedVersion()
         {
             return 0;
         }
 
+        /// <inheritdoc />
         int IGXDLMSBase.GetAttributeCount()
         {
             return 10;
         }
 
+        /// <inheritdoc />
         int IGXDLMSBase.GetMethodCount()
         {
             return 1;
         }
 
+        /// <summary>
+        /// Determines whether the owning client uses the Saudi Arabia standard.
+        /// </summary>
+        /// <returns>True if the owning client selects the Saudi Arabia standard; otherwise false.</returns>
         private bool IsSec()
         {
             if (Parent != null && Parent.Parent is GXDLMSClient)
@@ -262,6 +327,7 @@ namespace Gurux.DLMS.Objects
             return false;
         }
 
+        /// <inheritdoc />
         public override DataType GetUIDataType(int index)
         {
             if (index == 2 || index == 6)
@@ -330,10 +396,10 @@ namespace Gurux.DLMS.Objects
         /// <summary>
         /// Get season profile bytes.
         /// </summary>
-        /// <param name="settings">DLMS settings.</param>
+        /// <param name="settings">The DLMS session settings used to encode or decode the values.</param>
         /// <param name="target">Season profile array.</param>
         /// <param name="useOctetString">Is date time send as octet string.</param>
-        /// <returns></returns>
+        /// <returns>The DLMS-encoded array of season-profile structures.</returns>
         static Object GetSeasonProfile(GXDLMSSettings settings, GXDLMSSeasonProfile[] target, bool useOctetString)
         {
             GXByteBuffer data = new GXByteBuffer();
@@ -367,6 +433,12 @@ namespace Gurux.DLMS.Objects
             return data.Array();
         }
 
+        /// <summary>
+        /// Encodes calendar week profiles and their day identifiers as a DLMS array.
+        /// </summary>
+        /// <param name="settings">The session settings used for object resolution and protocol value conversion.</param>
+        /// <param name="target">The source object or profile entries to encode.</param>
+        /// <returns>The DLMS-encoded array of entries.</returns>
         static byte[] GetWeekProfileTable(GXDLMSSettings settings, GXDLMSWeekProfile[] target)
         {
             GXByteBuffer data = new GXByteBuffer();
@@ -398,6 +470,12 @@ namespace Gurux.DLMS.Objects
             return data.Array();
         }
 
+        /// <summary>
+        /// Encodes calendar day profiles and their timed script actions as a DLMS array.
+        /// </summary>
+        /// <param name="settings">The session settings used for object resolution and protocol value conversion.</param>
+        /// <param name="target">The source object or profile entries to encode.</param>
+        /// <returns>The DLMS-encoded array of entries.</returns>
         static Object GetDayProfileTable(GXDLMSSettings settings, GXDLMSDayProfile[] target)
         {
             GXByteBuffer data = new GXByteBuffer();
@@ -441,6 +519,7 @@ namespace Gurux.DLMS.Objects
 
         }
 
+        /// <inheritdoc />
         object IGXDLMSBase.GetValue(GXDLMSSettings settings, ValueEventArgs e)
         {
             if (e.Index == 1)
@@ -511,6 +590,12 @@ namespace Gurux.DLMS.Objects
             return null;
         }
 
+        /// <summary>
+        /// Converts decoded DLMS structures into calendar seasons and their week-profile references.
+        /// </summary>
+        /// <param name="settings">The session settings used for object resolution and protocol value conversion.</param>
+        /// <param name="value">The decoded protocol value or input value to convert.</param>
+        /// <returns>The entries converted from the decoded protocol value.</returns>
         static GXDLMSSeasonProfile[] SetSeasonProfile(GXDLMSSettings settings, Object value)
         {
             if (value != null)
@@ -549,6 +634,12 @@ namespace Gurux.DLMS.Objects
             return null;
         }
 
+        /// <summary>
+        /// Converts decoded DLMS structures into calendar week profiles and their day identifiers.
+        /// </summary>
+        /// <param name="settings">The session settings used for object resolution and protocol value conversion.</param>
+        /// <param name="value">The decoded protocol value or input value to convert.</param>
+        /// <returns>The entries converted from the decoded protocol value.</returns>
         static GXDLMSWeekProfile[] SetWeekProfileTable(GXDLMSSettings settings, Object value)
         {
             if (value != null)
@@ -589,6 +680,12 @@ namespace Gurux.DLMS.Objects
             return null;
         }
 
+        /// <summary>
+        /// Converts decoded DLMS structures into calendar day profiles and their timed script actions.
+        /// </summary>
+        /// <param name="settings">The session settings used for object resolution and protocol value conversion.</param>
+        /// <param name="value">The decoded protocol value or input value to convert.</param>
+        /// <returns>The entries converted from the decoded protocol value.</returns>
         static GXDLMSDayProfile[] SetDayProfileTable(GXDLMSSettings settings, Object value)
         {
             if (value != null)
@@ -659,6 +756,7 @@ namespace Gurux.DLMS.Objects
             return null;
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.SetValue(GXDLMSSettings settings, ValueEventArgs e)
         {
             if (e.Index == 1)
@@ -746,12 +844,57 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <inheritdoc />
         byte[] IGXDLMSBase.Invoke(GXDLMSSettings settings, ValueEventArgs e)
         {
-            e.Error = ErrorCode.ReadWriteDenied;
+            if (e.Index != 1)
+            {
+                e.Error = ErrorCode.ReadWriteDenied;
+                return null;
+            }
+            if (e.Parameters is not ((sbyte)0 or (byte)0 or (short)0 or (ushort)0 or 0 or 0U or 0L or 0UL))
+            {
+                e.Error = ErrorCode.UnmatchedType;
+                return null;
+            }
+
+            var seasons = SeasonProfilePassive;
+            var weeks = WeekProfileTablePassive;
+            var days = DayProfileTablePassive;
+            if ((seasons != null && Array.Exists(seasons, season => season == null)) ||
+                (weeks != null && Array.Exists(weeks, week => week == null)) ||
+                (days != null && Array.Exists(days, day => day == null ||
+                    (day.DaySchedules != null && Array.Exists(day.DaySchedules, action => action == null)))))
+            {
+                e.Error = ErrorCode.InconsistentClass;
+                return null;
+            }
+
+            var activeSeasons = seasons == null ? null : Array.ConvertAll(seasons, season =>
+                new GXDLMSSeasonProfile((byte[])season.Name?.Clone(), season.Start?.CopyExact(),
+                    (byte[])season.WeekName?.Clone()));
+            var activeWeeks = weeks == null ? null : Array.ConvertAll(weeks, week =>
+                new GXDLMSWeekProfile((byte[])week.Name?.Clone(), week.Monday, week.Tuesday,
+                    week.Wednesday, week.Thursday, week.Friday, week.Saturday, week.Sunday));
+            var activeDays = days == null ? null : Array.ConvertAll(days, day =>
+                new GXDLMSDayProfile(day.DayId, day.DaySchedules == null ? null :
+                    Array.ConvertAll(day.DaySchedules, action =>
+                        new GXDLMSDayProfileAction((GXTime)action.StartTime?.CopyExact(),
+                            action.ScriptLogicalName, action.ScriptSelector))));
+
+            CalendarNameActive = CalendarNamePassive;
+            SeasonProfileActive = activeSeasons;
+            WeekProfileTableActive = activeWeeks;
+            DayProfileTableActive = activeDays;
             return null;
         }
 
+        /// <summary>
+        /// Reads calendar seasons and their week-profile references from the persisted XML content.
+        /// </summary>
+        /// <param name="reader">The XML reader positioned at the persisted object content.</param>
+        /// <param name="name">The enclosing XML element name.</param>
+        /// <returns>The entries decoded from the XML content.</returns>
         private static GXDLMSSeasonProfile[] LoadSeasonProfile(GXXmlReader reader, string name)
         {
             List<GXDLMSSeasonProfile> list = new List<GXDLMSSeasonProfile>();
@@ -770,6 +913,12 @@ namespace Gurux.DLMS.Objects
             return list.ToArray();
         }
 
+        /// <summary>
+        /// Reads calendar week profiles and their day identifiers from the persisted XML content.
+        /// </summary>
+        /// <param name="reader">The XML reader positioned at the persisted object content.</param>
+        /// <param name="name">The enclosing XML element name.</param>
+        /// <returns>The entries decoded from the XML content.</returns>
         private static GXDLMSWeekProfile[] LoadWeekProfileTable(GXXmlReader reader, string name)
         {
             List<GXDLMSWeekProfile> list = new List<GXDLMSWeekProfile>();
@@ -793,6 +942,12 @@ namespace Gurux.DLMS.Objects
             return list.ToArray();
         }
 
+        /// <summary>
+        /// Reads calendar day profiles and their timed script actions from the persisted XML content.
+        /// </summary>
+        /// <param name="reader">The XML reader positioned at the persisted object content.</param>
+        /// <param name="name">The enclosing XML element name.</param>
+        /// <returns>The entries decoded from the XML content.</returns>
         private static GXDLMSDayProfile[] LoadDayProfileTable(GXXmlReader reader, string name)
         {
             List<GXDLMSDayProfile> list = new List<GXDLMSDayProfile>();
@@ -823,6 +978,7 @@ namespace Gurux.DLMS.Objects
             return list.ToArray();
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.Load(GXXmlReader reader)
         {
             CalendarNameActive = reader.ReadElementContentAsString("CalendarNameActive");
@@ -840,6 +996,12 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <summary>
+        /// Writes calendar seasons and their week-profile references to the persisted XML content.
+        /// </summary>
+        /// <param name="writer">The XML writer receiving the persisted object content.</param>
+        /// <param name="list">The collection of entries to populate or serialize.</param>
+        /// <param name="name">The enclosing XML element name.</param>
         private void SaveSeasonProfile(GXXmlWriter writer, GXDLMSSeasonProfile[] list, string name)
         {
             if (list != null)
@@ -858,6 +1020,12 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <summary>
+        /// Writes calendar week profiles and their day identifiers to the persisted XML content.
+        /// </summary>
+        /// <param name="writer">The XML writer receiving the persisted object content.</param>
+        /// <param name="list">The collection of entries to populate or serialize.</param>
+        /// <param name="name">The enclosing XML element name.</param>
         private void SaveWeekProfileTable(GXXmlWriter writer, GXDLMSWeekProfile[] list, string name)
         {
             if (list != null)
@@ -880,6 +1048,12 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <summary>
+        /// Writes calendar day profiles and their timed script actions to the persisted XML content.
+        /// </summary>
+        /// <param name="writer">The XML writer receiving the persisted object content.</param>
+        /// <param name="list">The collection of entries to populate or serialize.</param>
+        /// <param name="name">The enclosing XML element name.</param>
         private void SaveDayProfileTable(GXXmlWriter writer, GXDLMSDayProfile[] list, string name)
         {
             if (list != null)
@@ -905,6 +1079,7 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.Save(GXXmlWriter writer)
         {
             writer.WriteElementString("CalendarNameActive", CalendarNameActive);
@@ -918,6 +1093,7 @@ namespace Gurux.DLMS.Objects
             writer.WriteElementString("Time", Time);
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.PostLoad(GXXmlReader reader)
         {
         }

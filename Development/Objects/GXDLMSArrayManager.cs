@@ -1,36 +1,29 @@
-//
 // --------------------------------------------------------------------------
-//  Gurux Ltd
+// Gurux Ltd
 //
+// Copyright (c) Gurux Ltd.
 //
+// This file is part of Gurux Device Framework.
 //
-// Filename:        $HeadURL$
+// Commit: $Format:%H$
+// Date:   $Format:%cI$
 //
-// Version:         $Revision$,
-//                  $Date$
-//                  $Author$
+// This software is available under either of the following licenses:
 //
-// Copyright (c) Gurux Ltd
+// 1. GNU General Public License, version 2 only (GPL-2.0-only).
+//    See the LICENSE file included with this distribution.
 //
-//---------------------------------------------------------------------------
+// 2. A commercial license granted by Gurux Ltd under a separate written
+//    agreement. Use under this option requires a valid commercial license
+//    and is governed by the terms of that agreement.
 //
-//  DESCRIPTION
+// If you have not obtained a commercial license from Gurux Ltd,
+// use of this software is governed by GPL-2.0-only.
 //
-// This file is a part of Gurux Device Framework.
+// Commercial licensing: https://www.gurux.fi/
 //
-// Gurux Device Framework is Open Source software; you can redistribute it
-// and/or modify it under the terms of the GNU General Public License
-// as published by the Free Software Foundation; version 2 of the License.
-// Gurux Device Framework is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
-// See the GNU General Public License for more details.
-//
-// More information of Gurux products: https://www.gurux.org
-//
-// This code is licensed under the GNU General Public License v2.
-// Full text may be retrieved at http://www.gnu.org/licenses/gpl-2.0.txt
-//---------------------------------------------------------------------------
+// SPDX-License-Identifier: GPL-2.0-only OR LicenseRef-Gurux-Commercial
+// --------------------------------------------------------------------------
 
 using System;
 using System.Collections.Generic;
@@ -41,6 +34,9 @@ using Gurux.DLMS.Internal;
 namespace Gurux.DLMS.Objects
 {
 
+    /// <summary>
+    /// Associates an array identifier with a target object attribute.
+    /// </summary>
     public class GXDLMSArrayManagerItem
     {
         /// <summary>
@@ -59,13 +55,18 @@ namespace Gurux.DLMS.Objects
     }
 
     /// <summary>
-    /// Online help:
-    /// https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSArrayManager
+    /// <para>An array manager provides a common way to access and maintain arrays stored in other objects. Each managed array is assigned a small identifier.</para>
     /// </summary>
+    /// <remarks>
+    /// <para><b>When to use it</b></para>
+    /// <para>Use it to retrieve or update selected entries in a large configuration table.</para>
+    /// <para>Online help: <see href="https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSArrayManager" />.</para>
+    /// <para>COSEM interface class 123.</para>
+    /// </remarks>
     public class GXDLMSArrayManager : GXDLMSObject, IGXDLMSBase
     {
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSArrayManager" /> class.
         /// </summary>
         public GXDLMSArrayManager()
         : this("0.0.18.0.0.255", 0)
@@ -73,9 +74,9 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSArrayManager" /> class.
         /// </summary>
-        /// <param name="ln">Logical Name of the object.</param>
+        /// <param name="ln">The six-part OBIS logical name identifying this object instance.</param>
         public GXDLMSArrayManager(string ln)
         : this(ln, 0)
         {
@@ -83,16 +84,22 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSArrayManager" /> class.
         /// </summary>
-        /// <param name="ln">Logical Name of the object.</param>
-        /// <param name="sn">Short Name of the object.</param>
+        /// <param name="ln">The six-part OBIS logical name identifying this object instance.</param>
+        /// <param name="sn">The base address for short-name referencing, or zero when using logical-name referencing.</param>
         public GXDLMSArrayManager(string ln, ushort sn)
         : base(ObjectType.ArrayManager, ln, sn)
         {
             Elements = new List<GXDLMSArrayManagerItem>();
         }
 
+        /// <summary>
+        /// <para>Maps array identifiers to the objects and attributes containing the managed arrays.</para>
+        /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 2 (Objects).</para>
+        /// </remarks>
         [XmlArray("Objects")]
         public List<GXDLMSArrayManagerItem> Elements
         {
@@ -100,7 +107,7 @@ namespace Gurux.DLMS.Objects
             set;
         }
 
-        /// <inheritdoc>
+        /// <inheritdoc />
         public override object[] GetValues()
         {
             return new object[] { LogicalName, Elements };
@@ -109,11 +116,15 @@ namespace Gurux.DLMS.Objects
         #region IGXDLMSBase Members
 
         /// <summary>
-        /// Returns the number of entries in the array identified.
+        /// Builds the request to invoke the number of entries action.
+        /// <para>Requests the number of entries in the managed array identified by the array identifier.</para>
         /// </summary>
-        /// <param name="client">DLMS client.</param>
-        /// <param name="id">Array identified.</param>
-        /// <returns>Action bytes.</returns>
+        /// <remarks>
+        /// <para>COSEM action 1. The returned frames must be sent to the device to execute the action.</para>
+        /// </remarks>
+        /// <param name="client">The DLMS client used to encode the action request.</param>
+        /// <param name="id">The identifier of the managed array in the elements list.</param>
+        /// <returns>The encoded DLMS request frames to send to the device.</returns>
         public byte[][] NumberOfEntries(GXDLMSClient client, byte id)
         {
             return client.Method(this, 1, id);
@@ -122,7 +133,7 @@ namespace Gurux.DLMS.Objects
         /// <summary>
         /// Parse the number of entries from the meter reply.
         /// </summary>
-        /// <param name="reply">Meter reply.</param>
+        /// <param name="reply">The decoded action-response value returned by the device.</param>
         /// <returns>Number of entries.</returns>
         public int ParseNumberOfEntries(byte[] reply)
         {
@@ -132,7 +143,7 @@ namespace Gurux.DLMS.Objects
         /// <summary>
         /// Parse the number of entries from the meter reply.
         /// </summary>
-        /// <param name="reply">Meter reply.</param>
+        /// <param name="reply">The decoded action-response value returned by the device.</param>
         /// <returns>Number of entries.</returns>
         public int ParseNumberOfEntries(GXByteBuffer reply)
         {
@@ -141,13 +152,17 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Returns entries from the given range.
+        /// Builds the request to invoke the retrieve entries action.
+        /// <para>Requests the entries in the specified inclusive range of the managed array.</para>
         /// </summary>
-        /// <param name="client">DLMS client.</param>
-        /// <param name="id">Array identified.</param>
-        /// <param name="from">From index.</param>
-        /// <param name="to">To index.</param>
-        /// <returns>Action bytes.</returns>
+        /// <remarks>
+        /// <para>COSEM action 2. The returned frames must be sent to the device to execute the action.</para>
+        /// </remarks>
+        /// <param name="client">The DLMS client used to encode the action request.</param>
+        /// <param name="id">The identifier of the managed array in the elements list.</param>
+        /// <param name="from">The one-based index of the first entry in the inclusive range.</param>
+        /// <param name="to">The one-based index of the last entry in the inclusive range.</param>
+        /// <returns>The encoded DLMS request frames to send to the device.</returns>
         public byte[][] RetrieveEntries(GXDLMSClient client, byte id, UInt16 from, UInt16 to)
         {
             GXByteBuffer reply = new GXByteBuffer();
@@ -162,10 +177,10 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Parse the number of entries from the meter reply.
+        /// Decodes the array entries returned by a retrieve entries action.
         /// </summary>
-        /// <param name="reply">Meter reply.</param>
-        /// <returns>Number of entries.</returns>
+        /// <param name="reply">The decoded action-response value returned by the device.</param>
+        /// <returns>The retrieved array entries in the order returned by the device.</returns>
         public List<object> ParseEntries(GXByteBuffer reply)
         {
             GXDataInfo info = new GXDataInfo();
@@ -173,13 +188,17 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Insert a new entry.
+        /// Builds the request to invoke the insert entry action.
+        /// <para>Inserts an entry at the specified position in the managed array.</para>
         /// </summary>
-        /// <param name="client">DLMS client.</param>
-        /// <param name="id">Array identified.</param>
-        /// <param name="index">One based entry index number.</param>
-        /// <param name="entry">Inserted entry.</param>
-        /// <returns>Action bytes.</returns>
+        /// <remarks>
+        /// <para>COSEM action 3. The returned frames must be sent to the device to execute the action.</para>
+        /// </remarks>
+        /// <param name="client">The DLMS client used to encode the action request.</param>
+        /// <param name="id">The identifier of the managed array in the elements list.</param>
+        /// <param name="index">The one-based position of the entry to insert or replace.</param>
+        /// <param name="entry">The new entry, with a value and type matching the managed array.</param>
+        /// <returns>The encoded DLMS request frames to send to the device.</returns>
         public byte[][] InsertEntry(GXDLMSClient client, byte id, UInt16 index, object entry)
         {
             GXByteBuffer reply = new GXByteBuffer();
@@ -194,13 +213,17 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Update entry.
+        /// Builds the request to invoke the update entry action.
+        /// <para>Replaces an entry at the specified position in the managed array.</para>
         /// </summary>
-        /// <param name="client">DLMS client.</param>
-        /// <param name="id">Array identified.</param>
-        /// <param name="index">One based entry index number.</param>
-        /// <param name="entry">Inserted entry.</param>
-        /// <returns>Action bytes.</returns>
+        /// <remarks>
+        /// <para>COSEM action 4. The returned frames must be sent to the device to execute the action.</para>
+        /// </remarks>
+        /// <param name="client">The DLMS client used to encode the action request.</param>
+        /// <param name="id">The identifier of the managed array in the elements list.</param>
+        /// <param name="index">The one-based position of the entry to insert or replace.</param>
+        /// <param name="entry">The replacement entry, with a value and type matching the managed array.</param>
+        /// <returns>The encoded DLMS request frames to send to the device.</returns>
         public byte[][] UpdateEntry(GXDLMSClient client, byte id, UInt16 index, object entry)
         {
             GXByteBuffer reply = new GXByteBuffer();
@@ -215,13 +238,17 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Remove entries from the given range.
+        /// Builds the request to invoke the remove entries action.
+        /// <para>Removes the entries in the specified inclusive range of the managed array.</para>
         /// </summary>
-        /// <param name="client">DLMS client.</param>
-        /// <param name="id">Array identified.</param>
-        /// <param name="from">From index.</param>
-        /// <param name="to">To index.</param>
-        /// <returns>Action bytes.</returns>
+        /// <remarks>
+        /// <para>COSEM action 5. The returned frames must be sent to the device to execute the action.</para>
+        /// </remarks>
+        /// <param name="client">The DLMS client used to encode the action request.</param>
+        /// <param name="id">The identifier of the managed array in the elements list.</param>
+        /// <param name="from">The one-based index of the first entry in the inclusive range.</param>
+        /// <param name="to">The one-based index of the last entry in the inclusive range.</param>
+        /// <returns>The encoded DLMS request frames to send to the device.</returns>
         public byte[][] RemoveEntries(GXDLMSClient client, byte id, UInt16 from, UInt16 to)
         {
             GXByteBuffer reply = new GXByteBuffer();
@@ -235,6 +262,15 @@ namespace Gurux.DLMS.Objects
             return client.Method(this, 5, reply.Array(), DataType.Structure);
         }
 
+        /// <summary>
+        /// Reads a managed array attribute and returns its encoded buffer positioned after the array type tag.
+        /// </summary>
+        /// <param name="settings">The session settings used for object resolution and protocol value conversion.</param>
+        /// <param name="target">The source object or profile entries to encode.</param>
+        /// <param name="attributeIndex">The one-based index of the source attribute.</param>
+        /// <param name="selector">The selective-access selector, or zero to read without selective access.</param>
+        /// <param name="parameters">The decoded selective-access parameters, or null when no selection is needed.</param>
+        /// <returns>The encoded array buffer positioned at its element count.</returns>
         private GXByteBuffer GetData(GXDLMSSettings settings, GXDLMSObject target, int attributeIndex,
             int selector = 0, object parameters = null)
         {
@@ -256,6 +292,7 @@ namespace Gurux.DLMS.Objects
             throw new ArgumentException();
         }
 
+        /// <inheritdoc />
         byte[] IGXDLMSBase.Invoke(GXDLMSSettings settings, ValueEventArgs e)
         {
             e.ByteArray = true;
@@ -301,6 +338,13 @@ namespace Gurux.DLMS.Objects
             return ret;
         }
 
+        /// <summary>
+        /// Handles the Array manager action that returns the number of entries in a managed array.
+        /// </summary>
+        /// <param name="settings">The session settings used for object resolution and protocol value conversion.</param>
+        /// <param name="e">The action or attribute event arguments containing decoded input values and receiving the error result.</param>
+        /// <param name="id">The identifier of the managed array.</param>
+        /// <param name="reply">The destination buffer for the encoded action result.</param>
         private void NumberOfEntries(GXDLMSSettings settings, ValueEventArgs e, byte id, GXByteBuffer reply)
         {
             bool found = false;
@@ -346,6 +390,13 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <summary>
+        /// Handles the Array manager action that retrieves a range of entries.
+        /// </summary>
+        /// <param name="settings">The session settings used for object resolution and protocol value conversion.</param>
+        /// <param name="e">The action or attribute event arguments containing decoded input values and receiving the error result.</param>
+        /// <param name="args">The decoded action parameter structure.</param>
+        /// <param name="reply">The destination buffer for the encoded action result.</param>
         private void RetrieveEntries(GXDLMSSettings settings, ValueEventArgs e, GXStructure args, GXByteBuffer reply)
         {
             bool found = false;
@@ -386,6 +437,12 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <summary>
+        /// Handles the Array manager action that inserts an entry into a managed array.
+        /// </summary>
+        /// <param name="settings">The session settings used for object resolution and protocol value conversion.</param>
+        /// <param name="e">The action or attribute event arguments containing decoded input values and receiving the error result.</param>
+        /// <param name="args">The decoded action parameter structure.</param>
         private void InsertEntry(GXDLMSSettings settings, ValueEventArgs e, GXStructure args)
         {
             bool found = false;
@@ -424,6 +481,12 @@ namespace Gurux.DLMS.Objects
                 e.Error = ErrorCode.ReadWriteDenied;
             }
         }
+        /// <summary>
+        /// Handles the Array manager action that replaces an entry in a managed array.
+        /// </summary>
+        /// <param name="settings">The session settings used for object resolution and protocol value conversion.</param>
+        /// <param name="e">The action or attribute event arguments containing decoded input values and receiving the error result.</param>
+        /// <param name="args">The decoded action parameter structure.</param>
         private void UpdateEntry(GXDLMSSettings settings, ValueEventArgs e, GXStructure args)
         {
             bool found = false;
@@ -459,6 +522,12 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <summary>
+        /// Handles the Array manager action that removes a range of entries.
+        /// </summary>
+        /// <param name="settings">The session settings used for object resolution and protocol value conversion.</param>
+        /// <param name="e">The action or attribute event arguments containing decoded input values and receiving the error result.</param>
+        /// <param name="args">The decoded action parameter structure.</param>
         private void RemoveEntries(GXDLMSSettings settings, ValueEventArgs e, GXStructure args)
         {
             bool found = false;
@@ -493,6 +562,7 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <inheritdoc />
         int[] IGXDLMSBase.GetAttributeIndexToRead(bool all)
         {
             List<int> attributes = new List<int>();
@@ -521,16 +591,19 @@ namespace Gurux.DLMS.Objects
             return new string[] { "Amount", "Retrieve", "Insert", "Update", "Remove" };
         }
 
+        /// <inheritdoc />
         int IGXDLMSBase.GetMaxSupportedVersion()
         {
             return 0;
         }
 
+        /// <inheritdoc />
         int IGXDLMSBase.GetAttributeCount()
         {
             return 2;
         }
 
+        /// <inheritdoc />
         int IGXDLMSBase.GetMethodCount()
         {
             return 5;
@@ -550,6 +623,7 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <inheritdoc />
         object IGXDLMSBase.GetValue(GXDLMSSettings settings, ValueEventArgs e)
         {
             switch (e.Index)
@@ -586,6 +660,7 @@ namespace Gurux.DLMS.Objects
             return null;
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.SetValue(GXDLMSSettings settings, ValueEventArgs e)
         {
             switch (e.Index)
@@ -625,6 +700,7 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.Load(GXXmlReader reader)
         {
             Elements.Clear();
@@ -652,6 +728,7 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.Save(GXXmlWriter writer)
         {
             writer.WriteStartElement("Elements");
@@ -672,6 +749,7 @@ namespace Gurux.DLMS.Objects
             }
             writer.WriteEndElement();
         }
+        /// <inheritdoc />
         void IGXDLMSBase.PostLoad(GXXmlReader reader)
         {
             //Update element objects after read.

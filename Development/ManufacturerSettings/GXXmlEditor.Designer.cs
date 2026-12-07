@@ -32,6 +32,9 @@
 //---------------------------------------------------------------------------
 namespace Gurux.DLMS.ManufacturerSettings
 {
+    /// <summary>
+    /// Contains the designer-managed controls and layout of the XML editor.
+    /// </summary>
     partial class GXXmlEditor
     {
         /// <summary>

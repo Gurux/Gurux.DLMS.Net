@@ -1,36 +1,29 @@
-//
 // --------------------------------------------------------------------------
-//  Gurux Ltd
+// Gurux Ltd
 //
+// Copyright (c) Gurux Ltd.
 //
+// This file is part of Gurux Device Framework.
 //
-// Filename:        $HeadURL$
+// Commit: $Format:%H$
+// Date:   $Format:%cI$
 //
-// Version:         $Revision$,
-//                  $Date$
-//                  $Author$
+// This software is available under either of the following licenses:
 //
-// Copyright (c) Gurux Ltd
+// 1. GNU General Public License, version 2 only (GPL-2.0-only).
+//    See the LICENSE file included with this distribution.
 //
-//---------------------------------------------------------------------------
+// 2. A commercial license granted by Gurux Ltd under a separate written
+//    agreement. Use under this option requires a valid commercial license
+//    and is governed by the terms of that agreement.
 //
-//  DESCRIPTION
+// If you have not obtained a commercial license from Gurux Ltd,
+// use of this software is governed by GPL-2.0-only.
 //
-// This file is a part of Gurux Device Framework.
+// Commercial licensing: https://www.gurux.fi/
 //
-// Gurux Device Framework is Open Source software; you can redistribute it
-// and/or modify it under the terms of the GNU General Public License
-// as published by the Free Software Foundation; version 2 of the License.
-// Gurux Device Framework is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
-// See the GNU General Public License for more details.
-//
-// More information of Gurux products: https://www.gurux.org
-//
-// This code is licensed under the GNU General Public License v2.
-// Full text may be retrieved at http://www.gnu.org/licenses/gpl-2.0.txt
-//---------------------------------------------------------------------------
+// SPDX-License-Identifier: GPL-2.0-only OR LicenseRef-Gurux-Commercial
+// --------------------------------------------------------------------------
 
 using System;
 using Gurux.DLMS.Enums;
@@ -39,32 +32,27 @@ using System.Globalization;
 namespace Gurux.DLMS
 {
     /// <summary>
-    /// This class is used because in COSEM object model some fields from date time can be ignored.
-    /// Default behavior of DateTime do not allow this.
+    /// Represents a COSEM time, including fields omitted from the encoded value.
     /// </summary>
     public class GXTime : GXDateTime
     {
-        /// <summary>
-        /// Constructor.
-        /// </summary>
+        /// <summary>Initializes an unset COSEM time with year, month, day, and weekday marked as skipped.</summary>
         public GXTime()
             : base()
         {
             Skip = DateTimeSkips.Year | DateTimeSkips.Month | DateTimeSkips.Day | DateTimeSkips.DayOfWeek;
         }
 
-        /// <summary>
-        /// Constructor.
-        /// </summary>
+        /// <summary>Initializes a COSEM time from a DateTime while marking all calendar fields as skipped.</summary>
+        /// <param name="value">The date and time to wrap, using its local or UTC interpretation.</param>
         public GXTime(DateTime value)
             : base(value)
         {
             Skip = DateTimeSkips.Year | DateTimeSkips.Month | DateTimeSkips.Day | DateTimeSkips.DayOfWeek;
         }
 
-        /// <summary>
-        /// Constructor.
-        /// </summary>
+        /// <summary>Copies a COSEM date and time while marking all calendar fields as skipped.</summary>
+        /// <param name="value">The COSEM date and time whose value and skipped fields are copied.</param>
         public GXTime(GXDateTime value)
             : base(value)
         {
@@ -73,20 +61,27 @@ namespace Gurux.DLMS
         }
 
 
-        /// <summary>
-        /// Constructor.
-        /// </summary>
+        /// <summary>Initializes time-of-day components while leaving the calendar date unspecified.</summary>
+        /// <param name="hour">The hour component, or -1 to leave it unspecified.</param>
+        /// <param name="minute">The minute component, or -1 to leave it unspecified.</param>
+        /// <param name="second">The second component, or -1 to leave it unspecified.</param>
+        /// <param name="millisecond">The fractional-second component in milliseconds, or -1 to leave it unspecified.</param>
         public GXTime(int hour, int minute, int second, int millisecond)
             : base(-1, -1, -1, hour, minute, second, millisecond)
         {
             Skip |= DateTimeSkips.DayOfWeek;
         }
 
+        /// <summary>Parses a COSEM time using the current culture, allowing asterisks for unspecified fields.</summary>
+        /// <param name="time">Time string to parse.</param>
         public GXTime(string time)
             : this(time, CultureInfo.CurrentCulture)
         {
         }
 
+        /// <summary>Parses a COSEM time using the supplied culture, allowing asterisks for unspecified fields.</summary>
+        /// <param name="time">Time string to parse.</param>
+        /// <param name="culture">Culture used to parse or format the value.</param>
         public GXTime(string time, CultureInfo culture)
             : base(time, culture)
         {

@@ -1,36 +1,29 @@
-//
 // --------------------------------------------------------------------------
-//  Gurux Ltd
+// Gurux Ltd
 //
+// Copyright (c) Gurux Ltd.
 //
+// This file is part of Gurux Device Framework.
 //
-// Filename:        $HeadURL$
+// Commit: $Format:%H$
+// Date:   $Format:%cI$
 //
-// Version:         $Revision$,
-//                  $Date$
-//                  $Author$
+// This software is available under either of the following licenses:
 //
-// Copyright (c) Gurux Ltd
+// 1. GNU General Public License, version 2 only (GPL-2.0-only).
+//    See the LICENSE file included with this distribution.
 //
-//---------------------------------------------------------------------------
+// 2. A commercial license granted by Gurux Ltd under a separate written
+//    agreement. Use under this option requires a valid commercial license
+//    and is governed by the terms of that agreement.
 //
-//  DESCRIPTION
+// If you have not obtained a commercial license from Gurux Ltd,
+// use of this software is governed by GPL-2.0-only.
 //
-// This file is a part of Gurux Device Framework.
+// Commercial licensing: https://www.gurux.fi/
 //
-// Gurux Device Framework is Open Source software; you can redistribute it
-// and/or modify it under the terms of the GNU General Public License
-// as published by the Free Software Foundation; version 2 of the License.
-// Gurux Device Framework is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
-// See the GNU General Public License for more details.
-//
-// More information of Gurux products: https://www.gurux.org
-//
-// This code is licensed under the GNU General Public License v2.
-// Full text may be retrieved at http://www.gnu.org/licenses/gpl-2.0.txt
-//---------------------------------------------------------------------------
+// SPDX-License-Identifier: GPL-2.0-only OR LicenseRef-Gurux-Commercial
+// --------------------------------------------------------------------------
 
 using System;
 using System.Collections.Generic;
@@ -43,14 +36,18 @@ using Gurux.DLMS.Objects.Enums;
 namespace Gurux.DLMS.Objects
 {
     /// <summary>
-    /// NTP Setup is used for time synchronisation.
-    /// Online help:
-    /// https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSNtpSetup
+    /// <para>This object configures time synchronization with an NTP server. It defines the server endpoint and any authentication needed to trust its time responses.</para>
     /// </summary>
+    /// <remarks>
+    /// <para><b>When to use it</b></para>
+    /// <para>Use it to keep a network-connected meter's clock synchronized with a central time service.</para>
+    /// <para>Online help: <see href="https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSNtpSetup" />.</para>
+    /// <para>COSEM interface class 100.</para>
+    /// </remarks>
     public class GXDLMSNtpSetup : GXDLMSObject, IGXDLMSBase
     {
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSNtpSetup" /> class.
         /// </summary>
         public GXDLMSNtpSetup()
         : this("0.0.25.10.0.255", 0)
@@ -58,19 +55,19 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSNtpSetup" /> class.
         /// </summary>
-        /// <param name="ln">Logical Name of the object.</param>
+        /// <param name="ln">The six-part OBIS logical name identifying this object instance.</param>
         public GXDLMSNtpSetup(string ln)
         : this(ln, 0)
         {
         }
 
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSNtpSetup" /> class.
         /// </summary>
-        /// <param name="ln">Logical Name of the object.</param>
-        /// <param name="sn">Short Name of the object.</param>
+        /// <param name="ln">The six-part OBIS logical name identifying this object instance.</param>
+        /// <param name="sn">The base address for short-name referencing, or zero when using logical-name referencing.</param>
         public GXDLMSNtpSetup(string ln, ushort sn)
         : base(ObjectType.NtpSetup, ln, sn)
         {
@@ -79,8 +76,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Is NTP time synchronisation active.
+        /// <para>Enables or disables NTP time synchronization.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 2 (Activated).</para>
+        /// </remarks>
         [XmlIgnore()]
         public bool Activated
         {
@@ -89,8 +89,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// NTP server address.
+        /// <para>Identifies the time server by a resolvable host name or a textual IPv4 or IPv6 address.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 3 (Server address).</para>
+        /// </remarks>
         [XmlIgnore()]
         public string ServerAddress
         {
@@ -99,8 +102,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// UDP port related to this protocol.
+        /// <para>Sets the server's UDP port. The usual NTP port is 123.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 4 (Port).</para>
+        /// </remarks>
         [XmlIgnore()]
         public UInt16 Port
         {
@@ -109,8 +115,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// The authentication mode.
+        /// <para>Selects no authentication, shared secret authentication or the supported autokey mechanism.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 5 (Authentication).</para>
+        /// </remarks>
         [XmlIgnore()]
         public NtpAuthenticationMethod Authentication
         {
@@ -119,8 +128,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Symmetric keys for authentication.
+        /// <para>Lists shared authentication keys and their identifiers for shared secret operation.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 6 (Keys).</para>
+        /// </remarks>
         [XmlIgnore()]
         public SortedDictionary<UInt32, byte[]> Keys
         {
@@ -129,8 +141,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Client key (NTP server public key).
+        /// <para>Holds the server public key used by the supported IFF autokey authentication scheme.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 7 (Client key).</para>
+        /// </remarks>
         [XmlIgnore()]
         public byte[] ClientKey
         {
@@ -138,7 +153,7 @@ namespace Gurux.DLMS.Objects
             set;
         }
 
-        /// <inheritdoc>
+        /// <inheritdoc />
         public override object[] GetValues()
         {
             return new object[] {
@@ -155,8 +170,11 @@ namespace Gurux.DLMS.Objects
         /// <summary>
         /// Synchronizes the time of the DLMS server with the NTP server.
         /// </summary>
-        /// <param name="client">DLMS client.</param>
-        /// <returns>Action bytes.</returns>
+        /// <remarks>
+        /// <para>COSEM action 1. The returned frames must be sent to the device to execute the action.</para>
+        /// </remarks>
+        /// <param name="client">The DLMS client used to encode the action request.</param>
+        /// <returns>The encoded DLMS request frames to send to the device.</returns>
         public byte[][] Synchronize(GXDLMSClient client)
         {
             return client.Method(this, 1, (sbyte)0);
@@ -165,10 +183,13 @@ namespace Gurux.DLMS.Objects
         /// <summary>
         /// Adds a new symmetric authentication key to authentication key array.
         /// </summary>
-        /// <param name="client">DLMS client.</param>
-        /// <param name="id">Authentication key Id.</param>
-        /// <param name="key">authentication Key.</param>
-        /// <returns>Action bytes.</returns>
+        /// <remarks>
+        /// <para>COSEM action 2. The returned frames must be sent to the device to execute the action.</para>
+        /// </remarks>
+        /// <param name="client">The DLMS client used to encode the action request.</param>
+        /// <param name="id">The identifier of the NTP authentication key.</param>
+        /// <param name="key">The NTP authentication key bytes associated with the identifier.</param>
+        /// <returns>The encoded DLMS request frames to send to the device.</returns>
         public byte[][] AddAuthenticationKey(GXDLMSClient client, UInt32 id, byte[] key)
         {
             GXByteBuffer bb = new GXByteBuffer();
@@ -185,9 +206,12 @@ namespace Gurux.DLMS.Objects
         /// <summary>
         /// Remove symmetric authentication key.
         /// </summary>
-        /// <param name="client">DLMS client.</param>
-        /// <param name="id">Authentication key Id.</param>
-        /// <returns>Action bytes.</returns>
+        /// <remarks>
+        /// <para>COSEM action 3. The returned frames must be sent to the device to execute the action.</para>
+        /// </remarks>
+        /// <param name="client">The DLMS client used to encode the action request.</param>
+        /// <param name="id">The identifier of the NTP authentication key.</param>
+        /// <returns>The encoded DLMS request frames to send to the device.</returns>
         public byte[][] DeleteAuthenticationKey(GXDLMSClient client, UInt32 id)
         {
             return client.Method(this, 3, id);
@@ -195,6 +219,7 @@ namespace Gurux.DLMS.Objects
 
         #region IGXDLMSBase Members
 
+        /// <inheritdoc />
         byte[] IGXDLMSBase.Invoke(GXDLMSSettings settings, ValueEventArgs e)
         {
             if (e.Index == 1)
@@ -217,6 +242,7 @@ namespace Gurux.DLMS.Objects
             return null;
         }
 
+        /// <inheritdoc />
         int[] IGXDLMSBase.GetAttributeIndexToRead(bool all)
         {
             List<int> attributes = new List<int>();
@@ -270,22 +296,25 @@ namespace Gurux.DLMS.Objects
             return new string[] { "Synchronize", "Add authentication key", "Delete authentication key" };
         }
 
+        /// <inheritdoc />
         int IGXDLMSBase.GetMaxSupportedVersion()
         {
             return 0;
         }
 
+        /// <inheritdoc />
         int IGXDLMSBase.GetAttributeCount()
         {
             return 7;
         }
 
+        /// <inheritdoc />
         int IGXDLMSBase.GetMethodCount()
         {
             return 3;
         }
 
-        /// <inheritdoc cref="IGXDLMSBase.GetUIDataType"/>
+        /// <inheritdoc cref="GXDLMSObject.GetUIDataType(int)" />
         public override DataType GetUIDataType(int index)
         {
             if (index == 3)
@@ -328,6 +357,7 @@ namespace Gurux.DLMS.Objects
             return dt;
         }
 
+        /// <inheritdoc />
         object IGXDLMSBase.GetValue(GXDLMSSettings settings, ValueEventArgs e)
         {
             object ret;
@@ -376,6 +406,7 @@ namespace Gurux.DLMS.Objects
             return ret;
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.SetValue(GXDLMSSettings settings, ValueEventArgs e)
         {
             switch (e.Index)
@@ -425,6 +456,7 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.Load(GXXmlReader reader)
         {
             Activated = reader.ReadElementContentAsInt("Activated", 1) != 0;
@@ -445,6 +477,7 @@ namespace Gurux.DLMS.Objects
             ClientKey = GXCommon.HexToBytes(reader.ReadElementContentAsString("ClientKey", null));
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.Save(GXXmlWriter writer)
         {
             writer.WriteElementString("Activated", Activated);
@@ -462,6 +495,7 @@ namespace Gurux.DLMS.Objects
             writer.WriteEndElement();//Keys
             writer.WriteElementString("ClientKey", GXCommon.ToHex(ClientKey, false));
         }
+        /// <inheritdoc />
         void IGXDLMSBase.PostLoad(GXXmlReader reader)
         {
         }

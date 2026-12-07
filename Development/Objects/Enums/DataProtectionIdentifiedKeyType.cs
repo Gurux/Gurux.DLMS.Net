@@ -35,17 +35,26 @@
 namespace Gurux.DLMS.Objects.Enums
 {
     /// <summary>
-    /// Data protection identified key types.
+    /// Selects the existing global encryption key referenced by identified-key protection parameters.
     /// </summary>
+    /// <remarks>
+    /// Select one named value. Numeric values are protocol identifiers, not an ordering or a permission hierarchy.
+    /// </remarks>
     public enum DataProtectionIdentifiedKeyType
     {
         /// <summary>
-        /// Global unicast encryption key.
+        /// Uses the global unicast encryption key for point-to-point protection.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 0 (0x00).
+        /// </remarks>
         UnicastEncryption = 0,
         /// <summary>
-        /// Global broadcast encryption key.
+        /// Uses the global broadcast encryption key for broadcast protection.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 1 (0x01).
+        /// </remarks>
         BroadcastEncryption
     }
 }

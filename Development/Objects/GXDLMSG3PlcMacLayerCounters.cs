@@ -1,36 +1,29 @@
-//
 // --------------------------------------------------------------------------
-//  Gurux Ltd
+// Gurux Ltd
 //
+// Copyright (c) Gurux Ltd.
 //
+// This file is part of Gurux Device Framework.
 //
-// Filename:        $HeadURL$
+// Commit: $Format:%H$
+// Date:   $Format:%cI$
 //
-// Version:         $Revision$,
-//                  $Date$
-//                  $Author$
+// This software is available under either of the following licenses:
 //
-// Copyright (c) Gurux Ltd
+// 1. GNU General Public License, version 2 only (GPL-2.0-only).
+//    See the LICENSE file included with this distribution.
 //
-//---------------------------------------------------------------------------
+// 2. A commercial license granted by Gurux Ltd under a separate written
+//    agreement. Use under this option requires a valid commercial license
+//    and is governed by the terms of that agreement.
 //
-//  DESCRIPTION
+// If you have not obtained a commercial license from Gurux Ltd,
+// use of this software is governed by GPL-2.0-only.
 //
-// This file is a part of Gurux Device Framework.
+// Commercial licensing: https://www.gurux.fi/
 //
-// Gurux Device Framework is Open Source software; you can redistribute it
-// and/or modify it under the terms of the GNU General Public License
-// as published by the Free Software Foundation; version 2 of the License.
-// Gurux Device Framework is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
-// See the GNU General Public License for more details.
-//
-// More information of Gurux products: https://www.gurux.org
-//
-// This code is licensed under the GNU General Public License v2.
-// Full text may be retrieved at http://www.gnu.org/licenses/gpl-2.0.txt
-//---------------------------------------------------------------------------
+// SPDX-License-Identifier: GPL-2.0-only OR LicenseRef-Gurux-Commercial
+// --------------------------------------------------------------------------
 
 using System;
 using System.Collections.Generic;
@@ -41,16 +34,24 @@ using Gurux.DLMS.Internal;
 namespace Gurux.DLMS.Objects
 {
     /// <summary>
-    /// Online help:
-    /// https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSG3PlcMacLayerCounters
+    /// <para>Records traffic and communication problems at the G3 power line link layer. Comparing readings over time helps reveal congestion or poor links.</para>
     /// </summary>
+    /// <remarks>
+    /// <para><b>When to use it</b></para>
+    /// <para>For example, compare missing acknowledgements and checksum errors before and after repairing a noisy connection.</para>
+    /// <para><b>Versions</b></para>
+    /// <para>Attribute availability in the supplied component help depends on the object version (version 0: attributes 1-10; version 1: attributes 1-10). Use the version-specific descriptions above where provided.</para>
+    /// <para>Online help: <see href="https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSG3PlcMacLayerCounters" />.</para>
+    /// <para>COSEM interface class 90.</para>
+    /// </remarks>
     public class GXDLMSG3PlcMacLayerCounters : GXDLMSObject, IGXDLMSBase
     {
         /// <summary>
-        /// Statistic counter of successfully transmitted data packets.
+        /// <para>Counts data packets successfully sent.</para>
         /// </summary>
         /// <remarks>
         /// PIB attribute: 0x0101.
+        /// <para>COSEM attribute 2 (TxDataPacketCount).</para>
         /// </remarks>
         [XmlIgnore()]
         public UInt32 TxDataPacketCount
@@ -60,10 +61,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        ///Statistic counter of successfully received data packets.
+        /// <para>Counts data packets successfully received.</para>
         /// </summary>
         /// <remarks>
         /// PIB attribute: 0x0102.
+        /// <para>COSEM attribute 3 (RxDataPacketCount).</para>
         /// </remarks>
         [XmlIgnore()]
         public UInt32 RxDataPacketCount
@@ -73,10 +75,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Statistic counter of successfully transmitted command packets.
+        /// <para>Counts link management command packets successfully sent.</para>
         /// </summary>
         /// <remarks>
         /// PIB attribute: 0x0103.
+        /// <para>COSEM attribute 4 (TxCmdPacketCount).</para>
         /// </remarks>
         [XmlIgnore()]
         public UInt32 TxCmdPacketCount
@@ -86,10 +89,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Statistic counter of successfully received command packets.
+        /// <para>Counts link management command packets successfully received.</para>
         /// </summary>
         /// <remarks>
         /// PIB attribute: 0x0104.
+        /// <para>COSEM attribute 5 (RxCmdPacketCount).</para>
         /// </remarks>
         [XmlIgnore()]
         public UInt32 RxCmdPacketCount
@@ -100,10 +104,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Counts the number of times when CSMA backoffs reach macMaxCSMABackoffs.
+        /// <para>Counts attempts abandoned after reaching the channel access backoff limit.</para>
         /// </summary>
         /// <remarks>
         /// PIB attribute: 0x0105.
+        /// <para>COSEM attribute 6 (CSMAFailCount).</para>
         /// </remarks>
         [XmlIgnore()]
         public UInt32 CSMAFailCount
@@ -113,10 +118,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Counts the number of times when an ACK is not received while transmitting a unicast data frame.
+        /// <para>Counts unicast data transmissions for which the expected acknowledgement did not arrive.</para>
         /// </summary>
         /// <remarks>
         /// PIB attribute: 0x0106.
+        /// <para>COSEM attribute 7 (CSMANoAckCount).</para>
         /// </remarks>
         [XmlIgnore()]
         public UInt32 CSMANoAckCount
@@ -126,10 +132,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Statistic counter of the number of frames received with bad CRC.
+        /// <para>Counts received frames that failed the CRC integrity check.</para>
         /// </summary>
         /// <remarks>
         /// PIB attribute: 0x0109.
+        /// <para>COSEM attribute 8 (BadCrcCount).</para>
         /// </remarks>
         [XmlIgnore()]
         public UInt32 BadCrcCount
@@ -139,10 +146,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Statistic counter of the number of broadcast frames sent.
+        /// <para>Counts broadcast data frames sent.</para>
         /// </summary>
         /// <remarks>
         /// PIB attribute: 0x0108.
+        /// <para>COSEM attribute 9 (TxDataBroadcastCount).</para>
         /// </remarks>
         [XmlIgnore()]
         public UInt32 TxDataBroadcastCount
@@ -152,10 +160,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Statistic counter of successfully received broadcast packets
+        /// <para>Counts broadcast data frames successfully received.</para>
         /// </summary>
         /// <remarks>
         /// PIB attribute: 0x0107.
+        /// <para>COSEM attribute 10 (RxDataBroadcastCount).</para>
         /// </remarks>
         [XmlIgnore()]
         public UInt32 RxDataBroadcastCount
@@ -165,7 +174,7 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSG3PlcMacLayerCounters" /> class.
         /// </summary>
         public GXDLMSG3PlcMacLayerCounters()
         : this("0.0.29.0.0.255", 0)
@@ -173,19 +182,19 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSG3PlcMacLayerCounters" /> class.
         /// </summary>
-        /// <param name="ln">Logical Name of the object.</param>
+        /// <param name="ln">The six-part OBIS logical name identifying this object instance.</param>
         public GXDLMSG3PlcMacLayerCounters(string ln)
         : this(ln, 0)
         {
         }
 
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSG3PlcMacLayerCounters" /> class.
         /// </summary>
-        /// <param name="ln">Logical Name of the object.</param>
-        /// <param name="sn">Short Name of the object.</param>
+        /// <param name="ln">The six-part OBIS logical name identifying this object instance.</param>
+        /// <param name="sn">The base address for short-name referencing, or zero when using logical-name referencing.</param>
         public GXDLMSG3PlcMacLayerCounters(string ln, ushort sn)
         : base(ObjectType.G3PlcMacLayerCounters, ln, sn)
         {
@@ -194,7 +203,7 @@ namespace Gurux.DLMS.Objects
 
 
 
-        /// <inheritdoc>
+        /// <inheritdoc />
         public override object[] GetValues()
         {
             return new object[] { LogicalName, TxDataPacketCount, RxDataPacketCount, TxCmdPacketCount ,
@@ -203,6 +212,7 @@ namespace Gurux.DLMS.Objects
 
         #region IGXDLMSBase Members
 
+        /// <inheritdoc />
         byte[] IGXDLMSBase.Invoke(GXDLMSSettings settings, ValueEventArgs e)
         {
             if (e.Index == 1)
@@ -216,6 +226,7 @@ namespace Gurux.DLMS.Objects
             return null;
         }
 
+        /// <inheritdoc />
         int[] IGXDLMSBase.GetAttributeIndexToRead(bool all)
         {
             List<int> attributes = new List<int>();
@@ -284,17 +295,19 @@ namespace Gurux.DLMS.Objects
         {
             return new string[] { "Reset" };
         }
+        /// <inheritdoc />
         int IGXDLMSBase.GetMaxSupportedVersion()
         {
-            return 0;
+            return 1;
         }
 
-
+        /// <inheritdoc />
         int IGXDLMSBase.GetAttributeCount()
         {
             return 10;
         }
 
+        /// <inheritdoc />
         int IGXDLMSBase.GetMethodCount()
         {
             return 1;
@@ -326,6 +339,7 @@ namespace Gurux.DLMS.Objects
             return ret;
         }
 
+        /// <inheritdoc />
         object IGXDLMSBase.GetValue(GXDLMSSettings settings, ValueEventArgs e)
         {
             object ret;
@@ -369,6 +383,7 @@ namespace Gurux.DLMS.Objects
             return ret;
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.SetValue(GXDLMSSettings settings, ValueEventArgs e)
         {
             switch (e.Index)
@@ -409,6 +424,7 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.Load(GXXmlReader reader)
         {
             TxDataPacketCount = (UInt16)reader.ReadElementContentAsInt("TxDataPacketCount");
@@ -422,6 +438,7 @@ namespace Gurux.DLMS.Objects
             RxDataBroadcastCount = (UInt16)reader.ReadElementContentAsInt("RxDataBroadcastCount");
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.Save(GXXmlWriter writer)
         {
             writer.WriteElementString("TxDataPacketCount", TxDataPacketCount);
@@ -435,6 +452,7 @@ namespace Gurux.DLMS.Objects
             writer.WriteElementString("RxDataBroadcastCount", RxDataBroadcastCount);
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.PostLoad(GXXmlReader reader)
         {
         }

@@ -34,6 +34,9 @@
 
 namespace Gurux.DLMS
 {
+    /// <summary>
+    /// Identifies the representation used by a meter's clock value.
+    /// </summary>
     internal enum ClockType
     {
         /// <summary>

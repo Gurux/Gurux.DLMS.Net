@@ -1,36 +1,29 @@
-//
 // --------------------------------------------------------------------------
-//  Gurux Ltd
+// Gurux Ltd
 //
+// Copyright (c) Gurux Ltd.
 //
+// This file is part of Gurux Device Framework.
 //
-// Filename:        $HeadURL$
+// Commit: $Format:%H$
+// Date:   $Format:%cI$
 //
-// Version:         $Revision$,
-//                  $Date$
-//                  $Author$
+// This software is available under either of the following licenses:
 //
-// Copyright (c) Gurux Ltd
+// 1. GNU General Public License, version 2 only (GPL-2.0-only).
+//    See the LICENSE file included with this distribution.
 //
-//---------------------------------------------------------------------------
+// 2. A commercial license granted by Gurux Ltd under a separate written
+//    agreement. Use under this option requires a valid commercial license
+//    and is governed by the terms of that agreement.
 //
-//  DESCRIPTION
+// If you have not obtained a commercial license from Gurux Ltd,
+// use of this software is governed by GPL-2.0-only.
 //
-// This file is a part of Gurux Device Framework.
+// Commercial licensing: https://www.gurux.fi/
 //
-// Gurux Device Framework is Open Source software; you can redistribute it
-// and/or modify it under the terms of the GNU General Public License
-// as published by the Free Software Foundation; version 2 of the License.
-// Gurux Device Framework is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
-// See the GNU General Public License for more details.
-//
-// More information of Gurux products: https://www.gurux.org
-//
-// This code is licensed under the GNU General Public License v2.
-// Full text may be retrieved at http://www.gnu.org/licenses/gpl-2.0.txt
-//---------------------------------------------------------------------------
+// SPDX-License-Identifier: GPL-2.0-only OR LicenseRef-Gurux-Commercial
+// --------------------------------------------------------------------------
 
 using System;
 using System.Collections.Generic;
@@ -45,13 +38,21 @@ using System.Runtime;
 namespace Gurux.DLMS.Objects
 {
     /// <summary>
-    /// Online help:
-    /// https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSPushSetup
+    /// <para>Push setup defines which object values a device sends automatically, where it sends them and how delivery is retried. It supports event-driven reporting without a separate read request for every value.</para>
     /// </summary>
+    /// <remarks>
+    /// <para><b>When to use it</b></para>
+    /// <para>Use it to send a daily reading or an alarm report to a collection server.</para>
+    /// <para>Use <see href="https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSAutoConnect">Auto connect</see> when the meter must establish a connection for the collection service to perform subsequent reads, rather than only delivering selected values in a push message.</para>
+    /// <para><b>Versions</b></para>
+    /// <para>Version 0 provides attributes 1-7. Version 1 adds attributes 8-10. Version 2 adds attributes 11-13 and changes attribute 7 to a structured retry-delay configuration.</para>
+    /// <para>Online help: <see href="https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSPushSetup" />.</para>
+    /// <para>COSEM interface class 40.</para>
+    /// </remarks>
     public class GXDLMSPushSetup : GXDLMSObject, IGXDLMSBase
     {
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSPushSetup" /> class.
         /// </summary>
         public GXDLMSPushSetup()
         : this("0.7.25.9.0.255")
@@ -59,19 +60,19 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSPushSetup" /> class.
         /// </summary>
-        /// <param name="ln">Logical Name of the object.</param>
+        /// <param name="ln">The six-part OBIS logical name identifying this object instance.</param>
         public GXDLMSPushSetup(string ln)
         : this(ln, 0)
         {
         }
 
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSPushSetup" /> class.
         /// </summary>
-        /// <param name="ln">Logical Name of the object.</param>
-        /// <param name="sn">Short Name of the object.</param>
+        /// <param name="ln">The six-part OBIS logical name identifying this object instance.</param>
+        /// <param name="sn">The base address for short-name referencing, or zero when using logical-name referencing.</param>
         public GXDLMSPushSetup(string ln, ushort sn)
         : base(ObjectType.PushSetup, ln, sn)
         {
@@ -84,16 +85,36 @@ namespace Gurux.DLMS.Objects
             ConfirmationParameters = new GXPushConfirmationParameter();
         }
 
+        /// <summary>
+        /// Selects the transport service used to deliver push messages to <see cref="Destination" />.
+        /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 3 (Send destination and method).</para>
+        /// </remarks>
         public ServiceType Service
         {
             get;
             set;
         }
+
+        /// <summary>
+        /// Specifies the push destination in the address format required by <see cref="Service" />. Supported destinations depend on the meter.
+        /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 3 (Send destination and method).</para>
+        /// </remarks>
         public string Destination
         {
             get;
             set;
         }
+
+        /// <summary>
+        /// Selects the message representation used for pushed data.
+        /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 3 (Send destination and method).</para>
+        /// </remarks>
         public MessageType Message
         {
             get;
@@ -101,10 +122,12 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Defines the list of attributes or objects to be pushed.
-        /// Upon a call of the push (data) method the selected attributes are sent to the destination
-        /// defined in send_destination_and_method.
+        /// <para>Lists the objects, attributes and optional element selections included in the push message.</para>
+        /// <para>The receiving application needs the capture list to interpret the values. The existing Gurux guidance recommends including the Logical Device Name to identify the sender. A push can include its object-list attribute as self-description, or identify the Push setup instance so the receiver can use a previously known capture list. Including the full list increases the message size.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 2 (Object list).</para>
+        /// </remarks>
         [XmlIgnore()]
         public List<GXKeyValuePair<GXDLMSObject, GXDLMSCaptureObject>> PushObjectList
         {
@@ -113,10 +136,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Contains the start and end date/time
-        /// stamp when the communication window(s) for the push become active
-        /// (for the start instant), or inac-tive (for the end instant).
+        /// <para>Lists the time windows during which push communication is allowed.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 4 (Communication window).</para>
+        /// </remarks>
         [XmlIgnore()]
         public List<KeyValuePair<GXDateTime, GXDateTime>> CommunicationWindow
         {
@@ -125,11 +149,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// To avoid simultaneous network connections of a lot of devices at ex-actly
-        /// the same point in time, a randomisation interval in seconds can be defined.
-        /// This means that the push operation is not started imme-diately at the
-        /// beginning of the first communication window but started randomly delayed.
+        /// <para>Sets the maximum initial random delay in seconds, helping spread traffic from many devices.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 5 (Randomisation start interval).</para>
+        /// </remarks>
         [XmlIgnore()]
         public UInt16 RandomisationStartInterval
         {
@@ -138,9 +162,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// The maximum number of retrials in case of unsuccessful push at-tempts. After a successful push no further push attempts are made until the push setup is triggered again.
-        /// A value of 0 means no repetitions, i.e. only the initial connection at-tempt is made.
+        /// <para>Sets how many retries may follow an unsuccessful attempt.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 6 (Number of retries).</para>
+        /// </remarks>
         [XmlIgnore()]
         public byte NumberOfRetries
         {
@@ -150,10 +176,11 @@ namespace Gurux.DLMS.Objects
 
 
         /// <summary>
-        /// Repetition delay.
+        /// Sets the delay in seconds between push delivery attempts for versions 0 and 1. Version 2 uses <see cref="RepetitionDelay2" />.
         /// </summary>
         /// <remarks>
         /// Version 2 is using RepetitionDelay2.
+        /// <para>COSEM attribute 7 (Repetition delay).</para>
         /// </remarks>
         [XmlIgnore()]
         public UInt16 RepetitionDelay
@@ -163,10 +190,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Repetition delay for Version2.
+        /// Defines the minimum delay, exponential growth factor and maximum delay for successive push delivery attempts in version 2. Versions 0 and 1 use <see cref="RepetitionDelay" />.
         /// </summary>
         /// <remarks>
         /// Version 0 and 1 use RepetitionDelay.
+        /// <para>COSEM attribute 7 (Repetition delay).</para>
         /// </remarks>
         [XmlIgnore()]
         public GXRepetitionDelay RepetitionDelay2
@@ -176,8 +204,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// The logical name of a communication port setup object.
+        /// <para>References the communication port used for the push.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 8 (Port reference).</para>
+        /// </remarks>
         [XmlIgnore()]
         public GXDLMSObject PortReference
         {
@@ -186,8 +217,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Push client SAP.
+        /// <para>Specifies the client service access point used for the push destination.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 9 (Push client sap).</para>
+        /// </remarks>
         [XmlIgnore()]
         public sbyte PushClientSAP
         {
@@ -196,8 +230,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Push protection parameters.
+        /// <para>Defines the security protection applied to the pushed data.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 10 (Push protection parameters).</para>
+        /// </remarks>
         [XmlIgnore()]
         public GXPushProtectionParameters[] PushProtectionParameters
         {
@@ -206,8 +243,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Push operation method.
+        /// <para>Selects the push delivery and confirmation behavior.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 11 (Push operation method).</para>
+        /// </remarks>
         [XmlIgnore()]
         public PushOperationMethod PushOperationMethod
         {
@@ -216,8 +256,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Push confirmation parameter.
+        /// <para>Defines the timing parameters for confirming a push.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 12 (Confirmation parameters).</para>
+        /// </remarks>
         [XmlIgnore()]
         public GXPushConfirmationParameter ConfirmationParameters
         {
@@ -226,8 +269,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Last confirmation date time.
+        /// <para>Records the date and time of the most recently confirmed push.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 13 (Last confirmation date time).</para>
+        /// </remarks>
         [XmlIgnore()]
         public GXDateTime LastConfirmationDateTime
         {
@@ -235,7 +281,7 @@ namespace Gurux.DLMS.Objects
             set;
         }
 
-        /// <inheritdoc>
+        /// <inheritdoc />
         public override object[] GetValues()
         {
             if (Version == 0)
@@ -284,6 +330,7 @@ namespace Gurux.DLMS.Objects
         /// </summary>
         /// <param name="values">Received values.</param>
         /// <returns>Clone of captured COSEM objects.</returns>
+        /// <param name="client">The DLMS client providing the session settings and object context.</param>
         public void GetPushValues(
             GXDLMSClient client,
             List<object> values)
@@ -316,6 +363,7 @@ namespace Gurux.DLMS.Objects
 
         #region IGXDLMSBase Members
 
+        /// <inheritdoc />
         byte[] IGXDLMSBase.Invoke(GXDLMSSettings settings, ValueEventArgs e)
         {
             if (e.Index == 1)
@@ -334,10 +382,14 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Activates the push process.
+        /// Builds the request to invoke the activate action.
+        /// <para>Trigger push message.</para>
         /// </summary>
-        /// <param name="client">DLMS client.</param>
-        /// <returns>Action bytes.</returns>
+        /// <remarks>
+        /// <para>COSEM action 1. The returned frames must be sent to the device to execute the action.</para>
+        /// </remarks>
+        /// <param name="client">The DLMS client used to encode the action request.</param>
+        /// <returns>The encoded DLMS request frames to send to the device.</returns>
         [Obsolete("Use Push method instead.")]
         public byte[][] Activate(GXDLMSClient client)
         {
@@ -345,10 +397,14 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Activates the push process.
+        /// Builds the request to invoke the push action.
+        /// <para>Trigger push message.</para>
         /// </summary>
-        /// <param name="client">DLMS client.</param>
-        /// <returns>Action bytes.</returns>
+        /// <remarks>
+        /// <para>COSEM action 1. The returned frames must be sent to the device to execute the action.</para>
+        /// </remarks>
+        /// <param name="client">The DLMS client used to encode the action request.</param>
+        /// <returns>The encoded DLMS request frames to send to the device.</returns>
         public byte[][] Push(GXDLMSClient client)
         {
             return client.Method(this, 1, (sbyte)0);
@@ -357,13 +413,17 @@ namespace Gurux.DLMS.Objects
         /// <summary>
         /// Reset the push process.
         /// </summary>
-        /// <param name="client">DLMS client.</param>
-        /// <returns>Action bytes.</returns>
+        /// <remarks>
+        /// <para>COSEM action 2. The returned frames must be sent to the device to execute the action.</para>
+        /// </remarks>
+        /// <param name="client">The DLMS client used to encode the action request.</param>
+        /// <returns>The encoded DLMS request frames to send to the device.</returns>
         public byte[][] Reset(GXDLMSClient client)
         {
             return client.Method(this, 2, (sbyte)0);
         }
 
+        /// <inheritdoc />
         int[] IGXDLMSBase.GetAttributeIndexToRead(bool all)
         {
             List<int> attributes = new List<int>();
@@ -469,11 +529,13 @@ namespace Gurux.DLMS.Objects
             return new string[] { "Push", "Reset" };
         }
 
+        /// <inheritdoc />
         int IGXDLMSBase.GetMaxSupportedVersion()
         {
             return 2;
         }
 
+        /// <inheritdoc />
         int IGXDLMSBase.GetAttributeCount()
         {
             if (Version == 0)
@@ -487,6 +549,7 @@ namespace Gurux.DLMS.Objects
             return 13;
         }
 
+        /// <inheritdoc />
         int IGXDLMSBase.GetMethodCount()
         {
             if (Version < 2)
@@ -570,6 +633,11 @@ namespace Gurux.DLMS.Objects
             throw new ArgumentException("GetDataType failed. Invalid attribute index.");
         }
 
+        /// <summary>
+        /// Encodes the push capture-object descriptors for the current interface-class version.
+        /// </summary>
+        /// <param name="settings">The session settings used for object resolution and protocol value conversion.</param>
+        /// <returns>The encoded push-object descriptor array.</returns>
         private object GetPushObjectList(GXDLMSSettings settings)
         {
             GXByteBuffer buff = new GXByteBuffer();
@@ -642,6 +710,7 @@ namespace Gurux.DLMS.Objects
             return buff.Array();
         }
 
+        /// <inheritdoc />
         object IGXDLMSBase.GetValue(GXDLMSSettings settings, ValueEventArgs e)
         {
             GXByteBuffer buff = new GXByteBuffer();
@@ -755,20 +824,21 @@ namespace Gurux.DLMS.Objects
                         buff.SetUInt8(DataType.Structure);
                         buff.SetUInt8(2);
                         GXCommon.SetData(settings, buff, DataType.Enum, it.KeyInfo.DataProtectionKeyType);
-                        buff.SetUInt8(DataType.Structure);
                         if (it.KeyInfo.DataProtectionKeyType == DataProtectionKeyType.Identified)
                         {
-                            buff.SetUInt8(1);
+                            // Identified key options are the enum CHOICE itself.
                             GXCommon.SetData(settings, buff, DataType.Enum, it.KeyInfo.IdentifiedKey.KeyType);
                         }
                         else if (it.KeyInfo.DataProtectionKeyType == DataProtectionKeyType.Wrapped)
                         {
+                            buff.SetUInt8(DataType.Structure);
                             buff.SetUInt8(2);
                             GXCommon.SetData(settings, buff, DataType.Enum, it.KeyInfo.WrappedKey.KeyType);
                             GXCommon.SetData(settings, buff, DataType.OctetString, it.KeyInfo.WrappedKey.Key);
                         }
                         else if (it.KeyInfo.DataProtectionKeyType == DataProtectionKeyType.Agreed)
                         {
+                            buff.SetUInt8(DataType.Structure);
                             buff.SetUInt8(2);
                             GXCommon.SetData(settings, buff, DataType.OctetString, it.KeyInfo.AgreedKey.Parameters);
                             GXCommon.SetData(settings, buff, DataType.OctetString, it.KeyInfo.AgreedKey.Data);
@@ -800,6 +870,8 @@ namespace Gurux.DLMS.Objects
         /// <summary>
         /// Deserializes attribute 2 and updates PushObjectList.
         /// </summary>
+        /// <param name="settings">The DLMS session settings used to encode or decode the values.</param>
+        /// <param name="e">The attribute-access arguments, including the value and block-transfer state.</param>
         private void SetPushObject(GXDLMSSettings settings, ValueEventArgs e)
         {
             PushObjectList.Clear();
@@ -859,6 +931,10 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <summary>
+        /// Updates push protection settings from the decoded attribute value.
+        /// </summary>
+        /// <param name="e">The action or attribute event arguments containing decoded input values and receiving the error result.</param>
         private void GetPushProtectionParameters(ValueEventArgs e)
         {
             List<GXPushProtectionParameters> list = new List<GXPushProtectionParameters>();
@@ -875,10 +951,12 @@ namespace Gurux.DLMS.Objects
                     p.OtherInformation = (byte[])options[3];
                     GXStructure keyInfo = (GXStructure)options[4];
                     p.KeyInfo.DataProtectionKeyType = (DataProtectionKeyType)Convert.ToInt32(keyInfo[0]);
-                    GXStructure data = (GXStructure)keyInfo[1];
+                    GXStructure data = keyInfo[1] as GXStructure;
                     if (p.KeyInfo.DataProtectionKeyType == DataProtectionKeyType.Identified)
                     {
-                        p.KeyInfo.IdentifiedKey.KeyType = (DataProtectionIdentifiedKeyType)Convert.ToInt32(data[0]);
+                        if (data != null && data.Count != 1)
+                            throw new ArgumentException("Identified key options must be an enum or a single-field legacy structure.");
+                        p.KeyInfo.IdentifiedKey.KeyType = (DataProtectionIdentifiedKeyType)Convert.ToInt32(data == null ? keyInfo[1] : data[0]);
                     }
                     else if (p.KeyInfo.DataProtectionKeyType == DataProtectionKeyType.Wrapped)
                     {
@@ -895,6 +973,7 @@ namespace Gurux.DLMS.Objects
             }
             PushProtectionParameters = list.ToArray();
         }
+        /// <inheritdoc />
         void IGXDLMSBase.SetValue(GXDLMSSettings settings, ValueEventArgs e)
         {
             switch (e.Index)
@@ -990,7 +1069,10 @@ namespace Gurux.DLMS.Objects
                         if (e.Value is byte[] bv)
                         {
                             string ln = GXCommon.ToLogicalName(bv);
-                            PortReference = settings.Objects.FindByLN(ObjectType.None, ln);
+                            if (ln != "0.0.0.0.0.0")
+                            {
+                                PortReference = settings.Objects.FindByLN(ObjectType.None, ln);
+                            }
                         }
                     }
                     else if (Version > 0 && e.Index == 9)
@@ -1030,6 +1112,7 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.Load(GXXmlReader reader)
         {
             PushObjectList.Clear();
@@ -1087,12 +1170,15 @@ namespace Gurux.DLMS.Objects
             if (Version > 0)
             {
                 PortReference = null;
-                string ln = reader.ReadElementContentAsString("PortReference");
-                PortReference = reader.Objects.FindByLN(ObjectType.None, ln);
-                if (PortReference == null)
+                string ln = reader.ReadElementContentAsString("PortReference")?.Trim();
+                if (!string.IsNullOrEmpty(ln) && ln != "0.0.0.0.0.0")
                 {
-                    PortReference = GXDLMSClient.CreateObject(ObjectType.IecHdlcSetup);
-                    PortReference.LogicalName = ln;
+                    PortReference = reader.Objects.FindByLN(ObjectType.None, ln);
+                    if (PortReference == null)
+                    {
+                        PortReference = GXDLMSClient.CreateObject(ObjectType.IecHdlcSetup);
+                        PortReference.LogicalName = ln;
+                    }
                 }
                 PushClientSAP = (sbyte)reader.ReadElementContentAsInt("PushClientSAP");
                 if (reader.IsStartElement("PushProtectionParameters", true))
@@ -1127,6 +1213,7 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.Save(GXXmlWriter writer)
         {
             if (PushObjectList != null)
@@ -1210,6 +1297,7 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.PostLoad(GXXmlReader reader)
         {
             //Update port reference.

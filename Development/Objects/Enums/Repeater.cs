@@ -35,21 +35,33 @@
 namespace Gurux.DLMS.Objects.Enums
 {
     /// <summary>
-    /// Repeater enumerator values.
+    /// Selects whether an S-FSK node can repeat received traffic.
     /// </summary>
+    /// <remarks>
+    /// Select one named value. Numeric values are protocol identifiers, not an ordering or a permission hierarchy.
+    /// </remarks>
     public enum Repeater
     {
         /// <summary>
-        /// Newer repeater.
+        /// The node never acts as a repeater.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 0 (0x00).
+        /// </remarks>
         Never = 0,
         /// <summary>
-        /// Always repeater.
+        /// The node always operates with the repeater role enabled.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 1 (0x01).
+        /// </remarks>
         Always,
         /// <summary>
-        /// Dynamic repeater.
+        /// The repeater role is selected dynamically.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 2 (0x02).
+        /// </remarks>
         Dynamic
     }
 }

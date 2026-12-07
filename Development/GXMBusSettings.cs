@@ -38,12 +38,12 @@ using Gurux.DLMS.Internal;
 namespace Gurux.DLMS
 {
     /// <summary>
-    /// M-Bus settings contains communication information when DLMS PDU is transported using M-Bus frames.
+    /// Stores M-Bus frame addressing and transport settings for carrying DLMS PDUs.
     /// </summary>
     public class GXMBusSettings
     {
         /// <summary>
-        /// Device identification number.
+        /// Gets or sets the M-Bus device identification number.
         /// </summary>
         public UInt32 Id
         {
@@ -52,7 +52,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Manufacturer Id.
+        /// Gets or sets the M-Bus manufacturer identifier.
         /// </summary>
         public string ManufacturerId
         {
@@ -61,7 +61,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Version.
+        /// Gets or sets the M-Bus device version.
         /// </summary>
         public byte Version
         {
@@ -70,7 +70,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Device type.
+        /// Gets or sets the M-Bus device medium or meter type.
         /// </summary>
         public MBusMeterType MeterType
         {

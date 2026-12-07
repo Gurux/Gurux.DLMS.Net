@@ -1,36 +1,29 @@
-//
 // --------------------------------------------------------------------------
-//  Gurux Ltd
+// Gurux Ltd
 //
+// Copyright (c) Gurux Ltd.
 //
+// This file is part of Gurux Device Framework.
 //
-// Filename:        $HeadURL$
+// Commit: $Format:%H$
+// Date:   $Format:%cI$
 //
-// Version:         $Revision$,
-//                  $Date$
-//                  $Author$
+// This software is available under either of the following licenses:
 //
-// Copyright (c) Gurux Ltd
+// 1. GNU General Public License, version 2 only (GPL-2.0-only).
+//    See the LICENSE file included with this distribution.
 //
-//---------------------------------------------------------------------------
+// 2. A commercial license granted by Gurux Ltd under a separate written
+//    agreement. Use under this option requires a valid commercial license
+//    and is governed by the terms of that agreement.
 //
-//  DESCRIPTION
+// If you have not obtained a commercial license from Gurux Ltd,
+// use of this software is governed by GPL-2.0-only.
 //
-// This file is a part of Gurux Device Framework.
+// Commercial licensing: https://www.gurux.fi/
 //
-// Gurux Device Framework is Open Source software; you can redistribute it
-// and/or modify it under the terms of the GNU General Public License
-// as published by the Free Software Foundation; version 2 of the License.
-// Gurux Device Framework is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
-// See the GNU General Public License for more details.
-//
-// More information of Gurux products: https://www.gurux.org
-//
-// This code is licensed under the GNU General Public License v2.
-// Full text may be retrieved at http://www.gnu.org/licenses/gpl-2.0.txt
-//---------------------------------------------------------------------------
+// SPDX-License-Identifier: GPL-2.0-only OR LicenseRef-Gurux-Commercial
+// --------------------------------------------------------------------------
 
 using Gurux.DLMS.Enums;
 using System;
@@ -42,7 +35,7 @@ using System.Xml;
 namespace Gurux.DLMS.Objects
 {
     /// <summary>
-    /// Read serialized COSEM object from the file.
+    /// Reads COSEM object values and metadata from an XML file or stream.
     /// </summary>
     public class GXXmlReader : IDisposable
     {
@@ -58,6 +51,9 @@ namespace Gurux.DLMS.Objects
         }
 
 
+        /// <summary>
+        /// Releases the resources held by the underlying XML stream.
+        /// </summary>
         public void Dispose()
         {
             if (reader != null)
@@ -70,9 +66,9 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Constructor.
+        /// Initializes an XML reader and an empty collection for the deserialized COSEM objects.
         /// </summary>
-        /// <param name="stream">Stream.</param>
+        /// <param name="stream">The stream containing the serialized COSEM objects.</param>
         internal GXXmlReader(Stream stream)
         {
             reader = XmlReader.Create(stream);
@@ -80,15 +76,18 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Constructor.
+        /// Initializes an XML reader and an empty collection for the deserialized COSEM objects.
         /// </summary>
-        /// <param name="filename"></param>
+        /// <param name="filename">The path of the XML file containing the serialized COSEM objects.</param>
         internal GXXmlReader(string filename)
         {
             reader = XmlReader.Create(filename);
             Objects = new GXDLMSObjectCollection();
         }
 
+        /// <summary>
+        /// Gets the qualified name of the current XML node.
+        /// </summary>
         public string Name
         {
             get
@@ -97,6 +96,9 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <summary>
+        /// Advances past XML comments and whitespace to the next significant node.
+        /// </summary>
         private void GetNext()
         {
             while (reader.NodeType == XmlNodeType.Comment || reader.NodeType == XmlNodeType.Whitespace)
@@ -105,6 +107,9 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <summary>
+        /// Gets whether the XML reader has reached the end of the input.
+        /// </summary>
         public bool EOF
         {
             get
@@ -113,11 +118,21 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <summary>
+        /// Advances the XML reader to the next node.
+        /// </summary>
+        ///
+        /// <returns><see langword="true" /> if another XML node was read; otherwise, <see langword="false" />.</returns>
         public bool Read()
         {
             return reader.Read();
         }
 
+        /// <summary>
+        /// Consumes the end tag of the named XML element when present.
+        /// </summary>
+        ///
+        /// <param name="name">Name of the XML element to read.</param>
         public void ReadEndElement(string name)
         {
             GetNext();
@@ -128,6 +143,13 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <summary>
+        /// Determines whether the current XML node is a start element.
+        /// </summary>
+        ///
+        /// <param name="name">Name of the XML element to read.</param>
+        /// <param name="getNext">Whether to consume a matching start tag and skip a matching end tag.</param>
+        /// <returns><see langword="true" /> if a matching start element is found; consumed empty elements return false; otherwise, <see langword="false" />.</returns>
         public bool IsStartElement(string name, bool getNext)
         {
             GetNext();
@@ -153,21 +175,47 @@ namespace Gurux.DLMS.Objects
             return ret;
         }
 
+        /// <summary>
+        /// Determines whether the current XML node is a start element.
+        /// </summary>
+        ///
+        /// <returns><see langword="true" /> if the current node is a start element; otherwise, <see langword="false" />.</returns>
         public bool IsStartElement()
         {
             return reader.IsStartElement();
         }
 
+        /// <summary>
+        /// Reads an attribute value by its zero-based position.
+        /// </summary>
+        ///
+        /// <param name="index">Zero-based position of the XML attribute.</param>
+        /// <returns>The text read from the XML input.</returns>
         public string GetAttribute(int index)
         {
             return reader.GetAttribute(index);
         }
 
+        /// <summary>
+        /// Reads the named XML element and converts its content to int.
+        /// </summary>
+        ///
+        /// <param name="name">Name of the XML element to read.</param>
+        /// <returns>The decoded content, or zero when the current element name does not match.</returns>
+        /// <remarks>Element names are compared without regard to case. An unmatched element is left unread.</remarks>
         public int ReadElementContentAsInt(string name)
         {
             return ReadElementContentAsInt(name, 0);
         }
 
+        /// <summary>
+        /// Reads the named XML element and converts its content to int.
+        /// </summary>
+        ///
+        /// <param name="name">Name of the XML element to read.</param>
+        /// <param name="defaultValue">Value returned when the current element name does not match.</param>
+        /// <returns>The decoded content, or <paramref name="defaultValue" /> when the current element name does not match.</returns>
+        /// <remarks>Element names are compared without regard to case. An unmatched element is left unread.</remarks>
         public int ReadElementContentAsInt(string name, int defaultValue)
         {
             GetNext();
@@ -180,11 +228,26 @@ namespace Gurux.DLMS.Objects
             return defaultValue;
         }
 
+        /// <summary>
+        /// Reads the named XML element and converts its content to long.
+        /// </summary>
+        ///
+        /// <param name="name">Name of the XML element to read.</param>
+        /// <returns>The decoded content, or zero when the current element name does not match.</returns>
+        /// <remarks>Element names are compared without regard to case. An unmatched element is left unread.</remarks>
         public long ReadElementContentAsLong(string name)
         {
             return ReadElementContentAsLong(name, 0);
         }
 
+        /// <summary>
+        /// Reads the named XML element and converts its content to long.
+        /// </summary>
+        ///
+        /// <param name="name">Name of the XML element to read.</param>
+        /// <param name="defaultValue">Value returned when the current element name does not match.</param>
+        /// <returns>The decoded content, or <paramref name="defaultValue" /> when the current element name does not match.</returns>
+        /// <remarks>Element names are compared without regard to case. An unmatched element is left unread.</remarks>
         public long ReadElementContentAsLong(string name, long defaultValue)
         {
             GetNext();
@@ -196,11 +259,26 @@ namespace Gurux.DLMS.Objects
             return defaultValue;
         }
 
+        /// <summary>
+        /// Reads the named XML element and converts its content to UInt64.
+        /// </summary>
+        ///
+        /// <param name="name">Name of the XML element to read.</param>
+        /// <returns>The decoded content, or zero when the current element name does not match.</returns>
+        /// <remarks>Element names are compared without regard to case. An unmatched element is left unread.</remarks>
         public UInt64 ReadElementContentAsULong(string name)
         {
             return ReadElementContentAsULong(name, 0);
         }
 
+        /// <summary>
+        /// Reads the named XML element and converts its content to UInt64.
+        /// </summary>
+        ///
+        /// <param name="name">Name of the XML element to read.</param>
+        /// <param name="defaultValue">Value returned when the current element name does not match.</param>
+        /// <returns>The decoded content, or <paramref name="defaultValue" /> when the current element name does not match.</returns>
+        /// <remarks>Element names are compared without regard to case. An unmatched element is left unread.</remarks>
         public UInt64 ReadElementContentAsULong(string name, UInt64 defaultValue)
         {
             GetNext();
@@ -213,6 +291,14 @@ namespace Gurux.DLMS.Objects
         }
 
 
+        /// <summary>
+        /// Reads the named XML element and converts its content to double.
+        /// </summary>
+        ///
+        /// <param name="name">Name of the XML element to read.</param>
+        /// <param name="defaultValue">Value returned when the current element name does not match.</param>
+        /// <returns>The decoded content, or <paramref name="defaultValue" /> when the current element name does not match.</returns>
+        /// <remarks>Element names are compared without regard to case. An unmatched element is left unread.</remarks>
         public double ReadElementContentAsDouble(string name, double defaultValue)
         {
             GetNext();
@@ -225,6 +311,10 @@ namespace Gurux.DLMS.Objects
             return defaultValue;
         }
 
+        /// <summary>
+        /// Reads the current XML array or structure contents into an object array.
+        /// </summary>
+        /// <returns>The decoded array elements in their original order.</returns>
         object[] ReadArray()
         {
             List<object> list = new List<object>();
@@ -235,6 +325,16 @@ namespace Gurux.DLMS.Objects
             return list.ToArray();
         }
 
+        /// <summary>
+        /// Reads the named XML element and converts its content to object.
+        /// </summary>
+        ///
+        /// <param name="name">Name of the XML element to read.</param>
+        /// <param name="defaultValue">Value returned when the current element name does not match.</param>
+        /// <param name="obj">The COSEM object associated with the value.</param>
+        /// <param name="index">The one-based attribute index.</param>
+        /// <returns>The decoded content, or <paramref name="defaultValue" /> when the current element name does not match.</returns>
+        /// <remarks>Element names are compared without regard to case. An unmatched element is left unread.</remarks>
         public object ReadElementContentAsObject(string name, object defaultValue, GXDLMSObject obj, byte index)
         {
             GetNext();
@@ -291,11 +391,26 @@ namespace Gurux.DLMS.Objects
             return defaultValue;
         }
 
+        /// <summary>
+        /// Reads the named XML element and converts its content to string.
+        /// </summary>
+        ///
+        /// <param name="name">Name of the XML element to read.</param>
+        /// <returns>The decoded content, or <see langword="null" /> when the current element name does not match.</returns>
+        /// <remarks>Element names are compared without regard to case. An unmatched element is left unread.</remarks>
         public string ReadElementContentAsString(string name)
         {
             return ReadElementContentAsString(name, null);
         }
 
+        /// <summary>
+        /// Reads the named XML element and converts its content to string.
+        /// </summary>
+        ///
+        /// <param name="name">Name of the XML element to read.</param>
+        /// <param name="defaultValue">Value returned when the current element name does not match.</param>
+        /// <returns>The decoded content, or <paramref name="defaultValue" /> when the current element name does not match.</returns>
+        /// <remarks>Element names are compared without regard to case. An unmatched element is left unread.</remarks>
         public string ReadElementContentAsString(string name, string defaultValue)
         {
             GetNext();
@@ -308,6 +423,13 @@ namespace Gurux.DLMS.Objects
             return defaultValue;
         }
 
+        /// <summary>
+        /// Reads the named XML element and converts its content to GXDateTime.
+        /// </summary>
+        ///
+        /// <param name="name">Name of the XML element to read.</param>
+        /// <returns>The decoded content, or <see langword="null" /> when the current element name does not match.</returns>
+        /// <remarks>Element names are compared without regard to case. An unmatched element is left unread.</remarks>
         public GXDateTime ReadElementContentAsDateTime(string name)
         {
             GetNext();
@@ -320,6 +442,13 @@ namespace Gurux.DLMS.Objects
             return null;
         }
 
+        /// <summary>
+        /// Reads the named XML element and converts its content to GXDate.
+        /// </summary>
+        ///
+        /// <param name="name">Name of the XML element to read.</param>
+        /// <returns>The decoded content, or <see langword="null" /> when the current element name does not match.</returns>
+        /// <remarks>Element names are compared without regard to case. An unmatched element is left unread.</remarks>
         public GXDate ReadElementContentAsDate(string name)
         {
             GetNext();
@@ -332,6 +461,13 @@ namespace Gurux.DLMS.Objects
             return null;
         }
 
+        /// <summary>
+        /// Reads the named XML element and converts its content to GXTime.
+        /// </summary>
+        ///
+        /// <param name="name">Name of the XML element to read.</param>
+        /// <returns>The decoded content, or <see langword="null" /> when the current element name does not match.</returns>
+        /// <remarks>Element names are compared without regard to case. An unmatched element is left unread.</remarks>
         public GXTime ReadElementContentAsTime(string name)
         {
             GetNext();
@@ -344,6 +480,7 @@ namespace Gurux.DLMS.Objects
             return null;
         }
 
+        /// <inheritdoc />
         public override string ToString()
         {
             if (reader != null)

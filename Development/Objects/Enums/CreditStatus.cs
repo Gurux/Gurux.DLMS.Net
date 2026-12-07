@@ -35,29 +35,47 @@
 namespace Gurux.DLMS.Objects.Enums
 {
     /// <summary>
-    /// Credit Status.
+    /// Reports the current stage in the lifecycle of a credit, from availability through use to exhaustion.
     /// </summary>
+    /// <remarks>
+    /// Select one named value. Numeric values are protocol identifiers, not an ordering or a permission hierarchy.
+    /// </remarks>
     public enum CreditStatus : byte
     {
         /// <summary>
-        /// Enabled state.
+        /// The credit is enabled but is not currently selected for use.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 0 (0x00).
+        /// </remarks>
         Enabled,
         /// <summary>
-        /// Selectable state.
+        /// The credit is available for selection or invocation.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 1 (0x01).
+        /// </remarks>
         Selectable,
         /// <summary>
-        /// Selected/Invoked state.
+        /// The credit has been selected or invoked but is not yet in use.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 2 (0x02).
+        /// </remarks>
         Invoked,
         /// <summary>
-        /// In use state.
+        /// This credit is currently being used.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 3 (0x03).
+        /// </remarks>
         InUse,
         /// <summary>
-        /// Consumed state.
+        /// The credit has been consumed and is no longer available for use in this state.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 4 (0x04).
+        /// </remarks>
         Consumed
     }
 }

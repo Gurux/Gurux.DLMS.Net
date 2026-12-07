@@ -38,23 +38,35 @@ using System.Xml.Serialization;
 namespace Gurux.DLMS.Enums
 {
     /// <summary>
-    /// The MethodAccessMode enumerates the method access modes.
+    /// Describes method invocation rights in association access descriptors before Logical Name Association version 3.
     /// </summary>
+    /// <remarks>
+    /// Select one named value. Numeric values are protocol identifiers, not an ordering or a permission hierarchy.
+    /// </remarks>
     public enum MethodAccessMode
     {
         /// <summary>
-        /// Client can't use method.
+        /// The association does not permit invoking the method.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 0 (0x00).
+        /// </remarks>
         [XmlEnum("0")]
         NoAccess = 0x0,
         /// <summary>
-        /// Method is allowed to use.
+        /// The association permits invoking the method.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 1 (0x01).
+        /// </remarks>
         [XmlEnum("1")]
         Access = 0x1,
         /// <summary>
-        /// Authenticated access is allowed.
+        /// The association permits invoking the method subject to authentication.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 2 (0x02).
+        /// </remarks>
         [XmlEnum("2")]
         AuthenticatedAccess = 0x2
     }

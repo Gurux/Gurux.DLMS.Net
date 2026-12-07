@@ -1,36 +1,29 @@
-﻿//
+﻿// --------------------------------------------------------------------------
+// Gurux Ltd
+//
+// Copyright (c) Gurux Ltd.
+//
+// This file is part of Gurux Device Framework.
+//
+// Commit: $Format:%H$
+// Date:   $Format:%cI$
+//
+// This software is available under either of the following licenses:
+//
+// 1. GNU General Public License, version 2 only (GPL-2.0-only).
+//    See the LICENSE file included with this distribution.
+//
+// 2. A commercial license granted by Gurux Ltd under a separate written
+//    agreement. Use under this option requires a valid commercial license
+//    and is governed by the terms of that agreement.
+//
+// If you have not obtained a commercial license from Gurux Ltd,
+// use of this software is governed by GPL-2.0-only.
+//
+// Commercial licensing: https://www.gurux.fi/
+//
+// SPDX-License-Identifier: GPL-2.0-only OR LicenseRef-Gurux-Commercial
 // --------------------------------------------------------------------------
-//  Gurux Ltd
-// 
-//
-//
-// Filename:        $HeadURL$
-//
-// Version:         $Revision$,
-//                  $Date$
-//                  $Author$
-//
-// Copyright (c) Gurux Ltd
-//
-//---------------------------------------------------------------------------
-//
-//  DESCRIPTION
-//
-// This file is a part of Gurux Device Framework.
-//
-// Gurux Device Framework is Open Source software; you can redistribute it
-// and/or modify it under the terms of the GNU General Public License 
-// as published by the Free Software Foundation; version 2 of the License.
-// Gurux Device Framework is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of 
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. 
-// See the GNU General Public License for more details.
-//
-// More information of Gurux products: https://www.gurux.org
-//
-// This code is licensed under the GNU General Public License v2. 
-// Full text may be retrieved at http://www.gnu.org/licenses/gpl-2.0.txt
-//---------------------------------------------------------------------------
 
 using Gurux.DLMS.Enums;
 using Gurux.DLMS.Internal;
@@ -39,6 +32,7 @@ using System.Security.Cryptography;
 
 namespace Gurux.DLMS.Secure
 {
+    /// <summary>Calculates AES-GCM ciphertext and authentication tags for DLMS messages.</summary>
     internal class GXGMac
     {
         private readonly ICryptoTransform _encrypt;
@@ -46,14 +40,23 @@ namespace Gurux.DLMS.Secure
         private readonly Aes _aes;
         private byte[] _H;
         private readonly byte[] _authenticationKey;
+        private readonly byte[] _additionalAuthenticatedData;
 
+        /// <summary>Initializes AES-GCM with the authentication key, encryption key, and invocation-specific nonce.</summary>
+        /// <param name="authenticationKey">The authentication key included in the authenticated data.</param>
+        /// <param name="cipherKey">The AES block cipher key.</param>
+        /// <param name="nonce">The originator system title.</param>
+        /// <param name="counter">The invocation counter combined with the system title.</param>
+        /// <param name="additionalAuthenticatedData">Optional general-ciphering header bytes to authenticate.</param>
         public GXGMac(
             byte[] authenticationKey,
             byte[] cipherKey,
             byte[] nonce,
-            UInt32 counter)
+            UInt32 counter,
+            byte[] additionalAuthenticatedData = null)
         {
             _authenticationKey = authenticationKey;
+            _additionalAuthenticatedData = additionalAuthenticatedData;
             _aes = Aes.Create();
             _aes.Mode = CipherMode.ECB;
             _aes.Padding = PaddingMode.None;
@@ -73,7 +76,7 @@ namespace Gurux.DLMS.Secure
         /// Make Xor for 128 bits.
         /// </summary>
         /// <param name="block">block.</param>
-        /// <param name="value"></param>
+        /// <param name="value">The input value.</param>
         private static void Xor(byte[] block, byte[] value)
         {
             for (int pos = 0; pos != 16; ++pos)
@@ -85,9 +88,9 @@ namespace Gurux.DLMS.Secure
         /// <summary>
         /// Convert uint32 to Big Endian byte array.
         /// </summary>
-        /// <param name="value"></param>
-        /// <param name="buff"></param>
-        /// <param name="offset"></param>
+        /// <param name="value">The input value.</param>
+        /// <param name="buff">The buffer containing the encoded integer.</param>
+        /// <param name="offset">The offset.</param>
         static void UInt32ToBe(uint value, byte[] buff, int offset)
         {
             buff[offset] = (byte)(value >> 24);
@@ -99,7 +102,7 @@ namespace Gurux.DLMS.Secure
         /// <summary>
         /// Shift block to right.
         /// </summary>
-        /// <param name="block"></param>
+        /// <param name="block">The block.</param>
         private static void ShiftRight(byte[] block)
         {
             uint val = BeToUInt32(block, 12);
@@ -130,16 +133,19 @@ namespace Gurux.DLMS.Secure
 
 
         /// <summary>
-        /// Convert Big Endian byte array to Little Endian UInt 32.
+        /// Reads an unsigned 32-bit integer from four big-endian bytes.
         /// </summary>
-        /// <param name="buff"></param>
-        /// <param name="offset"></param>
-        /// <returns></returns>
+        /// <param name="buff">The buffer containing the encoded integer.</param>
+        /// <param name="offset">The offset.</param>
+        /// <returns>The unsigned value read from the buffer.</returns>
         internal static uint BeToUInt32(byte[] buff, int offset)
         {
             return (uint)((buff[offset] << 24) | buff[++offset] << 16 | (buff[++offset] << 8) | buff[++offset]);
         }
 
+        /// <summary>Multiplies a GHASH accumulator by the hash subkey in the GCM binary field.</summary>
+        /// <param name="y">The accumulator, updated with the multiplication result.</param>
+        /// <param name="h">The hash subkey.</param>
         private void MultiplyH(byte[] y, byte[] h)
         {
             byte[] tmp = new byte[16];
@@ -203,7 +209,8 @@ namespace Gurux.DLMS.Secure
             //Length of the crypted data.
             double lenC = cipheredData != null ? 8 * cipheredData.Length : 0;
             //Length of the authenticated data.
-            double lenA = (1 + _authenticationKey.Length) * 8;
+            double lenA = (1 + _authenticationKey.Length +
+                (_additionalAuthenticatedData == null ? 0 : _additionalAuthenticatedData.Length)) * 8;
             if (cipheredData == null)
             {
                 //If data is not ciphered.
@@ -213,6 +220,10 @@ namespace Gurux.DLMS.Secure
             int u = (int)(128 * Math.Ceiling(lenC / 128) - lenC);
             bb.SetUInt8(tag);
             bb.Set(_authenticationKey, 0, _authenticationKey.Length);
+            if (_additionalAuthenticatedData != null)
+            {
+                bb.Set(_additionalAuthenticatedData);
+            }
             if (cipheredData == null)
             {
                 bb.Set(plainText, 0, plainText.Length);
@@ -242,7 +253,8 @@ namespace Gurux.DLMS.Secure
         /// Encrypt the plain text.
         /// </summary>
         /// <param name="data">Encrypted data.</param>
-        /// <returns></returns>
+        /// <returns>The encrypted DLMS message.</returns>
+        /// <param name="tag">The security-control byte selecting authentication and encryption.</param>
         public byte[] Encrypt(byte[] data, byte tag)
         {
             byte[] tmp;
@@ -274,13 +286,13 @@ namespace Gurux.DLMS.Secure
         }
 
         /// <summary>
-        /// Decrypt the data.
+        /// Decrypts message content and checks its authentication tag when authentication is enabled.
         /// </summary>
-        /// <param name="data"></param>
-        /// <param name="tag"></param>
-        /// <param name="xml"></param>
-        /// <returns></returns>
-        /// <exception cref="GXDLMSCipherException"></exception>
+        /// <param name="data">The encoded data buffer.</param>
+        /// <param name="tag">The security-control byte selecting authentication and encryption.</param>
+        /// <param name="xml">The optional XML translation output.</param>
+        /// <returns>The decrypted message content without the authentication tag.</returns>
+        /// <exception cref="GXDLMSCipherException">The received authentication tag does not match the calculated tag.</exception>
         internal byte[] Decrypt(byte[] data, byte tag, GXDLMSTranslatorStructure xml)
         {
             int len = data.Length;

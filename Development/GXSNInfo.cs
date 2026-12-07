@@ -37,9 +37,8 @@ namespace Gurux.DLMS
 {
 
     ///<summary>
-    ///Server uses this class to find Short Name object and attribute index. 
-    ///This class is reserved for internal use.
-    ///</summary>
+    /// Identifies the COSEM object and attribute or method resolved from a short name address.
+    /// </summary>
     class GXSNInfo
     {
         /// <summary>

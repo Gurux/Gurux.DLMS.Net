@@ -35,21 +35,33 @@
 namespace Gurux.DLMS.Objects.Enums
 {
     /// <summary>
-    /// Enumerates data protection key types.
+    /// Selects how protection parameters identify or establish the cryptographic key.
     /// </summary>
+    /// <remarks>
+    /// Select one named value. Numeric values are protocol identifiers, not an ordering or a permission hierarchy.
+    /// </remarks>
     public enum DataProtectionKeyType
     {
         /// <summary>
-        /// Identified key.
+        /// Uses an already identified key, selected by its key type.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 0 (0x00).
+        /// </remarks>
         Identified,
         /// <summary>
-        /// Wrapped key.
+        /// Carries a key encrypted under a key-encrypting key.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 1 (0x01).
+        /// </remarks>
         Wrapped,
         /// <summary>
-        /// Agreed.
+        /// Uses key-agreement parameters to establish the key.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 2 (0x02).
+        /// </remarks>
         Agreed
     }
 }

@@ -35,7 +35,7 @@
 namespace Gurux.DLMS.Objects
 {
     /// <summary>
-    /// Charge table.
+    /// Associates a charge-table index with the charge applied per commodity unit.
     /// </summary>
     /// <remarks>
     ///  Online help:<br/>
@@ -44,7 +44,7 @@ namespace Gurux.DLMS.Objects
     public class GXChargeTable
     {
         /// <summary>
-        /// Index.
+        /// Gets or sets the identifier used to select this charge-table entry.
         /// </summary>
         /// <remarks>
         ///  Online help:<br/>
@@ -57,7 +57,7 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Charge per unit.
+        /// Gets or sets the charge per commodity unit, interpreted using the unit charge scaling settings.
         /// </summary>
         /// <remarks>
         ///  Online help:<br/>

@@ -1,36 +1,29 @@
-//
 // --------------------------------------------------------------------------
-//  Gurux Ltd
+// Gurux Ltd
 //
+// Copyright (c) Gurux Ltd.
 //
+// This file is part of Gurux Device Framework.
 //
-// Filename:    $HeadURL$
+// Commit: $Format:%H$
+// Date:   $Format:%cI$
 //
-// Version:     $Revision$,
-//      $Date$
-//      $Author$
+// This software is available under either of the following licenses:
 //
-// Copyright (c) Gurux Ltd
+// 1. GNU General Public License, version 2 only (GPL-2.0-only).
+//    See the LICENSE file included with this distribution.
 //
-//---------------------------------------------------------------------------
+// 2. A commercial license granted by Gurux Ltd under a separate written
+//    agreement. Use under this option requires a valid commercial license
+//    and is governed by the terms of that agreement.
 //
-//  DESCRIPTION
+// If you have not obtained a commercial license from Gurux Ltd,
+// use of this software is governed by GPL-2.0-only.
 //
-// This file is a part of Gurux Device Framework.
+// Commercial licensing: https://www.gurux.fi/
 //
-// Gurux Device Framework is Open Source software; you can redistribute it
-// and/or modify it under the terms of the GNU General Public License
-// as published by the Free Software Foundation; version 2 of the License.
-// Gurux Device Framework is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
-// See the GNU General Public License for more details.
-//
-// More information of Gurux products: https://www.gurux.org
-//
-// This code is licensed under the GNU General Public License v2.
-// Full text may be retrieved at http://www.gnu.org/licenses/gpl-2.0.txt
-//---------------------------------------------------------------------------
+// SPDX-License-Identifier: GPL-2.0-only OR LicenseRef-Gurux-Commercial
+// --------------------------------------------------------------------------
 
 using Gurux.DLMS.Ecdsa;
 using System;
@@ -40,15 +33,15 @@ using System.IO;
 namespace Gurux.DLMS.ASN
 {
     /// <summary>
-    /// List of PKCS #8 certificates.
+    /// Stores PKCS #8 private-key containers and supports lookup by the associated public key.
     /// </summary>
     public class GXPkcs8Collection : List<GXPkcs8>
     {
         /// <summary>
-        /// Find private key certificate by public name.
+        /// Finds the private-key container whose public key matches the supplied key.
         /// </summary>
-        /// <param name="key"></param>
-        /// <returns></returns>
+        /// <param name="key">The public key associated with the desired private key.</param>
+        /// <returns>The matching private key container, or null if none is found.</returns>
         public GXPkcs8 Find(GXPublicKey key)
         {
             foreach(GXPkcs8 it in this)
@@ -62,9 +55,9 @@ namespace Gurux.DLMS.ASN
         }
 
         /// <summary>
-        /// Import private key certificates from the given folder.
+        /// Loads PKCS #8 key containers from PEM and CER files in a directory, skipping files that cannot be parsed.
         /// </summary>
-        /// <param name="path"></param>
+        /// <param name="path">The certificate directory to search.</param>
         public void Import(string path)
         {
             foreach (string it in Directory.GetFiles(path))

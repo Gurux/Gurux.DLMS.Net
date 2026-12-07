@@ -1,36 +1,29 @@
-//
 // --------------------------------------------------------------------------
-//  Gurux Ltd
+// Gurux Ltd
 //
+// Copyright (c) Gurux Ltd.
 //
+// This file is part of Gurux Device Framework.
 //
-// Filename:        $HeadURL$
+// Commit: $Format:%H$
+// Date:   $Format:%cI$
 //
-// Version:         $Revision$,
-//                  $Date$
-//                  $Author$
+// This software is available under either of the following licenses:
 //
-// Copyright (c) Gurux Ltd
+// 1. GNU General Public License, version 2 only (GPL-2.0-only).
+//    See the LICENSE file included with this distribution.
 //
-//---------------------------------------------------------------------------
+// 2. A commercial license granted by Gurux Ltd under a separate written
+//    agreement. Use under this option requires a valid commercial license
+//    and is governed by the terms of that agreement.
 //
-//  DESCRIPTION
+// If you have not obtained a commercial license from Gurux Ltd,
+// use of this software is governed by GPL-2.0-only.
 //
-// This file is a part of Gurux Device Framework.
+// Commercial licensing: https://www.gurux.fi/
 //
-// Gurux Device Framework is Open Source software; you can redistribute it
-// and/or modify it under the terms of the GNU General Public License
-// as published by the Free Software Foundation; version 2 of the License.
-// Gurux Device Framework is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
-// See the GNU General Public License for more details.
-//
-// More information of Gurux products: https://www.gurux.org
-//
-// This code is licensed under the GNU General Public License v2.
-// Full text may be retrieved at http://www.gnu.org/licenses/gpl-2.0.txt
-//---------------------------------------------------------------------------
+// SPDX-License-Identifier: GPL-2.0-only OR LicenseRef-Gurux-Commercial
+// --------------------------------------------------------------------------
 
 using System;
 using System.Collections.Generic;
@@ -41,13 +34,18 @@ using Gurux.DLMS.Internal;
 namespace Gurux.DLMS.Objects
 {
     /// <summary>
-    /// Online help:
-    /// https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSIEC6205541Attributes
+    /// <para>This object exposes the identity and key management settings of a meter that accepts STS payment tokens. It helps a payment system select tokens compatible with that meter.</para>
     /// </summary>
+    /// <remarks>
+    /// <para><b>When to use it</b></para>
+    /// <para>Use it when commissioning a token payment meter or checking its supply group and key revision before issuing tokens.</para>
+    /// <para>Online help: <see href="https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSIEC6205541Attributes" />.</para>
+    /// <para>COSEM interface class 116.</para>
+    /// </remarks>
     public class GXDLMSIEC6205541Attributes : GXDLMSObject, IGXDLMSBase
     {
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSIEC6205541Attributes" /> class.
         /// </summary>
         public GXDLMSIEC6205541Attributes()
         : this("0.0.19.60.0.255", 0)
@@ -55,19 +53,19 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSIEC6205541Attributes" /> class.
         /// </summary>
-        /// <param name="ln">Logical Name of the object.</param>
+        /// <param name="ln">The six-part OBIS logical name identifying this object instance.</param>
         public GXDLMSIEC6205541Attributes(string ln)
         : this(ln, 0)
         {
         }
 
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSIEC6205541Attributes" /> class.
         /// </summary>
-        /// <param name="ln">Logical Name of the object.</param>
-        /// <param name="sn">Short Name of the object.</param>
+        /// <param name="ln">The six-part OBIS logical name identifying this object instance.</param>
+        /// <param name="sn">The base address for short-name referencing, or zero when using logical-name referencing.</param>
         public GXDLMSIEC6205541Attributes(string ln, ushort sn)
         : base(ObjectType.IEC6205541Attributes, ln, sn)
         {
@@ -75,8 +73,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Meter primary account number.
+        /// <para>Identifies the meter's primary account number using the issuer identifier, decoder reference and check digit. It is set during manufacture.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 2 (Meter PAN).</para>
+        /// </remarks>
         [XmlIgnore()]
         public GXDLMSMeterPrimaryAccountNumber MeterPan
         {
@@ -85,10 +86,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Meter commodity.
+        /// <para>Identifies what the meter supplies, such as electricity, water, gas or time. Together with the account currency it determines token units.</para>
         /// </summary>
         /// <remarks>
-        /// This can be ELECTRICITY, WATER, GAS, or TIME. 
+        /// This can be ELECTRICITY, WATER, GAS, or TIME.
+        /// <para>COSEM attribute 3 (Commodity).</para>
         /// </remarks>
         public string Commodity
         {
@@ -97,8 +99,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Token carrier types
+        /// <para>Lists the supported ways in which tokens can be carried or presented to the meter.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 4 (Token carrier types).</para>
+        /// </remarks>
         public byte[] TokenCarrierTypes
         {
             get;
@@ -106,8 +111,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Encryption algorithm.
+        /// <para>Identifies the algorithm used to protect payment token information.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 5 (Encryption algorithm).</para>
+        /// </remarks>
         public byte EncryptionAlgorithm
         {
             get;
@@ -115,8 +123,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Supply group code.
+        /// <para>Identifies the meter's supply group for token key management. Key change tokens can update it.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 6 (Supply group code).</para>
+        /// </remarks>
         public UInt32 SupplyGroupCode
         {
             get;
@@ -124,8 +135,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Tariff index.
+        /// <para>Identifies the tariff selection used in token key management. It is updated through key change tokens.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 7 (Tariff index).</para>
+        /// </remarks>
         public byte TariffIndex
         {
             get;
@@ -133,8 +147,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Key revision number.
+        /// <para>Identifies the revision of the token decoding key. It is updated through key change tokens.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 8 (Key revision number).</para>
+        /// </remarks>
         public byte KeyRevisionNumber
         {
             get;
@@ -142,8 +159,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Key type.
+        /// <para>Identifies the type of token decoding key currently used by the meter.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 9 (Key type).</para>
+        /// </remarks>
         public byte KeyType
         {
             get;
@@ -151,8 +171,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Key expiry number.
+        /// <para>Identifies the expiry setting associated with the token decoding key. It is updated through key change tokens.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 10 (Key expiry number).</para>
+        /// </remarks>
         public byte KeyExpiryNumber
         {
             get;
@@ -160,8 +183,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Number of key change tokens supported by the serve.
+        /// <para>Shows how many tokens the meter supports in a key change sequence.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 11 (Supported key change tokens).</para>
+        /// </remarks>
         public byte KctSupported
         {
             get;
@@ -169,15 +195,18 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Conformance certificate number.
+        /// <para>Holds the meter's STS conformance certificate number. It can change when firmware is upgraded.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 12 (STS certificate).</para>
+        /// </remarks>
         public string StsCertificate
         {
             get;
             set;
         }
 
-        /// <inheritdoc>
+        /// <inheritdoc />
         public override object[] GetValues()
         {
             return new object[] { LogicalName, MeterPan, Commodity,
@@ -188,12 +217,14 @@ namespace Gurux.DLMS.Objects
 
         #region IGXDLMSBase Members
 
+        /// <inheritdoc />
         byte[] IGXDLMSBase.Invoke(GXDLMSSettings settings, ValueEventArgs e)
         {
             e.Error = ErrorCode.ReadWriteDenied;
             return null;
         }
 
+        /// <inheritdoc />
         int[] IGXDLMSBase.GetAttributeIndexToRead(bool all)
         {
             List<int> attributes = new List<int>();
@@ -276,16 +307,19 @@ namespace Gurux.DLMS.Objects
             return new string[0];
         }
 
+        /// <inheritdoc />
         int IGXDLMSBase.GetMaxSupportedVersion()
         {
             return 0;
         }
 
+        /// <inheritdoc />
         int IGXDLMSBase.GetAttributeCount()
         {
             return 12;
         }
 
+        /// <inheritdoc />
         int IGXDLMSBase.GetMethodCount()
         {
             return 0;
@@ -319,6 +353,7 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <inheritdoc />
         object IGXDLMSBase.GetValue(GXDLMSSettings settings, ValueEventArgs e)
         {
             switch (e.Index)
@@ -379,6 +414,7 @@ namespace Gurux.DLMS.Objects
             return null;
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.SetValue(GXDLMSSettings settings, ValueEventArgs e)
         {
             switch (e.Index)
@@ -442,6 +478,7 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.Load(GXXmlReader reader)
         {
             MeterPan.IssuerId = (UInt32)reader.ReadElementContentAsULong("IssuerId");
@@ -468,6 +505,7 @@ namespace Gurux.DLMS.Objects
             StsCertificate = reader.ReadElementContentAsString("StsCertificate");
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.Save(GXXmlWriter writer)
         {
             writer.WriteElementString("IssuerId", MeterPan.IssuerId);
@@ -492,6 +530,7 @@ namespace Gurux.DLMS.Objects
             writer.WriteElementString("KctSupported", KctSupported);
             writer.WriteElementString("StsCertificate", StsCertificate);
         }
+        /// <inheritdoc />
         void IGXDLMSBase.PostLoad(GXXmlReader reader)
         {
         }

@@ -35,7 +35,7 @@
 namespace Gurux.DLMS.Objects
 {
     /// <summary>
-    /// Commodity.
+    /// Identifies the COSEM object attribute measuring the commodity to which a unit charge applies.
     /// </summary>
     /// <remarks>
     ///  Online help:<br/>
@@ -44,7 +44,7 @@ namespace Gurux.DLMS.Objects
     public class GXCommodity
     {
         /// <summary>
-        /// Executed object
+        /// Gets or sets the COSEM object containing the measured commodity.
         /// </summary>
         /// <remarks>
         ///  Online help:<br/>
@@ -57,7 +57,7 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Attribute index.
+        /// Gets or sets the one-based attribute index of the measured commodity in the target object.
         /// </summary>
         /// <remarks>
         ///  Online help:<br/>

@@ -1,36 +1,29 @@
-//
 // --------------------------------------------------------------------------
-//  Gurux Ltd
+// Gurux Ltd
 //
+// Copyright (c) Gurux Ltd.
 //
+// This file is part of Gurux Device Framework.
 //
-// Filename:        $HeadURL$
+// Commit: $Format:%H$
+// Date:   $Format:%cI$
 //
-// Version:         $Revision$,
-//                  $Date$
-//                  $Author$
+// This software is available under either of the following licenses:
 //
-// Copyright (c) Gurux Ltd
+// 1. GNU General Public License, version 2 only (GPL-2.0-only).
+//    See the LICENSE file included with this distribution.
 //
-//---------------------------------------------------------------------------
+// 2. A commercial license granted by Gurux Ltd under a separate written
+//    agreement. Use under this option requires a valid commercial license
+//    and is governed by the terms of that agreement.
 //
-//  DESCRIPTION
+// If you have not obtained a commercial license from Gurux Ltd,
+// use of this software is governed by GPL-2.0-only.
 //
-// This file is a part of Gurux Device Framework.
+// Commercial licensing: https://www.gurux.fi/
 //
-// Gurux Device Framework is Open Source software; you can redistribute it
-// and/or modify it under the terms of the GNU General Public License
-// as published by the Free Software Foundation; version 2 of the License.
-// Gurux Device Framework is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
-// See the GNU General Public License for more details.
-//
-// More information of Gurux products: https://www.gurux.org
-//
-// This code is licensed under the GNU General Public License v2.
-// Full text may be retrieved at http://www.gnu.org/licenses/gpl-2.0.txt
-//---------------------------------------------------------------------------
+// SPDX-License-Identifier: GPL-2.0-only OR LicenseRef-Gurux-Commercial
+// --------------------------------------------------------------------------
 
 using System;
 using System.ComponentModel;
@@ -39,6 +32,9 @@ using Gurux.DLMS.Enums;
 
 namespace Gurux.DLMS.ManufacturerSettings
 {
+    /// <summary>
+    /// Describes the data type, access rights, and presentation of a DLMS attribute or method.
+    /// </summary>
 #if !WINDOWS_UWP
     [Serializable]
 #endif
@@ -50,8 +46,9 @@ namespace Gurux.DLMS.ManufacturerSettings
         private DataType type;
 
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSAttributeSettings" /> class.
         /// </summary>
+        /// <param name="index">The COSEM attribute or method index.</param>
         public GXDLMSAttributeSettings(int index)
             : this()
         {
@@ -63,7 +60,7 @@ namespace Gurux.DLMS.ManufacturerSettings
         }
 
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSAttributeSettings" /> class.
         /// </summary>
         public GXDLMSAttributeSettings()
         {
@@ -73,6 +70,10 @@ namespace Gurux.DLMS.ManufacturerSettings
             UIType = DataType.None;
         }
 
+        /// <summary>
+        /// Copies these settings to the supplied target.
+        /// </summary>
+        /// <param name="target">The destination settings.</param>
         public void CopyTo(GXDLMSAttributeSettings target)
         {
             target.Name = this.Name;
@@ -101,6 +102,10 @@ namespace Gurux.DLMS.ManufacturerSettings
         }
 #endif
 
+        /// <summary>
+        /// Returns a label containing the attribute name and index.
+        /// </summary>
+        /// <returns>The name followed by the index, or an attribute label when no name is set.</returns>
         public override string ToString()
         {
             if (string.IsNullOrEmpty(Name))
@@ -129,6 +134,9 @@ namespace Gurux.DLMS.ManufacturerSettings
             set;
         }
 
+        /// <summary>
+        /// Gets or sets the collection that owns these attribute settings.
+        /// </summary>
 #if !WINDOWS_UWP
         [Browsable(false)]
 #endif
@@ -160,7 +168,7 @@ namespace Gurux.DLMS.ManufacturerSettings
         }
 
         /// <summary>
-        /// Data type that user ẃant's to see.
+        /// Gets or sets the data type used to display the attribute value.
         /// </summary>
         [DefaultValue(DataType.None)]
         public DataType UIType
@@ -169,6 +177,9 @@ namespace Gurux.DLMS.ManufacturerSettings
             set;
         }
 
+        /// <summary>
+        /// Gets or sets attribute access rights for association versions before version 3.
+        /// </summary>
         [DefaultValue(AccessMode.ReadWrite)]
         public AccessMode Access
         {
@@ -176,6 +187,9 @@ namespace Gurux.DLMS.ManufacturerSettings
             set;
         }
 
+        /// <summary>
+        /// Gets or sets attribute access rights for association version 3.
+        /// </summary>
         [DefaultValue(AccessMode3.Read | AccessMode3.Write)]
         public AccessMode3 Access3
         {
@@ -183,6 +197,9 @@ namespace Gurux.DLMS.ManufacturerSettings
             set;
         }
 
+        /// <summary>
+        /// Gets the attribute access rights as a display string.
+        /// </summary>
         public string AccessModeAsString
         {
             get
@@ -196,6 +213,9 @@ namespace Gurux.DLMS.ManufacturerSettings
         }
 
 
+        /// <summary>
+        /// Gets or sets method access rights for association versions before version 3.
+        /// </summary>
         [DefaultValue(MethodAccessMode.NoAccess)]
         public MethodAccessMode MethodAccess
         {
@@ -203,6 +223,9 @@ namespace Gurux.DLMS.ManufacturerSettings
             set;
         }
 
+        /// <summary>
+        /// Gets or sets method access rights for association version 3.
+        /// </summary>
         [DefaultValue(MethodAccessMode3.NoAccess)]
         public MethodAccessMode3 MethodAccess3
         {
@@ -210,6 +233,9 @@ namespace Gurux.DLMS.ManufacturerSettings
             set;
         }
 
+        /// <summary>
+        /// Gets the method access rights as a display string.
+        /// </summary>
         [XmlIgnore]
         public string MethodAccessAsString
         {
@@ -224,6 +250,9 @@ namespace Gurux.DLMS.ManufacturerSettings
         }
 
 
+        /// <summary>
+        /// Gets or sets whether the attribute value is static.
+        /// </summary>
         [DefaultValue(false)]
         public bool Static
         {
@@ -232,7 +261,7 @@ namespace Gurux.DLMS.ManufacturerSettings
         }
 
         /// <summary>
-        /// Force that data is always sent as blocks.
+        /// Gets or sets whether data must always be sent using block transfer.
         /// </summary>
         /// <remarks>
         /// Some meters can handle only blocks. This property is used to force send all data in blocks.
@@ -290,7 +319,7 @@ namespace Gurux.DLMS.ManufacturerSettings
         }
 
         /// <summary>
-        /// Minimum version vhere this attribute is implemented.
+        /// Gets or sets the minimum COSEM object version that implements this attribute.
         /// </summary>
         [DefaultValue(0)]
 #if !WINDOWS_UWP

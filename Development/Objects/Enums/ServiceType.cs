@@ -40,53 +40,89 @@ using System.Text;
 namespace Gurux.DLMS.Objects.Enums
 {
     /// <summary>
-    /// Type of service used to push the data.
+    /// Identifies the transport or delivery service selected for a push destination.
     /// </summary>
+    /// <remarks>
+    /// Select one named value. Numeric values are protocol identifiers, not an ordering or a permission hierarchy.
+    /// </remarks>
     public enum ServiceType
     {
         /// <summary>
-        /// Transport service type is TCP/IP.
+        /// Delivers push messages using TCP/IP.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 0 (0x00).
+        /// </remarks>
         Tcp = 0,
         /// <summary>
-        /// Transport service type is UDP.
+        /// Delivers push messages using UDP/IP.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 1 (0x01).
+        /// </remarks>
         Udp = 1,
         /// <summary>
-        /// Transport service type is FTP.
+        /// Delivers push messages using FTP file transfer.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 2 (0x02).
+        /// </remarks>
         Ftp = 2,
         /// <summary>
-        /// Transport service type is SMTP.
+        /// Delivers push messages using SMTP email.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 3 (0x03).
+        /// </remarks>
         Smtp = 3,
         /// <summary>
-        /// Transport service type is SMS.
+        /// Delivers push messages using SMS.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 4 (0x04).
+        /// </remarks>
         Sms = 4,
         /// <summary>
-        /// Transport service type is HDLC.
+        /// Delivers push messages using HDLC.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 5 (0x05).
+        /// </remarks>
         Hdlc = 5,
         /// <summary>
-        /// Transport service type is M-Bus.
+        /// Delivers push messages using M-Bus.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 6 (0x06).
+        /// </remarks>
         MBus = 6,
         /// <summary>
-        /// Transport service type is ZigBee.
+        /// Delivers push messages using ZigBee.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 7 (0x07).
+        /// </remarks>
         ZigBee = 7,
         /// <summary>
-        /// DLMS Gateway.
+        /// Delivers push messages using a DLMS gateway.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 8 (0x08).
+        /// </remarks>
         DlmsGateway = 8,
         /// <summary>
-        /// Reliable CoAP. 
+        /// Delivers push messages using reliable CoAP.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 9 (0x09).
+        /// </remarks>
         ReliableCoAP = 9,
         /// <summary>
-        /// Unreliable CoAP.
+        /// Delivers push messages using unreliable CoAP.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 10 (0x0A).
+        /// </remarks>
         UnreliableCoAP = 10
     }
 }

@@ -1,36 +1,29 @@
-//
 // --------------------------------------------------------------------------
-//  Gurux Ltd
+// Gurux Ltd
 //
+// Copyright (c) Gurux Ltd.
 //
+// This file is part of Gurux Device Framework.
 //
-// Filename:        $HeadURL$
+// Commit: $Format:%H$
+// Date:   $Format:%cI$
 //
-// Version:         $Revision$,
-//                  $Date$
-//                  $Author$
+// This software is available under either of the following licenses:
 //
-// Copyright (c) Gurux Ltd
+// 1. GNU General Public License, version 2 only (GPL-2.0-only).
+//    See the LICENSE file included with this distribution.
 //
-//---------------------------------------------------------------------------
+// 2. A commercial license granted by Gurux Ltd under a separate written
+//    agreement. Use under this option requires a valid commercial license
+//    and is governed by the terms of that agreement.
 //
-//  DESCRIPTION
+// If you have not obtained a commercial license from Gurux Ltd,
+// use of this software is governed by GPL-2.0-only.
 //
-// This file is a part of Gurux Device Framework.
+// Commercial licensing: https://www.gurux.fi/
 //
-// Gurux Device Framework is Open Source software; you can redistribute it
-// and/or modify it under the terms of the GNU General Public License
-// as published by the Free Software Foundation; version 2 of the License.
-// Gurux Device Framework is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
-// See the GNU General Public License for more details.
-//
-// More information of Gurux products: https://www.gurux.org
-//
-// This code is licensed under the GNU General Public License v2.
-// Full text may be retrieved at http://www.gnu.org/licenses/gpl-2.0.txt
-//---------------------------------------------------------------------------
+// SPDX-License-Identifier: GPL-2.0-only OR LicenseRef-Gurux-Commercial
+// --------------------------------------------------------------------------
 
 using System;
 using System.Collections.Generic;
@@ -43,14 +36,20 @@ using Gurux.DLMS.Objects.Enums;
 namespace Gurux.DLMS.Objects
 {  
     /// <summary>
-    /// Use this class to setup M-Bus slave devices and to exchange data with them.
-    /// Online help:
-    /// https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSMBusClient
+    /// <para>Represents an M-Bus device read by a DLMS meter or gateway. It links the communication port, selected data records and identity of the attached device.</para>
     /// </summary>
+    /// <remarks>
+    /// <para><b>When to use it</b></para>
+    /// <para>For example, configure a gateway to collect water meter readings every hour and map them to its DLMS objects.</para>
+    /// <para><b>Versions</b></para>
+    /// <para>Attribute availability depends on the object version reported by the meter (version 0: attributes 1-12; version 1: attributes 1-14). Use the version-specific descriptions above when an attribute's meaning or representation differs.</para>
+    /// <para>Online help: <see href="https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSMBusClient" />.</para>
+    /// <para>COSEM interface class 72.</para>
+    /// </remarks>
     public class GXDLMSMBusClient : GXDLMSObject, IGXDLMSBase
     {
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSMBusClient" /> class.
         /// </summary>
         public GXDLMSMBusClient()
         : this(null)
@@ -58,9 +57,9 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSMBusClient" /> class.
         /// </summary>
-        /// <param name="ln">Logical Name of the object.</param>
+        /// <param name="ln">The six-part OBIS logical name identifying this object instance.</param>
         public GXDLMSMBusClient(string ln)
         : this(ln, 0)
         {
@@ -68,10 +67,10 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSMBusClient" /> class.
         /// </summary>
-        /// <param name="ln">Logical Name of the object.</param>
-        /// <param name="sn">Short Name of the object.</param>
+        /// <param name="ln">The six-part OBIS logical name identifying this object instance.</param>
+        /// <param name="sn">The base address for short-name referencing, or zero when using logical-name referencing.</param>
         public GXDLMSMBusClient(string ln, ushort sn)
         : base(ObjectType.MBusClient, ln, sn)
         {
@@ -80,10 +79,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Provides reference to an M-Bus master port setup object, used to configure
-        /// an M-Bus port, each interface allowing to exchange data with one or more
-        /// M-Bus slave devices
+        /// <para>Identifies the M-Bus port object used to communicate with the attached device.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 2 (MBus Port Reference).</para>
+        /// </remarks>
         [XmlIgnore()]
         public string MBusPortReference
         {
@@ -91,6 +91,12 @@ namespace Gurux.DLMS.Objects
             set;
         }
 
+        /// <summary>
+        /// <para>Identifies the M-Bus data records to capture using their data-information and value-information blocks.</para>
+        /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 3 (Capture Definition).</para>
+        /// </remarks>
         [XmlIgnore()]
         public List<KeyValuePair<string, string>> CaptureDefinition
         {
@@ -98,6 +104,12 @@ namespace Gurux.DLMS.Objects
             set;
         }
 
+        /// <summary>
+        /// <para>Sets the interval between automatic data collections in seconds. A zero value disables periodic collection.</para>
+        /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 4 (Capture Period).</para>
+        /// </remarks>
         [XmlIgnore()]
         public UInt32 CapturePeriod
         {
@@ -105,6 +117,12 @@ namespace Gurux.DLMS.Objects
             set;
         }
 
+        /// <summary>
+        /// <para>Contains the short M-Bus address used to select the attached device.</para>
+        /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 5 (Primary Address).</para>
+        /// </remarks>
         [XmlIgnore()]
         public int PrimaryAddress
         {
@@ -112,6 +130,12 @@ namespace Gurux.DLMS.Objects
             set;
         }
 
+        /// <summary>
+        /// <para>Contains the identification number reported by the attached device.</para>
+        /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 6 (Identification Number).</para>
+        /// </remarks>
         [XmlIgnore()]
         public UInt32 IdentificationNumber
         {
@@ -119,6 +143,12 @@ namespace Gurux.DLMS.Objects
             set;
         }
 
+        /// <summary>
+        /// <para>Contains the manufacturer code reported in the M-Bus device identity.</para>
+        /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 7 (Manufacturer ID).</para>
+        /// </remarks>
         [XmlIgnore()]
         public UInt16 ManufacturerID
         {
@@ -130,17 +160,19 @@ namespace Gurux.DLMS.Objects
         /// <summary>
         /// Returns EN 61107 manufacturer from the manufacturer ID
         /// </summary>
-        /// <param name="value"></param>
-        /// <returns></returns>
+        /// <param name="value">The value to encode or assign.</param>
+        /// <returns>The text read from the XML input.</returns>
         public static string GetManufacturerName(UInt16 value)
         {
             return GXCommon.DecryptManufacturer(value);
         }
 
         /// <summary>
-        /// Carries the Version element of the data header as specified in
-        /// EN 13757-3 sub-clause 5.6.
+        /// <para>Contains the M-Bus product or device revision reported by the attached device.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 8 (Version).</para>
+        /// </remarks>
         [XmlIgnore()]
         public int DataHeaderVersion
         {
@@ -148,6 +180,12 @@ namespace Gurux.DLMS.Objects
             set;
         }
 
+        /// <summary>
+        /// <para>Identifies the type of device or measured medium, such as water, heat or gas.</para>
+        /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 9 (Device Type).</para>
+        /// </remarks>
         [XmlIgnore()]
         public MBusDeviceType DeviceType
         {
@@ -155,6 +193,12 @@ namespace Gurux.DLMS.Objects
             set;
         }
 
+        /// <summary>
+        /// <para>Contains the access number from the last M-Bus response, which helps identify successive telegrams.</para>
+        /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 10 (Access Number).</para>
+        /// </remarks>
         [XmlIgnore()]
         public int AccessNumber
         {
@@ -162,6 +206,12 @@ namespace Gurux.DLMS.Objects
             set;
         }
 
+        /// <summary>
+        /// <para>Contains status flags reported by the attached device, such as temporary or permanent errors.</para>
+        /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 11 (Status).</para>
+        /// </remarks>
         [XmlIgnore()]
         public int Status
         {
@@ -169,6 +219,12 @@ namespace Gurux.DLMS.Objects
             set;
         }
 
+        /// <summary>
+        /// <para>Contains alarm information reported by the attached device.</para>
+        /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 12 (Alarm).</para>
+        /// </remarks>
         [XmlIgnore()]
         public int Alarm
         {
@@ -176,6 +232,12 @@ namespace Gurux.DLMS.Objects
             set;
         }
 
+        /// <summary>
+        /// <para>Shows the configuration field received from the M-Bus device, including its encryption mode and number of encrypted bytes. Updated on each device readout.</para>
+        /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 13 (Configuration).</para>
+        /// </remarks>
         [XmlIgnore()]
         public UInt16 Configuration
         {
@@ -183,6 +245,12 @@ namespace Gurux.DLMS.Objects
             set;
         }
 
+        /// <summary>
+        /// <para>Reports the state of the encryption key used with the attached device.</para>
+        /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 14 (Encryption Key Status).</para>
+        /// </remarks>
         [XmlIgnore()]
         public MBusEncryptionKeyStatus EncryptionKeyStatus
         {
@@ -191,62 +259,86 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Installs a slave device.
+        /// Builds the request to invoke the slave install action.
+        /// <para>Installs a unconfigured slave device.</para>
         /// </summary>
-        /// <param name="client">DLMS client settings.</param>
-        /// <param name="primaryAddress">Primary address.</param>
-        /// <returns>Generated DLMS data.</returns>
+        /// <remarks>
+        /// <para>COSEM action 1. The returned frames must be sent to the device to execute the action.</para>
+        /// </remarks>
+        /// <param name="client">The DLMS client used to encode the action request.</param>
+        /// <param name="primaryAddress">The primary M-Bus address assigned to the installed slave.</param>
+        /// <returns>The encoded DLMS request frames to send to the device.</returns>
         public byte[][] SlaveInstall(GXDLMSClient client, byte primaryAddress)
         {
             return client.Method(this, 1, primaryAddress, DataType.Int8);
         }
 
         /// <summary>
-        /// De-installs a slave device.
+        /// Builds the request to invoke the slave de install action.
+        /// <para>De-installs the slave device.</para>
         /// </summary>
-        /// <param name="client">DLMS client settings.</param>
-        /// <returns>Generated DLMS data.</returns>
+        /// <remarks>
+        /// <para>COSEM action 2. The returned frames must be sent to the device to execute the action.</para>
+        /// </remarks>
+        /// <param name="client">The DLMS client used to encode the action request.</param>
+        /// <returns>The encoded DLMS request frames to send to the device.</returns>
         public byte[][] SlaveDeInstall(GXDLMSClient client)
         {
             return client.Method(this, 2, 0, DataType.Int8);
         }
 
         /// <summary>
-        /// Captures values.
+        /// Builds the request to invoke the capture action.
+        /// <para>Capture values.</para>
         /// </summary>
-        /// <param name="client">DLMS client settings.</param>
-        /// <returns>Generated DLMS data.</returns>
+        /// <remarks>
+        /// <para>COSEM action 3. The returned frames must be sent to the device to execute the action.</para>
+        /// </remarks>
+        /// <param name="client">The DLMS client used to encode the action request.</param>
+        /// <returns>The encoded DLMS request frames to send to the device.</returns>
         public byte[][] Capture(GXDLMSClient client)
         {
             return client.Method(this, 3, 0, DataType.Int8);
         }
 
         /// <summary>
-        /// Resets alarm state of the M-Bus slave device.
+        /// Builds the request to invoke the reset alarm action.
+        /// <para>Reset alarm state of the M-Bus slave device.</para>
         /// </summary>
-        /// <param name="client">DLMS client settings.</param>
-        /// <returns>Generated DLMS data.</returns>
+        /// <remarks>
+        /// <para>COSEM action 4. The returned frames must be sent to the device to execute the action.</para>
+        /// </remarks>
+        /// <param name="client">The DLMS client used to encode the action request.</param>
+        /// <returns>The encoded DLMS request frames to send to the device.</returns>
         public byte[][] ResetAlarm(GXDLMSClient client)
         {
             return client.Method(this, 4, 0, DataType.Int8);
         }
 
         /// <summary>
-        /// Synchronize the clock.
+        /// Builds the request to invoke the synchronize clock action.
+        /// <para>Synchronize the clock of the M-Bus slave device.</para>
         /// </summary>
-        /// <param name="client">DLMS client settings.</param>
-        /// <returns>Generated DLMS data.</returns>
+        /// <remarks>
+        /// <para>COSEM action 5. The returned frames must be sent to the device to execute the action.</para>
+        /// </remarks>
+        /// <param name="client">The DLMS client used to encode the action request.</param>
+        /// <returns>The encoded DLMS request frames to send to the device.</returns>
         public byte[][] SynchronizeClock(GXDLMSClient client)
         {
             return client.Method(this, 5, 0, DataType.Int8);
         }
 
         /// <summary>
-        /// Sends data to the M-Bus slave device.
+        /// Builds the request to invoke the send data action.
+        /// <para>Send data to the M-Bus slave device.</para>
         /// </summary>
-        /// <param name="client">DLMS client settings.</param>
-        /// <param name="data">data to send</param>
-        /// <returns>Generated DLMS data.</returns>
+        /// <remarks>
+        /// <para>COSEM action 6. The returned frames must be sent to the device to execute the action.</para>
+        /// </remarks>
+        /// <param name="client">The DLMS client used to encode the action request.</param>
+        /// <param name="data">The M-Bus data records to send to the slave.</param>
+        /// <returns>The encoded DLMS request frames to send to the device.</returns>
         public byte[][] SendData(GXDLMSClient client, GXMBusClientData[] data)
         {
             GXByteBuffer bb = new GXByteBuffer();
@@ -268,12 +360,15 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Sets the encryption key in the M-Bus client and enables encrypted communication
-        /// with the M-Bus slave device.
+        /// Builds the request to invoke the set encryption key action.
+        /// <para>Sets encryption key to be used with the M-Bus slave device.</para>
         /// </summary>
-        /// <param name="client">DLMS client settings.</param>
-        /// <param name="encryptionKey">encryption key</param>
-        /// <returns>Generated DLMS data.</returns>
+        /// <remarks>
+        /// <para>COSEM action 7. The returned frames must be sent to the device to execute the action.</para>
+        /// </remarks>
+        /// <param name="client">The DLMS client used to encode the action request.</param>
+        /// <param name="encryptionKey">The M-Bus encryption key to configure in the client.</param>
+        /// <returns>The encoded DLMS request frames to send to the device.</returns>
         public byte[][] SetEncryptionKey(GXDLMSClient client, byte[] encryptionKey)
         {
             GXByteBuffer bb = new GXByteBuffer();
@@ -291,11 +386,16 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Transfers an encryption key to the M-Bus slave device.
+        /// Builds the request to invoke the transfer key action.
+        /// <para>Transfers an encryption key to the M-Bus slave.</para>
+        /// <para>.</para>
         /// </summary>
-        /// <param name="client">DLMS client settings.</param>
-        /// <param name="encryptionKey">encryption key</param>
-        /// <returns>Generated DLMS data.</returns>
+        /// <remarks>
+        /// <para>COSEM action 8. The returned frames must be sent to the device to execute the action.</para>
+        /// </remarks>
+        /// <param name="client">The DLMS client used to encode the action request.</param>
+        /// <param name="encryptionKey">The encryption key to transfer to the M-Bus slave.</param>
+        /// <returns>The encoded DLMS request frames to send to the device.</returns>
         public byte[][] TransferKey(GXDLMSClient client, byte[] encryptionKey)
         {
             GXByteBuffer bb = new GXByteBuffer();
@@ -312,7 +412,7 @@ namespace Gurux.DLMS.Objects
             return client.Method(this, 8, bb.Array(), DataType.Array);
         }
 
-        /// <inheritdoc>
+        /// <inheritdoc />
         public override object[] GetValues()
         {
             if (Version == 0)
@@ -330,12 +430,14 @@ namespace Gurux.DLMS.Objects
 
         #region IGXDLMSBase Members
 
+        /// <inheritdoc />
         byte[] IGXDLMSBase.Invoke(GXDLMSSettings settings, ValueEventArgs e)
         {
             e.Error = ErrorCode.ReadWriteDenied;
             return null;
         }
 
+        /// <inheritdoc />
         int[] IGXDLMSBase.GetAttributeIndexToRead(bool all)
         {
             List<int> attributes = new List<int>();
@@ -439,11 +541,13 @@ namespace Gurux.DLMS.Objects
                 "Reset alarm", "Synchronize clock", "Data send", "Set encryption key", "Transfer key"};
         }
 
+        /// <inheritdoc />
         int IGXDLMSBase.GetMaxSupportedVersion()
         {
             return 1;
         }
 
+        /// <inheritdoc />
         int IGXDLMSBase.GetAttributeCount()
         {
             if (Version == 0)
@@ -454,6 +558,7 @@ namespace Gurux.DLMS.Objects
 
         }
 
+        /// <inheritdoc />
         int IGXDLMSBase.GetMethodCount()
         {
             return 8;
@@ -524,6 +629,7 @@ namespace Gurux.DLMS.Objects
             throw new ArgumentException("GetDataType failed. Invalid attribute index.");
         }
 
+        /// <inheritdoc />
         object IGXDLMSBase.GetValue(GXDLMSSettings settings, ValueEventArgs e)
         {
             if (e.Index == 1)
@@ -599,6 +705,7 @@ namespace Gurux.DLMS.Objects
             return null;
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.SetValue(GXDLMSSettings settings, ValueEventArgs e)
         {
             if (e.Index == 1)
@@ -687,6 +794,7 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.Load(GXXmlReader reader)
         {
             MBusPortReference = reader.ReadElementContentAsString("MBusPortReference");
@@ -718,6 +826,7 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.Save(GXXmlWriter writer)
         {
             writer.WriteElementString("MBusPortReference", MBusPortReference);
@@ -749,6 +858,7 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.PostLoad(GXXmlReader reader)
         {
         }

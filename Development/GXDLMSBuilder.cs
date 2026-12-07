@@ -38,22 +38,22 @@ using Gurux.DLMS.Enums;
 namespace Gurux.DLMS
 {
     /// <summary>
-    /// This class is used to build custom DLMS content.
+    /// Provides helpers for encoding custom DLMS data values and collection lengths.
     /// </summary>
     public class GXDLMSBuilder
     {
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSBuilder" /> class.
         /// </summary>
         private GXDLMSBuilder()
         {
         }
 
         /// <summary>
-        /// Set item count.
+        /// Encodes a DLMS collection length into the destination buffer.
         /// </summary>
-        /// <param name="count"></param>
-        /// <param name="data"></param>
+        /// <param name="count">The number of elements to encode.</param>
+        /// <param name="data">The buffer receiving the encoded element count.</param>
         internal static void SetObjectCount(int count, GXByteBuffer data)
         {
             GXCommon.SetObjectCount(count, data);

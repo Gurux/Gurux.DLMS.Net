@@ -35,13 +35,25 @@
 namespace Gurux.DLMS.Internal
 {
     /// <summary>
-    /// Reserved for internal use.
+    /// Identifies the HDLC parameter fields exchanged during link negotiation.
     /// </summary>
     internal enum HDLCInfo : byte
     {
+        /// <summary>
+        /// Identifies the maximum transmitted HDLC information-field length.
+        /// </summary>
         MaxInfoTX = 0x5,
+        /// <summary>
+        /// Identifies the maximum received HDLC information-field length.
+        /// </summary>
         MaxInfoRX = 0x6,
+        /// <summary>
+        /// Identifies the HDLC transmit window size.
+        /// </summary>
         WindowSizeTX = 0x7,
+        /// <summary>
+        /// Identifies the HDLC receive window size.
+        /// </summary>
         WindowSizeRX = 0x8
     }
 }

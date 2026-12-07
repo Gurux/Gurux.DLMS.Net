@@ -1,36 +1,29 @@
-//
 // --------------------------------------------------------------------------
-//  Gurux Ltd
+// Gurux Ltd
 //
+// Copyright (c) Gurux Ltd.
 //
+// This file is part of Gurux Device Framework.
 //
-// Filename:        $HeadURL$
+// Commit: $Format:%H$
+// Date:   $Format:%cI$
 //
-// Version:         $Revision$,
-//                  $Date$
-//                  $Author$
+// This software is available under either of the following licenses:
 //
-// Copyright (c) Gurux Ltd
+// 1. GNU General Public License, version 2 only (GPL-2.0-only).
+//    See the LICENSE file included with this distribution.
 //
-//---------------------------------------------------------------------------
+// 2. A commercial license granted by Gurux Ltd under a separate written
+//    agreement. Use under this option requires a valid commercial license
+//    and is governed by the terms of that agreement.
 //
-//  DESCRIPTION
+// If you have not obtained a commercial license from Gurux Ltd,
+// use of this software is governed by GPL-2.0-only.
 //
-// This file is a part of Gurux Device Framework.
+// Commercial licensing: https://www.gurux.fi/
 //
-// Gurux Device Framework is Open Source software; you can redistribute it
-// and/or modify it under the terms of the GNU General Public License
-// as published by the Free Software Foundation; version 2 of the License.
-// Gurux Device Framework is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
-// See the GNU General Public License for more details.
-//
-// More information of Gurux products: https://www.gurux.org
-//
-// This code is licensed under the GNU General Public License v2.
-// Full text may be retrieved at http://www.gnu.org/licenses/gpl-2.0.txt
-//---------------------------------------------------------------------------
+// SPDX-License-Identifier: GPL-2.0-only OR LicenseRef-Gurux-Commercial
+// --------------------------------------------------------------------------
 
 using System;
 using Gurux.DLMS.Enums;
@@ -38,24 +31,34 @@ using Gurux.DLMS.Enums;
 namespace Gurux.DLMS
 {
     /// <summary>
-    /// DLMS specific exception response.
+    /// Reports a DLMS exception response with state and service error information.
     /// </summary>
     /// <remarks>
     /// https://www.gurux.fi/Gurux.DLMS.ErrorCodes
     /// </remarks>
     public class GXDLMSExceptionResponse : Exception
     {
+        /// <summary>
+        /// Gets the state error reported by the meter.
+        /// </summary>
         public ExceptionStateError ExceptionStateError
         {
             get;
             private set;
         }
 
+        /// <summary>
+        /// Gets the service error reported by the meter.
+        /// </summary>
         public ExceptionServiceError ExceptionServiceError
         {
             get;
             private set;
         }
+
+        /// <summary>
+        /// Gets the additional value supplied with the exception response.
+        /// </summary>
         public object Value
         {
             get;
@@ -64,8 +67,11 @@ namespace Gurux.DLMS
 
 
         /// <summary>
-        /// Constructor for Confirmed ServiceError.
+        /// Initializes an exception from the state and service errors in a DLMS exception response.
         /// </summary>
+        /// <param name="error">The state error reported by the device.</param>
+        /// <param name="type">The service error reported by the device.</param>
+        /// <param name="value">The expected invocation counter, when supplied with an invocation counter error.</param>
         internal GXDLMSExceptionResponse(ExceptionStateError error, ExceptionServiceError type, object value)
             : base("Exception response. \"" + GetStateError(error) + "\"-exception. " + GetServiceError(type, value))
         {
@@ -75,6 +81,11 @@ namespace Gurux.DLMS
             HelpLink = "https://www.gurux.fi/Gurux.DLMS.ErrorCodes";
         }
 
+        /// <summary>
+        /// Returns the description of an exception response state error.
+        /// </summary>
+        /// <returns>The state error description, or an empty string for an unrecognized error.</returns>
+        /// <param name="stateError">The exception response state error to describe.</param>
         private static string GetStateError(ExceptionStateError stateError)
         {
             switch (stateError)
@@ -87,6 +98,12 @@ namespace Gurux.DLMS
             return string.Empty;
         }
 
+        /// <summary>
+        /// Returns the description of an exception response service error.
+        /// </summary>
+        /// <returns>The service error description, including an invocation counter when provided.</returns>
+        /// <param name="serviceError">The exception response service error to describe.</param>
+        /// <param name="value">The expected invocation counter, when supplied with an invocation counter error.</param>
         private static string GetServiceError(ExceptionServiceError serviceError, object value)
         {
             switch (serviceError)

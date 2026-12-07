@@ -1,36 +1,29 @@
-//
 // --------------------------------------------------------------------------
-//  Gurux Ltd
+// Gurux Ltd
 //
+// Copyright (c) Gurux Ltd.
 //
+// This file is part of Gurux Device Framework.
 //
-// Filename:        $HeadURL$
+// Commit: $Format:%H$
+// Date:   $Format:%cI$
 //
-// Version:         $Revision$,
-//                  $Date$
-//                  $Author$
+// This software is available under either of the following licenses:
 //
-// Copyright (c) Gurux Ltd
+// 1. GNU General Public License, version 2 only (GPL-2.0-only).
+//    See the LICENSE file included with this distribution.
 //
-//---------------------------------------------------------------------------
+// 2. A commercial license granted by Gurux Ltd under a separate written
+//    agreement. Use under this option requires a valid commercial license
+//    and is governed by the terms of that agreement.
 //
-//  DESCRIPTION
+// If you have not obtained a commercial license from Gurux Ltd,
+// use of this software is governed by GPL-2.0-only.
 //
-// This file is a part of Gurux Device Framework.
+// Commercial licensing: https://www.gurux.fi/
 //
-// Gurux Device Framework is Open Source software; you can redistribute it
-// and/or modify it under the terms of the GNU General Public License
-// as published by the Free Software Foundation; version 2 of the License.
-// Gurux Device Framework is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
-// See the GNU General Public License for more details.
-//
-// More information of Gurux products: https://www.gurux.org
-//
-// This code is licensed under the GNU General Public License v2.
-// Full text may be retrieved at http://www.gnu.org/licenses/gpl-2.0.txt
-//---------------------------------------------------------------------------
+// SPDX-License-Identifier: GPL-2.0-only OR LicenseRef-Gurux-Commercial
+// --------------------------------------------------------------------------
 
 using Gurux.DLMS.Enums;
 using System.Collections.Generic;
@@ -43,7 +36,7 @@ using System.ComponentModel;
 namespace Gurux.DLMS
 {
     /// <summary>
-    /// This class is used to send data notify and push messages to the clients.
+    /// Builds DLMS notification and push messages for delivery to clients.
     /// </summary>
     public class GXDLMSNotify
     {
@@ -54,12 +47,12 @@ namespace Gurux.DLMS
         protected GXDLMSSettings Settings;
 
         /// <summary>
-        /// Constructor
+        /// Initializes a new instance of the <see cref="GXDLMSNotify" /> class with the specified configuration.
         /// </summary>
-        /// <param name="useLogicalNameReferencing">Is Logical or short name referencing used.</param>
-        /// <param name="clientAddress">Client address. Default is 0x10</param>
-        /// <param name="serverAddress">Server ID. Default is 1.</param>
-        /// <param name="interfaceType">Interface type. Default is general.</param>
+        /// <param name="useLogicalNameReferencing">True to use logical-name referencing; false to use short-name referencing.</param>
+        /// <param name="clientAddress">The destination client address.</param>
+        /// <param name="serverAddress">The source server address.</param>
+        /// <param name="interfaceType">The transport framing used for generated messages.</param>
         public GXDLMSNotify(bool useLogicalNameReferencing,
             int clientAddress, int serverAddress, InterfaceType interfaceType)
         {
@@ -70,7 +63,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        ///  What kind of services are used.
+        /// Gets or sets the negotiated service capabilities used to generate notifications.
         /// </summary>
         public Conformance Conformance
         {
@@ -85,7 +78,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Used priority in General Block Transfer.
+        /// Gets or sets the priority encoded in notification and report messages.
         /// </summary>
         public Priority Priority
         {
@@ -98,20 +91,21 @@ namespace Gurux.DLMS
                 Settings.Priority = value;
             }
         }
+
         /// <summary>
-        /// HDLC connection settings.
+        /// Gets the legacy HDLC settings accessor. Use <see cref="HdlcSettings" /> instead.
         /// </summary>
         [Obsolete("Use HdlcSettings instead.")]
-        public GXDLMSLimits Limits
+        public GXHdlcSettings Limits
         {
             get
             {
-                return (GXDLMSLimits)Settings.Hdlc;
+                return (GXHdlcSettings)Settings.Hdlc;
             }
         }
 
         /// <summary>
-        /// HDLC connection settings.
+        /// Gets the HDLC frame length and window settings used for notification transport.
         /// </summary>
         public GXHdlcSettings HdlcSettings
         {
@@ -122,7 +116,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Retrieves the maximum size of PDU receiver.
+        /// Gets or sets the maximum received PDU size in bytes.
         /// </summary>
         /// <remarks>
         /// PDU size tells maximum size of PDU packet.
@@ -143,13 +137,13 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Determines, whether Logical, or Short name, referencing is used.
+        /// Gets or sets whether messages use logical-name referencing instead of short-name referencing.
         /// </summary>
         /// <remarks>
         /// Referencing depends on the device to communicate with.
         /// Normally, a device supports only either Logical or Short name referencing.
         /// The referencing is defined by the device manufacturer.
-        /// If the referencing is wrong, the SNMR message will fail.
+        /// The configured referencing must match the peer when encoding and decoding application messages.
         /// </remarks>
         /// <seealso cref="MaxReceivePDUSize"/>
         [DefaultValue(false)]
@@ -166,7 +160,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Used service class.
+        /// Gets or sets the confirmed or unconfirmed service class encoded in messages.
         /// </summary>
         public ServiceClass ServiceClass
         {
@@ -181,7 +175,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Available objects.
+        /// Gets the COSEM object collection used to resolve and update reported objects.
         /// </summary>
         public GXDLMSObjectCollection Objects
         {
@@ -192,7 +186,7 @@ namespace Gurux.DLMS
         }
 
         ///<summary>
-        /// Removes the HDLC frame from the packet, and returns COSEM data only.
+        /// Parses received transport frames and DLMS data using the configured interface.
         ///</summary>
         ///<param name="reply">
         /// The received data from the device.
@@ -201,7 +195,7 @@ namespace Gurux.DLMS
         /// Information from the received data.
         ///</param>
         ///<returns>
-        /// Is frame complete.
+        /// True when a response for the active request is available; false for incomplete input or separately routed notification traffic.
         ///</returns>
         public bool GetData(GXByteBuffer reply, GXReplyData data)
         {
@@ -209,7 +203,7 @@ namespace Gurux.DLMS
         }
 
         ///<summary>
-        /// Removes the HDLC frame from the packet, and returns COSEM data only.
+        /// Parses received transport frames and DLMS data using the configured interface.
         ///</summary>
         ///<param name="reply">
         /// The received data from the device.
@@ -218,24 +212,26 @@ namespace Gurux.DLMS
         /// Information from the received data.
         ///</param>
         ///<returns>
-        /// Is frame complete.
+        /// True when a response for the active request is available; false for incomplete input or separately routed notification traffic.
         ///</returns>
+        /// <param name="notify">Receives an unsolicited notification, when present.</param>
         public bool GetData(GXByteBuffer reply, GXReplyData data, GXReplyData notify)
         {
             return GXDLMS.GetData(Settings, reply, data, notify);
         }
 
         /// <summary>
-        /// Add value of COSEM object to byte buffer.
+        /// Reads and appends a COSEM attribute value to the buffer using its DLMS data encoding.
         /// </summary>
         /// <param name="obj">COSEM object.</param>
         /// <param name="index">Attribute index.</param>
-        /// <param name="buff">Byte buffer.</param>
+        /// <param name="buff">The destination buffer for the encoded attribute value.</param>
         /// <remarks>
-        /// AddData method can be used with GetDataNotificationMessage -method.
-        /// DLMS spesification do not specify the structure of Data-Notification body.
-        /// So each manufacture can sent different data.
+        /// Use this method to construct the body passed to GenerateDataNotificationMessages.
+        /// The application defines the structure of the Data-Notification body.
+        /// The sender and receiver must agree on the content and order of its fields.
         /// </remarks>
+        /// <param name="settings">DLMS communication settings.</param>
         internal static void AddData(GXDLMSSettings settings, GXDLMSObject obj, int index, GXByteBuffer buff)
         {
             DataType dt;
@@ -249,17 +245,17 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Add value of COSEM object to byte buffer.
+        /// Reads and appends a COSEM attribute value to the buffer using its DLMS data encoding.
         /// </summary>
         /// <param name="obj">COSEM object.</param>
         /// <param name="index">Attribute index.</param>
-        /// <param name="buff">Byte buffer.</param>
+        /// <param name="buff">The destination buffer for the encoded attribute value.</param>
         /// <remarks>
-        /// AddData method can be used with GetDataNotificationMessage -method.
-        /// DLMS spesification do not specify the structure of Data-Notification body.
-        /// So each manufacture can sent different data.
+        /// Use this method to construct the body passed to GenerateDataNotificationMessages.
+        /// The application defines the structure of the Data-Notification body.
+        /// The sender and receiver must agree on the content and order of its fields.
         /// </remarks>
-        /// <seealso cref="GenerateDataNotificationMessages"/>
+        /// <seealso cref="GenerateDataNotificationMessages(DateTime, byte[])"/>
         public void AddData(GXDLMSObject obj, int index, GXByteBuffer buff)
         {
             AddData(Settings, obj, index, buff);
@@ -268,7 +264,7 @@ namespace Gurux.DLMS
         /// <summary>
         /// Generates data notification message(s).
         /// </summary>
-        /// <param name="time">Date time. Set To Min or Max if not added</param>
+        /// <param name="time">The notification timestamp, or DateTime.MinValue or DateTime.MaxValue to omit it.</param>
         /// <param name="data">Notification body.</param>
         /// <returns>Generated data notification message(s).</returns>
         public byte[][] GenerateDataNotificationMessages(DateTime time, byte[] data)
@@ -295,7 +291,7 @@ namespace Gurux.DLMS
         /// <summary>
         /// Generates data notification message(s).
         /// </summary>
-        /// <param name="time">Date time. Set To Min or Max if not added</param>
+        /// <param name="time">The notification timestamp, or DateTime.MinValue or DateTime.MaxValue to omit it.</param>
         /// <param name="data">Notification body.</param>
         /// <returns>Generated data notification message(s).</returns>
         public byte[][] GenerateDataNotificationMessages(DateTime time, GXByteBuffer data)
@@ -319,7 +315,7 @@ namespace Gurux.DLMS
         /// <summary>
         /// Generates data notification message.
         /// </summary>
-        /// <param name="time">Date time. Set To Min or Max if not added</param>
+        /// <param name="time">The notification timestamp, or DateTime.MinValue or DateTime.MaxValue to omit it.</param>
         /// <param name="objects">List of objects and attribute indexes to notify.</param>
         /// <returns>Generated data notification message(s).</returns>
         public byte[][] GenerateDataNotificationMessages(DateTime time, List<KeyValuePair<GXDLMSObject, int>> objects)
@@ -351,9 +347,9 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Generates push setup message.
+        /// Generates notification messages containing the attribute values selected by the push setup.
         /// </summary>
-        /// <param name="date"> Date time. Set To Min or Max if not added.</param>
+        /// <param name="date">The push timestamp, or DateTime.MinValue or DateTime.MaxValue to omit it.</param>
         /// <param name="push">Target Push object.</param>
         /// <returns>Generated data notification message(s).</returns>
         public byte[][] GeneratePushSetupMessages(DateTime date, GXDLMSPushSetup push)
@@ -386,10 +382,10 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Returns collection of push objects.
+        /// Resolves the push object descriptors and applies the received values to their attributes.
         /// </summary>
-        /// <param name="data">Received data.</param>
-        /// <returns>Array of objects and called indexes.</returns>
+        /// <param name="data">The decoded push body, including its object descriptors and reported values.</param>
+        /// <returns>The resolved objects paired with their reported attribute indexes.</returns>
         public List<KeyValuePair<GXDLMSObject, int>> ParsePush(List<object> data)
         {
             int index;
@@ -443,11 +439,11 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Sends Event Notification or Information Report Request.
+        /// Generates an Event-Notification for logical-name referencing or an Information-Report for short-name referencing.
         /// </summary>
         /// <param name="time">Send time.</param>
         /// <param name="list">List of COSEM object and attribute index to report.</param>
-        /// <returns>Report request as byte array.</returns>
+        /// <returns>The encoded report frames in transmission order.</returns>
         public byte[][] GenerateReport(DateTime time, List<KeyValuePair<GXDLMSObject, int>> list)
         {
             if (list == null || list.Count == 0)
@@ -497,11 +493,11 @@ namespace Gurux.DLMS
 
 
         /// <summary>
-        /// Sends Event Notification Request.
+        /// Generates Event-Notification messages for the selected attribute.
         /// </summary>
         /// <param name="time">Send time.</param>
         /// <param name="item">COSEM object and attribute index to report.</param>
-        /// <returns>Report request as byte array.</returns>
+        /// <returns>The encoded report frames in transmission order.</returns>
         public byte[][] GenerateEventNotification(DateTime time, KeyValuePair<GXDLMSObject, int> item)
         {
             GXByteBuffer buff = new GXByteBuffer();
@@ -524,11 +520,11 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Sends Information Report Request.
+        /// Generates Information-Report messages for the selected attributes.
         /// </summary>
         /// <param name="time">Send time.</param>
         /// <param name="list">List of COSEM object and attribute index to report.</param>
-        /// <returns>Report request as byte array.</returns>
+        /// <returns>The encoded report frames in transmission order.</returns>
         public byte[][] GenerateInformationReport(DateTime time, List<KeyValuePair<GXDLMSObject, int>> list)
         {
             if (list == null || list.Count == 0)

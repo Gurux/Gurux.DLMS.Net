@@ -1,36 +1,29 @@
-//
 // --------------------------------------------------------------------------
-//  Gurux Ltd
+// Gurux Ltd
 //
+// Copyright (c) Gurux Ltd.
 //
+// This file is part of Gurux Device Framework.
 //
-// Filename:        $HeadURL$
+// Commit: $Format:%H$
+// Date:   $Format:%cI$
 //
-// Version:         $Revision$,
-//                  $Date$
-//                  $Author$
+// This software is available under either of the following licenses:
 //
-// Copyright (c) Gurux Ltd
+// 1. GNU General Public License, version 2 only (GPL-2.0-only).
+//    See the LICENSE file included with this distribution.
 //
-//---------------------------------------------------------------------------
+// 2. A commercial license granted by Gurux Ltd under a separate written
+//    agreement. Use under this option requires a valid commercial license
+//    and is governed by the terms of that agreement.
 //
-//  DESCRIPTION
+// If you have not obtained a commercial license from Gurux Ltd,
+// use of this software is governed by GPL-2.0-only.
 //
-// This file is a part of Gurux Device Framework.
+// Commercial licensing: https://www.gurux.fi/
 //
-// Gurux Device Framework is Open Source software; you can redistribute it
-// and/or modify it under the terms of the GNU General Public License
-// as published by the Free Software Foundation; version 2 of the License.
-// Gurux Device Framework is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
-// See the GNU General Public License for more details.
-//
-// More information of Gurux products: https://www.gurux.org
-//
-// This code is licensed under the GNU General Public License v2.
-// Full text may be retrieved at http://www.gnu.org/licenses/gpl-2.0.txt
-//---------------------------------------------------------------------------
+// SPDX-License-Identifier: GPL-2.0-only OR LicenseRef-Gurux-Commercial
+// --------------------------------------------------------------------------
 
 using System;
 using Gurux.DLMS.Enums;
@@ -38,13 +31,17 @@ using Gurux.DLMS.Enums;
 namespace Gurux.DLMS
 {
     /// <summary>
-    /// DLMS specific exception class that has error description available from GetDescription method.
+    /// Reports a DLMS access error or an association rejection with diagnostic information.
     /// </summary>
     /// <remarks>
     /// https://www.gurux.fi/Gurux.DLMS.ErrorCodes
     /// </remarks>
     public class GXDLMSException : Exception
     {
+        /// <summary>
+        /// Initializes a new instance with the specified error information.
+        /// </summary>
+        /// <param name="errCode">DLMS error code.</param>
         public GXDLMSException(int errCode)
             : base(GXDLMS.GetDescription((ErrorCode)errCode))
         {
@@ -52,6 +49,10 @@ namespace Gurux.DLMS
             HelpLink = "https://www.gurux.fi/Gurux.DLMS.ErrorCodes#" + ErrorCode;
         }
 
+        /// <summary>
+        /// Initializes a new instance with the specified error information.
+        /// </summary>
+        /// <param name="message">Message describing the error.</param>
         public GXDLMSException(string message)
             : base(message)
         {
@@ -61,6 +62,8 @@ namespace Gurux.DLMS
         /// <summary>
         /// Constructor for AARE error.
         /// </summary>
+        /// <param name="result">The association result to describe.</param>
+        /// <param name="diagnostic">The association diagnostic to describe.</param>
         internal GXDLMSException(AssociationResult result, SourceDiagnostic diagnostic) : this(result, diagnostic, null)
         {
 
@@ -69,6 +72,9 @@ namespace Gurux.DLMS
         /// <summary>
         /// Constructor for AARE error.
         /// </summary>
+        /// <param name="result">The association result to describe.</param>
+        /// <param name="diagnostic">The association diagnostic to describe.</param>
+        /// <param name="extra">Additional text appended to the association error description.</param>
         internal GXDLMSException(AssociationResult result, SourceDiagnostic diagnostic, string extra)
             : base("Connection is " + GetResult(result) + ". " + GetDiagnostic(diagnostic) + extra)
         {
@@ -81,6 +87,8 @@ namespace Gurux.DLMS
         /// <summary>
         /// Constructor for AARE error.
         /// </summary>
+        /// <param name="result">The association result to describe.</param>
+        /// <param name="diagnostic">The association diagnostic to describe.</param>
         internal GXDLMSException(AssociationResult result, AcseServiceProvider diagnostic)
             : base("Connection is " + GetResult(result) + ". " + GetDiagnostic(diagnostic))
         {
@@ -90,10 +98,10 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Get resulat as a string.
+        /// Returns the description of an association result.
         /// </summary>
-        /// <param name="result"></param>
-        /// <returns></returns>
+        /// <param name="result">The association result to describe.</param>
+        /// <returns>The descriptive association result text.</returns>
         static string GetResult(AssociationResult result)
         {
             if (result == AssociationResult.PermanentRejected)
@@ -108,10 +116,10 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Get diagnostic as a string.
+        /// Returns the description of an association diagnostic.
         /// </summary>
-        /// <param name="diagnostic"></param>
-        /// <returns></returns>
+        /// <param name="diagnostic">The association diagnostic to describe.</param>
+        /// <returns>The descriptive association diagnostic text.</returns>
         static string GetDiagnostic(AcseServiceProvider diagnostic)
         {
             string str;
@@ -134,10 +142,10 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Get diagnostic as a string.
+        /// Returns the description of an association diagnostic.
         /// </summary>
-        /// <param name="diagnostic"></param>
-        /// <returns></returns>
+        /// <param name="diagnostic">The association diagnostic to describe.</param>
+        /// <returns>The descriptive association diagnostic text.</returns>
         static string GetDiagnostic(SourceDiagnostic diagnostic)
         {
             string str;
@@ -196,7 +204,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Returns occurred error code.
+        /// Gets the DLMS access error code associated with the exception.
         /// </summary>
         public int ErrorCode
         {
@@ -206,7 +214,7 @@ namespace Gurux.DLMS
 
 
         /// <summary>
-        /// Returns occurred Association Result in AARE message.
+        /// Gets the association result reported in the AARE response.
         /// </summary>
         public AssociationResult Result
         {
@@ -215,7 +223,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Returns Diagnostic code in AARE message.
+        /// Gets the association diagnostic reported in the AARE response.
         /// </summary>
         public byte Diagnostic
         {

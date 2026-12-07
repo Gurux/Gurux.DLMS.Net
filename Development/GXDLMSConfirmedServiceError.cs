@@ -38,7 +38,7 @@ using Gurux.DLMS.Enums;
 namespace Gurux.DLMS
 {
     /// <summary>
-    /// DLMS specific exception class that has error description available from GetDescription method.
+    /// Reports a confirmed DLMS service error, including its service category and error value.
     /// </summary>
     /// <remarks>
     /// https://www.gurux.fi/Gurux.DLMS.ErrorCodes
@@ -46,8 +46,11 @@ namespace Gurux.DLMS
     public class GXDLMSConfirmedServiceError : Exception
     {
         /// <summary>
-        /// Constructor for Confirmed ServiceError.
+        /// Initializes an exception describing a confirmed service error reported by the device.
         /// </summary>
+        /// <param name="service">The confirmed service that reported the error.</param>
+        /// <param name="type">The category used to interpret the service error value.</param>
+        /// <param name="value">The category-specific service error value reported by the device.</param>
         internal GXDLMSConfirmedServiceError(ConfirmedServiceError service, ServiceError type, byte value)
             : base("ServiceError " + GetConfirmedServiceError(service) + " exception. " + GetServiceError(type) + " " + GetServiceErrorValue(type, value))
         {
@@ -58,6 +61,11 @@ namespace Gurux.DLMS
         }
 
 
+        /// <summary>
+        /// Returns the description of a confirmed service error category.
+        /// </summary>
+        /// <returns>The error category description, or an empty string for an unrecognized category.</returns>
+        /// <param name="stateError">The confirmed service category to describe.</param>
         private static string GetConfirmedServiceError(ConfirmedServiceError stateError)
         {
             switch (stateError)
@@ -74,6 +82,11 @@ namespace Gurux.DLMS
             return string.Empty;
         }
 
+        /// <summary>
+        /// Returns the description of a DLMS service error category.
+        /// </summary>
+        /// <returns>The service category description, or an empty string for an unrecognized category.</returns>
+        /// <param name="error">The service error category used to interpret the error.</param>
         internal static string GetServiceError(ServiceError error)
         {
             switch (error)
@@ -104,6 +117,12 @@ namespace Gurux.DLMS
             return string.Empty;
         }
 
+        /// <summary>
+        /// Returns the description of an error value within its service error category.
+        /// </summary>
+        /// <returns>The error value description for the specified category, or an empty string if unavailable.</returns>
+        /// <param name="error">The service error category used to interpret the error.</param>
+        /// <param name="value">The category-specific service error value reported by the device.</param>
         private static string GetServiceErrorValue(ServiceError error, byte value)
         {
             switch (error)
@@ -135,7 +154,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Confirmed service error.
+        /// Gets the confirmed service that reported the error.
         /// </summary>
         public ConfirmedServiceError ConfirmedServiceError
         {
@@ -144,7 +163,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Service error.
+        /// Gets the category used to interpret the service error value.
         /// </summary>
         public ServiceError ServiceError
         {
@@ -153,7 +172,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Service error value.
+        /// Gets the category-specific service error value reported by the device.
         /// </summary>
         public byte ServiceErrorValue
         {

@@ -35,29 +35,47 @@
 namespace Gurux.DLMS.Objects.Enums
 {
     /// <summary>
-    /// Enumerates modulation types.
+    /// Selects the modulation used for communication with a G3-PLC neighbour.
     /// </summary>
+    /// <remarks>
+    /// Select one named value. Numeric values are protocol identifiers, not an ordering or a permission hierarchy.
+    /// </remarks>
     public enum Modulation
     {
         /// <summary>
-        /// Robust Mode.
+        /// Uses the robust transmission mode.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 0 (0x00).
+        /// </remarks>
         RobustMode,
         /// <summary>
-        /// DBPSK.
+        /// Uses differential binary phase-shift keying.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 1 (0x01).
+        /// </remarks>
         DbPsk,
         /// <summary>
-        ///  DQPSK.
+        /// Uses differential quadrature phase-shift keying.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 2 (0x02).
+        /// </remarks>
         DqPsk,
         /// <summary>
-        /// D8PSK.
+        /// Uses differential eight-phase phase-shift keying.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 3 (0x03).
+        /// </remarks>
         D8Psk,
         /// <summary>
-        /// 16-QAM.
+        /// Uses 16-state quadrature amplitude modulation.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 4 (0x04).
+        /// </remarks>
         Qam16
     }
 }

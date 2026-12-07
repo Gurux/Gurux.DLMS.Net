@@ -1,36 +1,29 @@
-//
 // --------------------------------------------------------------------------
-//  Gurux Ltd
+// Gurux Ltd
 //
+// Copyright (c) Gurux Ltd.
 //
+// This file is part of Gurux Device Framework.
 //
-// Filename:        $HeadURL$
+// Commit: $Format:%H$
+// Date:   $Format:%cI$
 //
-// Version:         $Revision$,
-//                  $Date$
-//                  $Author$
+// This software is available under either of the following licenses:
 //
-// Copyright (c) Gurux Ltd
+// 1. GNU General Public License, version 2 only (GPL-2.0-only).
+//    See the LICENSE file included with this distribution.
 //
-//---------------------------------------------------------------------------
+// 2. A commercial license granted by Gurux Ltd under a separate written
+//    agreement. Use under this option requires a valid commercial license
+//    and is governed by the terms of that agreement.
 //
-//  DESCRIPTION
+// If you have not obtained a commercial license from Gurux Ltd,
+// use of this software is governed by GPL-2.0-only.
 //
-// This file is a part of Gurux Device Framework.
+// Commercial licensing: https://www.gurux.fi/
 //
-// Gurux Device Framework is Open Source software; you can redistribute it
-// and/or modify it under the terms of the GNU General Public License
-// as published by the Free Software Foundation; version 2 of the License.
-// Gurux Device Framework is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
-// See the GNU General Public License for more details.
-//
-// More information of Gurux products: https://www.gurux.org
-//
-// This code is licensed under the GNU General Public License v2.
-// Full text may be retrieved at http://www.gnu.org/licenses/gpl-2.0.txt
-//---------------------------------------------------------------------------
+// SPDX-License-Identifier: GPL-2.0-only OR LicenseRef-Gurux-Commercial
+// --------------------------------------------------------------------------
 
 using System;
 using System.Collections.Generic;
@@ -43,19 +36,31 @@ using Gurux.DLMS.Enums;
 namespace Gurux.DLMS.Objects
 {
     /// <summary>
-    /// Online help:
-    /// https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSClock
+    /// <para>A clock exposes the device date and time together with time-zone, daylight-saving and clock-quality settings. Other objects use this time for schedules and recorded timestamps.</para>
     /// </summary>
+    /// <remarks>
+    /// <para><b>When to use it</b></para>
+    /// <para>Use it to check a meter clock, correct its time or configure seasonal clock changes.</para>
+    /// <para><b>Deviation in date time</b></para>
+    /// <para>Deviation is saved to date-time value to tell deviation between the UTC and the meter. Deviation is count from time zone and <see href="https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSClock#dstDeviation">daylight savings deviation</see>. Daylight savings deviation is added only if daylight savings is enabled.</para>
+    /// <para>Deviation is causing problems because DLMS standard says the <b>deviation is from normal time to UTC, not UTC time.</b> Read more from Blue Book 4.1.6.1 Date and time formats.</para>
+    /// <para>if your meter is using from UTC to Normal time, set GXDLMSClient.UseUtc2NormalTime to true or define DLMS_USE_UTC_TIME_ZONE in ANSI C. Example IDIS is using DLMS way and India, Saudi Arabia and Italy DLMS sub standards are using UTC to Normal time.</para>
+    /// <para>Below is example what this means using Paris Time zone (UTC+60).</para>
+    /// <para>- DLMS and IDIS: -60 minutes. - India, Saudi Arabia and Italy: 60 minutes.</para>
+    /// <para>Online help: <see href="https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSClock" />.</para>
+    /// <para>COSEM interface class 8.</para>
+    /// </remarks>
     public class GXDLMSClock : GXDLMSObject, IGXDLMSBase
     {
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSClock" /> class.
         /// </summary>
         public GXDLMSClock()
         : this("0.0.1.0.0.255", 0)
         {
         }
 
+        /// <inheritdoc />
         public override DataType GetUIDataType(int index)
         {
             if (index == 2 || index == 5 || index == 6)
@@ -66,19 +71,19 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSClock" /> class.
         /// </summary>
-        /// <param name="ln">Logical Name of the object.</param>
+        /// <param name="ln">The six-part OBIS logical name identifying this object instance.</param>
         public GXDLMSClock(string ln)
         : this(ln, 0)
         {
         }
 
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSClock" /> class.
         /// </summary>
-        /// <param name="ln">Logical Name of the object.</param>
-        /// <param name="sn">Short Name of the object.</param>
+        /// <param name="ln">The six-part OBIS logical name identifying this object instance.</param>
+        /// <param name="sn">The base address for short-name referencing, or zero when using logical-name referencing.</param>
         public GXDLMSClock(string ln, ushort sn)
         : base(ObjectType.Clock, ln, sn)
         {
@@ -86,8 +91,11 @@ namespace Gurux.DLMS.Objects
         }       
 
         /// <summary>
-        /// Time of COSEM Clock object.
+        /// <para>Shows the current device date and time, including the associated deviation and status fields.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 2 (Time).</para>
+        /// </remarks>
         [XmlIgnore()]
         public GXDateTime Time
         {
@@ -96,8 +104,12 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// TimeZone of COSEM Clock object.
+        /// <para>Sets the minutes added to local normal time to obtain UTC, excluding daylight saving. For a normal time zone of UTC+2, the value is -120.</para>
+        /// <para>See <see href="https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSClock#deviation">Deviation in date time</see> below for the relationship between the time zone and daylight-saving adjustment, including the existing device-specific convention notes.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 3 (Time zone).</para>
+        /// </remarks>
         [XmlIgnore()]
         public int TimeZone
         {
@@ -106,8 +118,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Status of COSEM Clock object.
+        /// <para>Reports clock-quality flags, such as invalid or doubtful time and active daylight saving.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 4 (Status).</para>
+        /// </remarks>
         [XmlIgnore()]
         public ClockStatus Status
         {
@@ -115,6 +130,12 @@ namespace Gurux.DLMS.Objects
             set;
         }
 
+        /// <summary>
+        /// <para>Defines when the daylight-saving period begins.</para>
+        /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 5 (Begin).</para>
+        /// </remarks>
         [XmlIgnore()]
         public GXDateTime Begin
         {
@@ -122,6 +143,12 @@ namespace Gurux.DLMS.Objects
             set;
         }
 
+        /// <summary>
+        /// <para>Defines when the daylight-saving period ends.</para>
+        /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 6 (End).</para>
+        /// </remarks>
         [XmlIgnore()]
         public GXDateTime End
         {
@@ -129,6 +156,13 @@ namespace Gurux.DLMS.Objects
             set;
         }
 
+        /// <summary>
+        /// <para>Defines the daylight-saving adjustment in minutes.</para>
+        /// <para>This daylight-saving adjustment is distinct from the normal-time-zone deviation in attribute 3.</para>
+        /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 7 (Deviation).</para>
+        /// </remarks>
         [XmlIgnore()]
         public int Deviation
         {
@@ -137,8 +171,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Is summer time enabled.
+        /// <para>Enables or disables the daylight-saving calculation.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 8 (Enabled).</para>
+        /// </remarks>
         [XmlIgnore()]
         public bool Enabled
         {
@@ -147,8 +184,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Clock base of COSEM Clock object.
+        /// <para>Identifies the source on which the device clock is based.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 9 (Clock base).</para>
+        /// </remarks>
         [XmlIgnore()]
         public ClockBase ClockBase
         {
@@ -156,7 +196,7 @@ namespace Gurux.DLMS.Objects
             set;
         }
 
-        /// <inheritdoc>
+        /// <inheritdoc />
         public override object[] GetValues()
         {
             return new object[] { LogicalName, Time, TimeZone, Status, Begin, End,
@@ -166,6 +206,7 @@ namespace Gurux.DLMS.Objects
 
         #region IGXDLMSBase Members
 
+        /// <inheritdoc />
         byte[] IGXDLMSBase.Invoke(GXDLMSSettings settings, ValueEventArgs e)
         {
             DateTimeOffset tm = this.Time.Value;
@@ -237,9 +278,14 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Sets the meter's time to the nearest (+/-) quarter of an hour value (*:00, *:15, *:30, *:45).
+        /// Builds the request to invoke the adjust to quarter action.
+        /// <para>Sets the meter’s time to the nearest (+/-) quarter of an hour value.</para>
         /// </summary>
-        /// <returns></returns>
+        /// <remarks>
+        /// <para>COSEM action 1. The returned frames must be sent to the device to execute the action.</para>
+        /// </remarks>
+        /// <returns>The encoded DLMS request frames to send to the device.</returns>
+        /// <param name="client">The DLMS client used to encode the action request.</param>
         public byte[][] AdjustToQuarter(GXDLMSClient client)
         {
             return client.Method(this, 1, 0, DataType.Int8);
@@ -247,44 +293,59 @@ namespace Gurux.DLMS.Objects
 
 
         /// <summary>
-        /// Sets the meter's time to the nearest (+/-) starting point of a measuring period.
+        /// Builds the request to invoke the adjust to measuring period action.
+        /// <para>Sets the meter’s time to the nearest (+/-) starting point of a measuring period.</para>
         /// </summary>
-        /// <returns></returns>
+        /// <remarks>
+        /// <para>COSEM action 2. The returned frames must be sent to the device to execute the action.</para>
+        /// </remarks>
+        /// <returns>The encoded DLMS request frames to send to the device.</returns>
+        /// <param name="client">The DLMS client used to encode the action request.</param>
         public byte[][] AdjustToMeasuringPeriod(GXDLMSClient client)
         {
             return client.Method(this, 2, 0, DataType.Int8);
         }
 
         /// <summary>
-        /// Sets the meter's time to the nearest minute.
-        /// If second_counter lower 30 s, so second_counter is set to 0.
-        /// If second_counter higher 30 s, so second_counter is set to 0, and
-        /// minute_counter and all depending clock values are incremented if necessary.
+        /// Builds the request to invoke the adjust to minute action.
+        /// <para>Sets the meter’s time to the nearest minute.</para>
         /// </summary>
-        /// <returns></returns>
+        /// <remarks>
+        /// <para>COSEM action 3. The returned frames must be sent to the device to execute the action.</para>
+        /// </remarks>
+        /// <returns>The encoded DLMS request frames to send to the device.</returns>
+        /// <param name="client">The DLMS client used to encode the action request.</param>
         public byte[][] AdjustToMinute(GXDLMSClient client)
         {
             return client.Method(this, 3, 0, DataType.Int8);
         }
 
         /// <summary>
-        /// This Method is used in conjunction with the preset_adjusting_time
-        /// Method. If the meter's time lies between validity_interval_start and
-        /// validity_interval_end, then time is set to preset_time.
+        /// Builds the request to invoke the adjust to preset time action.
+        /// <para>Applies the preset time during its configured validity interval.</para>
         /// </summary>
-        /// <returns></returns>
+        /// <remarks>
+        /// <para>COSEM action 4. The returned frames must be sent to the device to execute the action.</para>
+        /// </remarks>
+        /// <returns>The encoded DLMS request frames to send to the device.</returns>
+        /// <param name="client">The DLMS client used to encode the action request.</param>
         public byte[][] AdjustToPresetTime(GXDLMSClient client)
         {
             return client.Method(this, 4, 0, DataType.Int8);
         }
 
         /// <summary>
-        /// Presets the time to a new value (preset_time) and defines a validity_interval within which the new time can be activated.
+        /// Builds the request to invoke the preset adjusting time action.
+        /// <para>Stores a preset time and the validity interval during which it may be activated by the adjust to preset time action.</para>
         /// </summary>
-        /// <param name="presetTime"></param>
-        /// <param name="validityIntervalStart"></param>
-        /// <param name="validityIntervalEnd"></param>
-        /// <returns></returns>
+        /// <remarks>
+        /// <para>COSEM action 5. The returned frames must be sent to the device to execute the action.</para>
+        /// </remarks>
+        /// <param name="presetTime">The time to apply when the preset is activated.</param>
+        /// <param name="validityIntervalStart">The start of the interval in which the preset may be activated.</param>
+        /// <param name="validityIntervalEnd">The end of the interval in which the preset may be activated.</param>
+        /// <returns>The encoded DLMS request frames to send to the device.</returns>
+        /// <param name="client">The DLMS client used to encode the action request.</param>
         public byte[][] PresetAdjustingTime(GXDLMSClient client, DateTime presetTime, DateTime validityIntervalStart, DateTime validityIntervalEnd)
         {
             GXByteBuffer buff = new GXByteBuffer();
@@ -297,10 +358,15 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Shifts the time by n (-900 &lt;= n &lt;= 900) s.
+        /// Builds the request to invoke the shift time action.
+        /// <para>Shifts the device clock by the specified number of seconds.</para>
         /// </summary>
-        /// <param name="time"></param>
-        /// <returns></returns>
+        /// <remarks>
+        /// <para>COSEM action 6. The returned frames must be sent to the device to execute the action.</para>
+        /// </remarks>
+        /// <param name="time">The signed clock adjustment in seconds, from -900 to 900 inclusive.</param>
+        /// <returns>The encoded DLMS request frames to send to the device.</returns>
+        /// <param name="client">The DLMS client used to encode the action request.</param>
         public byte[][] ShiftTime(GXDLMSClient client, int time)
         {
             if (time < -900 || time > 900)
@@ -310,6 +376,7 @@ namespace Gurux.DLMS.Objects
             return client.Method(this, 6, time, DataType.Int16);
         }
 
+        /// <inheritdoc />
         int[] IGXDLMSBase.GetAttributeIndexToRead(bool all)
         {
             List<int> attributes = new List<int>();
@@ -383,16 +450,19 @@ namespace Gurux.DLMS.Objects
                 "Adjust to minute", "Adjust to preset time", "Preset adjusting time", "Shift time" };
         }
 
+        /// <inheritdoc />
         int IGXDLMSBase.GetMaxSupportedVersion()
         {
             return 0;
         }
 
+        /// <inheritdoc />
         int IGXDLMSBase.GetAttributeCount()
         {
             return 9;
         }
 
+        /// <inheritdoc />
         int IGXDLMSBase.GetMethodCount()
         {
             return 6;
@@ -452,7 +522,7 @@ namespace Gurux.DLMS.Objects
         /// <summary>
         /// Return current time.
         /// </summary>
-        ///<param name="useUtc2NormalTime">Is UTC time used.</param>
+        /// <param name="useUtc2NormalTime">Is UTC time used.</param>
         /// <returns>Current time</returns>
         public GXDateTime Now(bool useUtc2NormalTime)
         {
@@ -462,7 +532,7 @@ namespace Gurux.DLMS.Objects
         /// <summary>
         /// Returns time using clock settings.
         /// </summary>
-        /// <param name="time"></param>
+        /// <param name="time">The local time to convert using the clock's time-zone and daylight-saving settings.</param>
         /// <returns>Current time</returns>
         public GXDateTime GetTime(DateTime time)
         {
@@ -472,8 +542,8 @@ namespace Gurux.DLMS.Objects
         /// <summary>
         /// Returns time using clock settings.
         /// </summary>
-        /// <param name="time"></param>
-        ///<param name="useUtc2NormalTime">Is UTC time used.</param>
+        /// <param name="time">The local time to convert using the clock's time-zone and daylight-saving settings.</param>
+        /// <param name="useUtc2NormalTime">Is UTC time used.</param>
         /// <returns>Current time</returns>
         public GXDateTime GetTime(DateTime time, bool useUtc2NormalTime)
         {
@@ -529,6 +599,7 @@ namespace Gurux.DLMS.Objects
             return tm;
         }
 
+        /// <inheritdoc />
         object IGXDLMSBase.GetValue(GXDLMSSettings settings, ValueEventArgs e)
         {
             object ret;
@@ -569,6 +640,7 @@ namespace Gurux.DLMS.Objects
             return ret;
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.SetValue(GXDLMSSettings settings, ValueEventArgs e)
         {
             switch (e.Index)
@@ -685,6 +757,7 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.Load(GXXmlReader reader)
         {
             Time = reader.ReadElementContentAsDateTime("Time");
@@ -697,6 +770,7 @@ namespace Gurux.DLMS.Objects
             ClockBase = (ClockBase)reader.ReadElementContentAsInt("ClockBase");
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.Save(GXXmlWriter writer)
         {
             writer.WriteElementString("Time", Time);
@@ -708,6 +782,7 @@ namespace Gurux.DLMS.Objects
             writer.WriteElementString("Enabled", Enabled);
             writer.WriteElementString("ClockBase", (int)ClockBase);
         }
+        /// <inheritdoc />
         void IGXDLMSBase.PostLoad(GXXmlReader reader)
         {
         }

@@ -35,25 +35,40 @@
 namespace Gurux.DLMS.Objects.Enums
 {
     /// <summary>
-    /// Enumerated data protection types.
+    /// Selects the cryptographic operation applied to a protected data item.
     /// </summary>
+    /// <remarks>
+    /// Select one named value. Numeric values are protocol identifiers, not an ordering or a permission hierarchy.
+    /// </remarks>
     public enum ProtectionType
     {
         /// <summary>
-        /// Authentication.
+        /// Authenticates the data without encrypting it.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 0 (0x00).
+        /// </remarks>
         Authentication,
         /// <summary>
-        ///Encryption
+        /// Encrypts the data without selecting combined authentication and encryption.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 1 (0x01).
+        /// </remarks>
         Encryption,
         /// <summary>
-        /// Authentication and encryption. 
+        /// Authenticates and encrypts the data.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 2 (0x02).
+        /// </remarks>
         AuthenticationEncryption,
         /// <summary>
-        /// Digital signature
+        /// Protects the data with a digital signature.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 3 (0x03).
+        /// </remarks>
         DigitalSignature
     }
 }

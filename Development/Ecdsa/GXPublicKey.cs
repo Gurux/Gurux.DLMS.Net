@@ -1,36 +1,29 @@
-﻿//
+﻿// --------------------------------------------------------------------------
+// Gurux Ltd
+//
+// Copyright (c) Gurux Ltd.
+//
+// This file is part of Gurux Device Framework.
+//
+// Commit: $Format:%H$
+// Date:   $Format:%cI$
+//
+// This software is available under either of the following licenses:
+//
+// 1. GNU General Public License, version 2 only (GPL-2.0-only).
+//    See the LICENSE file included with this distribution.
+//
+// 2. A commercial license granted by Gurux Ltd under a separate written
+//    agreement. Use under this option requires a valid commercial license
+//    and is governed by the terms of that agreement.
+//
+// If you have not obtained a commercial license from Gurux Ltd,
+// use of this software is governed by GPL-2.0-only.
+//
+// Commercial licensing: https://www.gurux.fi/
+//
+// SPDX-License-Identifier: GPL-2.0-only OR LicenseRef-Gurux-Commercial
 // --------------------------------------------------------------------------
-//  Gurux Ltd
-//
-//
-//
-// Filename:        $HeadURL$
-//
-// Version:         $Revision$,
-//                  $Date$
-//                  $Author$
-//
-// Copyright (c) Gurux Ltd
-//
-//---------------------------------------------------------------------------
-//
-//  DESCRIPTION
-//
-// This file is a part of Gurux Device Framework.
-//
-// Gurux Device Framework is Open Source software; you can redistribute it
-// and/or modify it under the terms of the GNU General Public License
-// as published by the Free Software Foundation; version 2 of the License.
-// Gurux Device Framework is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
-// See the GNU General Public License for more details.
-//
-// More information of Gurux products: https://www.gurux.org
-//
-// This code is licensed under the GNU General Public License v2.
-// Full text may be retrieved at http://www.gnu.org/licenses/gpl-2.0.txt
-//---------------------------------------------------------------------------
 using Gurux.DLMS.ASN;
 using Gurux.DLMS.ASN.Enums;
 using Gurux.DLMS.Ecdsa.Enums;
@@ -43,12 +36,12 @@ using System.Text;
 namespace Gurux.DLMS.Ecdsa
 {
     /// <summary>
-    /// Public key.
+    /// Represents an elliptic-curve public key and its encoded forms.
     /// </summary>
     public class GXPublicKey
     {
         /// <summary>
-        /// Used scheme.
+        /// Gets the elliptic curve used by this public key.
         /// </summary>
         public Ecc Scheme
         {
@@ -57,7 +50,7 @@ namespace Gurux.DLMS.Ecdsa
         }
 
         /// <summary>
-        /// Private key raw value.
+        /// Gets the uncompressed public point as the 0x04 prefix followed by big-endian X and Y coordinates.
         /// </summary>
         public byte[] RawValue
         {
@@ -208,15 +201,16 @@ namespace Gurux.DLMS.Ecdsa
         /// <summary>
         /// Returns the public key as a hex string.
         /// </summary>
+        /// <returns>The public key bytes as a hexadecimal string.</returns>
         public string ToHex()
         {
             return GXDLMSTranslator.ToHex(RawValue);
         }
 
         /// <summary>
-        /// Get public key as DER format.
+        /// Encodes the public key as a Base64 DER SubjectPublicKeyInfo value.
         /// </summary>
-        /// <returns></returns>
+        /// <returns>The Base64-encoded DER key.</returns>
         public string ToDer()
         {
             return GXCommon.ToBase64(ToEncoded());
@@ -225,7 +219,7 @@ namespace Gurux.DLMS.Ecdsa
         /// <summary>
         /// Get public key as encoded format.
         /// </summary>
-        /// <returns></returns>
+        /// <returns>The encoded public key bytes.</returns>
         public byte[] ToEncoded()
         {
             //Subject Public Key Info.
@@ -250,15 +244,16 @@ namespace Gurux.DLMS.Ecdsa
         }
 
         /// <summary>
-        /// Get public key as PEM format.
+        /// Encodes the public key as a PEM PUBLIC KEY block.
         /// </summary>
+        /// <returns>The key encoded as PEM text.</returns>
         public string ToPem()
         {
             return "-----BEGIN PUBLIC KEY-----\n" + ToDer() + "\n-----END PUBLIC KEY-----\n";
         }
 
         /// <summary>
-        /// X Coordinate.
+        /// Gets the fixed-width big-endian X coordinate of the public point.
         /// </summary>
         public byte[] X
         {
@@ -271,7 +266,7 @@ namespace Gurux.DLMS.Ecdsa
         }
 
         /// <summary>
-        /// Y Coordinate.
+        /// Gets the fixed-width big-endian Y coordinate of the public point.
         /// </summary>
         public byte[] Y
         {

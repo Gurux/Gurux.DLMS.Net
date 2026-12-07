@@ -38,7 +38,7 @@ using Gurux.DLMS.Internal;
 namespace Gurux.DLMS
 {
     /// <summary>
-    /// CoAP exception.
+    /// Reports a CoAP error response received while transporting a DLMS message.
     /// </summary>
     public class GXDLMSCoAPException : Exception
     {
@@ -63,7 +63,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// CoAP client error.
+        /// Gets the CoAP client error detail code, if the response reports a client error.
         /// </summary>
         public CoAPClientError ClientError
         {
@@ -72,7 +72,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// CoAP server error.
+        /// Gets the CoAP server error detail code, if the response reports a server error.
         /// </summary>
         public CoAPServerError ServerError
         {

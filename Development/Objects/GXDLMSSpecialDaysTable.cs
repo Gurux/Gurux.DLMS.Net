@@ -1,36 +1,29 @@
-//
 // --------------------------------------------------------------------------
-//  Gurux Ltd
+// Gurux Ltd
 //
+// Copyright (c) Gurux Ltd.
 //
+// This file is part of Gurux Device Framework.
 //
-// Filename:        $HeadURL$
+// Commit: $Format:%H$
+// Date:   $Format:%cI$
 //
-// Version:         $Revision$,
-//                  $Date$
-//                  $Author$
+// This software is available under either of the following licenses:
 //
-// Copyright (c) Gurux Ltd
+// 1. GNU General Public License, version 2 only (GPL-2.0-only).
+//    See the LICENSE file included with this distribution.
 //
-//---------------------------------------------------------------------------
+// 2. A commercial license granted by Gurux Ltd under a separate written
+//    agreement. Use under this option requires a valid commercial license
+//    and is governed by the terms of that agreement.
 //
-//  DESCRIPTION
+// If you have not obtained a commercial license from Gurux Ltd,
+// use of this software is governed by GPL-2.0-only.
 //
-// This file is a part of Gurux Device Framework.
+// Commercial licensing: https://www.gurux.fi/
 //
-// Gurux Device Framework is Open Source software; you can redistribute it
-// and/or modify it under the terms of the GNU General Public License
-// as published by the Free Software Foundation; version 2 of the License.
-// Gurux Device Framework is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
-// See the GNU General Public License for more details.
-//
-// More information of Gurux products: https://www.gurux.org
-//
-// This code is licensed under the GNU General Public License v2.
-// Full text may be retrieved at http://www.gnu.org/licenses/gpl-2.0.txt
-//---------------------------------------------------------------------------
+// SPDX-License-Identifier: GPL-2.0-only OR LicenseRef-Gurux-Commercial
+// --------------------------------------------------------------------------
 
 using System;
 using System.Collections.Generic;
@@ -43,13 +36,18 @@ using System.Globalization;
 namespace Gurux.DLMS.Objects
 {
     /// <summary>
-    /// Online help:
-    /// https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSSpecialDaysTable
+    /// <para>A special days table assigns day identifiers to calendar dates. Calendar and schedule objects can use these identifiers to apply exceptions to the normal weekday program.</para>
     /// </summary>
+    /// <remarks>
+    /// <para><b>When to use it</b></para>
+    /// <para>Use it to apply a holiday tariff on a public holiday that falls on a working day.</para>
+    /// <para>Online help: <see href="https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSSpecialDaysTable" />.</para>
+    /// <para>COSEM interface class 11.</para>
+    /// </remarks>
     public class GXDLMSSpecialDaysTable : GXDLMSObject, IGXDLMSBase
     {
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSSpecialDaysTable" /> class.
         /// </summary>
         public GXDLMSSpecialDaysTable()
         : this("0.0.11.0.0.255", 0)
@@ -57,27 +55,30 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSSpecialDaysTable" /> class.
         /// </summary>
-        /// <param name="ln">Logical Name of the object.</param>
+        /// <param name="ln">The six-part OBIS logical name identifying this object instance.</param>
         public GXDLMSSpecialDaysTable(string ln)
         : this(ln, 0)
         {
         }
 
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSSpecialDaysTable" /> class.
         /// </summary>
-        /// <param name="ln">Logical Name of the object.</param>
-        /// <param name="sn">Short Name of the object.</param>
+        /// <param name="ln">The six-part OBIS logical name identifying this object instance.</param>
+        /// <param name="sn">The base address for short-name referencing, or zero when using logical-name referencing.</param>
         public GXDLMSSpecialDaysTable(string ln, ushort sn)
         : base(ObjectType.SpecialDaysTable, ln, sn)
         {
         }
 
         /// <summary>
-        /// Value of COSEM Data object.
+        /// <para>Lists the indexed special dates and their day identifiers. The day identifier selects the applicable special-day behavior in the associated scheduling objects.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 2 (Entries).</para>
+        /// </remarks>
         [XmlIgnore()]
         public GXDLMSSpecialDay[] Entries
         {
@@ -86,14 +87,15 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Inserts a new entry in the table.
+        /// Builds the request to invoke the insert action.
+        /// <para>Insert new special day to the table.</para>
         /// </summary>
         /// <remarks>
+        /// <para>COSEM action 1. The returned frames must be sent to the device to execute the action.</para>
         /// </remarks>
-        /// <returns>
-        ///  If a special day with the same index or with the same date as an already defined day is inserted,
-        ///  the old entry will be overwritten.
-        /// </returns>
+        /// <returns>The encoded DLMS request frames to send to the device.</returns>
+        /// <param name="client">The DLMS client used to encode the action request.</param>
+        /// <param name="entry">The special day index, date, and day identifier to insert.</param>
         public byte[][] Insert(GXDLMSClient client, GXDLMSSpecialDay entry)
         {
             GXByteBuffer bb = new GXByteBuffer();
@@ -106,15 +108,21 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Deletes an entry from the table.
+        /// Builds the request to invoke the delete action.
+        /// <para>Removed special day from the table.</para>
         /// </summary>
-        /// <returns></returns>
+        /// <remarks>
+        /// <para>COSEM action 2. The returned frames must be sent to the device to execute the action.</para>
+        /// </remarks>
+        /// <returns>The encoded DLMS request frames to send to the device.</returns>
+        /// <param name="client">The DLMS client used to encode the action request.</param>
+        /// <param name="entry">The special day entry whose index identifies the entry to remove.</param>
         public byte[][] Delete(GXDLMSClient client, GXDLMSSpecialDay entry)
         {
             return client.Method(this, 2, (UInt16)entry.Index);
         }
 
-        /// <inheritdoc>
+        /// <inheritdoc />
         public override object[] GetValues()
         {
             return new object[] { LogicalName, Entries };
@@ -122,6 +130,7 @@ namespace Gurux.DLMS.Objects
 
         #region IGXDLMSBase Members
 
+        /// <inheritdoc />
         int[] IGXDLMSBase.GetAttributeIndexToRead(bool all)
         {
             List<int> attributes = new List<int>();
@@ -150,16 +159,19 @@ namespace Gurux.DLMS.Objects
             return new string[] { "Insert", "Delete" };
         }
 
+        /// <inheritdoc />
         int IGXDLMSBase.GetMaxSupportedVersion()
         {
             return 0;
         }
 
+        /// <inheritdoc />
         int IGXDLMSBase.GetAttributeCount()
         {
             return 2;
         }
 
+        /// <inheritdoc />
         int IGXDLMSBase.GetMethodCount()
         {
             return 2;
@@ -179,6 +191,7 @@ namespace Gurux.DLMS.Objects
             throw new ArgumentException("GetDataType failed. Invalid attribute index.");
         }
 
+        /// <inheritdoc />
         object IGXDLMSBase.GetValue(GXDLMSSettings settings, ValueEventArgs e)
         {
             if (e.Index == 1)
@@ -223,6 +236,7 @@ namespace Gurux.DLMS.Objects
             return null;
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.SetValue(GXDLMSSettings settings, ValueEventArgs e)
         {
             if (e.Index == 1)
@@ -272,6 +286,7 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <inheritdoc />
         byte[] IGXDLMSBase.Invoke(GXDLMSSettings settings, ValueEventArgs e)
         {
             if (e.Index != 1 && e.Index != 2)
@@ -320,6 +335,7 @@ namespace Gurux.DLMS.Objects
             return null;
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.Load(GXXmlReader reader)
         {
             List<GXDLMSSpecialDay> list = new List<GXDLMSSpecialDay>();
@@ -338,6 +354,7 @@ namespace Gurux.DLMS.Objects
             Entries = list.ToArray();
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.Save(GXXmlWriter writer)
         {
             if (Entries != null)
@@ -355,6 +372,7 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.PostLoad(GXXmlReader reader)
         {
         }

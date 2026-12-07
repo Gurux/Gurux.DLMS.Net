@@ -1,36 +1,29 @@
-//
 // --------------------------------------------------------------------------
-//  Gurux Ltd
+// Gurux Ltd
 //
+// Copyright (c) Gurux Ltd.
 //
+// This file is part of Gurux Device Framework.
 //
-// Filename:        $HeadURL$
+// Commit: $Format:%H$
+// Date:   $Format:%cI$
 //
-// Version:         $Revision$,
-//                  $Date$
-//                  $Author$
+// This software is available under either of the following licenses:
 //
-// Copyright (c) Gurux Ltd
+// 1. GNU General Public License, version 2 only (GPL-2.0-only).
+//    See the LICENSE file included with this distribution.
 //
-//---------------------------------------------------------------------------
+// 2. A commercial license granted by Gurux Ltd under a separate written
+//    agreement. Use under this option requires a valid commercial license
+//    and is governed by the terms of that agreement.
 //
-//  DESCRIPTION
+// If you have not obtained a commercial license from Gurux Ltd,
+// use of this software is governed by GPL-2.0-only.
 //
-// This file is a part of Gurux Device Framework.
+// Commercial licensing: https://www.gurux.fi/
 //
-// Gurux Device Framework is Open Source software; you can redistribute it
-// and/or modify it under the terms of the GNU General Public License
-// as published by the Free Software Foundation; version 2 of the License.
-// Gurux Device Framework is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
-// See the GNU General Public License for more details.
-//
-// More information of Gurux products: https://www.gurux.org
-//
-// This code is licensed under the GNU General Public License v2.
-// Full text may be retrieved at http://www.gnu.org/licenses/gpl-2.0.txt
-//---------------------------------------------------------------------------
+// SPDX-License-Identifier: GPL-2.0-only OR LicenseRef-Gurux-Commercial
+// --------------------------------------------------------------------------
 
 using System;
 using System.Collections.Generic;
@@ -41,17 +34,22 @@ using Gurux.DLMS.Internal;
 namespace Gurux.DLMS.Objects
 {
     /// <summary>
-    /// Represents a COSEM StatusMapping object that holds a value and provides access to its logical name and StatusMapping attributes.
+    /// <para>This object explains the bits in a meter status word by linking them to entries in a status reference table. It separates the current status value from the meaning of each bit.</para>
     /// </summary>
     /// <remarks>
-    /// Online help:
-    /// http://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSStatusMapping
+    /// <para><b>When to use it</b></para>
+    /// <para>Use it to interpret an alarm or event status word whose bits refer to a shared status table.</para>
+    /// <para>Online help: <see href="https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSStatusMapping" />.</para>
+    /// <para>COSEM interface class 63.</para>
     /// </remarks>
     public class GXDLMSStatusMapping : GXDLMSObject, IGXDLMSBase
     {
         /// <summary>
-        /// Current value of the status word.
+        /// <para>Holds the current status value. Its contents are interpreted as bits even when the value is carried in a number or string.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 2 (Status word).</para>
+        /// </remarks>
         [XmlIgnore()]
         public object StatusWord
         {
@@ -60,8 +58,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Current value of the mapping table.
+        /// <para>Identifies the reference status table and maps bit positions to its entries. A starting entry can describe consecutive mappings, or a list can map each bit separately.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 3 (Mapping table).</para>
+        /// </remarks>
         [XmlIgnore()]
         public GXMappingTable MappingTable
         {
@@ -70,7 +71,7 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSStatusMapping" /> class.
         /// </summary>
         public GXDLMSStatusMapping()
         : this("0.0.96.5.0.255", 0)
@@ -78,26 +79,26 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSStatusMapping" /> class.
         /// </summary>
-        /// <param name="ln">Logical Name of the object.</param>
+        /// <param name="ln">The six-part OBIS logical name identifying this object instance.</param>
         public GXDLMSStatusMapping(string ln)
         : this(ln, 0)
         {
         }
 
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSStatusMapping" /> class.
         /// </summary>
-        /// <param name="ln">Logical Name of the object.</param>
-        /// <param name="sn">Short Name of the object.</param>
+        /// <param name="ln">The six-part OBIS logical name identifying this object instance.</param>
+        /// <param name="sn">The base address for short-name referencing, or zero when using logical-name referencing.</param>
         public GXDLMSStatusMapping(string ln, ushort sn)
         : base(ObjectType.StatusMapping, ln, sn)
         {
             MappingTable = new GXMappingTable();
         }
 
-        /// <inheritdoc>
+        /// <inheritdoc />
         public override object[] GetValues()
         {
             return new object[] { LogicalName, StatusWord, MappingTable };
@@ -105,12 +106,14 @@ namespace Gurux.DLMS.Objects
 
         #region IGXDLMSBase Members
 
+        /// <inheritdoc />
         byte[] IGXDLMSBase.Invoke(GXDLMSSettings settings, ValueEventArgs e)
         {
             e.Error = ErrorCode.ReadWriteDenied;
             return null;
         }
 
+        /// <inheritdoc />
         int[] IGXDLMSBase.GetAttributeIndexToRead(bool all)
         {
             List<int> attributes = new List<int>();
@@ -144,21 +147,25 @@ namespace Gurux.DLMS.Objects
             return new string[0];
         }
 
+        /// <inheritdoc />
         int IGXDLMSBase.GetMaxSupportedVersion()
         {
             return 0;
         }
 
+        /// <inheritdoc />
         int IGXDLMSBase.GetAttributeCount()
         {
             return 3;
         }
 
+        /// <inheritdoc />
         int IGXDLMSBase.GetMethodCount()
         {
             return 0;
         }
 
+        /// <inheritdoc />
         public override DataType GetDataType(int index)
         {
             switch (index)
@@ -187,11 +194,13 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <inheritdoc />
         public override DataType GetUIDataType(int index)
         {
             return GetDataType(index);
         }
 
+        /// <inheritdoc />
         object IGXDLMSBase.GetValue(GXDLMSSettings settings, ValueEventArgs e)
         {
             switch (e.Index)
@@ -215,6 +224,7 @@ namespace Gurux.DLMS.Objects
             return null;
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.SetValue(GXDLMSSettings settings, ValueEventArgs e)
         {
             switch (e.Index)
@@ -243,6 +253,7 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.Load(GXXmlReader reader)
         {
             StatusWord = reader.ReadElementContentAsObject("StatusWord", null, this, 2);
@@ -250,6 +261,7 @@ namespace Gurux.DLMS.Objects
             MappingTable.RefefenceTableMapping = reader.ReadElementContentAsObject("RefefenceTableMapping", null, this, 3);
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.Save(GXXmlWriter writer)
         {
             writer.WriteElementObject("StatusWord", StatusWord, GetDataType(2), GetUIDataType(2));
@@ -261,6 +273,7 @@ namespace Gurux.DLMS.Objects
             }
             writer.WriteElementObject("RefefenceTableMapping", MappingTable.RefefenceTableMapping, dt, DataType.None);
         }
+        /// <inheritdoc />
         void IGXDLMSBase.PostLoad(GXXmlReader reader)
         {
         }

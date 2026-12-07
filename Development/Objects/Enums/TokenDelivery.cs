@@ -35,25 +35,33 @@
 namespace Gurux.DLMS.Objects.Enums
 {
     /// <summary>
-    /// Enumerates token delivery methods.
+    /// Reports the channel through which a payment token was delivered to the token gateway.
     /// </summary>
     /// <remarks>
-    ///  Online help:<br/>
-    ///  https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSTokenGateway
+    /// Select one named value. Numeric values are protocol identifiers, not an ordering or a permission hierarchy.
     /// </remarks>
     public enum TokenDelivery : byte
     {
         /// <summary>
-        /// Via remote communications.
+        /// The token was delivered through remote communications.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 0 (0x00).
+        /// </remarks>
         Remote,
         /// <summary>
-        /// Via local communications.
+        /// The token was delivered through a local communications interface.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 1 (0x01).
+        /// </remarks>
         Local,
         /// <summary>
-        /// Via manual entry.
+        /// The token was entered manually.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 2 (0x02).
+        /// </remarks>
         Manual
     }
 }

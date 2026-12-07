@@ -37,22 +37,34 @@ using System;
 namespace Gurux.DLMS.Objects.Enums
 {
     /// <summary>
-    /// Charge configuration enumeration types.
+    /// Configures percentage-based and continuous charge collection. The flags can be combined.
     /// </summary>
+    /// <remarks>
+    /// Combine independent flags using bitwise OR. Zero means no flags are set; named composite or sentinel values must be interpreted according to their descriptions.
+    /// </remarks>
     [Flags]
     public enum ChargeConfiguration : int
     {
         /// <summary>
-        /// None.
+        /// Neither percentage-based nor continuous collection is selected by these flags.
         /// </summary>
+        /// <remarks>
+        /// COSEM flag mask: 0 (0x00).
+        /// </remarks>
         None = 0,
         /// <summary>
-        /// Percentage based collection.
+        /// Calculates the collected amount as a percentage according to the charge configuration.
         /// </summary>
+        /// <remarks>
+        /// COSEM flag mask: 1 (0x01).
+        /// </remarks>
         PercentageBasedCollection = 0x1,
         /// <summary>
-        /// Continuous collection.
+        /// Collects the charge continuously rather than stopping at a fixed total amount.
         /// </summary>
+        /// <remarks>
+        /// COSEM flag mask: 2 (0x02).
+        /// </remarks>
         ContinuousCollection = 0x2
     }
 }

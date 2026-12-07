@@ -1,36 +1,29 @@
-//
 // --------------------------------------------------------------------------
-//  Gurux Ltd
+// Gurux Ltd
 //
+// Copyright (c) Gurux Ltd.
 //
+// This file is part of Gurux Device Framework.
 //
-// Filename:        $HeadURL$
+// Commit: $Format:%H$
+// Date:   $Format:%cI$
 //
-// Version:         $Revision$,
-//                  $Date$
-//                  $Author$
+// This software is available under either of the following licenses:
 //
-// Copyright (c) Gurux Ltd
+// 1. GNU General Public License, version 2 only (GPL-2.0-only).
+//    See the LICENSE file included with this distribution.
 //
-//---------------------------------------------------------------------------
+// 2. A commercial license granted by Gurux Ltd under a separate written
+//    agreement. Use under this option requires a valid commercial license
+//    and is governed by the terms of that agreement.
 //
-//  DESCRIPTION
+// If you have not obtained a commercial license from Gurux Ltd,
+// use of this software is governed by GPL-2.0-only.
 //
-// This file is a part of Gurux Device Framework.
+// Commercial licensing: https://www.gurux.fi/
 //
-// Gurux Device Framework is Open Source software; you can redistribute it
-// and/or modify it under the terms of the GNU General Public License
-// as published by the Free Software Foundation; version 2 of the License.
-// Gurux Device Framework is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
-// See the GNU General Public License for more details.
-//
-// More information of Gurux products: https://www.gurux.org
-//
-// This code is licensed under the GNU General Public License v2.
-// Full text may be retrieved at http://www.gnu.org/licenses/gpl-2.0.txt
-//---------------------------------------------------------------------------
+// SPDX-License-Identifier: GPL-2.0-only OR LicenseRef-Gurux-Commercial
+// --------------------------------------------------------------------------
 
 using Gurux.DLMS.ASN;
 using Gurux.DLMS.Ecdsa;
@@ -50,14 +43,17 @@ namespace Gurux.DLMS.Secure
         /// Authentication key.
         /// </summary>
         private byte[] authenticationKey;
+
         /// <summary>
         /// System title.
         /// </summary>
         private byte[] systemTitle;
+
         /// <summary>
         /// Server System title.
         /// </summary>
         private byte[] _serverSystemTitle;
+
         /// <summary>
         /// Block ciphering key.
         /// </summary>
@@ -74,12 +70,12 @@ namespace Gurux.DLMS.Secure
         private byte[] dedicatedKey;
 
         /// <summary>
-        /// Transaction Id.
+        /// Gets or sets the transaction identifier used by general ciphering.
         /// </summary>
         private byte[] transactionId;
 
         /// <summary>
-        /// Constructor.
+        /// Initializes ciphering settings without a system title.
         /// </summary>
         public GXCiphering()
         {
@@ -87,7 +83,7 @@ namespace Gurux.DLMS.Secure
         }
 
         /// <summary>
-        /// Constructor.
+        /// Initializes ciphering settings and the default keys for the supplied system title.
         /// </summary>
         /// <remarks>
         /// Default values are from the Green Book.
@@ -102,15 +98,15 @@ namespace Gurux.DLMS.Secure
         }
 
         /// <summary>
-        /// Constructor.
+        /// Initializes ciphering settings with the supplied counter, system title, and security keys.
         /// </summary>
         /// <remarks>
         /// Default values are from the Green Book.
         /// </remarks>
-        /// <param name="invocationCounter">Default invocation counter value. Set to Zero.</param>
+        /// <param name="invocationCounter">The initial invocation counter for outgoing ciphered messages.</param>
         /// <param name="title">System title.</param>
-        /// <param name="blockCipherKey"></param>
-        /// <param name="authenticationKey"></param>
+        /// <param name="blockCipherKey">The block cipher key.</param>
+        /// <param name="authenticationKey">The authentication key.</param>
         public GXCiphering(UInt32 invocationCounter, byte[] title, byte[] blockCipherKey, byte[] authenticationKey)
         {
             Security = Security.None;
@@ -120,6 +116,10 @@ namespace Gurux.DLMS.Secure
             AuthenticationKey = authenticationKey;
         }
 
+        /// <summary>
+        /// Copies these settings to the supplied target.
+        /// </summary>
+        /// <param name="target">The destination settings.</param>
         public void CopyTo(GXCiphering target)
         {
             target.Security = Security;
@@ -130,10 +130,12 @@ namespace Gurux.DLMS.Secure
             target.BlockCipherKey = BlockCipherKey;
             target.AuthenticationKey = AuthenticationKey;
             target.TransactionId = TransactionId;
+            target.ConfiguredRecipientSystemTitle = ConfiguredRecipientSystemTitle;
+            target._serverSystemTitle = _serverSystemTitle;
         }
 
         /// <summary>
-        /// Is test mode used.
+        /// Gets or sets whether to bypass normal system-title and key-length validation for testing.
         /// </summary>
         public bool TestMode
         {
@@ -142,7 +144,7 @@ namespace Gurux.DLMS.Secure
         }
 
         /// <summary>
-        /// Used security level.
+        /// Gets or sets the authentication and encryption level for outgoing messages.
         /// </summary>
         public Security Security
         {
@@ -151,7 +153,7 @@ namespace Gurux.DLMS.Secure
         }
 
         /// <summary>
-        /// Security level can't be changed during the connection.
+        /// Gets or sets whether changes to the security level are checked during a connection.
         /// </summary>
         public bool SecurityChangeCheck
         {
@@ -160,7 +162,7 @@ namespace Gurux.DLMS.Secure
         }
 
         /// <summary>
-        /// Used security policy.
+        /// Gets or sets the security policy applied to the association.
         /// </summary>
         public SecurityPolicy SecurityPolicy
         {
@@ -169,7 +171,7 @@ namespace Gurux.DLMS.Secure
         }
 
         /// <summary>
-        /// Used security suite.
+        /// Gets or sets the DLMS security suite that selects cryptographic algorithms and key sizes.
         /// </summary>
         public SecuritySuite SecuritySuite
         {
@@ -178,7 +180,7 @@ namespace Gurux.DLMS.Secure
         }
 
         /// <summary>
-        /// Invocation counter for sending.
+        /// Gets or sets the invocation counter used for outgoing ciphered messages.
         /// </summary>
         public UInt32 InvocationCounter
         {
@@ -187,7 +189,7 @@ namespace Gurux.DLMS.Secure
         }
 
         /// <summary>
-        /// Transaction Id.
+        /// Gets or sets the transaction identifier used by general ciphering.
         /// </summary>
         public byte[] TransactionId
         {
@@ -206,7 +208,7 @@ namespace Gurux.DLMS.Secure
         }
 
         /// <summary>
-        /// Available certificates.
+        /// Gets the certificates available for signing and key agreement.
         /// </summary>
         public List<GXx509Certificate> Certificates
         {
@@ -283,7 +285,7 @@ namespace Gurux.DLMS.Secure
         }
 
         /// <summary>
-        /// Recipient system Title.
+        /// Gets or sets the eight-byte recipient system title; an empty array clears the value.
         /// </summary>
         public byte[] RecipientSystemTitle
         {
@@ -293,20 +295,29 @@ namespace Gurux.DLMS.Secure
             }
             set
             {
-                if (value != null && value.Length == 0)
-                {
-                    value = null;
-                }
-                if (!TestMode && value != null && value.Length != 8 && value.Length != 0)
-                {
-                    throw new ArgumentOutOfRangeException("Invalid System Title.");
-                }
-                _serverSystemTitle = value;
+                SetReceivedSystemTitle(value);
+                ConfiguredRecipientSystemTitle = _serverSystemTitle;
             }
         }
 
+        /// <summary>Explicit peer binding, independent of titles received during association.</summary>
+        internal byte[] ConfiguredRecipientSystemTitle { get; private set; }
+
+        internal void SetReceivedSystemTitle(byte[] value)
+        {
+            if (value != null && value.Length == 0)
+            {
+                value = null;
+            }
+            if (!TestMode && value != null && value.Length != 8)
+            {
+                throw new ArgumentOutOfRangeException("Invalid System Title.");
+            }
+            _serverSystemTitle = value;
+        }
+
         /// <summary>
-        /// Each block is ciphered with this key.
+        /// Gets or sets the unicast block cipher key, containing 16 or 32 bytes according to the security suite.
         /// </summary>
         public byte[] BlockCipherKey
         {
@@ -329,7 +340,7 @@ namespace Gurux.DLMS.Secure
         }
 
         /// <summary>
-        /// Each broadcast block is ciphered with this key.
+        /// Gets or sets the broadcast block cipher key, containing 16 or 32 bytes according to the security suite.
         /// </summary>
         public byte[] BroadcastBlockCipherKey
         {
@@ -352,7 +363,7 @@ namespace Gurux.DLMS.Secure
         }
 
         /// <summary>
-        /// Authentication Key is 16 bytes value.
+        /// Gets or sets the authentication key, containing 16 or 32 bytes according to the security suite.
         /// </summary>
         public byte[] AuthenticationKey
         {
@@ -373,8 +384,9 @@ namespace Gurux.DLMS.Secure
                 authenticationKey = value;
             }
         }
+
         /// <summary>
-        /// Dedicated Key is 16 bytes value.
+        /// Gets or sets the association-specific dedicated key, containing 16 or 32 bytes according to the security suite.
         /// </summary>
         public byte[] DedicatedKey
         {
@@ -384,7 +396,7 @@ namespace Gurux.DLMS.Secure
             }
             set
             {
-                if (value != null && value.Length == 0)
+                if (!TestMode && value != null && value.Length == 0)
                 {
                     value = null;
                 }
@@ -414,15 +426,27 @@ namespace Gurux.DLMS.Secure
             set;
         }
 
+        /// <summary>Encrypts message data when security is enabled; otherwise returns the input unchanged.</summary>
+        /// <param name="p">The ciphering controls, keys, and invocation counter.</param>
+        /// <param name="data">The plaintext message.</param>
+        /// <returns>The ciphered packet, or the original input when security is disabled.</returns>
         internal static byte[] Encrypt(AesGcmParameter p, byte[] data)
         {
             if (p.Security != Security.None)
             {
+                if (p.Settings?.SigningCounterExhausted == true)
+                {
+                    throw new System.Security.Cryptography.CryptographicException("The signing context has exhausted its invocation counter.");
+                }
                 return GXSecure.EncryptAesGcm(p, data);
             }
             return data;
         }
 
+        /// <summary>Decrypts a ciphered packet and replaces the buffer contents with the resulting plaintext.</summary>
+        /// <param name="p">The ciphering settings and parsed envelope fields.</param>
+        /// <param name="data">The input packet buffer, overwritten with plaintext.</param>
+        /// <returns>The decrypted message bytes.</returns>
         internal static byte[] Decrypt(AesGcmParameter p, GXByteBuffer data)
         {
             byte[] tmp = GXSecure.DecryptAesGcm(p, data);
@@ -431,6 +455,9 @@ namespace Gurux.DLMS.Secure
             return tmp;
         }
 
+        /// <summary>
+        /// Disables ciphering and resets the invocation counter.
+        /// </summary>
         public void Reset()
         {
             Signing = Signing.None;
@@ -441,8 +468,8 @@ namespace Gurux.DLMS.Secure
         /// <summary>
         /// Generate GMAC password from given challenge.
         /// </summary>
-        /// <param name="challenge"></param>
-        /// <returns></returns>
+        /// <param name="challenge">The authentication challenge.</param>
+        /// <returns>The GMAC authentication response for the challenge.</returns>
         public byte[] GenerateGmacPassword(byte[] challenge)
         {
             AesGcmParameter p = new AesGcmParameter(0x10,
@@ -456,14 +483,14 @@ namespace Gurux.DLMS.Secure
             p.Type = CountType.Tag;
             GXByteBuffer bb = new GXByteBuffer();
             byte[] data = GXSecure.EncryptAesGcm(p, challenge);
-            bb.SetUInt8(0x10);
+            bb.SetUInt8((byte)((byte)Security.Authentication | (byte)SecuritySuite));
             bb.SetUInt32(InvocationCounter);
             bb.Set(data);
             return bb.Array();
         }
 
         /// <summary>
-        /// Used signing.
+        /// Gets or sets the digital-signature mode applied to DLMS messages.
         /// </summary>
         public Signing Signing
         {
@@ -472,7 +499,7 @@ namespace Gurux.DLMS.Secure
         }
 
         /// <summary>
-        /// Used signing and ciphering order.
+        /// Gets or sets whether signing occurs before or after ciphering.
         /// </summary>
         public SignCipherOrder SignCipherOrder
         {
@@ -481,7 +508,7 @@ namespace Gurux.DLMS.Secure
         }
 
         /// <summary>
-        /// Are InitiateRequest and Response signed.
+        /// Gets or sets whether association initiate requests and responses are digitally signed.
         /// </summary>
         public bool SignInitiateRequestResponse
         {

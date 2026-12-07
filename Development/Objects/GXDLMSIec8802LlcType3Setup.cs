@@ -34,6 +34,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Xml.Serialization;
 using Gurux.DLMS.Enums;
 using Gurux.DLMS.Internal;
@@ -41,9 +42,9 @@ using Gurux.DLMS.Internal;
 namespace Gurux.DLMS.Objects
 {
     /// <summary>
-    /// Online help:
-    /// https://www.gurux.fi/Gurux.DLMS.Objects.GXIec8802LlcType3Setup
+    /// Configures the ISO/IEC 8802-2 LLC layer for acknowledged connectionless operation.
     /// </summary>
+    /// <remarks>COSEM interface class 59, version 0.</remarks>
     public class GXDLMSIec8802LlcType3Setup : GXDLMSObject, IGXDLMSBase
     {
         /// <summary>
@@ -123,7 +124,7 @@ namespace Gurux.DLMS.Objects
             set;
         }
 
-        /// <inheritdoc>
+        /// <inheritdoc />
         public override object[] GetValues()
         {
             return new object[] { LogicalName, MaximumOctetsACnPdu, MaximumTransmissions, AcknowledgementTime,
@@ -215,9 +216,6 @@ namespace Gurux.DLMS.Objects
                 case 4:
                 case 5:
                 case 6:
-                case 7:
-                case 8:
-                case 9:
                     return DataType.UInt16;
                 default:
                     throw new ArgumentException("GetDataType failed. Invalid attribute index.");
@@ -257,39 +255,46 @@ namespace Gurux.DLMS.Objects
 
         void IGXDLMSBase.SetValue(GXDLMSSettings settings, ValueEventArgs e)
         {
-            switch (e.Index)
+            try
             {
-                case 1:
-                    LogicalName = GXCommon.ToLogicalName(e.Value);
-                    break;
-                case 2:
-                    MaximumOctetsACnPdu = Convert.ToUInt16(e.Value);
-                    break;
-                case 3:
-                    MaximumTransmissions = Convert.ToByte(e.Value);
-                    break;
-                case 4:
-                    AcknowledgementTime = Convert.ToUInt16(e.Value);
-                    break;
-                case 5:
-                    ReceiveLifetime = Convert.ToUInt16(e.Value);
-                    break;
-                case 6:
-                    TransmitLifetime = Convert.ToUInt16(e.Value);
-                    break;
-                default:
-                    e.Error = ErrorCode.ReadWriteDenied;
-                    break;
+                switch (e.Index)
+                {
+                    case 1:
+                        LogicalName = GXCommon.ToLogicalName(e.Value);
+                        break;
+                    case 2:
+                        MaximumOctetsACnPdu = Convert.ToUInt16(e.Value, CultureInfo.InvariantCulture);
+                        break;
+                    case 3:
+                        MaximumTransmissions = Convert.ToByte(e.Value, CultureInfo.InvariantCulture);
+                        break;
+                    case 4:
+                        AcknowledgementTime = Convert.ToUInt16(e.Value, CultureInfo.InvariantCulture);
+                        break;
+                    case 5:
+                        ReceiveLifetime = Convert.ToUInt16(e.Value, CultureInfo.InvariantCulture);
+                        break;
+                    case 6:
+                        TransmitLifetime = Convert.ToUInt16(e.Value, CultureInfo.InvariantCulture);
+                        break;
+                    default:
+                        e.Error = ErrorCode.ReadWriteDenied;
+                        break;
+                }
+            }
+            catch (Exception ex) when (ex is OverflowException or FormatException or InvalidCastException or ArgumentException)
+            {
+                e.Error = ErrorCode.UnmatchedType;
             }
         }
 
         void IGXDLMSBase.Load(GXXmlReader reader)
         {
-            MaximumOctetsACnPdu = (UInt16)reader.ReadElementContentAsInt("MaximumOctetsACnPdu");
-            MaximumTransmissions = (byte)reader.ReadElementContentAsInt("MaximumTransmissions");
-            AcknowledgementTime = (UInt16)reader.ReadElementContentAsInt("AcknowledgementTime");
-            ReceiveLifetime = (UInt16)reader.ReadElementContentAsInt("ReceiveLifetime");
-            TransmitLifetime = (UInt16)reader.ReadElementContentAsInt("TransmitLifetime");
+            MaximumOctetsACnPdu = checked((UInt16)reader.ReadElementContentAsInt(nameof(MaximumOctetsACnPdu)));
+            MaximumTransmissions = checked((byte)reader.ReadElementContentAsInt(nameof(MaximumTransmissions)));
+            AcknowledgementTime = checked((UInt16)reader.ReadElementContentAsInt(nameof(AcknowledgementTime)));
+            ReceiveLifetime = checked((UInt16)reader.ReadElementContentAsInt(nameof(ReceiveLifetime)));
+            TransmitLifetime = checked((UInt16)reader.ReadElementContentAsInt(nameof(TransmitLifetime)));
         }
 
         void IGXDLMSBase.Save(GXXmlWriter writer)

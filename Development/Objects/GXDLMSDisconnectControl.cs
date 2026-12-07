@@ -1,36 +1,29 @@
-//
 // --------------------------------------------------------------------------
-//  Gurux Ltd
+// Gurux Ltd
 //
+// Copyright (c) Gurux Ltd.
 //
+// This file is part of Gurux Device Framework.
 //
-// Filename:        $HeadURL$
+// Commit: $Format:%H$
+// Date:   $Format:%cI$
 //
-// Version:         $Revision$,
-//                  $Date$
-//                  $Author$
+// This software is available under either of the following licenses:
 //
-// Copyright (c) Gurux Ltd
+// 1. GNU General Public License, version 2 only (GPL-2.0-only).
+//    See the LICENSE file included with this distribution.
 //
-//---------------------------------------------------------------------------
+// 2. A commercial license granted by Gurux Ltd under a separate written
+//    agreement. Use under this option requires a valid commercial license
+//    and is governed by the terms of that agreement.
 //
-//  DESCRIPTION
+// If you have not obtained a commercial license from Gurux Ltd,
+// use of this software is governed by GPL-2.0-only.
 //
-// This file is a part of Gurux Device Framework.
+// Commercial licensing: https://www.gurux.fi/
 //
-// Gurux Device Framework is Open Source software; you can redistribute it
-// and/or modify it under the terms of the GNU General Public License
-// as published by the Free Software Foundation; version 2 of the License.
-// Gurux Device Framework is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
-// See the GNU General Public License for more details.
-//
-// More information of Gurux products: https://www.gurux.org
-//
-// This code is licensed under the GNU General Public License v2.
-// Full text may be retrieved at http://www.gnu.org/licenses/gpl-2.0.txt
-//---------------------------------------------------------------------------
+// SPDX-License-Identifier: GPL-2.0-only OR LicenseRef-Gurux-Commercial
+// --------------------------------------------------------------------------
 
 using System;
 using System.Collections.Generic;
@@ -42,13 +35,20 @@ using Gurux.DLMS.Internal;
 namespace Gurux.DLMS.Objects
 {
     /// <summary>
-    /// Online help:
-    /// https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSDisconnectControl
+    /// <para>Disconnect control represents a supply switch and the rules governing disconnection and reconnection. It distinguishes the physical output from the control state.</para>
     /// </summary>
+    /// <remarks>
+    /// <para><b>When to use it</b></para>
+    /// <para>Use it to check whether supply is disconnected and whether reconnection requires a local action.</para>
+    /// <para><b>Versions</b></para>
+    /// <para>Versions 0 and 1 have the same attribute indexes. Version 1 extends the available control modes; interpret the mode value according to the object version.</para>
+    /// <para>Online help: <see href="https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSDisconnectControl" />.</para>
+    /// <para>COSEM interface class 70.</para>
+    /// </remarks>
     public class GXDLMSDisconnectControl : GXDLMSObject, IGXDLMSBase
     {
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSDisconnectControl" /> class.
         /// </summary>
         public GXDLMSDisconnectControl()
         : this("0.0.96.3.10.255")
@@ -56,19 +56,19 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSDisconnectControl" /> class.
         /// </summary>
-        /// <param name="ln">Logical Name of the object.</param>
+        /// <param name="ln">The six-part OBIS logical name identifying this object instance.</param>
         public GXDLMSDisconnectControl(string ln)
         : this(ln, 0)
         {
         }
 
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSDisconnectControl" /> class.
         /// </summary>
-        /// <param name="ln">Logical Name of the object.</param>
-        /// <param name="sn">Short Name of the object.</param>
+        /// <param name="ln">The six-part OBIS logical name identifying this object instance.</param>
+        /// <param name="sn">The base address for short-name referencing, or zero when using logical-name referencing.</param>
         public GXDLMSDisconnectControl(string ln, ushort sn)
         : base(ObjectType.DisconnectControl, ln, sn)
         {
@@ -76,8 +76,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Output state of COSEM Disconnect Control object.
+        /// <para>Shows whether the physical output is connected or disconnected.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 2 (Output state).</para>
+        /// </remarks>
         [XmlIgnore()]
         public bool OutputState
         {
@@ -86,8 +89,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Output state of COSEM Disconnect Control object.
+        /// <para>Shows the control state, such as disconnected, connected or ready for reconnection.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 3 (Control state).</para>
+        /// </remarks>
         [XmlIgnore()]
         public ControlState ControlState
         {
@@ -96,8 +102,14 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        ///  Control mode of COSEM Disconnect Control object.
+        /// <para><b>Control mode (version 0)</b></para>
+        /// <para>Selects modes 0-6, defining the allowed disconnection and reconnection transitions and the roles of remote, manual and local control.</para>
+        /// <para><b>Control mode (version 1)</b></para>
+        /// <para>Selects modes 0-7, defining the allowed disconnection and reconnection transitions. Mode 7 permits local or remote reconnection from ready for reconnection to connected, as well as manual reconnection.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 4 (Control mode).</para>
+        /// </remarks>
         [XmlIgnore()]
         public ControlMode ControlMode
         {
@@ -106,30 +118,34 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Forces the disconnect control object into 'disconnected' state
-        /// if remote disconnection is enabled(control mode > 0).
+        /// Builds the request to invoke the remote disconnect action.
+        /// <para>Remote disconnect.</para>
         /// </summary>
-        /// <param name="client">DLMS client.</param>
-        /// <returns>Action bytes.</returns>
+        /// <remarks>
+        /// <para>COSEM action 1. The returned frames must be sent to the device to execute the action.</para>
+        /// </remarks>
+        /// <param name="client">The DLMS client used to encode the action request.</param>
+        /// <returns>The encoded DLMS request frames to send to the device.</returns>
         public byte[][] RemoteDisconnect(GXDLMSClient client)
         {
             return client.Method(this, 1, (sbyte)0);
         }
 
         /// <summary>
-        /// Forces the disconnect control object into the 'ready_for_reconnection'
-        /// state if a direct remote reconnection is disabled(control_mode = 1, 3, 5, 6).
-        /// Forces the disconnect control object into the 'connected' state if
-        /// a direct remote reconnection is enabled(control_mode = 2, 4).
+        /// Builds the request to invoke the remote reconnect action.
+        /// <para>Remote reconnect.</para>
         /// </summary>
-        /// <param name="client">DLMS client.</param>
-        /// <returns>Action bytes.</returns>
+        /// <remarks>
+        /// <para>COSEM action 2. The returned frames must be sent to the device to execute the action.</para>
+        /// </remarks>
+        /// <param name="client">The DLMS client used to encode the action request.</param>
+        /// <returns>The encoded DLMS request frames to send to the device.</returns>
         public byte[][] RemoteReconnect(GXDLMSClient client)
         {
             return client.Method(this, 2, (sbyte)0);
         }
 
-        /// <inheritdoc>
+        /// <inheritdoc />
         public override object[] GetValues()
         {
             return new object[] { LogicalName, OutputState, ControlState, ControlMode };
@@ -137,12 +153,14 @@ namespace Gurux.DLMS.Objects
 
         #region IGXDLMSBase Members
 
+        /// <inheritdoc />
         byte[] IGXDLMSBase.Invoke(GXDLMSSettings settings, ValueEventArgs e)
         {
             e.Error = ErrorCode.ReadWriteDenied;
             return null;
         }
 
+        /// <inheritdoc />
         int[] IGXDLMSBase.GetAttributeIndexToRead(bool all)
         {
             List<int> attributes = new List<int>();
@@ -185,16 +203,19 @@ namespace Gurux.DLMS.Objects
             return new string[] { "Remote disconnect", "Remote reconnect" };
         }
 
+        /// <inheritdoc />
         int IGXDLMSBase.GetMaxSupportedVersion()
         {
             return 1;
         }
 
+        /// <inheritdoc />
         int IGXDLMSBase.GetAttributeCount()
         {
             return 4;
         }
 
+        /// <inheritdoc />
         int IGXDLMSBase.GetMethodCount()
         {
             return 2;
@@ -222,6 +243,7 @@ namespace Gurux.DLMS.Objects
             throw new ArgumentException("GetDataType failed. Invalid attribute index.");
         }
 
+        /// <inheritdoc />
         object IGXDLMSBase.GetValue(GXDLMSSettings settings, ValueEventArgs e)
         {
             if (e.Index == 1)
@@ -244,6 +266,7 @@ namespace Gurux.DLMS.Objects
             return null;
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.SetValue(GXDLMSSettings settings, ValueEventArgs e)
         {
             if (e.Index == 1)
@@ -268,6 +291,7 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.Load(GXXmlReader reader)
         {
             OutputState = reader.ReadElementContentAsInt("OutputState") != 0;
@@ -275,12 +299,14 @@ namespace Gurux.DLMS.Objects
             ControlMode = (ControlMode)reader.ReadElementContentAsInt("ControlMode");
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.Save(GXXmlWriter writer)
         {
             writer.WriteElementString("OutputState", OutputState);
             writer.WriteElementString("ControlState", (int)ControlState);
             writer.WriteElementString("ControlMode", (int)ControlMode);
         }
+        /// <inheritdoc />
         void IGXDLMSBase.PostLoad(GXXmlReader reader)
         {
         }

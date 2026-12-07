@@ -1,36 +1,29 @@
-//
 // --------------------------------------------------------------------------
-//  Gurux Ltd
+// Gurux Ltd
 //
+// Copyright (c) Gurux Ltd.
 //
+// This file is part of Gurux Device Framework.
 //
-// Filename:        $HeadURL$
+// Commit: $Format:%H$
+// Date:   $Format:%cI$
 //
-// Version:         $Revision$,
-//                  $Date$
-//                  $Author$
+// This software is available under either of the following licenses:
 //
-// Copyright (c) Gurux Ltd
+// 1. GNU General Public License, version 2 only (GPL-2.0-only).
+//    See the LICENSE file included with this distribution.
 //
-//---------------------------------------------------------------------------
+// 2. A commercial license granted by Gurux Ltd under a separate written
+//    agreement. Use under this option requires a valid commercial license
+//    and is governed by the terms of that agreement.
 //
-//  DESCRIPTION
+// If you have not obtained a commercial license from Gurux Ltd,
+// use of this software is governed by GPL-2.0-only.
 //
-// This file is a part of Gurux Device Framework.
+// Commercial licensing: https://www.gurux.fi/
 //
-// Gurux Device Framework is Open Source software; you can redistribute it
-// and/or modify it under the terms of the GNU General Public License
-// as published by the Free Software Foundation; version 2 of the License.
-// Gurux Device Framework is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
-// See the GNU General Public License for more details.
-//
-// More information of Gurux products: https://www.gurux.org
-//
-// This code is licensed under the GNU General Public License v2.
-// Full text may be retrieved at http://www.gnu.org/licenses/gpl-2.0.txt
-//---------------------------------------------------------------------------
+// SPDX-License-Identifier: GPL-2.0-only OR LicenseRef-Gurux-Commercial
+// --------------------------------------------------------------------------
 
 using Gurux.DLMS.Enums;
 using System.Text;
@@ -49,6 +42,9 @@ namespace Gurux.DLMS
         /// Is comment added already. Nested comments are not allowed in a XML.
         /// </summary>
         int comments = 0;
+        /// <summary>
+        /// Gets the XML dialect used to interpret tag names and values.
+        /// </summary>
         public TranslatorOutputType OutputType
         {
             get;
@@ -56,7 +52,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Name space is omit.
+        /// Gets whether generated XML element names omit the namespace prefix.
         /// </summary>
         public bool OmitNameSpace
         {
@@ -66,12 +62,12 @@ namespace Gurux.DLMS
 
 
         /// <summary>
-        /// Amount of spaces.
+        /// The indentation level; each level adds two spaces.
         /// </summary>
         private int offset;
 
         /// <summary>
-        /// Amount of spaces.
+        /// The indentation level; each level adds two spaces.
         /// </summary>
         public int Offset
         {
@@ -91,6 +87,11 @@ namespace Gurux.DLMS
         internal StringBuilder sb = new StringBuilder();
         private SortedList<int, string> tags;
 
+        /// <summary>
+        /// Returns the XML element name for a DLMS data type.
+        /// </summary>
+        /// <param name="type">The service variant combined with the command to select the element name.</param>
+        /// <returns>The XML element name for the requested DLMS data type.</returns>
         public String GetDataType(DataType type)
         {
             return GetTag(GXDLMS.DataTypeOffset + (int)type);
@@ -101,6 +102,9 @@ namespace Gurux.DLMS
          */
         private bool showNumericsAsHex;
 
+        /// <summary>
+        /// Gets or sets whether string values are represented as hexadecimal bytes.
+        /// </summary>
         public bool ShowStringAsHex
         {
             get;
@@ -108,7 +112,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Are comments added.
+        /// Gets or sets whether diagnostic XML comments are included.
         /// </summary>
         public bool Comments
         {
@@ -117,7 +121,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Are spaces ignored.
+        /// Gets or sets whether formatted output suppresses indentation and line breaks.
         /// </summary>
         public bool IgnoreSpaces
         {
@@ -129,6 +133,11 @@ namespace Gurux.DLMS
         /// Constructor.
         /// </summary>
         /// <param name="list">List of tags.</param>
+        /// <param name="hex">Whether string values are represented as hexadecimal.</param>
+        /// <param name="comments">Whether XML comments are included.</param>
+        /// <param name="type">Interface or translation type to use.</param>
+        /// <param name="omitNameSpace">Whether XML namespaces are omitted.</param>
+        /// <param name="numericsAshex">Whether numeric values are represented as hexadecimal.</param>
         public GXDLMSTranslatorStructure(TranslatorOutputType type, bool omitNameSpace, bool numericsAshex, bool hex, bool comments, SortedList<int, string> list)
         {
             OutputType = type;
@@ -139,6 +148,10 @@ namespace Gurux.DLMS
             tags = list;
         }
 
+        /// <summary>
+        /// Returns the XML text accumulated by this translator output builder.
+        /// </summary>
+        /// <returns>The generated XML text.</returns>
         public override string ToString()
         {
             return sb.ToString();
@@ -159,6 +172,10 @@ namespace Gurux.DLMS
             }
         }
 
+        /// <summary>
+        /// Appends an XML output line, applying the configured dialect and indentation.
+        /// </summary>
+        /// <param name="str">The text to append to the XML output.</param>
         public void AppendLine(string str)
         {
             if (IgnoreSpaces)
@@ -172,6 +189,11 @@ namespace Gurux.DLMS
             }
         }
 
+        /// <summary>
+        /// Resolves an internal tag identifier to its XML name, including the namespace prefix when required.
+        /// </summary>
+        /// <param name="tag">The internal identifier or XML name of the element.</param>
+        /// <returns>The resolved XML name, or an UNKNOWN label containing the unrecognized identifier.</returns>
         private string GetTag(int tag)
         {
             try
@@ -189,16 +211,34 @@ namespace Gurux.DLMS
 
         }
 
+        /// <summary>
+        /// Appends an XML output line, applying the configured dialect and indentation.
+        /// </summary>
+        /// <param name="tag">The internal identifier or XML name of the element.</param>
+        /// <param name="name">The attribute name used for Simple XML; null selects the default for value lines or omits the attribute for opening tags.</param>
+        /// <param name="value">The value to convert or append.</param>
         public void AppendLine(Enum tag, string name, object value)
         {
             AppendLine(Convert.ToInt32(tag), name, value);
         }
 
+        /// <summary>
+        /// Appends an XML output line, applying the configured dialect and indentation.
+        /// </summary>
+        /// <param name="tag">The internal identifier or XML name of the element.</param>
+        /// <param name="name">The attribute name used for Simple XML; null selects the default for value lines or omits the attribute for opening tags.</param>
+        /// <param name="value">The value to convert or append.</param>
         public void AppendLine(int tag, string name, object value)
         {
             AppendLine(GetTag(tag), name, value);
         }
 
+        /// <summary>
+        /// Appends an XML output line, applying the configured dialect and indentation.
+        /// </summary>
+        /// <param name="tag">The internal identifier or XML name of the element.</param>
+        /// <param name="name">The attribute name used for Simple XML; null selects the default for value lines or omits the attribute for opening tags.</param>
+        /// <param name="value">The value to convert or append.</param>
         public void AppendLine(string tag, string name, object value)
         {
             AppendSpaces();
@@ -285,7 +325,7 @@ namespace Gurux.DLMS
         /// <param name="comment">Comment to add.</param>
         public void StartComment(string comment)
         {
-            /// Is comment added already. Nested comments are not allowed in a XML.
+            // Is comment added already. Nested comments are not allowed in a XML.
             if (Comments)
             {
                 AppendSpaces();
@@ -304,6 +344,7 @@ namespace Gurux.DLMS
                 ++offset;
             }
         }
+
         /// <summary>
         /// End comment section.
         /// </summary>
@@ -348,11 +389,20 @@ namespace Gurux.DLMS
             }
         }
 
+        /// <summary>
+        /// Appends text or a tag boundary to the accumulated XML output.
+        /// </summary>
+        /// <param name="value">The value to convert or append.</param>
         public void Append(String value)
         {
             sb.Append(value);
         }
 
+        /// <summary>
+        /// Appends text or a tag boundary to the accumulated XML output.
+        /// </summary>
+        /// <param name="tag">The internal identifier or XML name of the element.</param>
+        /// <param name="start">Whether to append an opening tag rather than a closing tag.</param>
         public void Append(int tag, bool start)
         {
             if (start)
@@ -367,16 +417,35 @@ namespace Gurux.DLMS
             sb.Append('>');
         }
 
+        /// <summary>
+        /// Appends an opening XML element and increases the indentation level.
+        /// </summary>
+        /// <param name="tag">The internal identifier or XML name of the element.</param>
+        /// <param name="name">The attribute name used for Simple XML; null selects the default for value lines or omits the attribute for opening tags.</param>
+        /// <param name="value">The value to convert or append.</param>
         public void AppendStartTag(Enum tag, string name, string value)
         {
             AppendStartTag(Convert.ToInt32(tag), name, value);
         }
 
+        /// <summary>
+        /// Appends an opening XML element and increases the indentation level.
+        /// </summary>
+        /// <param name="tag">The internal identifier or XML name of the element.</param>
+        /// <param name="name">The attribute name used for Simple XML; null selects the default for value lines or omits the attribute for opening tags.</param>
+        /// <param name="value">The value to convert or append.</param>
         public void AppendStartTag(int tag, string name, string value)
         {
             AppendStartTag(tag, name, value, false);
         }
 
+        /// <summary>
+        /// Appends an opening XML element and increases the indentation level.
+        /// </summary>
+        /// <param name="tag">The internal identifier or XML name of the element.</param>
+        /// <param name="name">The attribute name used for Simple XML; null selects the default for value lines or omits the attribute for opening tags.</param>
+        /// <param name="value">The value to convert or append.</param>
+        /// <param name="plain">Whether to suppress the line break after an opening tag or indentation before a closing tag.</param>
         public void AppendStartTag(int tag, string name, string value, bool plain)
         {
             AppendSpaces();
@@ -401,6 +470,10 @@ namespace Gurux.DLMS
             ++offset;
         }
 
+        /// <summary>
+        /// Appends an opening XML element and increases the indentation level.
+        /// </summary>
+        /// <param name="cmd">The DLMS command or element identifier.</param>
         public void AppendStartTag(Enum cmd)
         {
             AppendSpaces();
@@ -410,6 +483,11 @@ namespace Gurux.DLMS
             ++offset;
         }
 
+        /// <summary>
+        /// Appends an opening XML element and increases the indentation level.
+        /// </summary>
+        /// <param name="cmd">The DLMS command or element identifier.</param>
+        /// <param name="type">The service variant combined with the command to select the element name.</param>
         public void AppendStartTag(Command cmd, Enum type)
         {
             AppendSpaces();
@@ -419,26 +497,49 @@ namespace Gurux.DLMS
             ++offset;
         }
 
+        /// <summary>
+        /// Appends a closing XML element and decreases the indentation level.
+        /// </summary>
+        /// <param name="cmd">The DLMS command or element identifier.</param>
         public void AppendEndTag(Enum cmd)
         {
             AppendEndTag(Convert.ToInt32(cmd));
         }
 
+        /// <summary>
+        /// Appends a closing XML element and decreases the indentation level.
+        /// </summary>
+        /// <param name="cmd">The DLMS command or element identifier.</param>
+        /// <param name="plain">Whether to suppress the line break after an opening tag or indentation before a closing tag.</param>
         public void AppendEndTag(Enum cmd, bool plain)
         {
             AppendEndTag(Convert.ToInt32(cmd), plain);
         }
 
+        /// <summary>
+        /// Appends a closing XML element and decreases the indentation level.
+        /// </summary>
+        /// <param name="cmd">The DLMS command or element identifier.</param>
+        /// <param name="type">The service variant combined with the command to select the element name.</param>
         public void AppendEndTag(Command cmd, Enum type)
         {
             AppendEndTag((int)cmd << 8 | Convert.ToByte(type));
         }
 
+        /// <summary>
+        /// Appends a closing XML element and decreases the indentation level.
+        /// </summary>
+        /// <param name="tag">The internal identifier or XML name of the element.</param>
         public void AppendEndTag(int tag)
         {
             AppendEndTag(tag, false);
         }
 
+        /// <summary>
+        /// Appends a closing XML element and decreases the indentation level.
+        /// </summary>
+        /// <param name="tag">The internal identifier or XML name of the element.</param>
+        /// <param name="plain">Whether to suppress the line break after an opening tag or indentation before a closing tag.</param>
         public void AppendEndTag(int tag, bool plain)
         {
             --Offset;
@@ -452,11 +553,19 @@ namespace Gurux.DLMS
             sb.AppendLine("");
         }
 
+        /// <summary>
+        /// Appends an XML element with no content.
+        /// </summary>
+        /// <param name="tag">The internal identifier or XML name of the element.</param>
         public void AppendEmptyTag(int tag)
         {
             AppendEmptyTag(tags[tag]);
         }
 
+        /// <summary>
+        /// Appends an XML element with no content.
+        /// </summary>
+        /// <param name="tag">The internal identifier or XML name of the element.</param>
         public void AppendEmptyTag(String tag)
         {
             AppendSpaces();
@@ -501,6 +610,7 @@ namespace Gurux.DLMS
         {
             return IntegerToHex(value, desimals, false);
         }
+
         /// <summary>
         /// Convert integer to string.
         /// </summary>

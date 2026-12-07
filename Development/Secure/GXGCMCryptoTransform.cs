@@ -38,7 +38,7 @@ using System.Security.Cryptography;
 namespace Gurux.DLMS.Secure
 {
     /// <summary>
-    /// This class implements Galois/Counter Mode (GCM) crypto transform.
+    /// Applies the counter-mode encryption transform used by AES-GCM.
     /// </summary>
     internal class GXGCMCryptoTransform : ICryptoTransform
     {
@@ -47,16 +47,16 @@ namespace Gurux.DLMS.Secure
         private readonly SymmetricAlgorithm _symmetricAlgorithm;
 
         /// <summary>
-        /// Block counter is used when data is not fit to one symmetric algorithm block.
+        /// Tracks the counter incremented for each encrypted keystream block.
         /// </summary>
         private UInt32 _algorithmInitialblockCounter;
 
         /// <summary>
-        /// Constructor.
+        /// Initializes the counter-mode transform with the cipher key, system title, and counters.
         /// </summary>
         /// <param name="symmetricAlgorithm">symmetric algorithm</param>
         /// <param name="cipherKey">Block cipher key.</param>
-        /// <param name="nonce">Nonse</param>
+        /// <param name="nonce">The originator system title used as the nonce prefix.</param>
         /// <param name="counter">Block counter value.</param>
         /// <param name="algorithmInitialblockCounter">Initial symmetric algorithm block counter value.</param>
         public GXGCMCryptoTransform(
@@ -95,6 +95,7 @@ namespace Gurux.DLMS.Secure
             _counterEncryptor = symmetricAlgorithm.CreateEncryptor(cipherKey, zeroIv);
         }
 
+        /// <inheritdoc/>
         public byte[] TransformFinalBlock(byte[] inputBuffer, int inputOffset, int inputCount)
         {
             var output = new byte[inputCount];
@@ -102,6 +103,7 @@ namespace Gurux.DLMS.Secure
             return output;
         }
 
+        /// <inheritdoc/>
         public int TransformBlock(byte[] inputBuffer, int inputOffset, int inputCount, byte[] outputBuffer,
             int outputOffset)
         {
@@ -154,6 +156,7 @@ namespace Gurux.DLMS.Secure
         /// <inheritdoc/>
         public bool CanReuseTransform => false;
 
+        /// <summary>Releases the underlying counter-block encryptor.</summary>
         public void Dispose()
         {
             if (_counterEncryptor != null)

@@ -1,36 +1,29 @@
-//
 // --------------------------------------------------------------------------
-//  Gurux Ltd
+// Gurux Ltd
 //
+// Copyright (c) Gurux Ltd.
 //
+// This file is part of Gurux Device Framework.
 //
-// Filename:        $HeadURL$
+// Commit: $Format:%H$
+// Date:   $Format:%cI$
 //
-// Version:         $Revision$,
-//                  $Date$
-//                  $Author$
+// This software is available under either of the following licenses:
 //
-// Copyright (c) Gurux Ltd
+// 1. GNU General Public License, version 2 only (GPL-2.0-only).
+//    See the LICENSE file included with this distribution.
 //
-//---------------------------------------------------------------------------
+// 2. A commercial license granted by Gurux Ltd under a separate written
+//    agreement. Use under this option requires a valid commercial license
+//    and is governed by the terms of that agreement.
 //
-//  DESCRIPTION
+// If you have not obtained a commercial license from Gurux Ltd,
+// use of this software is governed by GPL-2.0-only.
 //
-// This file is a part of Gurux Device Framework.
+// Commercial licensing: https://www.gurux.fi/
 //
-// Gurux Device Framework is Open Source software; you can redistribute it
-// and/or modify it under the terms of the GNU General Public License
-// as published by the Free Software Foundation; version 2 of the License.
-// Gurux Device Framework is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
-// See the GNU General Public License for more details.
-//
-// More information of Gurux products: https://www.gurux.org
-//
-// This code is licensed under the GNU General Public License v2.
-// Full text may be retrieved at http://www.gnu.org/licenses/gpl-2.0.txt
-//---------------------------------------------------------------------------
+// SPDX-License-Identifier: GPL-2.0-only OR LicenseRef-Gurux-Commercial
+// --------------------------------------------------------------------------
 
 using System;
 using System.Collections.Generic;
@@ -42,14 +35,22 @@ using Gurux.DLMS.Internal;
 namespace Gurux.DLMS.Objects
 {
     /// <summary>
-    /// Online help:
-    /// https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSSFSKPhyMacSetUp
+    /// <para>Configures the radio frequency signalling used over the power line and the device's link layer addressing and repeater behaviour.</para>
     /// </summary>
+    /// <remarks>
+    /// <para><b>When to use it</b></para>
+    /// <para>For example, check signalling frequencies and the initiator address when a meter cannot synchronise with its concentrator.</para>
+    /// <para>Online help: <see href="https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSSFSKPhyMacSetUp" />.</para>
+    /// <para>COSEM interface class 50.</para>
+    /// </remarks>
     public class GXDLMSSFSKPhyMacSetUp : GXDLMSObject, IGXDLMSBase
     {
         /// <summary>
-        /// Initiator electrical phase.
+        /// <para>Identifies the mains electrical phase used by the initiator.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 2 (InitiatorElectricalPhase).</para>
+        /// </remarks>
         [XmlIgnore()]
         public InitiatorElectricalPhase InitiatorElectricalPhase
         {
@@ -58,8 +59,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Delta electrical phase.
+        /// <para>Shows the electrical phase difference between this device and its initiator.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 3 (DeltaElectricalPhase).</para>
+        /// </remarks>
         [XmlIgnore()]
         public DeltaElectricalPhase DeltaElectricalPhase
         {
@@ -68,8 +72,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Corresponds to the maximum allowed gain bound to be used by the server system in the receiving mode. The default unit is dB.
+        /// <para>Limits the amplification used when receiving power line signals.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 4 (MaxReceivingGain).</para>
+        /// </remarks>
         [XmlIgnore()]
         public byte MaxReceivingGain
         {
@@ -78,8 +85,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Corresponds to the maximum attenuation bound to be used by the server system in the transmitting mode.The default unit is dB.
+        /// <para>Limits the signal gain used when transmitting onto the power line.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 5 (MaxTransmittingGain).</para>
+        /// </remarks>
         [XmlIgnore()]
         public byte MaxTransmittingGain
         {
@@ -88,8 +98,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Intelligent search initiator process. If the value of the initiator signal is above the value of this attribute, a fast synchronization process is possible.
+        /// <para>Sets the received signal level that allows a sufficiently strong initiator to be selected promptly.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 6 (SearchInitiatorThreshold).</para>
+        /// </remarks>
         [XmlIgnore()]
         public byte SearchInitiatorThreshold
         {
@@ -98,8 +111,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Mark frequency required for S-FSK modulation.
+        /// Gets or sets the mark frequency of the S-FSK power-line carrier.
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 7 (Frequency).</para>
+        /// </remarks>
         [XmlIgnore()]
         public UInt32 MarkFrequency
         {
@@ -108,8 +124,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Space frequency required for S-FSK modulation.
+        /// Gets or sets the space frequency of the S-FSK power-line carrier.
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 7 (Frequency).</para>
+        /// </remarks>
         [XmlIgnore()]
         public UInt32 SpaceFrequency
         {
@@ -118,8 +137,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Mac Address.
+        /// <para>Contains the individual MAC address used to select this device.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 8 (MacAddress).</para>
+        /// </remarks>
         [XmlIgnore()]
         public UInt16 MacAddress
         {
@@ -127,6 +149,12 @@ namespace Gurux.DLMS.Objects
             set;
         }
 
+        /// <summary>
+        /// <para>Lists group MAC addresses for which this device accepts traffic.</para>
+        /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 9 (MacGroupAddresses).</para>
+        /// </remarks>
         [XmlIgnore()]
         public UInt16[] MacGroupAddresses
         {
@@ -135,8 +163,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Specifies are all frames repeated.
+        /// <para>Controls whether the device may act as a repeater, including automatic repeater selection where supported.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 10 (Repeater).</para>
+        /// </remarks>
         [XmlIgnore()]
         public Repeater Repeater
         {
@@ -145,8 +176,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Repeater status.
+        /// <para>Reports whether the device is currently acting as a repeater.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 11 (RepeaterStatus).</para>
+        /// </remarks>
         [XmlIgnore()]
         public bool RepeaterStatus
         {
@@ -155,8 +189,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Min delta credit.
+        /// <para>Records the smallest difference between initial and remaining forwarding credit seen in valid addressed frames. It helps indicate the repetition distance from the sender.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 12 (MinDeltaCredit).</para>
+        /// </remarks>
         [XmlIgnore()]
         public byte MinDeltaCredit
         {
@@ -165,8 +202,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        ///
+        /// <para>Contains the MAC address of the initiator used for synchronisation.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 13 (InitiatorMacAddress).</para>
+        /// </remarks>
         [XmlIgnore()]
         public UInt16 InitiatorMacAddress
         {
@@ -175,8 +215,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Synchronization locked/unlocked state.
+        /// <para>Reports whether the device is locked to its initiator for synchronisation.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 14 (SynchronizationLocked).</para>
+        /// </remarks>
         [XmlIgnore()]
         public bool SynchronizationLocked
         {
@@ -185,8 +228,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Transmission speed supported by the physical device.
+        /// <para>Selects the bit rate used for S-FSK transmissions.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 15 (TransmissionSpeed).</para>
+        /// </remarks>
         [XmlIgnore()]
         public BaudRate TransmissionSpeed
         {
@@ -195,7 +241,7 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSSFSKPhyMacSetUp" /> class.
         /// </summary>
         public GXDLMSSFSKPhyMacSetUp()
         : this("0.0.26.0.0.255")
@@ -203,25 +249,25 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSSFSKPhyMacSetUp" /> class.
         /// </summary>
-        /// <param name="ln">Logical Name of the object.</param>
+        /// <param name="ln">The six-part OBIS logical name identifying this object instance.</param>
         public GXDLMSSFSKPhyMacSetUp(string ln)
         : base(ObjectType.SFSKPhyMacSetUp, ln, 0)
         {
         }
 
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSSFSKPhyMacSetUp" /> class.
         /// </summary>
-        /// <param name="ln">Logical Name of the object.</param>
-        /// <param name="sn">Short Name of the object.</param>
+        /// <param name="ln">The six-part OBIS logical name identifying this object instance.</param>
+        /// <param name="sn">The base address for short-name referencing, or zero when using logical-name referencing.</param>
         public GXDLMSSFSKPhyMacSetUp(string ln, ushort sn)
         : base(ObjectType.SFSKPhyMacSetUp, ln, sn)
         {
         }
 
-        /// <inheritdoc>
+        /// <inheritdoc />
         public override object[] GetValues()
         {
             return new object[] { LogicalName, InitiatorElectricalPhase, DeltaElectricalPhase, MaxReceivingGain,
@@ -233,12 +279,14 @@ namespace Gurux.DLMS.Objects
 
         #region IGXDLMSBase Members
 
+        /// <inheritdoc />
         byte[] IGXDLMSBase.Invoke(GXDLMSSettings settings, ValueEventArgs e)
         {
             e.Error = ErrorCode.ReadWriteDenied;
             return null;
         }
 
+        /// <inheritdoc />
         int[] IGXDLMSBase.GetAttributeIndexToRead(bool all)
         {
             List<int> attributes = new List<int>();
@@ -308,6 +356,7 @@ namespace Gurux.DLMS.Objects
             return attributes.ToArray();
         }
 
+        /// <inheritdoc />
         string[] IGXDLMSBase.GetNames()
         {
             return new string[] { Internal.GXCommon.GetLogicalNameString(), "InitiatorElectricalPhase", "DeltaElectricalPhase", "MaxReceivingGain",
@@ -323,16 +372,19 @@ namespace Gurux.DLMS.Objects
             return new string[0];
         }
 
+        /// <inheritdoc />
         int IGXDLMSBase.GetMaxSupportedVersion()
         {
             return 0;
         }
 
+        /// <inheritdoc />
         int IGXDLMSBase.GetAttributeCount()
         {
             return 15;
         }
 
+        /// <inheritdoc />
         int IGXDLMSBase.GetMethodCount()
         {
             return 0;
@@ -396,6 +448,7 @@ namespace Gurux.DLMS.Objects
             return ret;
         }
 
+        /// <inheritdoc />
         object IGXDLMSBase.GetValue(GXDLMSSettings settings, ValueEventArgs e)
         {
             object ret;
@@ -479,6 +532,7 @@ namespace Gurux.DLMS.Objects
             return ret;
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.SetValue(GXDLMSSettings settings, ValueEventArgs e)
         {
             switch (e.Index)
@@ -567,6 +621,7 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.Load(GXXmlReader reader)
         {
             InitiatorElectricalPhase = (InitiatorElectricalPhase)reader.ReadElementContentAsInt("InitiatorElectricalPhase");
@@ -595,6 +650,7 @@ namespace Gurux.DLMS.Objects
             TransmissionSpeed = (BaudRate)reader.ReadElementContentAsInt("TransmissionSpeed");
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.Save(GXXmlWriter writer)
         {
             writer.WriteElementString("InitiatorElectricalPhase", (int)InitiatorElectricalPhase);
@@ -622,6 +678,7 @@ namespace Gurux.DLMS.Objects
             writer.WriteElementString("TransmissionSpeed", (int)TransmissionSpeed);
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.PostLoad(GXXmlReader reader)
         {
         }

@@ -40,58 +40,90 @@ using System.Text;
 namespace Gurux.DLMS.Objects.Enums
 {
     /// <summary>
-    /// Defines the mode controlling the auto dial functionality concerning the timing.
+    /// Selects automatic connection timing or a message-delivery mode. Object version 0 supports modes 0-3; version 1 adds SMS/email modes 4-6; version 2 adds packet modes 101-104.
     /// </summary>
+    /// <remarks>
+    /// Select one named value. Numeric values are protocol identifiers, not an ordering or a permission hierarchy.
+    /// </remarks>
     public enum AutoConnectMode
     {
         /// <summary>
-        /// No auto dialling,
+        /// Disables automatic dialling.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 0 (0x00).
+        /// </remarks>
         NoAutoConnect = 0,
         /// <summary>
-        /// Auto dialling allowed anytime,
+        /// Allows automatic dialling at any time.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 1 (0x01).
+        /// </remarks>
         AutoDiallingAllowedAnytime = 1,
         /// <summary>
-        /// Auto dialling allowed within the validity time of the calling window.
+        /// Allows automatic dialling only inside a configured calling window.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 2 (0x02).
+        /// </remarks>
         AutoDiallingAllowedCallingWindow = 2,
         /// <summary>
-        /// “regular” auto dialling allowed within the validity time
-        /// of the calling window; “alarm” initiated auto dialling allowed anytime,
+        /// Restricts regular automatic calls to calling windows while allowing alarm-triggered calls at any time.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 3 (0x03).
+        /// </remarks>
         RegularAutoDiallingAllowedCallingWindow = 3,
         /// <summary>
-        /// SMS sending via Public Land Mobile Network (PLMN),
+        /// Sends SMS messages through a public land mobile network. Requires Auto connect version 1 or later.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 4 (0x04).
+        /// </remarks>
         SmsSendingPlmn = 4,
         /// <summary>
-        /// SMS sending via PSTN.
+        /// Sends SMS messages through the public switched telephone network. Requires Auto connect version 1 or later.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 5 (0x05).
+        /// </remarks>
         SmsSendingPstn = 5,
         /// <summary>
-        /// Email sending.
+        /// Uses email for automatic message delivery. Requires Auto connect version 1 or later.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 6 (0x06).
+        /// </remarks>
         EmailSending = 6,
         /// <summary>
-        /// The device is permanently connected to the communication network.
+        /// Maintains a permanent connection to the communication network. Requires Auto connect version 2.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 101 (0x65).
+        /// </remarks>
         PermanentlyConnect = 101,
         /// <summary>
-        /// The device is permanently connected to the communication network.
-        ///  No connection possible  outside the calling window.
+        /// Maintains the connection during calling windows; connections are not permitted outside those windows. Requires Auto connect version 2.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 102 (0x66).
+        /// </remarks>
         ConnectWithCallingWindow = 102,
         /// <summary>
-        /// The device is permanently connected to the communication network.
-        /// Connection is possible as soon as the connect method is invoked.
+        /// Uses the permanently connected network and permits a connection when the connect method is invoked. Requires Auto connect version 2.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 103 (0x67).
+        /// </remarks>
         ConnectInvoked = 103,
 
         /// <summary>
-        /// The device is usually disconnected.
-        /// It connects to the  communication network as soon as the connect method is invoked
+        /// Normally remains disconnected and connects when the connect method is invoked. Requires Auto connect version 2.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 104 (0x68).
+        /// </remarks>
         DisconnectConnectInvoked = 104
         //(200..255) manufacturer specific modes
     }

@@ -35,49 +35,82 @@
 namespace Gurux.DLMS.Objects.Enums
 {
     /// <summary>
-    /// Packet switched status of the modem.
+    /// Reports the packet-switched radio technology currently indicated by the modem.
     /// </summary>
+    /// <remarks>
+    /// Select one named value. Numeric values are protocol identifiers, not an ordering or a permission hierarchy.
+    /// </remarks>
     public enum GsmPacketSwitchStatus
     {
-        ///<summary>
-        ///Inactive
-        ///</summary>
+        /// <summary>
+        /// No packet-switched service is active.
+        /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 0 (0x00).
+        /// </remarks>
         Inactive,
-        ///<summary>
-        ///GPRS
-        ///</summary>
+        /// <summary>
+        /// The modem reports General Packet Radio Service.
+        /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 1 (0x01).
+        /// </remarks>
         GPRS,
-        ///<summary>
-        ///EDGE
-        ///</summary>
+        /// <summary>
+        /// The modem reports Enhanced Data rates for GSM Evolution.
+        /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 2 (0x02).
+        /// </remarks>
         EDGE,
-        ///<summary>
-        ///UMTS
-        ///</summary>
+        /// <summary>
+        /// The modem reports Universal Mobile Telecommunications System service.
+        /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 3 (0x03).
+        /// </remarks>
         UMTS,
-        ///<summary>
-        ///HSDPA
-        ///</summary>
+        /// <summary>
+        /// The modem reports High Speed Downlink Packet Access service.
+        /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 4 (0x04).
+        /// </remarks>
         HSDPA,
         /// <summary>
-        /// LTE
+        /// The modem reports Long Term Evolution service.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 5 (0x05).
+        /// </remarks>
         LTE,
         /// <summary>
-        /// CDMA
+        /// The modem reports Code Division Multiple Access service.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 6 (0x06).
+        /// </remarks>
         CDMA,
         /// <summary>
-        /// LTE Cat M1.
+        /// The modem reports LTE category M1 service.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 7 (0x07).
+        /// </remarks>
         LteCatM1,
         /// <summary>
-        /// LTE Cat NB1.
+        /// The modem reports NB-IoT category NB1 service.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 8 (0x08).
+        /// </remarks>
         LteCatNb1,
         /// <summary>
-        /// LTE Cat NB2.
+        /// The modem reports NB-IoT category NB2 service.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 9 (0x09).
+        /// </remarks>
         LteCatNb2,
     }
 }

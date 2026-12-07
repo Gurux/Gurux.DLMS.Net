@@ -1,36 +1,29 @@
-//
 // --------------------------------------------------------------------------
-//  Gurux Ltd
+// Gurux Ltd
 //
+// Copyright (c) Gurux Ltd.
 //
+// This file is part of Gurux Device Framework.
 //
-// Filename:        $HeadURL$
+// Commit: $Format:%H$
+// Date:   $Format:%cI$
 //
-// Version:         $Revision$,
-//                  $Date$
-//                  $Author$
+// This software is available under either of the following licenses:
 //
-// Copyright (c) Gurux Ltd
+// 1. GNU General Public License, version 2 only (GPL-2.0-only).
+//    See the LICENSE file included with this distribution.
 //
-//---------------------------------------------------------------------------
+// 2. A commercial license granted by Gurux Ltd under a separate written
+//    agreement. Use under this option requires a valid commercial license
+//    and is governed by the terms of that agreement.
 //
-//  DESCRIPTION
+// If you have not obtained a commercial license from Gurux Ltd,
+// use of this software is governed by GPL-2.0-only.
 //
-// This file is a part of Gurux Device Framework.
+// Commercial licensing: https://www.gurux.fi/
 //
-// Gurux Device Framework is Open Source software; you can redistribute it
-// and/or modify it under the terms of the GNU General Public License
-// as published by the Free Software Foundation; version 2 of the License.
-// Gurux Device Framework is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
-// See the GNU General Public License for more details.
-//
-// More information of Gurux products: https://www.gurux.org
-//
-// This code is licensed under the GNU General Public License v2.
-// Full text may be retrieved at http://www.gnu.org/licenses/gpl-2.0.txt
-//---------------------------------------------------------------------------
+// SPDX-License-Identifier: GPL-2.0-only OR LicenseRef-Gurux-Commercial
+// --------------------------------------------------------------------------
 
 using System;
 using System.Collections.Generic;
@@ -42,14 +35,21 @@ using Gurux.DLMS.Internal;
 namespace Gurux.DLMS.Objects
 {
     /// <summary>
-    /// G3-PLC 6LoWPAN adaptation layer setup.
-    /// Online help:
-    /// https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSG3Plc6LoWPan
+    /// <para>Controls how IPv6 traffic is carried and routed over a G3 power line network. It includes route discovery, network membership and link security settings.</para>
     /// </summary>
+    /// <remarks>
+    /// <para><b>When to use it</b></para>
+    /// <para>For example, inspect the routing table when a meter can reach a nearby meter but cannot reach the data concentrator.</para>
+    /// <para><b>Versions</b></para>
+    /// <para>Version 0 provides attributes 1-16. Version 1 provides attributes 1-19. Version 2 adds attributes 20-21, and version 3 adds attributes 22-23.</para>
+    /// <para>The installed component uses the version 1 field meanings for attributes 4, 5, 14, 15 and 16 in version 0 as well. It does not implement the original version 0 tone mask, discovery wait, millisecond path discovery timer or group master key transition timers at those indexes.</para>
+    /// <para>Online help: <see href="https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSG3Plc6LoWPan" />.</para>
+    /// <para>COSEM interface class 92.</para>
+    /// </remarks>
     public class GXDLMSG3Plc6LoWPan : GXDLMSObject, IGXDLMSBase
     {
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSG3Plc6LoWPan" /> class.
         /// </summary>
         public GXDLMSG3Plc6LoWPan()
         : this("0.0.29.2.0.255", 0)
@@ -57,19 +57,19 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSG3Plc6LoWPan" /> class.
         /// </summary>
-        /// <param name="ln">Logical Name of the object.</param>
+        /// <param name="ln">The six-part OBIS logical name identifying this object instance.</param>
         public GXDLMSG3Plc6LoWPan(string ln)
         : this(ln, 0)
         {
         }
 
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSG3Plc6LoWPan" /> class.
         /// </summary>
-        /// <param name="ln">Logical Name of the object.</param>
-        /// <param name="sn">Short Name of the object.</param>
+        /// <param name="ln">The six-part OBIS logical name identifying this object instance.</param>
+        /// <param name="sn">The base address for short-name referencing, or zero when using logical-name referencing.</param>
         public GXDLMSG3Plc6LoWPan(string ln, ushort sn)
         : base(ObjectType.G3Plc6LoWPan, ln, sn)
         {
@@ -93,10 +93,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Defines the maximum number of hops to be used by the routing algorithm.
+        /// <para>Limits how many forwarding steps a packet may take before it is discarded.</para>
         /// </summary>
         /// <remarks>
         /// PIB attribute 0x0F.
+        /// <para>COSEM attribute 2 (MaxHops).</para>
         /// </remarks>
         [XmlIgnore()]
         public byte MaxHops
@@ -106,10 +107,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// The weak link value defines the LQI value below which a link to a neighbour is considered as a weak link.
+        /// <para>Sets the link quality level below which a neighbouring link is treated as weak during routing.</para>
         /// </summary>
         /// <remarks>
         /// PIB attribute 0x1A.
+        /// <para>COSEM attribute 3 (WeakLqiValue).</para>
         /// </remarks>
         [XmlIgnore()]
         public byte WeakLqiValue
@@ -119,10 +121,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// The minimum security level to be used for incoming and outgoing adaptation frames.
+        /// <para>Selects the protection applied to adaptation layer traffic, such as authentication and encryption.</para>
         /// </summary>
         /// <remarks>
         /// PIB attribute 0x00.
+        /// <para>COSEM attribute 4 (SecurityLevel).</para>
         /// </remarks>
         [XmlIgnore()]
         public byte SecurityLevel
@@ -132,10 +135,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        ///  Contains the list of prefixes defined on this PAN
+        /// <para>Lists IPv6 prefixes that can be shortened when packet headers are compressed.</para>
         /// </summary>
         /// <remarks>
         /// PIB attribute 0x01.
+        /// <para>COSEM attribute 5 (PrefixTable).</para>
         /// </remarks>
         [XmlIgnore()]
         public byte[] PrefixTable
@@ -145,8 +149,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// The routing configuration element specifies all parameters linked to the routing mechanism described in ITU-T G.9903:2014.
+        /// <para>Sets route discovery and route maintenance parameters, including timing, retries and route cost calculation.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 6 (RoutingConfiguration).</para>
+        /// </remarks>
         [XmlIgnore()]
         public List<GXDLMSRoutingConfiguration> RoutingConfiguration
         {
@@ -155,10 +162,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Maximum time to live of an adpBroadcastLogTable entry (in minutes).
+        /// <para>Sets how long received broadcast identifiers remain in the duplicate detection log.</para>
         /// </summary>
         /// <remarks>
         /// PIB attribute 0x02.
+        /// <para>COSEM attribute 7 (BroadcastLogTableEntryTtl).</para>
         /// </remarks>
         [XmlIgnore()]
         public UInt16 BroadcastLogTableEntryTtl
@@ -166,11 +174,13 @@ namespace Gurux.DLMS.Objects
             get;
             set;
         }
+
         /// <summary>
-        /// Routing table.
+        /// <para>Lists known destinations, the next hop towards each one, route cost and remaining route lifetime.</para>
         /// </summary>
-        ///  <remarks>
+        /// <remarks>
         /// PIB attribute 0x03.
+        /// <para>COSEM attribute 8 (RoutingTable).</para>
         /// </remarks>
         [XmlIgnore()]
         public List<GXDLMSRoutingTable> RoutingTable
@@ -180,10 +190,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        ///  Contains the context information associated to each CID extension field.
+        /// <para>Stores the IPv6 compression contexts used to shorten packet headers and their remaining lifetimes.</para>
         /// </summary>
-        ///  <remarks>
+        /// <remarks>
         /// PIB attribute 0x07.
+        /// <para>COSEM attribute 9 (ContextInformationTable).</para>
         /// </remarks>
         [XmlIgnore()]
         public List<GXDLMSContextInformationTable> ContextInformationTable
@@ -193,11 +204,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Contains the list of the blacklisted neighbours.Key is 16-bit address of the blacklisted neighbour.
-        /// Value is Remaining time in minutes until which this entry in the blacklisted neighbour table is considered valid.
+        /// <para>Lists neighbours temporarily excluded from routing and how long each exclusion lasts.</para>
         /// </summary>
-        ///  <remarks>
+        /// <remarks>
         /// PIB attribute 0x1E.
+        /// <para>COSEM attribute 10 (BlacklistTable).</para>
         /// </remarks>
         [XmlIgnore()]
         public List<GXKeyValuePair<UInt16, UInt16>> BlacklistTable
@@ -205,11 +216,13 @@ namespace Gurux.DLMS.Objects
             get;
             set;
         }
+
         /// <summary>
-        ///  Broadcast log table
+        /// <para>Records recently seen broadcast sources and sequence numbers so repeated copies are discarded.</para>
         /// </summary>
-        ///  <remarks>
+        /// <remarks>
         /// PIB attribute 0x0B.
+        /// <para>COSEM attribute 11 (BroadcastLogTable).</para>
         /// </remarks>
         [XmlIgnore()]
         public List<GXDLMSBroadcastLogTable> BroadcastLogTable
@@ -219,10 +232,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Contains the group addresses to which the device belongs. array
+        /// <para>Lists the multicast groups to which the device belongs.</para>
         /// </summary>
-        ///  <remarks>
+        /// <remarks>
         /// PIB attribute 0x0E.
+        /// <para>COSEM attribute 12 (GroupTable).</para>
         /// </remarks>
         [XmlIgnore()]
         public UInt16[] GroupTable
@@ -230,11 +244,13 @@ namespace Gurux.DLMS.Objects
             get;
             set;
         }
+
         /// <summary>
-        ///  Network join timeout in seconds for LBD
+        /// <para>Limits how long a device waits for a response while joining the network.</para>
         /// </summary>
-        ///  <remarks>
+        /// <remarks>
         /// PIB attribute 0x20.
+        /// <para>COSEM attribute 13 (MaxJoinWaitTime).</para>
         /// </remarks>
         [XmlIgnore()]
         public UInt16 MaxJoinWaitTime
@@ -242,11 +258,13 @@ namespace Gurux.DLMS.Objects
             get;
             set;
         }
+
         /// <summary>
-        /// Timeout for path discovery in seconds.
+        /// <para>Sets the time allowed for discovering a route to a destination, in seconds.</para>
         /// </summary>
-        ///  <remarks>
+        /// <remarks>
         /// PIB attribute 0x21.
+        /// <para>COSEM attribute 14 (PathDiscoveryTime).</para>
         /// </remarks>
         [XmlIgnore()]
         public byte PathDiscoveryTime
@@ -254,11 +272,13 @@ namespace Gurux.DLMS.Objects
             get;
             set;
         }
+
         /// <summary>
-        /// Index of the active GMK to be used for data transmission.
+        /// <para>Selects the group master key used to protect outgoing traffic.</para>
         /// </summary>
-        ///  <remarks>
+        /// <remarks>
         /// PIB attribute 0x22.
+        /// <para>COSEM attribute 15 (ActiveKeyIndex).</para>
         /// </remarks>
         [XmlIgnore()]
         public byte ActiveKeyIndex
@@ -268,10 +288,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Metric Type to be used for routing purposes.
+        /// <para>Selects the method used to calculate and compare route costs.</para>
         /// </summary>
         /// <remarks>
         /// PIB attribute 0x3.
+        /// <para>COSEM attribute 16 (MetricType).</para>
         /// </remarks>
         [XmlIgnore()]
         public byte MetricType
@@ -279,11 +300,13 @@ namespace Gurux.DLMS.Objects
             get;
             set;
         }
+
         /// <summary>
-        /// Defines the short address of the coordinator.
+        /// <para>Contains the short network address of the coordinator.</para>
         /// </summary>
-        ///  <remarks>
+        /// <remarks>
         /// PIB attribute 0x8.
+        /// <para>COSEM attribute 17 (CoordShortAddress).</para>
         /// </remarks>
         [XmlIgnore()]
         public UInt16 CoordShortAddress
@@ -291,11 +314,13 @@ namespace Gurux.DLMS.Objects
             get;
             set;
         }
+
         /// <summary>
-        /// Is default routing (LOADng) disabled.
+        /// <para>Controls whether the normal LOADng route discovery mechanism is disabled.</para>
         /// </summary>
-        ///  <remarks>
+        /// <remarks>
         /// PIB attribute 0xF0.
+        /// <para>COSEM attribute 18 (DisableDefaultRouting).</para>
         /// </remarks>
         [XmlIgnore()]
         public bool DisableDefaultRouting
@@ -305,10 +330,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Defines the type of the device connected to the modem
+        /// <para>Identifies the device role, such as a network device or the network coordinator.</para>
         /// </summary>
-        ///  <remarks>
+        /// <remarks>
         /// PIB attribute 0x10.
+        /// <para>COSEM attribute 19 (DeviceType).</para>
         /// </remarks>
         [XmlIgnore()]
         public DeviceType DeviceType
@@ -318,10 +344,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// If true, the default route will be created.
+        /// <para>Controls whether joining the network automatically creates a default route to the coordinator.</para>
         /// </summary>
-        ///  <remarks>
+        /// <remarks>
         /// PIB attribute 0x24
+        /// <para>COSEM attribute 20 (Default coord route enabled).</para>
         /// </remarks>
         [XmlIgnore()]
         public bool DefaultCoordRouteEnabled
@@ -331,11 +358,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// List of the addresses of the devices for which this LOADng 
-        /// router is providing connectivity.
+        /// <para>Lists destination addresses for devices whose connectivity is provided by this router.</para>
         /// </summary>
-        ///  <remarks>
+        /// <remarks>
         /// PIB attribute 0x23.
+        /// <para>COSEM attribute 21 (Destination address).</para>
         /// </remarks>
         [XmlIgnore()]
         public UInt16[] DestinationAddress
@@ -345,8 +372,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// PIB attribute 0x04.
+        /// <para>Sets the link quality boundary below which a link is regarded as unreliable when calculating route cost.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 22 (Low LQI).</para>
+        /// </remarks>
         [XmlIgnore()]
         public byte LowLQI
         {
@@ -355,8 +385,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// PIB attribute 0x05.
+        /// <para>Sets the link quality boundary above which a link is regarded as reliable when calculating route cost.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 23 (High LQI).</para>
+        /// </remarks>
         [XmlIgnore()]
         public byte HighLQI
         {
@@ -364,7 +397,7 @@ namespace Gurux.DLMS.Objects
             set;
         }
 
-        /// <inheritdoc>
+        /// <inheritdoc />
         public override object[] GetValues()
         {
             return new object[] { LogicalName, MaxHops, WeakLqiValue , SecurityLevel, PrefixTable , RoutingConfiguration , BroadcastLogTableEntryTtl ,
@@ -375,12 +408,14 @@ namespace Gurux.DLMS.Objects
 
         #region IGXDLMSBase Members
 
+        /// <inheritdoc />
         byte[] IGXDLMSBase.Invoke(GXDLMSSettings settings, ValueEventArgs e)
         {
             e.Error = ErrorCode.ReadWriteDenied;
             return null;
         }
 
+        /// <inheritdoc />
         int[] IGXDLMSBase.GetAttributeIndexToRead(bool all)
         {
             List<int> attributes = new List<int>();
@@ -522,17 +557,20 @@ namespace Gurux.DLMS.Objects
                 "Default coord route enabled", "Destination address",
                 "Low LQI", "High LQI"};
         }
+
         /// <inheritdoc />
         string[] IGXDLMSBase.GetMethodNames()
         {
             return new string[0];
         }
 
+        /// <inheritdoc />
         int IGXDLMSBase.GetMaxSupportedVersion()
         {
             return 3;
         }
 
+        /// <inheritdoc />
         int IGXDLMSBase.GetAttributeCount()
         {
             if (Version == 0)
@@ -551,6 +589,7 @@ namespace Gurux.DLMS.Objects
             return 23;
         }
 
+        /// <inheritdoc />
         int IGXDLMSBase.GetMethodCount()
         {
             return 0;
@@ -684,6 +723,7 @@ namespace Gurux.DLMS.Objects
             throw new ArgumentException("GetDataType failed. Invalid attribute index.");
         }
 
+        /// <inheritdoc />
         object IGXDLMSBase.GetValue(GXDLMSSettings settings, ValueEventArgs e)
         {
             if (e.Index == 1)
@@ -936,6 +976,7 @@ namespace Gurux.DLMS.Objects
             return null;
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.SetValue(GXDLMSSettings settings, ValueEventArgs e)
         {
             switch (e.Index)
@@ -1179,6 +1220,10 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <summary>
+        /// Reads the G3-PLC IPv6 prefix table from the persisted XML content.
+        /// </summary>
+        /// <param name="reader">The XML reader positioned at the persisted object content.</param>
         private void LoadPrefixTable(GXXmlReader reader)
         {
             List<byte> list = new List<byte>();
@@ -1193,6 +1238,10 @@ namespace Gurux.DLMS.Objects
             PrefixTable = list.ToArray();
         }
 
+        /// <summary>
+        /// Reads G3-PLC routing configuration entries from the persisted XML content.
+        /// </summary>
+        /// <param name="reader">The XML reader positioned at the persisted object content.</param>
         private void LoadRoutingConfiguration(GXXmlReader reader)
         {
             RoutingConfiguration.Clear();
@@ -1221,6 +1270,10 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <summary>
+        /// Reads G3-PLC route entries from the persisted XML content.
+        /// </summary>
+        /// <param name="reader">The XML reader positioned at the persisted object content.</param>
         private void LoadRoutingTable(GXXmlReader reader)
         {
             RoutingTable.Clear();
@@ -1241,6 +1294,10 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <summary>
+        /// Reads IPv6 address-compression context entries from the persisted XML content.
+        /// </summary>
+        /// <param name="reader">The XML reader positioned at the persisted object content.</param>
         private void LoadContextInformationTable(GXXmlReader reader)
         {
             ContextInformationTable.Clear();
@@ -1259,6 +1316,10 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <summary>
+        /// Reads blacklisted G3-PLC neighbour entries from the persisted XML content.
+        /// </summary>
+        /// <param name="reader">The XML reader positioned at the persisted object content.</param>
         private void LoadBlacklistTable(GXXmlReader reader)
         {
             BlacklistTable.Clear();
@@ -1274,6 +1335,10 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <summary>
+        /// Reads the G3-PLC broadcast log from the persisted XML content.
+        /// </summary>
+        /// <param name="reader">The XML reader positioned at the persisted object content.</param>
         private void LoadBroadcastLogTable(GXXmlReader reader)
         {
             BroadcastLogTable.Clear();
@@ -1291,6 +1356,10 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <summary>
+        /// Reads G3-PLC multicast group addresses from the persisted XML content.
+        /// </summary>
+        /// <param name="reader">The XML reader positioned at the persisted object content.</param>
         private void LoadGroupTable(GXXmlReader reader)
         {
             List<UInt16> list = new List<UInt16>();
@@ -1305,6 +1374,10 @@ namespace Gurux.DLMS.Objects
             GroupTable = list.ToArray();
         }
 
+        /// <summary>
+        /// Reads G3-PLC destination addresses from the persisted XML content.
+        /// </summary>
+        /// <param name="reader">The XML reader positioned at the persisted object content.</param>
         private void LoadDestinationAddress(GXXmlReader reader)
         {
             List<UInt16> list = new List<UInt16>();
@@ -1319,6 +1392,7 @@ namespace Gurux.DLMS.Objects
             DestinationAddress = list.ToArray();
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.Load(GXXmlReader reader)
         {
             MaxHops = (byte)reader.ReadElementContentAsInt("MaxHops");
@@ -1345,6 +1419,10 @@ namespace Gurux.DLMS.Objects
             HighLQI = (byte)reader.ReadElementContentAsInt("HighLQI");
         }
 
+        /// <summary>
+        /// Writes the G3-PLC IPv6 prefix table to the persisted XML content.
+        /// </summary>
+        /// <param name="writer">The XML writer receiving the persisted object content.</param>
         private void SavePrefixTable(GXXmlWriter writer)
         {
             if (PrefixTable != null)
@@ -1358,6 +1436,10 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <summary>
+        /// Writes G3-PLC routing configuration entries to the persisted XML content.
+        /// </summary>
+        /// <param name="writer">The XML writer receiving the persisted object content.</param>
         private void SaveRoutingConfiguration(GXXmlWriter writer)
         {
             if (RoutingConfiguration != null)
@@ -1386,6 +1468,10 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <summary>
+        /// Writes G3-PLC route entries to the persisted XML content.
+        /// </summary>
+        /// <param name="writer">The XML writer receiving the persisted object content.</param>
         private void SaveRoutingTable(GXXmlWriter writer)
         {
             if (RoutingTable != null)
@@ -1406,6 +1492,10 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <summary>
+        /// Writes IPv6 address-compression context entries to the persisted XML content.
+        /// </summary>
+        /// <param name="writer">The XML writer receiving the persisted object content.</param>
         private void SaveContextInformationTable(GXXmlWriter writer)
         {
             if (ContextInformationTable != null)
@@ -1424,6 +1514,10 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <summary>
+        /// Writes blacklisted G3-PLC neighbour entries to the persisted XML content.
+        /// </summary>
+        /// <param name="writer">The XML writer receiving the persisted object content.</param>
         private void SaveBlacklistTable(GXXmlWriter writer)
         {
             if (BlacklistTable != null)
@@ -1440,6 +1534,10 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <summary>
+        /// Writes the G3-PLC broadcast log to the persisted XML content.
+        /// </summary>
+        /// <param name="writer">The XML writer receiving the persisted object content.</param>
         private void SaveBroadcastLogTable(GXXmlWriter writer)
         {
             if (BroadcastLogTable != null)
@@ -1457,6 +1555,10 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <summary>
+        /// Writes G3-PLC multicast group addresses to the persisted XML content.
+        /// </summary>
+        /// <param name="writer">The XML writer receiving the persisted object content.</param>
         private void SaveGroupTable(GXXmlWriter writer)
         {
             if (GroupTable != null)
@@ -1470,6 +1572,10 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <summary>
+        /// Writes G3-PLC destination addresses to the persisted XML content.
+        /// </summary>
+        /// <param name="writer">The XML writer receiving the persisted object content.</param>
         private void SaveDestinationAddress(GXXmlWriter writer)
         {
             if (DestinationAddress != null)
@@ -1483,6 +1589,7 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.Save(GXXmlWriter writer)
         {
             writer.WriteElementString("MaxHops", MaxHops);
@@ -1509,6 +1616,7 @@ namespace Gurux.DLMS.Objects
             writer.WriteElementString("HighLQI", HighLQI);
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.PostLoad(GXXmlReader reader)
         {
         }

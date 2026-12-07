@@ -1,36 +1,29 @@
-//
 // --------------------------------------------------------------------------
-//  Gurux Ltd
+// Gurux Ltd
 //
+// Copyright (c) Gurux Ltd.
 //
+// This file is part of Gurux Device Framework.
 //
-// Filename:        $HeadURL$
+// Commit: $Format:%H$
+// Date:   $Format:%cI$
 //
-// Version:         $Revision$,
-//                  $Date$
-//                  $Author$
+// This software is available under either of the following licenses:
 //
-// Copyright (c) Gurux Ltd
+// 1. GNU General Public License, version 2 only (GPL-2.0-only).
+//    See the LICENSE file included with this distribution.
 //
-//---------------------------------------------------------------------------
+// 2. A commercial license granted by Gurux Ltd under a separate written
+//    agreement. Use under this option requires a valid commercial license
+//    and is governed by the terms of that agreement.
 //
-//  DESCRIPTION
+// If you have not obtained a commercial license from Gurux Ltd,
+// use of this software is governed by GPL-2.0-only.
 //
-// This file is a part of Gurux Device Framework.
+// Commercial licensing: https://www.gurux.fi/
 //
-// Gurux Device Framework is Open Source software; you can redistribute it
-// and/or modify it under the terms of the GNU General Public License
-// as published by the Free Software Foundation; version 2 of the License.
-// Gurux Device Framework is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
-// See the GNU General Public License for more details.
-//
-// More information of Gurux products: https://www.gurux.org
-//
-// This code is licensed under the GNU General Public License v2.
-// Full text may be retrieved at http://www.gnu.org/licenses/gpl-2.0.txt
-//---------------------------------------------------------------------------
+// SPDX-License-Identifier: GPL-2.0-only OR LicenseRef-Gurux-Commercial
+// --------------------------------------------------------------------------
 
 using System;
 using System.Collections.Generic;
@@ -42,31 +35,36 @@ using Gurux.DLMS.Internal;
 namespace Gurux.DLMS.Objects
 {
     /// <summary>
-    /// Online help:
-    /// https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSIecTwistedPairSetup
+    /// <para>This object configures communication over a twisted pair line with carrier signalling. It defines how the meter participates in the network and which addressing information it accepts.</para>
     /// </summary>
+    /// <remarks>
+    /// <para><b>When to use it</b></para>
+    /// <para>Use it when commissioning meters on a shared twisted pair communication channel.</para>
+    /// <para>Online help: <see href="https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSIecTwistedPairSetup" />.</para>
+    /// <para>COSEM interface class 24.</para>
+    /// </remarks>
     public class GXDLMSIecTwistedPairSetup : GXDLMSObject, IGXDLMSBase
     {
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSIecTwistedPairSetup" /> class.
         /// </summary>
         public GXDLMSIecTwistedPairSetup() : this("0.0.23.0.0.255", 0)
         {
         }
 
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSIecTwistedPairSetup" /> class.
         /// </summary>
-        /// <param name="ln">Logical Name of the object.</param>
+        /// <param name="ln">The six-part OBIS logical name identifying this object instance.</param>
         public GXDLMSIecTwistedPairSetup(string ln) : this(ln, 0)
         {
         }
 
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSIecTwistedPairSetup" /> class.
         /// </summary>
-        /// <param name="ln">Logical Name of the object.</param>
-        /// <param name="sn">Short Name of the object.</param>
+        /// <param name="ln">The six-part OBIS logical name identifying this object instance.</param>
+        /// <param name="sn">The base address for short-name referencing, or zero when using logical-name referencing.</param>
         public GXDLMSIecTwistedPairSetup(string ln, ushort sn)
         : base(ObjectType.IecTwistedPairSetup, ln, sn)
         {
@@ -75,8 +73,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Working mode.
+        /// <para>Selects whether the interface is inactive, always active or uses a manufacturer-specific operating mode.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 2 (Mode).</para>
+        /// </remarks>
         [XmlIgnore()]
         public IecTwistedPairSetupMode Mode
         {
@@ -85,8 +86,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Communication speed.
+        /// <para>Sets the communication rate supported by the port.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 3 (Speed).</para>
+        /// </remarks>
         [XmlIgnore()]
         public BaudRate Speed
         {
@@ -95,8 +99,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// List of Primary Station Addresses.
+        /// <para>Lists the primary station addresses assigned to the device's logical devices.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 4 (Primary addresses).</para>
+        /// </remarks>
         [XmlIgnore()]
         public byte[] PrimaryAddresses
         {
@@ -105,9 +112,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// List of the TAB(i) for which the real equipment has been programmed
-        /// in the case of forgotten station call.
+        /// <para>Lists the TAB(i) response values used when stations are discovered or called without their normal address.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 5 (TABi values).</para>
+        /// </remarks>
         [XmlIgnore()]
         public sbyte[] Tabis
         {
@@ -116,7 +125,7 @@ namespace Gurux.DLMS.Objects
         }
 
 
-        /// <inheritdoc>
+        /// <inheritdoc />
         public override object[] GetValues()
         {
             return new object[] { LogicalName, Mode, Speed, PrimaryAddresses, Tabis };
@@ -124,12 +133,14 @@ namespace Gurux.DLMS.Objects
 
         #region IGXDLMSBase Members
 
+        /// <inheritdoc />
         byte[] IGXDLMSBase.Invoke(GXDLMSSettings settings, ValueEventArgs e)
         {
             e.Error = ErrorCode.ReadWriteDenied;
             return null;
         }
 
+        /// <inheritdoc />
         int[] IGXDLMSBase.GetAttributeIndexToRead(bool all)
         {
             List<int> attributes = new List<int>();
@@ -173,16 +184,19 @@ namespace Gurux.DLMS.Objects
             return new string[0];
         }
 
+        /// <inheritdoc />
         int IGXDLMSBase.GetMaxSupportedVersion()
         {
             return 0;
         }
 
+        /// <inheritdoc />
         int IGXDLMSBase.GetAttributeCount()
         {
             return 5;
         }
 
+        /// <inheritdoc />
         int IGXDLMSBase.GetMethodCount()
         {
             return 0;
@@ -211,6 +225,7 @@ namespace Gurux.DLMS.Objects
             return ret;
         }
 
+        /// <inheritdoc />
         object IGXDLMSBase.GetValue(GXDLMSSettings settings, ValueEventArgs e)
         {
             object ret;
@@ -274,6 +289,7 @@ namespace Gurux.DLMS.Objects
             return ret;
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.SetValue(GXDLMSSettings settings, ValueEventArgs e)
         {
             switch (e.Index)
@@ -319,6 +335,7 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.Load(GXXmlReader reader)
         {
             Mode = (IecTwistedPairSetupMode)reader.ReadElementContentAsInt("Mode");
@@ -332,6 +349,7 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.Save(GXXmlWriter writer)
         {
             writer.WriteElementString("Mode", (int)Mode);
@@ -345,6 +363,7 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.PostLoad(GXXmlReader reader)
         {
         }

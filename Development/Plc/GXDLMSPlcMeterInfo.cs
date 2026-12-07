@@ -37,12 +37,12 @@ using System;
 namespace Gurux.DLMS.Plc
 {
     /// <summary>
-    /// Information from the discovered PLC meter.
+    /// Describes a meter reported by PLC discovery.
     /// </summary>
     public class GXDLMSPlcMeterInfo
     {
         /// <summary>
-        /// Source Address.
+        /// Gets or sets the source MAC address of the discovery response.
         /// </summary>
         public UInt16 SourceAddress
         {
@@ -51,7 +51,7 @@ namespace Gurux.DLMS.Plc
         }
 
         /// <summary>
-        /// Destination Address.
+        /// Gets or sets the destination MAC address of the discovery response.
         /// </summary>
         public UInt16 DestinationAddress
         {
@@ -59,7 +59,7 @@ namespace Gurux.DLMS.Plc
             set;
         }
         /// <summary>
-        /// System title
+        /// Gets or sets the discovered meter system title.
         /// </summary>
         public byte[] SystemTitle
         {
@@ -68,7 +68,7 @@ namespace Gurux.DLMS.Plc
         }
 
         /// <summary>
-        /// Alarm descriptor
+        /// Gets or sets the reported alarm descriptor; zero is retained when the response omits it.
         /// </summary>
         public byte AlarmDescriptor
         {

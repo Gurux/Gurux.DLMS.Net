@@ -51,7 +51,7 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Counter.
+        /// Gets or sets the frame counter associated with this broadcast entry.
         /// </summary>
         public UInt32 Counter
         {

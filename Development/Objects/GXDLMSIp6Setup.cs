@@ -1,36 +1,29 @@
-//
 // --------------------------------------------------------------------------
-//  Gurux Ltd
+// Gurux Ltd
 //
+// Copyright (c) Gurux Ltd.
 //
+// This file is part of Gurux Device Framework.
 //
-// Filename:        $HeadURL$
+// Commit: $Format:%H$
+// Date:   $Format:%cI$
 //
-// Version:         $Revision$,
-//                  $Date$
-//                  $Author$
+// This software is available under either of the following licenses:
 //
-// Copyright (c) Gurux Ltd
+// 1. GNU General Public License, version 2 only (GPL-2.0-only).
+//    See the LICENSE file included with this distribution.
 //
-//---------------------------------------------------------------------------
+// 2. A commercial license granted by Gurux Ltd under a separate written
+//    agreement. Use under this option requires a valid commercial license
+//    and is governed by the terms of that agreement.
 //
-//  DESCRIPTION
+// If you have not obtained a commercial license from Gurux Ltd,
+// use of this software is governed by GPL-2.0-only.
 //
-// This file is a part of Gurux Device Framework.
+// Commercial licensing: https://www.gurux.fi/
 //
-// Gurux Device Framework is Open Source software; you can redistribute it
-// and/or modify it under the terms of the GNU General Public License
-// as published by the Free Software Foundation; version 2 of the License.
-// Gurux Device Framework is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
-// See the GNU General Public License for more details.
-//
-// More information of Gurux products: https://www.gurux.org
-//
-// This code is licensed under the GNU General Public License v2.
-// Full text may be retrieved at http://www.gnu.org/licenses/gpl-2.0.txt
-//---------------------------------------------------------------------------
+// SPDX-License-Identifier: GPL-2.0-only OR LicenseRef-Gurux-Commercial
+// --------------------------------------------------------------------------
 
 using System;
 using System.Collections.Generic;
@@ -44,15 +37,20 @@ using System.Text;
 namespace Gurux.DLMS.Objects
 {   
     /// <summary>
-    /// Online help:
-    /// https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSIp6Setup
+    /// <para>This object holds IPv6 addressing and network behavior for a meter interface. An interface can have several addresses and gateway entries.</para>
     /// </summary>
+    /// <remarks>
+    /// <para><b>When to use it</b></para>
+    /// <para>Use it to configure a meter on an IPv6 network and check how its addresses are assigned.</para>
+    /// <para>Online help: <see href="https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSIp6Setup" />.</para>
+    /// <para>COSEM interface class 48.</para>
+    /// </remarks>
     public class GXDLMSIp6Setup : GXDLMSObject, IGXDLMSBase
     {
 
 
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSIp6Setup" /> class.
         /// </summary>
         public GXDLMSIp6Setup()
         : this("0.0.25.7.0.255")
@@ -60,24 +58,30 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSIp6Setup" /> class.
         /// </summary>
-        /// <param name="ln">Logical Name of the object.</param>
+        /// <param name="ln">The six-part OBIS logical name identifying this object instance.</param>
         public GXDLMSIp6Setup(string ln)
         : this(ln, 0)
         {
         }
 
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSIp6Setup" /> class.
         /// </summary>
-        /// <param name="ln">Logical Name of the object.</param>
-        /// <param name="sn">Short Name of the object.</param>
+        /// <param name="ln">The six-part OBIS logical name identifying this object instance.</param>
+        /// <param name="sn">The base address for short-name referencing, or zero when using logical-name referencing.</param>
         public GXDLMSIp6Setup(string ln, ushort sn)
         : base(ObjectType.Ip6Setup, ln, sn)
         {
         }
 
+        /// <summary>
+        /// <para>Identifies the setup object for the link that carries IPv6 traffic.</para>
+        /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 2 (Data link layer reference).</para>
+        /// </remarks>
         [XmlIgnore()]
         public string DataLinkLayerReference
         {
@@ -85,6 +89,12 @@ namespace Gurux.DLMS.Objects
             set;
         }
 
+        /// <summary>
+        /// <para>Selects how IPv6 addresses are obtained, such as automatic configuration, DHCPv6 or manual settings.</para>
+        /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 3 (Address configuration mode).</para>
+        /// </remarks>
         [XmlIgnore()]
         public AddressConfigMode AddressConfigMode
         {
@@ -93,6 +103,12 @@ namespace Gurux.DLMS.Objects
         }
 
 
+        /// <summary>
+        /// <para>Lists the interface's individual IPv6 addresses, including local or global addresses.</para>
+        /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 4 (Unicast IP addresses).</para>
+        /// </remarks>
         [XmlIgnore()]
         public IPAddress[] UnicastIPAddress
         {
@@ -100,6 +116,12 @@ namespace Gurux.DLMS.Objects
             set;
         }
 
+        /// <summary>
+        /// <para>Lists the IPv6 multicast groups used by the interface.</para>
+        /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 5 (Multicast IP addresses).</para>
+        /// </remarks>
         [XmlIgnore()]
         public IPAddress[] MulticastIPAddress
         {
@@ -107,6 +129,12 @@ namespace Gurux.DLMS.Objects
             set;
         }
 
+        /// <summary>
+        /// <para>Lists IPv6 router addresses used to reach other networks.</para>
+        /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 6 (Gateway IP addresses).</para>
+        /// </remarks>
         [XmlIgnore()]
         public IPAddress[] GatewayIPAddress
         {
@@ -114,6 +142,12 @@ namespace Gurux.DLMS.Objects
             set;
         }
 
+        /// <summary>
+        /// <para>Sets the preferred IPv6 DNS server for resolving host names.</para>
+        /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 7 (Primary DNS address).</para>
+        /// </remarks>
         [XmlIgnore()]
         public IPAddress PrimaryDNSAddress
         {
@@ -121,6 +155,12 @@ namespace Gurux.DLMS.Objects
             set;
         }
 
+        /// <summary>
+        /// <para>Sets an additional IPv6 DNS server for name resolution.</para>
+        /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 8 (Secondary DNS address).</para>
+        /// </remarks>
         [XmlIgnore()]
         public IPAddress SecondaryDNSAddress
         {
@@ -128,6 +168,12 @@ namespace Gurux.DLMS.Objects
             set;
         }
 
+        /// <summary>
+        /// <para>Sets the IPv6 traffic class field used to identify traffic treatment or priority.</para>
+        /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 9 (Traffic class).</para>
+        /// </remarks>
         [XmlIgnore()]
         public byte TrafficClass
         {
@@ -135,6 +181,12 @@ namespace Gurux.DLMS.Objects
             set;
         }
 
+        /// <summary>
+        /// <para>Sets the maximum router solicitation retries, the wait between retries and the interval for sending router advertisements.</para>
+        /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 10 (Neighbor discovery setup).</para>
+        /// </remarks>
         [XmlIgnore()]
         public GXNeighborDiscoverySetup[] NeighborDiscoverySetup
         {
@@ -143,12 +195,16 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Adds IP v6 address to the meter.
+        /// Builds the request to invoke the add address action.
+        /// <para>Add IPv6 address.</para>
         /// </summary>
-        /// <param name="client">DLMS client.</param>
+        /// <remarks>
+        /// <para>COSEM action 1. The returned frames must be sent to the device to execute the action.</para>
+        /// </remarks>
+        /// <param name="client">The DLMS client used to encode the action request.</param>
         /// <param name="type">Address type.</param>
         /// <param name="address">IP v6 Address to add.</param>
-        /// <returns></returns>
+        /// <returns>The encoded DLMS request frames to send to the device.</returns>
         public byte[][] AddAddress(GXDLMSClient client, IPv6AddressType type, IPAddress address)
         {
             GXByteBuffer bb = new GXByteBuffer();
@@ -160,12 +216,16 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Removes IP v6 address from the meter.
+        /// Builds the request to invoke the remove address action.
+        /// <para>Remove IPv6 address.</para>
         /// </summary>
-        /// <param name="client">DLMS client.</param>
+        /// <remarks>
+        /// <para>COSEM action 2. The returned frames must be sent to the device to execute the action.</para>
+        /// </remarks>
+        /// <param name="client">The DLMS client used to encode the action request.</param>
         /// <param name="type">Address type.</param>
         /// <param name="address">IP v6 Address to remove.</param>
-        /// <returns></returns>
+        /// <returns>The encoded DLMS request frames to send to the device.</returns>
         public byte[][] RemoveAddress(GXDLMSClient client, IPv6AddressType type, IPAddress address)
         {
             GXByteBuffer bb = new GXByteBuffer();
@@ -177,7 +237,7 @@ namespace Gurux.DLMS.Objects
         }
 
 
-        /// <inheritdoc>
+        /// <inheritdoc />
         public override object[] GetValues()
         {
             return new object[] { LogicalName, DataLinkLayerReference,
@@ -190,6 +250,8 @@ namespace Gurux.DLMS.Objects
         /// <summary>
         /// Remove address from the list.
         /// </summary>
+        /// <param name="list">The IPv6 address list to update.</param>
+        /// <param name="address">The IPv6 address to remove from the list.</param>
         private void Remove(List<IPAddress> list, IPAddress address)
         {
             foreach (IPAddress it in list)
@@ -203,6 +265,7 @@ namespace Gurux.DLMS.Objects
             throw new Exception("IP address not found.");
         }
 
+        /// <inheritdoc />
         byte[] IGXDLMSBase.Invoke(GXDLMSSettings settings, ValueEventArgs e)
         {
             GXStructure val = (GXStructure)e.Parameters;
@@ -276,6 +339,7 @@ namespace Gurux.DLMS.Objects
             return null;
         }
 
+        /// <inheritdoc />
         int[] IGXDLMSBase.GetAttributeIndexToRead(bool all)
         {
             List<int> attributes = new List<int>();
@@ -348,21 +412,25 @@ namespace Gurux.DLMS.Objects
             return new string[] { "Add IP v6 address", "Remove IP v6 address" };
         }
 
+        /// <inheritdoc />
         int IGXDLMSBase.GetMaxSupportedVersion()
         {
             return 0;
         }
 
+        /// <inheritdoc />
         int IGXDLMSBase.GetAttributeCount()
         {
             return 10;
         }
 
+        /// <inheritdoc />
         int IGXDLMSBase.GetMethodCount()
         {
             return 2;
         }
 
+        /// <inheritdoc />
         public override DataType GetUIDataType(int index)
         {
             if (index == 7 || index == 8)
@@ -419,6 +487,7 @@ namespace Gurux.DLMS.Objects
             throw new ArgumentException("GetDataType failed. Invalid attribute index.");
         }
 
+        /// <inheritdoc />
         object IGXDLMSBase.GetValue(GXDLMSSettings settings, ValueEventArgs e)
         {
             if (e.Index == 1)
@@ -537,6 +606,11 @@ namespace Gurux.DLMS.Objects
             return null;
         }
 
+        /// <summary>
+        /// Converts a decoded address byte array to an IPv6 address.
+        /// </summary>
+        /// <param name="value">The decoded protocol value or input value to convert.</param>
+        /// <returns>The IPv6 address represented by the decoded bytes.</returns>
         private static IPAddress ToIP6Address(object value)
         {
             if (value is IPAddress ip)
@@ -578,6 +652,7 @@ namespace Gurux.DLMS.Objects
             return null;
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.SetValue(GXDLMSSettings settings, ValueEventArgs e)
         {
             if (e.Index == 1)
@@ -692,6 +767,12 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <summary>
+        /// Reads IPv6 address entries from the persisted XML content.
+        /// </summary>
+        /// <param name="reader">The XML reader positioned at the persisted object content.</param>
+        /// <param name="name">The enclosing XML element name.</param>
+        /// <returns>The entries decoded from the XML content.</returns>
         private IPAddress[] LoadIPAddress(GXXmlReader reader, string name)
         {
             List<IPAddress> list = new List<IPAddress>();
@@ -706,6 +787,12 @@ namespace Gurux.DLMS.Objects
             return list.ToArray();
         }
 
+        /// <summary>
+        /// Reads IPv6 neighbour-discovery settings from the persisted XML content.
+        /// </summary>
+        /// <param name="reader">The XML reader positioned at the persisted object content.</param>
+        /// <param name="name">The enclosing XML element name.</param>
+        /// <returns>The entries decoded from the XML content.</returns>
         private GXNeighborDiscoverySetup[] LoadNeighborDiscoverySetup(GXXmlReader reader, string name)
         {
             List<GXNeighborDiscoverySetup> list = new List<GXNeighborDiscoverySetup>();
@@ -724,6 +811,7 @@ namespace Gurux.DLMS.Objects
             return list.ToArray();
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.Load(GXXmlReader reader)
         {
             DataLinkLayerReference = reader.ReadElementContentAsString("DataLinkLayerReference");
@@ -753,6 +841,12 @@ namespace Gurux.DLMS.Objects
             NeighborDiscoverySetup = LoadNeighborDiscoverySetup(reader, "NeighborDiscoverySetup");
         }
 
+        /// <summary>
+        /// Writes IPv6 address entries to the persisted XML content.
+        /// </summary>
+        /// <param name="writer">The XML writer receiving the persisted object content.</param>
+        /// <param name="list">The collection of entries to populate or serialize.</param>
+        /// <param name="name">The enclosing XML element name.</param>
         private void SaveIPAddress(GXXmlWriter writer, IPAddress[] list, string name)
         {
             if (list != null)
@@ -766,6 +860,12 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <summary>
+        /// Writes IPv6 neighbour-discovery settings to the persisted XML content.
+        /// </summary>
+        /// <param name="writer">The XML writer receiving the persisted object content.</param>
+        /// <param name="list">The collection of entries to populate or serialize.</param>
+        /// <param name="name">The enclosing XML element name.</param>
         private void SaveNeighborDiscoverySetup(GXXmlWriter writer, GXNeighborDiscoverySetup[] list, string name)
         {
             if (list != null)
@@ -783,6 +883,7 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.Save(GXXmlWriter writer)
         {
             writer.WriteElementString("DataLinkLayerReference", DataLinkLayerReference);
@@ -802,6 +903,7 @@ namespace Gurux.DLMS.Objects
             SaveNeighborDiscoverySetup(writer, NeighborDiscoverySetup, "NeighborDiscoverySetup");
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.PostLoad(GXXmlReader reader)
         {
         }

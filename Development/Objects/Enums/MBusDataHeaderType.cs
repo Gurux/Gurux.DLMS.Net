@@ -35,21 +35,33 @@
 namespace Gurux.DLMS.Objects.Enums
 {
     /// <summary>
-    /// Defines the M-Bus data header types.
+    /// Selects the M-Bus application data-header form used by the port.
     /// </summary>
+    /// <remarks>
+    /// Select one named value. Numeric values are protocol identifiers, not an ordering or a permission hierarchy.
+    /// </remarks>
     public enum MBusDataHeaderType
     {
         /// <summary>
-        /// M-Bus data header is not used.
+        /// No M-Bus data header is used.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 0 (0x00).
+        /// </remarks>
         None = 0,
         /// <summary>
-        /// Short data header is used.
+        /// Uses the short M-Bus data header.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 1 (0x01).
+        /// </remarks>
         Short,
         /// <summary>
-        /// Long data header is used.
+        /// Uses the long M-Bus data header.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 2 (0x02).
+        /// </remarks>
         Long
     }
 }

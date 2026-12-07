@@ -38,39 +38,60 @@ using System.Xml.Serialization;
 namespace Gurux.DLMS.Enums
 {
     /// <summary>
-    /// The Required protection enumerates the access modes for data protection.
+    /// Specifies the protection required for requests and responses when accessing protected data. Combine requirements as bit flags.
     /// </summary>
+    /// <remarks>
+    /// Combine independent flags using bitwise OR. Zero means no flags are set; named composite or sentinel values must be interpreted according to their descriptions.
+    /// </remarks>
     [Flags]
     public enum RequiredProtection
     {
         /// <summary>
-        /// Request messages are authenticated.
+        /// Requires request messages to be authenticated.
         /// </summary>
+        /// <remarks>
+        /// COSEM flag mask: 4 (0x04).
+        /// </remarks>
         [XmlEnum("4")]
         AuthenticatedRequest = 4,
         /// <summary>
-        /// Request messages are encrypted.
+        /// Requires request messages to be encrypted.
         /// </summary>
+        /// <remarks>
+        /// COSEM flag mask: 8 (0x08).
+        /// </remarks>
         [XmlEnum("8")]
         EncryptedRequest = 8,
         /// <summary>
-        /// Request messages are digitally signed.
+        /// Requires request messages to carry a digital signature.
         /// </summary>
+        /// <remarks>
+        /// COSEM flag mask: 16 (0x10).
+        /// </remarks>
         [XmlEnum("16")]
         DigitallySignedRequest = 16,
         /// <summary>
-        /// Response messages are authenticated.
+        /// Requires response messages to be authenticated.
         /// </summary>
+        /// <remarks>
+        /// COSEM flag mask: 32 (0x20).
+        /// </remarks>
         [XmlEnum("32")]
         AuthenticatedResponse = 32,
         /// <summary>
-        /// Response messages are encrypted.
+        /// Requires response messages to be encrypted.
         /// </summary>
+        /// <remarks>
+        /// COSEM flag mask: 64 (0x40).
+        /// </remarks>
         [XmlEnum("64")]
         EncryptedResponse = 64,
         /// <summary>
-        /// Response messages are digitally signed.
+        /// Requires response messages to carry a digital signature.
         /// </summary>
+        /// <remarks>
+        /// COSEM flag mask: 128 (0x80).
+        /// </remarks>
         [XmlEnum("128")]
         DigitallySignedResponse = 128
     }

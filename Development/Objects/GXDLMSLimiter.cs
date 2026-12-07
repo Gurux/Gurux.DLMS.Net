@@ -1,36 +1,29 @@
-//
 // --------------------------------------------------------------------------
-//  Gurux Ltd
+// Gurux Ltd
 //
+// Copyright (c) Gurux Ltd.
 //
+// This file is part of Gurux Device Framework.
 //
-// Filename:        $HeadURL$
+// Commit: $Format:%H$
+// Date:   $Format:%cI$
 //
-// Version:         $Revision$,
-//                  $Date$
-//                  $Author$
+// This software is available under either of the following licenses:
 //
-// Copyright (c) Gurux Ltd
+// 1. GNU General Public License, version 2 only (GPL-2.0-only).
+//    See the LICENSE file included with this distribution.
 //
-//---------------------------------------------------------------------------
+// 2. A commercial license granted by Gurux Ltd under a separate written
+//    agreement. Use under this option requires a valid commercial license
+//    and is governed by the terms of that agreement.
 //
-//  DESCRIPTION
+// If you have not obtained a commercial license from Gurux Ltd,
+// use of this software is governed by GPL-2.0-only.
 //
-// This file is a part of Gurux Device Framework.
+// Commercial licensing: https://www.gurux.fi/
 //
-// Gurux Device Framework is Open Source software; you can redistribute it
-// and/or modify it under the terms of the GNU General Public License
-// as published by the Free Software Foundation; version 2 of the License.
-// Gurux Device Framework is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
-// See the GNU General Public License for more details.
-//
-// More information of Gurux products: https://www.gurux.org
-//
-// This code is licensed under the GNU General Public License v2.
-// Full text may be retrieved at http://www.gnu.org/licenses/gpl-2.0.txt
-//---------------------------------------------------------------------------
+// SPDX-License-Identifier: GPL-2.0-only OR LicenseRef-Gurux-Commercial
+// --------------------------------------------------------------------------
 
 using System;
 using System.Collections.Generic;
@@ -41,13 +34,18 @@ using Gurux.DLMS.Enums;
 namespace Gurux.DLMS.Objects
 {
     /// <summary>
-    /// Online help:
-    /// https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSLimiter
+    /// <para>A limiter watches a measurement against a threshold and can trigger actions after a sustained crossing. It supports normal and emergency operating limits.</para>
     /// </summary>
+    /// <remarks>
+    /// <para><b>When to use it</b></para>
+    /// <para>Use it to limit power when demand remains above a permitted level for a configured time.</para>
+    /// <para>Online help: <see href="https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSLimiter" />.</para>
+    /// <para>COSEM interface class 71.</para>
+    /// </remarks>
     public class GXDLMSLimiter : GXDLMSObject, IGXDLMSBase
     {
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSLimiter" /> class.
         /// </summary>
         public GXDLMSLimiter()
         : this("0.0.17.0.0.255", 0)
@@ -55,19 +53,19 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSLimiter" /> class.
         /// </summary>
-        /// <param name="ln">Logical Name of the object.</param>
+        /// <param name="ln">The six-part OBIS logical name identifying this object instance.</param>
         public GXDLMSLimiter(string ln)
         : this(ln, 0)
         {
         }
 
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSLimiter" /> class.
         /// </summary>
-        /// <param name="ln">Logical Name of the object.</param>
-        /// <param name="sn">Short Name of the object.</param>
+        /// <param name="ln">The six-part OBIS logical name identifying this object instance.</param>
+        /// <param name="sn">The base address for short-name referencing, or zero when using logical-name referencing.</param>
         public GXDLMSLimiter(string ln, ushort sn)
         : base(ObjectType.Limiter, ln, sn)
         {
@@ -77,8 +75,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Defines an attribute of an object to be monitored.
+        /// Gets or sets the COSEM object whose attribute is compared with the limiter thresholds.
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 2 (Monitored value).</para>
+        /// </remarks>
         [XmlIgnore()]
         public GXDLMSObject MonitoredValue
         {
@@ -87,8 +88,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Attribute index of monitored value.
+        /// Selects the one-based attribute index of <see cref="MonitoredValue" /> whose value is compared with the thresholds.
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 2 (Monitored value).</para>
+        /// </remarks>
         [XmlIgnore()]
         public int MonitoredAttributeIndex
         {
@@ -97,8 +101,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Provides the active threshold value to which the attribute monitored is compared.
+        /// <para>Shows the threshold currently in effect.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 3 (Active threshold).</para>
+        /// </remarks>
         public object ThresholdActive
         {
             get;
@@ -106,9 +113,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Provides the threshold value to which the attribute monitored
-        /// is compared when in normal operation.
+        /// <para>Defines the threshold used during normal operation.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 4 (Normal threshold).</para>
+        /// </remarks>
         public object ThresholdNormal
         {
             get;
@@ -116,9 +125,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Provides the threshold value to which the attribute monitored
-        /// is compared when an emergency profile is active.
+        /// <para>Defines the threshold used while an emergency profile is active.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 5 (Emergency threshold).</para>
+        /// </remarks>
         public object ThresholdEmergency
         {
             get;
@@ -126,9 +137,12 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Defines minimal over threshold duration in seconds required
-        /// to execute the over threshold action.
+        /// <para>Sets how long the measurement must remain above the limit before the over-limit action occurs.</para>
+        /// <para>The duration is expressed in seconds.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 6 (Threshold duration min over).</para>
+        /// </remarks>
         public UInt32 MinOverThresholdDuration
         {
             get;
@@ -136,21 +150,36 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Defines minimal under threshold duration in seconds required to
-        /// execute the under threshold action.
+        /// <para>Sets how long the measurement must remain below the limit before the under-limit action occurs.</para>
+        /// <para>The duration is expressed in seconds.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 7 (Threshold duration min under).</para>
+        /// </remarks>
         public UInt32 MinUnderThresholdDuration
         {
             get;
             set;
         }
 
+        /// <summary>
+        /// <para>Defines an emergency profile identifier, start time and duration.</para>
+        /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 8 (Emergency profile).</para>
+        /// </remarks>
         public GXDLMSEmergencyProfile EmergencyProfile
         {
             get;
             set;
         }
 
+        /// <summary>
+        /// <para>Lists the emergency profile identifiers applicable to this limiter.</para>
+        /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 9 (Emergency profile group).</para>
+        /// </remarks>
         public UInt16[] EmergencyProfileGroupIDs
         {
             get;
@@ -158,8 +187,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Is Emergency Profile active.
+        /// <para>Shows whether emergency limiting is currently active.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 10 (Emergency profile active).</para>
+        /// </remarks>
         public bool EmergencyProfileActive
         {
             get;
@@ -167,9 +199,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Defines the scripts to be executed when the monitored value
-        /// crosses the threshold for minimal duration time.
+        /// Gets or sets the script executed after the monitored value remains above the active threshold for the configured duration.
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 11 (Actions).</para>
+        /// </remarks>
         public GXDLMSActionItem ActionOverThreshold
         {
             get;
@@ -177,9 +211,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Defines the scripts to be executed when the monitored value
-        /// crosses the threshold for minimal duration time.
+        /// Gets or sets the script executed after the monitored value remains below the active threshold for the configured duration.
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 11 (Actions).</para>
+        /// </remarks>
         public GXDLMSActionItem ActionUnderThreshold
         {
             get;
@@ -188,7 +224,7 @@ namespace Gurux.DLMS.Objects
 
 
 
-        /// <inheritdoc>
+        /// <inheritdoc />
         public override object[] GetValues()
         {
             return new object[] { LogicalName, MonitoredValue, ThresholdActive, ThresholdNormal, ThresholdEmergency,
@@ -199,12 +235,14 @@ namespace Gurux.DLMS.Objects
 
         #region IGXDLMSBase Members
 
+        /// <inheritdoc />
         byte[] IGXDLMSBase.Invoke(GXDLMSSettings settings, ValueEventArgs e)
         {
             e.Error = ErrorCode.ReadWriteDenied;
             return null;
         }
 
+        /// <inheritdoc />
         int[] IGXDLMSBase.GetAttributeIndexToRead(bool all)
         {
             List<int> attributes = new List<int>();
@@ -289,16 +327,19 @@ namespace Gurux.DLMS.Objects
             return new string[0];
         }
 
+        /// <inheritdoc />
         int IGXDLMSBase.GetMaxSupportedVersion()
         {
             return 0;
         }
 
+        /// <inheritdoc />
         int IGXDLMSBase.GetAttributeCount()
         {
             return 11;
         }
 
+        /// <inheritdoc />
         int IGXDLMSBase.GetMethodCount()
         {
             return 0;
@@ -354,6 +395,7 @@ namespace Gurux.DLMS.Objects
             throw new ArgumentException("GetDataType failed. Invalid attribute index.");
         }
 
+        /// <inheritdoc />
         object IGXDLMSBase.GetValue(GXDLMSSettings settings, ValueEventArgs e)
         {
             if (e.Index == 1)
@@ -452,6 +494,7 @@ namespace Gurux.DLMS.Objects
             return null;
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.SetValue(GXDLMSSettings settings, ValueEventArgs e)
         {
             if (e.Index == 1)
@@ -491,11 +534,20 @@ namespace Gurux.DLMS.Objects
                     try
                     {
                         DataType dt = MonitoredValue.GetDataType(attIndex);
-                        SetDataType(3, dt);
-                        SetDataType(4, dt);
-                        SetDataType(5, dt);
-                        SetDataType(6, dt);
-                        SetDataType(7, dt);
+                        if (dt != DataType.None)
+                        {
+                            // Convert all values before updating their declared
+                            // types so failed conversions cannot leave mixed state.
+                            object active = ConvertThreshold(ThresholdActive, dt);
+                            object normal = ConvertThreshold(ThresholdNormal, dt);
+                            object emergency = ConvertThreshold(ThresholdEmergency, dt);
+                            ThresholdActive = active;
+                            ThresholdNormal = normal;
+                            ThresholdEmergency = emergency;
+                            SetDataType(3, dt);
+                            SetDataType(4, dt);
+                            SetDataType(5, dt);
+                        }
                     }
                     catch (Exception)
                     {
@@ -592,6 +644,22 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <summary>
+        /// Converts a limiter threshold to the data type of the monitored attribute when necessary.
+        /// </summary>
+        /// <param name="value">The decoded protocol value or input value to convert.</param>
+        /// <param name="type">The requested DLMS data type or certificate usage.</param>
+        /// <returns>The unchanged value when null or already of the requested type; otherwise the converted threshold.</returns>
+        private static object ConvertThreshold(object value, DataType type)
+        {
+            if (value == null || GXDLMSConverter.GetDLMSDataType(value) == type)
+            {
+                return value;
+            }
+            return GXDLMSConverter.ChangeType(value, type, System.Globalization.CultureInfo.InvariantCulture);
+        }
+
+        /// <inheritdoc />
         void IGXDLMSBase.Load(GXXmlReader reader)
         {
             if (reader.IsStartElement("MonitoredValue", true))
@@ -650,6 +718,7 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.Save(GXXmlWriter writer)
         {
             writer.WriteStartElement("MonitoredValue");
@@ -700,6 +769,7 @@ namespace Gurux.DLMS.Objects
             writer.WriteEndElement();
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.PostLoad(GXXmlReader reader)
         {
             //Upload Monitored Value after load.

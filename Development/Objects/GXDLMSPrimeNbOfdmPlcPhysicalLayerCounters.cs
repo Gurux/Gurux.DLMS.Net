@@ -1,36 +1,29 @@
-//
 // --------------------------------------------------------------------------
-//  Gurux Ltd
+// Gurux Ltd
 //
+// Copyright (c) Gurux Ltd.
 //
+// This file is part of Gurux Device Framework.
 //
-// Filename:        $HeadURL$
+// Commit: $Format:%H$
+// Date:   $Format:%cI$
 //
-// Version:         $Revision$,
-//                  $Date$
-//                  $Author$
+// This software is available under either of the following licenses:
 //
-// Copyright (c) Gurux Ltd
+// 1. GNU General Public License, version 2 only (GPL-2.0-only).
+//    See the LICENSE file included with this distribution.
 //
-//---------------------------------------------------------------------------
+// 2. A commercial license granted by Gurux Ltd under a separate written
+//    agreement. Use under this option requires a valid commercial license
+//    and is governed by the terms of that agreement.
 //
-//  DESCRIPTION
+// If you have not obtained a commercial license from Gurux Ltd,
+// use of this software is governed by GPL-2.0-only.
 //
-// This file is a part of Gurux Device Framework.
+// Commercial licensing: https://www.gurux.fi/
 //
-// Gurux Device Framework is Open Source software; you can redistribute it
-// and/or modify it under the terms of the GNU General Public License
-// as published by the Free Software Foundation; version 2 of the License.
-// Gurux Device Framework is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
-// See the GNU General Public License for more details.
-//
-// More information of Gurux products: https://www.gurux.org
-//
-// This code is licensed under the GNU General Public License v2.
-// Full text may be retrieved at http://www.gnu.org/licenses/gpl-2.0.txt
-//---------------------------------------------------------------------------
+// SPDX-License-Identifier: GPL-2.0-only OR LicenseRef-Gurux-Commercial
+// --------------------------------------------------------------------------
 
 using System;
 using System.Collections.Generic;
@@ -41,13 +34,18 @@ using Gurux.DLMS.Internal;
 namespace Gurux.DLMS.Objects
 {
     /// <summary>
-    /// Online help:
-    /// https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSPrimeNbOfdmPlcPhysicalLayerCounters
+    /// <para>Records corrupted bursts and queue overflows in the PRIME physical layer.</para>
     /// </summary>
+    /// <remarks>
+    /// <para><b>When to use it</b></para>
+    /// <para>For example, distinguish electrical noise from queue overload by comparing CRC errors with dropped data counts.</para>
+    /// <para>Online help: <see href="https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSPrimeNbOfdmPlcPhysicalLayerCounters" />.</para>
+    /// <para>COSEM interface class 81.</para>
+    /// </remarks>
     public class GXDLMSPrimeNbOfdmPlcPhysicalLayerCounters : GXDLMSObject, IGXDLMSBase
     {
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSPrimeNbOfdmPlcPhysicalLayerCounters" /> class.
         /// </summary>
         public GXDLMSPrimeNbOfdmPlcPhysicalLayerCounters()
         : this("0.0.28.1.0.255", 0)
@@ -55,27 +53,30 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSPrimeNbOfdmPlcPhysicalLayerCounters" /> class.
         /// </summary>
-        /// <param name="ln">Logical Name of the object.</param>
+        /// <param name="ln">The six-part OBIS logical name identifying this object instance.</param>
         public GXDLMSPrimeNbOfdmPlcPhysicalLayerCounters(string ln)
         : this(ln, 0)
         {
         }
 
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSPrimeNbOfdmPlcPhysicalLayerCounters" /> class.
         /// </summary>
-        /// <param name="ln">Logical Name of the object.</param>
-        /// <param name="sn">Short Name of the object.</param>
+        /// <param name="ln">The six-part OBIS logical name identifying this object instance.</param>
+        /// <param name="sn">The base address for short-name referencing, or zero when using logical-name referencing.</param>
         public GXDLMSPrimeNbOfdmPlcPhysicalLayerCounters(string ln, ushort sn)
         : base(ObjectType.PrimeNbOfdmPlcPhysicalLayerCounters, ln, sn)
         {
         }
 
         /// <summary>
-        ///  Number of bursts received on the physical layer for which the CRC was incorrect.
+        /// <para>Counts received bursts whose CRC integrity check failed.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 2 (CrcIncorrectCount).</para>
+        /// </remarks>
         [XmlIgnore()]
         public UInt16 CrcIncorrectCount
         {
@@ -84,9 +85,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Number of bursts received on the physical layer for which the CRC was correct,
-        /// but the Protocol field of PHY header had invalid value.
+        /// <para>Counts bursts whose CRC passed but whose physical header contained an invalid protocol value, revealing an error missed by the CRC.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 3 (CrcFailedCount).</para>
+        /// </remarks>
         [XmlIgnore()]
         public UInt16 CrcFailedCount
         {
@@ -95,8 +98,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Number of times when PHY layer received new data to transmit.
+        /// <para>Counts occasions when the transmit queue was full and new or queued data had to be discarded.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 4 (TxDropCount).</para>
+        /// </remarks>
         [XmlIgnore()]
         public UInt16 TxDropCount
         {
@@ -105,8 +111,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Number of times when the PHY layer received new data on the channel
+        /// <para>Counts occasions when the receive queue was full and newly received or queued data had to be discarded.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 5 (RxDropCount).</para>
+        /// </remarks>
         [XmlIgnore()]
         public UInt16 RxDropCount
         {
@@ -114,7 +123,7 @@ namespace Gurux.DLMS.Objects
             set;
         }
 
-        /// <inheritdoc>
+        /// <inheritdoc />
         public override object[] GetValues()
         {
             return new object[] { LogicalName, CrcIncorrectCount, CrcFailedCount, TxDropCount, RxDropCount };
@@ -122,6 +131,7 @@ namespace Gurux.DLMS.Objects
 
         #region IGXDLMSBase Members
 
+        /// <inheritdoc />
         byte[] IGXDLMSBase.Invoke(GXDLMSSettings settings, ValueEventArgs e)
         {
             if (e.Index == 1)
@@ -135,6 +145,7 @@ namespace Gurux.DLMS.Objects
             return null;
         }
 
+        /// <inheritdoc />
         int[] IGXDLMSBase.GetAttributeIndexToRead(bool all)
         {
             List<int> attributes = new List<int>();
@@ -178,16 +189,19 @@ namespace Gurux.DLMS.Objects
             return new string[] { "Reset" };
         }
 
+        /// <inheritdoc />
         int IGXDLMSBase.GetMaxSupportedVersion()
         {
             return 0;
         }
 
+        /// <inheritdoc />
         int IGXDLMSBase.GetAttributeCount()
         {
             return 5;
         }
 
+        /// <inheritdoc />
         int IGXDLMSBase.GetMethodCount()
         {
             return 1;
@@ -210,6 +224,7 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <inheritdoc />
         object IGXDLMSBase.GetValue(GXDLMSSettings settings, ValueEventArgs e)
         {
             switch (e.Index)
@@ -231,6 +246,7 @@ namespace Gurux.DLMS.Objects
             return null;
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.SetValue(GXDLMSSettings settings, ValueEventArgs e)
         {
             switch (e.Index)
@@ -256,6 +272,7 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.Load(GXXmlReader reader)
         {
             CrcIncorrectCount = (UInt16)reader.ReadElementContentAsInt("CrcIncorrectCount");
@@ -264,6 +281,7 @@ namespace Gurux.DLMS.Objects
             RxDropCount = (UInt16)reader.ReadElementContentAsInt("RxDropCount");
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.Save(GXXmlWriter writer)
         {
             writer.WriteElementString("CrcIncorrectCount", CrcIncorrectCount);
@@ -271,6 +289,7 @@ namespace Gurux.DLMS.Objects
             writer.WriteElementString("TxDropCount", TxDropCount);
             writer.WriteElementString("RxDropCount", RxDropCount);
         }
+        /// <inheritdoc />
         void IGXDLMSBase.PostLoad(GXXmlReader reader)
         {
         }

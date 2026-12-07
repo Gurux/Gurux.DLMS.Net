@@ -35,33 +35,54 @@
 namespace Gurux.DLMS.Objects.Enums
 {
     /// <summary>
-    /// Point to point setup callback operations.
+    /// Selects how the PPP callback option determines the destination to call back.
     /// </summary>
+    /// <remarks>
+    /// Select one named value. Numeric values are protocol identifiers, not an ordering or a permission hierarchy.
+    /// </remarks>
     public enum PppSetupCallbackOperation
     {
         /// <summary>
-        /// Location is determined by user authentication.
+        /// Determines the callback location from user authentication.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 0 (0x00).
+        /// </remarks>
         User = 0,
         /// <summary>
-        /// Dialling string.
+        /// Uses a dialling string as the callback destination.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 1 (0x01).
+        /// </remarks>
         Dialling = 1,
         /// <summary>
-        /// Location identifier.
+        /// Uses a location identifier as the callback destination.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 2 (0x02).
+        /// </remarks>
         Location = 2,
         /// <summary>
-        /// E.164 number.
+        /// Uses an E.164 telephone number as the callback destination.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 3 (0x03).
+        /// </remarks>
         E_164 = 3,
         /// <summary>
-        /// X500 distinguished name.
+        /// Uses an X.500 distinguished name as the callback destination.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 4 (0x04).
+        /// </remarks>
         X500 = 4,
         /// <summary>
-        /// Location is determined during CBCP negotiation.
+        /// Determines the callback location during Callback Control Protocol negotiation.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 6 (0x06).
+        /// </remarks>
         CBCP = 6
     }
 }

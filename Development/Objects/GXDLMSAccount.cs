@@ -1,36 +1,29 @@
-//
 // --------------------------------------------------------------------------
-//  Gurux Ltd
+// Gurux Ltd
 //
+// Copyright (c) Gurux Ltd.
 //
+// This file is part of Gurux Device Framework.
 //
-// Filename:        $HeadURL$
+// Commit: $Format:%H$
+// Date:   $Format:%cI$
 //
-// Version:         $Revision$,
-//                  $Date$
-//                  $Author$
+// This software is available under either of the following licenses:
 //
-// Copyright (c) Gurux Ltd
+// 1. GNU General Public License, version 2 only (GPL-2.0-only).
+//    See the LICENSE file included with this distribution.
 //
-//---------------------------------------------------------------------------
+// 2. A commercial license granted by Gurux Ltd under a separate written
+//    agreement. Use under this option requires a valid commercial license
+//    and is governed by the terms of that agreement.
 //
-//  DESCRIPTION
+// If you have not obtained a commercial license from Gurux Ltd,
+// use of this software is governed by GPL-2.0-only.
 //
-// This file is a part of Gurux Device Framework.
+// Commercial licensing: https://www.gurux.fi/
 //
-// Gurux Device Framework is Open Source software; you can redistribute it
-// and/or modify it under the terms of the GNU General Public License
-// as published by the Free Software Foundation; version 2 of the License.
-// Gurux Device Framework is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
-// See the GNU General Public License for more details.
-//
-// More information of Gurux products: https://www.gurux.org
-//
-// This code is licensed under the GNU General Public License v2.
-// Full text may be retrieved at http://www.gnu.org/licenses/gpl-2.0.txt
-//---------------------------------------------------------------------------
+// SPDX-License-Identifier: GPL-2.0-only OR LicenseRef-Gurux-Commercial
+// --------------------------------------------------------------------------
 
 using Gurux.DLMS.Enums;
 using Gurux.DLMS.Internal;
@@ -43,13 +36,18 @@ using System.Xml.Serialization;
 namespace Gurux.DLMS.Objects
 {
     /// <summary>
-    ///  Online help:<br/>
-    ///  https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSAccount
+    /// <para>An account brings together the credit balances, charges and payment settings used to manage a supply contract. It provides an overall view of the money available and the debts linked to that account.</para>
     /// </summary>
+    /// <remarks>
+    /// <para><b>When to use it</b></para>
+    /// <para>Use it to inspect a prepaid electricity account and see how its credits, top-ups and standing charges are coordinated.</para>
+    /// <para>Online help: <see href="https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSAccount" />.</para>
+    /// <para>COSEM interface class 111.</para>
+    /// </remarks>
     public class GXDLMSAccount : GXDLMSObject, IGXDLMSBase
     {
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSAccount" /> class.
         /// </summary>
         public GXDLMSAccount()
         : this("0.0.19.0.0.255", 0)
@@ -57,19 +55,19 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSAccount" /> class.
         /// </summary>
-        /// <param name="ln">Logical Name of the object.</param>
+        /// <param name="ln">The six-part OBIS logical name identifying this object instance.</param>
         public GXDLMSAccount(string ln)
         : this(ln, 0)
         {
         }
 
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSAccount" /> class.
         /// </summary>
-        /// <param name="ln">Logical Name of the object.</param>
-        /// <param name="sn">Short Name of the object.</param>
+        /// <param name="ln">The six-part OBIS logical name identifying this object instance.</param>
+        /// <param name="sn">The base address for short-name referencing, or zero when using logical-name referencing.</param>
         public GXDLMSAccount(string ln, ushort sn)
         : base(ObjectType.Account, ln, sn)
         {
@@ -83,11 +81,12 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Payment mode.
+        /// Selects the payment mode. It is encoded together with <see cref="AccountStatus" /> in the payment mode attribute.
         /// </summary>
         /// <remarks>
-        ///  Online help:<br/>
-        ///  https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSAccount
+        /// Online help:<br />
+        /// https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSAccount
+        /// <para>COSEM attribute 2 (Payment mode).</para>
         /// </remarks>
         [XmlIgnore()]
         public PaymentMode PaymentMode
@@ -97,11 +96,12 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Account status.
+        /// Reports the account state, such as active or closed. It is encoded together with <see cref="PaymentMode" /> in the payment mode attribute.
         /// </summary>
         /// <remarks>
-        ///  Online help:<br/>
-        ///  https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSAccount
+        /// Online help:<br />
+        /// https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSAccount
+        /// <para>COSEM attribute 2 (Payment mode).</para>
         /// </remarks>
         [XmlIgnore()]
         public AccountStatus AccountStatus
@@ -111,11 +111,12 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Index into the credit reference list indicating which Credit object is In use
+        /// <para>Gives the index in Credit references of the credit currently being used.</para>
         /// </summary>
         /// <remarks>
-        ///  Online help:<br/>
-        ///  https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSAccount
+        /// Online help:<br />
+        /// https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSAccount
+        /// <para>COSEM attribute 3 (Current credit in use).</para>
         /// </remarks>
         [XmlIgnore()]
         public byte CurrentCreditInUse
@@ -126,11 +127,12 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Current credit status.
+        /// <para>Reports flags describing the current credit situation, including conditions that affect whether supply can continue.</para>
         /// </summary>
         /// <remarks>
-        ///  Online help:<br/>
-        ///  https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSAccount
+        /// Online help:<br />
+        /// https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSAccount
+        /// <para>COSEM attribute 4 (Current credit status).</para>
         /// </remarks>
         [XmlIgnore()]
         public AccountCreditStatus CurrentCreditStatus
@@ -140,11 +142,12 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// The available_credit attribute is the sum of the positive current credit amount values in the instances of the Credit class.
+        /// <para>Shows the combined credit currently available to the account.</para>
         /// </summary>
         /// <remarks>
-        ///  Online help:<br/>
-        ///  https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSAccount
+        /// Online help:<br />
+        /// https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSAccount
+        /// <para>COSEM attribute 5 (Available credit).</para>
         /// </remarks>
         [XmlIgnore()]
         public int AvailableCredit
@@ -154,11 +157,12 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Amount to clear.
+        /// <para>Shows the credit needed to clear negative balances and restore repayable credit, including the clearance threshold. This amount is represented as a negative value.</para>
         /// </summary>
         /// <remarks>
-        ///  Online help:<br/>
-        ///  https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSAccount
+        /// Online help:<br />
+        /// https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSAccount
+        /// <para>COSEM attribute 6 (Amount to clear).</para>
         /// </remarks>
         [XmlIgnore()]
         public int AmountToClear
@@ -168,11 +172,12 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Conjunction with the amount to clear, and is included in the description of that attribute.
+        /// <para>Sets the available credit level needed after clearing negative balances before repayable credits become enabled again.</para>
         /// </summary>
         /// <remarks>
-        ///  Online help:<br/>
-        ///  https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSAccount
+        /// Online help:<br />
+        /// https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSAccount
+        /// <para>COSEM attribute 7 (Clearance threshold).</para>
         /// </remarks>
         [XmlIgnore()]
         public int ClearanceThreshold
@@ -182,11 +187,12 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Simple sum of total_amount_remaining of all the Charge objects which are listed in the Account object.
+        /// <para>Shows the sum still to collect from this account's fixed-total charges. Continuous charges are excluded.</para>
         /// </summary>
         /// <remarks>
-        ///  Online help:<br/>
-        ///  https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSAccount
+        /// Online help:<br />
+        /// https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSAccount
+        /// <para>COSEM attribute 8 (Aggregated debt).</para>
         /// </remarks>
         [XmlIgnore()]
         public int AggregatedDebt
@@ -196,11 +202,12 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Credit references.
+        /// <para>Lists the logical names of the Credit objects belonging to this account.</para>
         /// </summary>
         /// <remarks>
-        ///  Online help:<br/>
-        ///  https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSAccount
+        /// Online help:<br />
+        /// https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSAccount
+        /// <para>COSEM attribute 9 (Credit references).</para>
         /// </remarks>
         [XmlIgnore()]
         public List<string> CreditReferences
@@ -210,11 +217,12 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Charge references.
+        /// <para>Lists the logical names of the Charge objects belonging to this account.</para>
         /// </summary>
         /// <remarks>
-        ///  Online help:<br/>
-        ///  https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSAccount
+        /// Online help:<br />
+        /// https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSAccount
+        /// <para>COSEM attribute 10 (Charge references).</para>
         /// </remarks>
         [XmlIgnore()]
         public List<string> ChargeReferences
@@ -224,11 +232,12 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Credit charge configurations
+        /// <para>Links credits to charges and specifies the conditions under which charges may be collected from each credit.</para>
         /// </summary>
         /// <remarks>
-        ///  Online help:<br/>
-        ///  https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSAccount
+        /// Online help:<br />
+        /// https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSAccount
+        /// <para>COSEM attribute 11 (Credit charge configurations).</para>
         /// </remarks>
         [XmlIgnore()]
         public List<GXCreditChargeConfiguration> CreditChargeConfigurations
@@ -238,11 +247,12 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Token gateway configurations.
+        /// <para>Defines how incoming token credit is allocated among the referenced credits.</para>
         /// </summary>
         /// <remarks>
-        ///  Online help:<br/>
-        ///  https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSAccount
+        /// Online help:<br />
+        /// https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSAccount
+        /// <para>COSEM attribute 12 (Token gateway configurations).</para>
         /// </remarks>
         [XmlIgnore()]
         public List<GXTokenGatewayConfiguration> TokenGatewayConfigurations
@@ -252,11 +262,12 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Account activation time.
+        /// <para>Records or schedules when the account becomes active.</para>
         /// </summary>
         /// <remarks>
-        ///  Online help:<br/>
-        ///  https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSAccount
+        /// Online help:<br />
+        /// https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSAccount
+        /// <para>COSEM attribute 13 (Account activation time).</para>
         /// </remarks>
         [XmlIgnore()]
         public GXDateTime AccountActivationTime
@@ -266,11 +277,12 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Account closure time.
+        /// <para>Records or schedules when the account closes.</para>
         /// </summary>
         /// <remarks>
-        ///  Online help:<br/>
-        ///  https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSAccount
+        /// Online help:<br />
+        /// https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSAccount
+        /// <para>COSEM attribute 14 (Account closure time).</para>
         /// </remarks>
         [XmlIgnore()]
         public GXDateTime AccountClosureTime
@@ -280,11 +292,12 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Currency settings.
+        /// <para>Defines the currency name, monetary scale and currency unit used for account amounts.</para>
         /// </summary>
         /// <remarks>
-        ///  Online help:<br/>
-        ///  https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSAccount
+        /// Online help:<br />
+        /// https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSAccount
+        /// <para>COSEM attribute 15 (Currency).</para>
         /// </remarks>
         [XmlIgnore()]
         public GXCurrency Currency
@@ -294,11 +307,12 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Low credit threshold.
+        /// <para>Shows the warning level associated with the credit currently in use.</para>
         /// </summary>
         /// <remarks>
-        ///  Online help:<br/>
-        ///  https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSAccount
+        /// Online help:<br />
+        /// https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSAccount
+        /// <para>COSEM attribute 16 (Low credit threshold).</para>
         /// </remarks>
         [XmlIgnore()]
         public int LowCreditThreshold
@@ -308,11 +322,12 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Next credit available threshold.
+        /// <para>Shows the availability threshold for the next credit that may become usable.</para>
         /// </summary>
         /// <remarks>
-        ///  Online help:<br/>
-        ///  https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSAccount
+        /// Online help:<br />
+        /// https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSAccount
+        /// <para>COSEM attribute 17 (Next credit available threshold).</para>
         /// </remarks>
         [XmlIgnore()]
         public int NextCreditAvailableThreshold
@@ -322,11 +337,12 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Max provision.
+        /// <para>Limits the total amount that payment-event charges can collect from top-ups during the provision period.</para>
         /// </summary>
         /// <remarks>
-        ///  Online help:<br/>
-        ///  https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSAccount
+        /// Online help:<br />
+        /// https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSAccount
+        /// <para>COSEM attribute 18 (Max provision).</para>
         /// </remarks>
         [XmlIgnore()]
         public UInt16 MaxProvision
@@ -336,11 +352,12 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        ///
+        /// <para>Defines the period, in seconds, over which the maximum provision limit applies.</para>
         /// </summary>
         /// <remarks>
-        ///  Online help:<br/>
-        ///  https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSAccount
+        /// Online help:<br />
+        /// https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSAccount
+        /// <para>COSEM attribute 19 (Max provision period).</para>
         /// </remarks>
         [XmlIgnore()]
         public int MaxProvisionPeriod
@@ -350,7 +367,7 @@ namespace Gurux.DLMS.Objects
         }
 
 
-        /// <inheritdoc>
+        /// <inheritdoc />
         public override object[] GetValues()
         {
             return new object[] { LogicalName, new object[]{PaymentMode, AccountStatus }, CurrentCreditInUse,
@@ -363,8 +380,11 @@ LowCreditThreshold, NextCreditAvailableThreshold, MaxProvision, MaxProvisionPeri
         /// <summary>
         /// Activate account.
         /// </summary>
-        /// <param name="client">DLMS client.</param>
-        /// <returns>Action bytes.</returns>
+        /// <remarks>
+        /// <para>COSEM action 1. The returned frames must be sent to the device to execute the action.</para>
+        /// </remarks>
+        /// <param name="client">The DLMS client used to encode the action request.</param>
+        /// <returns>The encoded DLMS request frames to send to the device.</returns>
         public byte[][] Activate(GXDLMSClient client)
         {
             return client.Method(this, 1, (sbyte)0);
@@ -373,8 +393,11 @@ LowCreditThreshold, NextCreditAvailableThreshold, MaxProvision, MaxProvisionPeri
         /// <summary>
         /// Close account.
         /// </summary>
-        /// <param name="client">DLMS client.</param>
-        /// <returns>Action bytes.</returns>
+        /// <remarks>
+        /// <para>COSEM action 2. The returned frames must be sent to the device to execute the action.</para>
+        /// </remarks>
+        /// <param name="client">The DLMS client used to encode the action request.</param>
+        /// <returns>The encoded DLMS request frames to send to the device.</returns>
         public byte[][] Close(GXDLMSClient client)
         {
             return client.Method(this, 2, (sbyte)0);
@@ -383,8 +406,11 @@ LowCreditThreshold, NextCreditAvailableThreshold, MaxProvision, MaxProvisionPeri
         /// <summary>
         /// Reset account.
         /// </summary>
-        /// <param name="client">DLMS client.</param>
-        /// <returns>Action bytes.</returns>
+        /// <remarks>
+        /// <para>COSEM action 3. The returned frames must be sent to the device to execute the action.</para>
+        /// </remarks>
+        /// <param name="client">The DLMS client used to encode the action request.</param>
+        /// <returns>The encoded DLMS request frames to send to the device.</returns>
         public byte[][] Reset(GXDLMSClient client)
         {
             return client.Method(this, 3, (sbyte)0);
@@ -392,6 +418,7 @@ LowCreditThreshold, NextCreditAvailableThreshold, MaxProvision, MaxProvisionPeri
 
         #region IGXDLMSBase Members
 
+        /// <inheritdoc />
         byte[] IGXDLMSBase.Invoke(GXDLMSSettings settings, ValueEventArgs e)
         {
             if (e.Index == 1)
@@ -415,6 +442,7 @@ LowCreditThreshold, NextCreditAvailableThreshold, MaxProvision, MaxProvisionPeri
             return null;
         }
 
+        /// <inheritdoc />
         int[] IGXDLMSBase.GetAttributeIndexToRead(bool all)
         {
             List<int> attributes = new List<int>();
@@ -516,6 +544,7 @@ LowCreditThreshold, NextCreditAvailableThreshold, MaxProvision, MaxProvisionPeri
             return attributes.ToArray();
         }
 
+        /// <inheritdoc />
         public override DataType GetUIDataType(int index)
         {
             //AccountActivationTime or AccountClosureTime
@@ -556,17 +585,20 @@ LowCreditThreshold, NextCreditAvailableThreshold, MaxProvision, MaxProvisionPeri
             return new string[] { "Activate account", "Close account", "Reset account" };
         }
 
+        /// <inheritdoc />
         int IGXDLMSBase.GetMaxSupportedVersion()
         {
             return 0;
         }
 
 
+        /// <inheritdoc />
         int IGXDLMSBase.GetAttributeCount()
         {
             return 19;
         }
 
+        /// <inheritdoc />
         int IGXDLMSBase.GetMethodCount()
         {
             return 3;
@@ -620,6 +652,7 @@ LowCreditThreshold, NextCreditAvailableThreshold, MaxProvision, MaxProvisionPeri
             }
         }
 
+        /// <inheritdoc />
         object IGXDLMSBase.GetValue(GXDLMSSettings settings, ValueEventArgs e)
         {
             GXByteBuffer bb;
@@ -758,6 +791,7 @@ LowCreditThreshold, NextCreditAvailableThreshold, MaxProvision, MaxProvisionPeri
             return null;
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.SetValue(GXDLMSSettings settings, ValueEventArgs e)
         {
             switch (e.Index)
@@ -960,6 +994,12 @@ LowCreditThreshold, NextCreditAvailableThreshold, MaxProvision, MaxProvisionPeri
             }
         }
 
+        /// <summary>
+        /// Reads referenced object logical names from the persisted XML content.
+        /// </summary>
+        /// <param name="reader">The XML reader positioned at the persisted object content.</param>
+        /// <param name="name">The enclosing XML element name.</param>
+        /// <param name="list">The collection of entries to populate or serialize.</param>
         private static void LoadReferences(GXXmlReader reader, string name, List<string> list)
         {
             list.Clear();
@@ -973,6 +1013,11 @@ LowCreditThreshold, NextCreditAvailableThreshold, MaxProvision, MaxProvisionPeri
             }
         }
 
+        /// <summary>
+        /// Reads credit-to-charge allocation configurations from the persisted XML content.
+        /// </summary>
+        /// <param name="reader">The XML reader positioned at the persisted object content.</param>
+        /// <param name="list">The collection of entries to populate or serialize.</param>
         private static void LoadCreditChargeConfigurations(GXXmlReader reader, List<GXCreditChargeConfiguration> list)
         {
             list.Clear();
@@ -989,6 +1034,11 @@ LowCreditThreshold, NextCreditAvailableThreshold, MaxProvision, MaxProvisionPeri
                 reader.ReadEndElement("CreditChargeConfigurations");
             }
         }
+        /// <summary>
+        /// Reads token-to-credit allocation configurations from the persisted XML content.
+        /// </summary>
+        /// <param name="reader">The XML reader positioned at the persisted object content.</param>
+        /// <param name="list">The collection of entries to populate or serialize.</param>
         private static void LoadTokenGatewayConfigurations(GXXmlReader reader, List<GXTokenGatewayConfiguration> list)
         {
             list.Clear();
@@ -1005,6 +1055,7 @@ LowCreditThreshold, NextCreditAvailableThreshold, MaxProvision, MaxProvisionPeri
             }
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.Load(GXXmlReader reader)
         {
             PaymentMode = (PaymentMode)reader.ReadElementContentAsInt("PaymentMode");
@@ -1030,6 +1081,12 @@ LowCreditThreshold, NextCreditAvailableThreshold, MaxProvision, MaxProvisionPeri
             MaxProvisionPeriod = reader.ReadElementContentAsInt("MaxProvisionPeriod");
         }
 
+        /// <summary>
+        /// Writes referenced object logical names to the persisted XML content.
+        /// </summary>
+        /// <param name="writer">The XML writer receiving the persisted object content.</param>
+        /// <param name="list">The collection of entries to populate or serialize.</param>
+        /// <param name="name">The enclosing XML element name.</param>
         private void SaveReferences(GXXmlWriter writer, List<string> list, string name)
         {
             writer.WriteStartElement(name);
@@ -1045,6 +1102,11 @@ LowCreditThreshold, NextCreditAvailableThreshold, MaxProvision, MaxProvisionPeri
             writer.WriteEndElement();
         }
 
+        /// <summary>
+        /// Writes credit-to-charge allocation configurations to the persisted XML content.
+        /// </summary>
+        /// <param name="writer">The XML writer receiving the persisted object content.</param>
+        /// <param name="list">The collection of entries to populate or serialize.</param>
         private void SaveCreditChargeConfigurations(GXXmlWriter writer, List<GXCreditChargeConfiguration> list)
         {
             writer.WriteStartElement("CreditChargeConfigurations");
@@ -1062,6 +1124,11 @@ LowCreditThreshold, NextCreditAvailableThreshold, MaxProvision, MaxProvisionPeri
             writer.WriteEndElement();
         }
 
+        /// <summary>
+        /// Writes token-to-credit allocation configurations to the persisted XML content.
+        /// </summary>
+        /// <param name="writer">The XML writer receiving the persisted object content.</param>
+        /// <param name="list">The collection of entries to populate or serialize.</param>
         private void SaveTokenGatewayConfigurations(GXXmlWriter writer, List<GXTokenGatewayConfiguration> list)
         {
             if (list != null)
@@ -1077,6 +1144,7 @@ LowCreditThreshold, NextCreditAvailableThreshold, MaxProvision, MaxProvisionPeri
                 writer.WriteEndElement();
             }
         }
+        /// <inheritdoc />
         void IGXDLMSBase.Save(GXXmlWriter writer)
         {
             writer.WriteElementString("PaymentMode", (int)PaymentMode);
@@ -1102,6 +1170,7 @@ LowCreditThreshold, NextCreditAvailableThreshold, MaxProvision, MaxProvisionPeri
             writer.WriteElementString("MaxProvisionPeriod", MaxProvisionPeriod);
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.PostLoad(GXXmlReader reader)
         {
         }

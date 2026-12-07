@@ -35,7 +35,7 @@
 namespace Gurux.DLMS.Ecdsa.Enums
 {
     /// <summary>
-    /// Used Algorithm ID.
+    /// Identifies the AES-GCM or AES key-wrap algorithm used during elliptic-curve key derivation.
     /// </summary>
     public enum AlgorithmId
     {

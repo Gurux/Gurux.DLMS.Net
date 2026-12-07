@@ -35,13 +35,19 @@
 namespace Gurux.DLMS.Objects.Enums
 {
     /// <summary>
-    /// Data protection wrapped key types.
+    /// Identifies the key-encrypting key used to protect a transported key.
     /// </summary>
+    /// <remarks>
+    /// Select one named value. Numeric values are protocol identifiers, not an ordering or a permission hierarchy.
+    /// </remarks>
     public enum DataProtectionWrappedKeyType
     {
         /// <summary>
-        /// Master key.
+        /// Uses the master key, also called the key-encrypting key, to wrap or unwrap the transported key.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 0 (0x00).
+        /// </remarks>
         MasterKey = 0,
     }
 }

@@ -1,36 +1,29 @@
-//
 // --------------------------------------------------------------------------
-//  Gurux Ltd
+// Gurux Ltd
 //
+// Copyright (c) Gurux Ltd.
 //
+// This file is part of Gurux Device Framework.
 //
-// Filename:        $HeadURL$
+// Commit: $Format:%H$
+// Date:   $Format:%cI$
 //
-// Version:         $Revision$,
-//                  $Date$
-//                  $Author$
+// This software is available under either of the following licenses:
 //
-// Copyright (c) Gurux Ltd
+// 1. GNU General Public License, version 2 only (GPL-2.0-only).
+//    See the LICENSE file included with this distribution.
 //
-//---------------------------------------------------------------------------
+// 2. A commercial license granted by Gurux Ltd under a separate written
+//    agreement. Use under this option requires a valid commercial license
+//    and is governed by the terms of that agreement.
 //
-//  DESCRIPTION
+// If you have not obtained a commercial license from Gurux Ltd,
+// use of this software is governed by GPL-2.0-only.
 //
-// This file is a part of Gurux Device Framework.
+// Commercial licensing: https://www.gurux.fi/
 //
-// Gurux Device Framework is Open Source software; you can redistribute it
-// and/or modify it under the terms of the GNU General Public License
-// as published by the Free Software Foundation; version 2 of the License.
-// Gurux Device Framework is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
-// See the GNU General Public License for more details.
-//
-// More information of Gurux products: https://www.gurux.org
-//
-// This code is licensed under the GNU General Public License v2.
-// Full text may be retrieved at http://www.gnu.org/licenses/gpl-2.0.txt
-//---------------------------------------------------------------------------
+// SPDX-License-Identifier: GPL-2.0-only OR LicenseRef-Gurux-Commercial
+// --------------------------------------------------------------------------
 
 using System;
 using System.Collections.Generic;
@@ -43,15 +36,23 @@ using System.Globalization;
 namespace Gurux.DLMS.Objects
 {
     /// <summary>
-    /// Online help:
-    /// https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSDemandRegister
+    /// <para>A demand register calculates an average measurement over a defined interval. It keeps the current calculation and the result of the previous completed interval.</para>
     /// </summary>
+    /// <remarks>
+    /// <para><b>When to use it</b></para>
+    /// <para>Use it to inspect average electrical demand over successive 15-minute intervals.</para>
+    /// <para>Online help: <see href="https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSDemandRegister" />.</para>
+    /// <para>COSEM interface class 5.</para>
+    /// </remarks>
     public class GXDLMSDemandRegister : GXDLMSObject, IGXDLMSBase
     {
+        /// <summary>
+        /// The base-10 exponent used to scale the raw demand values.
+        /// </summary>
         protected int scaler;
 
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSDemandRegister" /> class.
         /// </summary>
         public GXDLMSDemandRegister()
         : base(ObjectType.DemandRegister)
@@ -59,27 +60,30 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSDemandRegister" /> class.
         /// </summary>
-        /// <param name="ln">Logical Name of the object.</param>
+        /// <param name="ln">The six-part OBIS logical name identifying this object instance.</param>
         public GXDLMSDemandRegister(string ln)
         : base(ObjectType.DemandRegister, ln, 0)
         {
         }
 
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSDemandRegister" /> class.
         /// </summary>
-        /// <param name="ln">Logical Name of the object.</param>
-        /// <param name="sn">Short Name of the object.</param>
+        /// <param name="ln">The six-part OBIS logical name identifying this object instance.</param>
+        /// <param name="sn">The base address for short-name referencing, or zero when using logical-name referencing.</param>
         public GXDLMSDemandRegister(string ln, ushort sn)
         : base(ObjectType.DemandRegister, ln, sn)
         {
         }
 
         /// <summary>
-        /// Current average value of COSEM Data object.
+        /// <para>Shows the average being calculated for the current interval.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 2 (Current average value).</para>
+        /// </remarks>
         [XmlIgnore()]
         public object CurrentAverageValue
         {
@@ -88,8 +92,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Last average value of COSEM Data object.
+        /// <para>Shows the average from the last completed interval.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 3 (Last average value).</para>
+        /// </remarks>
         [XmlIgnore()]
         public object LastAverageValue
         {
@@ -98,8 +105,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Scaler of COSEM Register object.
+        /// Gets or sets the power-of-ten multiplier used to convert a raw register value to its engineering value. The encoded COSEM scaler is the base-10 exponent of this multiplier.
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 4 (Scaler and unit).</para>
+        /// </remarks>
         [DefaultValue(1.0)]
         public double Scaler
         {
@@ -114,8 +124,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Unit of COSEM Register object.
+        /// Gets or sets the physical unit associated with the scaled register value.
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 4 (Scaler and unit).</para>
+        /// </remarks>
         [DefaultValue(Unit.None)]
         public Unit Unit
         {
@@ -124,8 +137,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Provides Demand register specific status information.
+        /// <para>Provides status information associated with the measurement.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 5 (Status).</para>
+        /// </remarks>
         [XmlIgnore()]
         public Object Status
         {
@@ -134,8 +150,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Capture time of COSEM Register object.
+        /// <para>Records the capture time associated with the last completed average.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 6 (Capture time).</para>
+        /// </remarks>
         [XmlIgnore()]
         public GXDateTime CaptureTime
         {
@@ -144,8 +163,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Current start time of COSEM Register object.
+        /// <para>Records when the current averaging interval began.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 7 (Start time current).</para>
+        /// </remarks>
         [XmlIgnore()]
         public GXDateTime StartTimeCurrent
         {
@@ -154,9 +176,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Period is the interval between two successive updates of the Last Average Value.
-        /// (NumberOfPeriods * Period is the denominator for the calculation of the demand).
+        /// <para>Defines the averaging period in seconds.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 8 (Period).</para>
+        /// </remarks>
         [XmlIgnore()]
         public UInt32 Period
         {
@@ -165,12 +189,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// The number of periods used to calculate the LastAverageValue.
-        /// NumberOfPeriods >= 1 NumberOfPeriods > 1 indicates that the LastAverageValue represents �sliding demand�.
-        /// NumberOfPeriods = 1 indicates that the LastAverageValue represents "block demand".
-        /// The behaviour of the meter after writing a new value to this attribute shall be
-        /// specified by the manufacturer.
+        /// <para>Defines how many periods are used in the demand calculation, including sliding-demand calculations.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 9 (Number of periods).</para>
+        /// </remarks>
         [XmlIgnore()]
         public UInt16 NumberOfPeriods
         {
@@ -178,6 +201,7 @@ namespace Gurux.DLMS.Objects
             set;
         }
 
+        /// <inheritdoc />
         public override bool IsRead(int index)
         {
             if (index == 4)
@@ -187,7 +211,7 @@ namespace Gurux.DLMS.Objects
             return base.IsRead(index);
         }
 
-        /// <inheritdoc>
+        /// <inheritdoc />
         public override object[] GetValues()
         {
             return new object[] { LogicalName, CurrentAverageValue, LastAverageValue, new GXStructure{ Scaler, Unit },
@@ -197,6 +221,7 @@ namespace Gurux.DLMS.Objects
 
         #region IGXDLMSBase Members
 
+        /// <inheritdoc />
         int[] IGXDLMSBase.GetAttributeIndexToRead(bool all)
         {
             List<int> attributes = new List<int>();
@@ -271,21 +296,25 @@ namespace Gurux.DLMS.Objects
             return new string[] { "Reset", "Next period" };
         }
 
+        /// <inheritdoc />
         int IGXDLMSBase.GetMaxSupportedVersion()
         {
             return 0;
         }
 
+        /// <inheritdoc />
         int IGXDLMSBase.GetAttributeCount()
         {
             return 9;
         }
 
+        /// <inheritdoc />
         int IGXDLMSBase.GetMethodCount()
         {
             return 2;
         }
 
+        /// <inheritdoc />
         public override DataType GetUIDataType(int index)
         {
             if (index == 6 || index == 7)
@@ -346,6 +375,7 @@ namespace Gurux.DLMS.Objects
             return dt;
         }
 
+        /// <inheritdoc />
         object IGXDLMSBase.GetValue(GXDLMSSettings settings, ValueEventArgs e)
         {
             if (e.Index == 1)
@@ -422,6 +452,7 @@ namespace Gurux.DLMS.Objects
             return null;
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.SetValue(GXDLMSSettings settings, ValueEventArgs e)
         {
             if (e.Index == 1)
@@ -564,25 +595,34 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Reset value.
+        /// Builds the request to invoke the reset action.
+        /// <para>This action is used to reset value to default value.</para>
         /// </summary>
-        /// <param name="client">DLMS client.</param>
-        /// <returns>Action bytes.</returns>
+        /// <remarks>
+        /// <para>COSEM action 1. The returned frames must be sent to the device to execute the action.</para>
+        /// </remarks>
+        /// <param name="client">The DLMS client used to encode the action request.</param>
+        /// <returns>The encoded DLMS request frames to send to the device.</returns>
         public byte[][] Reset(GXDLMSClient client)
         {
             return client.Method(this, 1, (sbyte)0);
         }
 
         /// <summary>
-        /// Closes the current period and starts a new one.
+        /// Builds the request to invoke the next period action.
+        /// <para>Closes the current measuring period.</para>
         /// </summary>
-        /// <param name="client">DLMS client.</param>
-        /// <returns>Action bytes.</returns>
+        /// <remarks>
+        /// <para>COSEM action 2. The returned frames must be sent to the device to execute the action.</para>
+        /// </remarks>
+        /// <param name="client">The DLMS client used to encode the action request.</param>
+        /// <returns>The encoded DLMS request frames to send to the device.</returns>
         public byte[][] NextPeriod(GXDLMSClient client)
         {
             return client.Method(this, 2, (sbyte)0);
         }
 
+        /// <inheritdoc />
         byte[] IGXDLMSBase.Invoke(GXDLMSSettings settings, ValueEventArgs e)
         {
             // Resets the value to the default value.
@@ -605,6 +645,7 @@ namespace Gurux.DLMS.Objects
             return null;
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.Load(GXXmlReader reader)
         {
             CurrentAverageValue = reader.ReadElementContentAsObject("CurrentAverageValue", null, this, 2);
@@ -634,6 +675,7 @@ namespace Gurux.DLMS.Objects
             NumberOfPeriods = (UInt16)reader.ReadElementContentAsInt("NumberOfPeriods");
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.Save(GXXmlWriter writer)
         {
             writer.WriteElementObject("CurrentAverageValue", CurrentAverageValue, GetDataType(2), GetUIDataType(2));
@@ -646,6 +688,7 @@ namespace Gurux.DLMS.Objects
             writer.WriteElementString("Period", Period);
             writer.WriteElementString("NumberOfPeriods", NumberOfPeriods);
         }
+        /// <inheritdoc />
         void IGXDLMSBase.PostLoad(GXXmlReader reader)
         {
         }

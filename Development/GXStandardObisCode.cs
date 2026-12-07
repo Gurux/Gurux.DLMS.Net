@@ -37,12 +37,12 @@ using System;
 namespace Gurux.DLMS
 {
     /// <summary>
-    /// OBIS Code class is used to find out default descrition to OBIS Code.
+    /// Describes an OBIS code mask, its supported interface classes and its default description.
     /// </summary>
     class GXStandardObisCode
     {
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXStandardObisCode" /> class.
         /// </summary>
         public GXStandardObisCode()
         {
@@ -50,7 +50,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXStandardObisCode" /> class with the specified configuration.
         /// </summary>
         public GXStandardObisCode(string[] obis, string desc, string interfaces, string dataType)
         {
@@ -110,9 +110,9 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Convert to string.
+        /// Returns the OBIS mask and its description as a readable string.
         /// </summary>
-        /// <returns></returns>
+        /// <returns>The dotted OBIS mask followed by its description.</returns>
         public override string ToString()
         {
             return string.Join(".", OBIS) + " " + Description;

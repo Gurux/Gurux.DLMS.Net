@@ -1,36 +1,29 @@
-//
 // --------------------------------------------------------------------------
-//  Gurux Ltd
+// Gurux Ltd
 //
+// Copyright (c) Gurux Ltd.
 //
+// This file is part of Gurux Device Framework.
 //
-// Filename:        $HeadURL$
+// Commit: $Format:%H$
+// Date:   $Format:%cI$
 //
-// Version:         $Revision$,
-//                  $Date$
-//                  $Author$
+// This software is available under either of the following licenses:
 //
-// Copyright (c) Gurux Ltd
+// 1. GNU General Public License, version 2 only (GPL-2.0-only).
+//    See the LICENSE file included with this distribution.
 //
-//---------------------------------------------------------------------------
+// 2. A commercial license granted by Gurux Ltd under a separate written
+//    agreement. Use under this option requires a valid commercial license
+//    and is governed by the terms of that agreement.
 //
-//  DESCRIPTION
+// If you have not obtained a commercial license from Gurux Ltd,
+// use of this software is governed by GPL-2.0-only.
 //
-// This file is a part of Gurux Device Framework.
+// Commercial licensing: https://www.gurux.fi/
 //
-// Gurux Device Framework is Open Source software; you can redistribute it
-// and/or modify it under the terms of the GNU General Public License
-// as published by the Free Software Foundation; version 2 of the License.
-// Gurux Device Framework is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
-// See the GNU General Public License for more details.
-//
-// More information of Gurux products: https://www.gurux.org
-//
-// This code is licensed under the GNU General Public License v2.
-// Full text may be retrieved at http://www.gnu.org/licenses/gpl-2.0.txt
-//---------------------------------------------------------------------------
+// SPDX-License-Identifier: GPL-2.0-only OR LicenseRef-Gurux-Commercial
+// --------------------------------------------------------------------------
 
 using System;
 using System.Collections.Generic;
@@ -45,8 +38,14 @@ using Gurux.DLMS.Objects.Enums;
 
 namespace Gurux.DLMS
 {
+    /// <summary>
+    /// Stores an XML PDU and its encoded DLMS data.
+    /// </summary>
     public class GXDLMSXmlPdu
     {
+        /// <summary>
+        /// Gets or sets the XML node describing this PDU.
+        /// </summary>
         public XmlNode XmlNode
         {
             get;
@@ -136,6 +135,12 @@ namespace Gurux.DLMS
             }
         }
 
+        /// <summary>
+        /// Compares XML response nodes recursively and records differences against the expected response.
+        /// </summary>
+        /// <param name="expectedNode">The XML node describing the expected response.</param>
+        /// <param name="actualNode">The XML node containing the actual response.</param>
+        /// <param name="list">The destination collection to populate.</param>
         private static void Compare(XmlNode expectedNode, XmlNode actualNode, List<string> list)
         {
             int cnt = expectedNode.ChildNodes.Count;
@@ -247,7 +252,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of <see cref="GXDLMSXmlPdu"/> with default values.
         /// </summary>
         public GXDLMSXmlPdu()
         {
@@ -255,7 +260,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of <see cref="GXDLMSXmlPdu"/> using the supplied values.
         /// </summary>
         /// <param name="command">Generated command.</param>
         /// <param name="xml">Generated PDU as XML.</param>
@@ -267,12 +272,19 @@ namespace Gurux.DLMS
             Data = pdu;
         }
 
+        /// <summary>
+        /// Returns the XML representation of this PDU.
+        /// </summary>
+        /// <returns>String representation of the value.</returns>
         public override string ToString()
         {
             return PduAsXml;
         }
     }
 
+    /// <summary>
+    /// Specifies options used when loading XML requests.
+    /// </summary>
     public class GXXmlLoadSettings
     {
         /// <summary>
@@ -300,7 +312,7 @@ namespace Gurux.DLMS
     public class GXDLMSXmlClient : GXDLMSSecureClient
     {
         /// <summary>
-        /// Constructor
+        /// Initializes a new instance of <see cref="GXDLMSXmlClient"/> using the supplied values.
         /// </summary>
         /// <param name="type">XML type.</param>
         public GXDLMSXmlClient(TranslatorOutputType type)
@@ -313,8 +325,8 @@ namespace Gurux.DLMS
         /// <summary>
         /// Is string serialized as hex.
         /// </summary>
-        /// <seealso cref="MessageToXml"/>
-        /// <seealso cref="PduOnly"/>
+        /// <seealso cref="GXDLMSTranslator.MessageToXml(byte[])"/>
+        /// <seealso cref="GXDLMSTranslator.PduOnly"/>
         [DefaultValue(false)]
         public bool ShowStringAsHex
         {
@@ -329,9 +341,10 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Constructor
+        /// Initializes a new instance of <see cref="GXDLMSXmlClient"/> using the supplied values.
         /// </summary>
         /// <param name="type">XML type.</param>
+        /// <param name="hex">Whether string values are represented as hexadecimal.</param>
         public GXDLMSXmlClient(TranslatorOutputType type, bool hex)
         {
             translator = new GXDLMSTranslator(type);
@@ -359,7 +372,7 @@ namespace Gurux.DLMS
         /// Load XML commands from the file.
         /// </summary>
         /// <param name="stream">Stream.</param>
-        /// <returns></returns>
+        /// <returns>PDUs loaded from the XML input.</returns>
         public List<GXDLMSXmlPdu> Load(Stream stream)
         {
             return Load(stream, null);
@@ -369,7 +382,8 @@ namespace Gurux.DLMS
         /// Load XML commands from the file.
         /// </summary>
         /// <param name="stream">Stream.</param>
-        /// <returns></returns>
+        /// <returns>PDUs loaded from the XML input.</returns>
+        /// <param name="settings">DLMS communication settings.</param>
         public List<GXDLMSXmlPdu> Load(Stream stream, GXXmlLoadSettings settings)
         {
             XmlDocument doc = new XmlDocument();
@@ -381,7 +395,7 @@ namespace Gurux.DLMS
         /// Load XML commands from the file.
         /// </summary>
         /// <param name="stream">Stream.</param>
-        /// <returns></returns>
+        /// <returns>PDUs loaded from the XML input.</returns>
         public List<GXDLMSXmlPdu> Load(StreamReader stream)
         {
             return Load(stream, null);
@@ -391,7 +405,8 @@ namespace Gurux.DLMS
         /// Load XML commands from the file.
         /// </summary>
         /// <param name="stream">Stream.</param>
-        /// <returns></returns>
+        /// <returns>PDUs loaded from the XML input.</returns>
+        /// <param name="settings">DLMS communication settings.</param>
         public List<GXDLMSXmlPdu> Load(StreamReader stream, GXXmlLoadSettings settings)
         {
             XmlDocument doc = new XmlDocument();
@@ -403,7 +418,7 @@ namespace Gurux.DLMS
         /// Load XML commands from the file.
         /// </summary>
         /// <param name="fileName">Name of the file.</param>
-        /// <returns></returns>
+        /// <returns>PDUs loaded from the XML input.</returns>
         public List<GXDLMSXmlPdu> Load(string fileName)
         {
             return Load(fileName, null);
@@ -414,7 +429,7 @@ namespace Gurux.DLMS
         /// </summary>
         /// <param name="fileName">Name of the file.</param>
         /// <param name="settings">Additional settings.</param>
-        /// <returns></returns>
+        /// <returns>PDUs loaded from the XML input.</returns>
         public List<GXDLMSXmlPdu> Load(string fileName, GXXmlLoadSettings settings)
         {
             XmlDocument doc = new XmlDocument();
@@ -425,8 +440,8 @@ namespace Gurux.DLMS
         /// <summary>
         /// Load XML commands from xml string.
         /// </summary>
-        /// <param name="xml"></param>
-        /// <returns></returns>
+        /// <param name="xml">XML representation to convert or load.</param>
+        /// <returns>PDUs loaded from the XML string.</returns>
         public List<GXDLMSXmlPdu> LoadXml(string xml)
         {
             return LoadXml(xml, null);
@@ -435,8 +450,9 @@ namespace Gurux.DLMS
         /// <summary>
         /// Load XML commands from xml string.
         /// </summary>
-        /// <param name="xml"></param>
-        /// <returns></returns>
+        /// <param name="xml">XML representation to convert or load.</param>
+        /// <returns>PDUs loaded from the XML string.</returns>
+        /// <param name="settings">DLMS communication settings.</param>
         public List<GXDLMSXmlPdu> LoadXml(string xml, GXXmlLoadSettings settings)
         {
             XmlDocument doc = new XmlDocument();
@@ -444,6 +460,12 @@ namespace Gurux.DLMS
             return Load(doc, settings);
         }
 
+        /// <summary>
+        /// Loads XML request and response definitions into a sequence of protocol PDUs.
+        /// </summary>
+        /// <param name="doc">The XML document containing protocol messages.</param>
+        /// <param name="settings">The session settings used for protocol addressing, negotiation and data conversion.</param>
+        /// <returns>The ordered request and response PDU definitions loaded from XML.</returns>
         private List<GXDLMSXmlPdu> Load(XmlDocument doc, GXXmlLoadSettings settings)
         {
             //Remove comments.
@@ -610,8 +632,9 @@ namespace Gurux.DLMS
         /// <summary>
         /// Load XML commands from the file.
         /// </summary>
-        /// <param name="fileName"></param>
-        /// <returns></returns>
+        ///
+        /// <returns>Transport messages for the supplied PDU.</returns>
+        /// <param name="pdu">XML PDU to convert to transport messages.</param>
         public byte[][] PduToMessages(GXDLMSXmlPdu pdu)
         {
             Settings.Command = pdu.Command;

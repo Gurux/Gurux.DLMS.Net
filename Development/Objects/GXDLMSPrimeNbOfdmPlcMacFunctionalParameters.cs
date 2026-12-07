@@ -1,36 +1,29 @@
-//
 // --------------------------------------------------------------------------
-//  Gurux Ltd
+// Gurux Ltd
 //
+// Copyright (c) Gurux Ltd.
 //
+// This file is part of Gurux Device Framework.
 //
-// Filename:        $HeadURL$
+// Commit: $Format:%H$
+// Date:   $Format:%cI$
 //
-// Version:         $Revision$,
-//                  $Date$
-//                  $Author$
+// This software is available under either of the following licenses:
 //
-// Copyright (c) Gurux Ltd
+// 1. GNU General Public License, version 2 only (GPL-2.0-only).
+//    See the LICENSE file included with this distribution.
 //
-//---------------------------------------------------------------------------
+// 2. A commercial license granted by Gurux Ltd under a separate written
+//    agreement. Use under this option requires a valid commercial license
+//    and is governed by the terms of that agreement.
 //
-//  DESCRIPTION
+// If you have not obtained a commercial license from Gurux Ltd,
+// use of this software is governed by GPL-2.0-only.
 //
-// This file is a part of Gurux Device Framework.
+// Commercial licensing: https://www.gurux.fi/
 //
-// Gurux Device Framework is Open Source software; you can redistribute it
-// and/or modify it under the terms of the GNU General Public License
-// as published by the Free Software Foundation; version 2 of the License.
-// Gurux Device Framework is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
-// See the GNU General Public License for more details.
-//
-// More information of Gurux products: https://www.gurux.org
-//
-// This code is licensed under the GNU General Public License v2.
-// Full text may be retrieved at http://www.gnu.org/licenses/gpl-2.0.txt
-//---------------------------------------------------------------------------
+// SPDX-License-Identifier: GPL-2.0-only OR LicenseRef-Gurux-Commercial
+// --------------------------------------------------------------------------
 
 using System;
 using System.Collections.Generic;
@@ -42,13 +35,18 @@ using Gurux.DLMS.Objects.Enums;
 namespace Gurux.DLMS.Objects
 {
     /// <summary>
-    /// Online help:
-    /// https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSPrimeNbOfdmPlcMacFunctionalParameters
+    /// <para>Shows a PRIME node's assigned identities, network role and current beacon arrangement.</para>
     /// </summary>
+    /// <remarks>
+    /// <para><b>When to use it</b></para>
+    /// <para>For example, check whether a meter is connected as a terminal or forwarding traffic as a switch.</para>
+    /// <para>Online help: <see href="https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSPrimeNbOfdmPlcMacFunctionalParameters" />.</para>
+    /// <para>COSEM interface class 83.</para>
+    /// </remarks>
     public class GXDLMSPrimeNbOfdmPlcMacFunctionalParameters : GXDLMSObject, IGXDLMSBase
     {
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSPrimeNbOfdmPlcMacFunctionalParameters" /> class.
         /// </summary>
         public GXDLMSPrimeNbOfdmPlcMacFunctionalParameters()
         : this("0.0.28.3.0.255", 0)
@@ -56,27 +54,30 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSPrimeNbOfdmPlcMacFunctionalParameters" /> class.
         /// </summary>
-        /// <param name="ln">Logical Name of the object.</param>
+        /// <param name="ln">The six-part OBIS logical name identifying this object instance.</param>
         public GXDLMSPrimeNbOfdmPlcMacFunctionalParameters(string ln)
         : this(ln, 0)
         {
         }
 
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSPrimeNbOfdmPlcMacFunctionalParameters" /> class.
         /// </summary>
-        /// <param name="ln">Logical Name of the object.</param>
-        /// <param name="sn">Short Name of the object.</param>
+        /// <param name="ln">The six-part OBIS logical name identifying this object instance.</param>
+        /// <param name="sn">The base address for short-name referencing, or zero when using logical-name referencing.</param>
         public GXDLMSPrimeNbOfdmPlcMacFunctionalParameters(string ln, ushort sn)
         : base(ObjectType.PrimeNbOfdmPlcMacFunctionalParameters, ln, sn)
         {
         }
 
         /// <summary>
-        /// LNID allocated to this node at time of its registration.
+        /// <para>Contains the local node identifier assigned when this node registered.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 2 (LnId).</para>
+        /// </remarks>
         [XmlIgnore()]
         public short LnId
         {
@@ -85,8 +86,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// LSID allocated to this node at the time of its promotion.
+        /// <para>Contains the local switch identifier assigned when the node became a switch. It is not used while the node is a terminal.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 3 (LsId).</para>
+        /// </remarks>
         [XmlIgnore()]
         public byte LsId
         {
@@ -95,8 +99,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// SID of the switch node through which this node is connected to the subnetwork.
+        /// <para>Identifies the switch through which this node joins the subnetwork. It does not apply to a base node.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 4 (SId).</para>
+        /// </remarks>
         [XmlIgnore()]
         public byte SId
         {
@@ -105,8 +112,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Subnetwork address to which this node is registered.
+        /// <para>Contains the subnetwork address to which the node is registered.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 5 (SNa).</para>
+        /// </remarks>
         [XmlIgnore()]
         public byte[] Sna
         {
@@ -115,8 +125,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Present functional state of the node.
+        /// <para>Reports whether the node is disconnected, a terminal, a switch or a base node.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 6 (State).</para>
+        /// </remarks>
         [XmlIgnore()]
         public MacState State
         {
@@ -125,8 +138,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// The SCP length, in symbols, in present frame.
+        /// <para>Shows the length, in symbols, of the shared contention period in the current frame.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 7 (ScpLength).</para>
+        /// </remarks>
         [XmlIgnore()]
         public Int16 ScpLength
         {
@@ -135,8 +151,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Level of this node in subnetwork hierarchy.
+        /// <para>Shows how deep this node is in the subnetwork hierarchy.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 8 (NodeHierarchyLevel).</para>
+        /// </remarks>
         [XmlIgnore()]
         public byte NodeHierarchyLevel
 
@@ -146,8 +165,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Number of beacon slots provisioned in present frame structure.
+        /// <para>Shows how many beacon slots are provided in the current frame.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 9 (BeaconSlotCount).</para>
+        /// </remarks>
         [XmlIgnore()]
         public byte BeaconSlotCount
 
@@ -157,8 +179,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Beacon slot in which this device's switch node transmits its beacon.
+        /// <para>Identifies the slot in which this node receives its parent switch's beacon.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 10 (BeaconRxSlot).</para>
+        /// </remarks>
         [XmlIgnore()]
         public byte BeaconRxSlot
 
@@ -168,8 +193,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Beacon slot in which this device transmits its beacon.
+        /// <para>Identifies the slot in which this node sends its own beacon, when its role requires one.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 11 (BeaconTxSlot).</para>
+        /// </remarks>
         [XmlIgnore()]
         public byte BeaconTxSlot
 
@@ -179,8 +207,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Number of frames between receptions of two successive beacons.
+        /// <para>Shows the number of frames between received beacons. Zero means a beacon is received in every frame.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 12 (BeaconRxFrequency).</para>
+        /// </remarks>
         [XmlIgnore()]
         public byte BeaconRxFrequency
 
@@ -190,8 +221,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Number of frames between transmissions of two successive beacons.
+        /// <para>Shows the number of frames between transmitted beacons. Zero means a beacon is sent in every frame.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 13 (BeaconTxFrequency).</para>
+        /// </remarks>
         [XmlIgnore()]
         public byte BeaconTxFrequency
 
@@ -201,8 +235,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// This attribute defines the capabilities of the node.
+        /// <para>Shows supported functions, such as switching, multicast, retransmission and direct connections, as capability flags.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 14 (Capabilities).</para>
+        /// </remarks>
         [XmlIgnore()]
         public MacCapabilities Capabilities
 
@@ -211,7 +248,7 @@ namespace Gurux.DLMS.Objects
             set;
         }
 
-        /// <inheritdoc>
+        /// <inheritdoc />
         public override object[] GetValues()
         {
             return new object[] { LogicalName, LnId, LsId, SId, Sna , State, ScpLength, NodeHierarchyLevel, BeaconSlotCount,
@@ -220,12 +257,14 @@ namespace Gurux.DLMS.Objects
 
         #region IGXDLMSBase Members
 
+        /// <inheritdoc />
         byte[] IGXDLMSBase.Invoke(GXDLMSSettings settings, ValueEventArgs e)
         {
             e.Error = ErrorCode.ReadWriteDenied;
             return null;
         }
 
+        /// <inheritdoc />
         int[] IGXDLMSBase.GetAttributeIndexToRead(bool all)
         {
             List<int> attributes = new List<int>();
@@ -315,16 +354,19 @@ namespace Gurux.DLMS.Objects
             return new string[0];
         }
 
+        /// <inheritdoc />
         int IGXDLMSBase.GetMaxSupportedVersion()
         {
             return 0;
         }
 
+        /// <inheritdoc />
         int IGXDLMSBase.GetAttributeCount()
         {
             return 14;
         }
 
+        /// <inheritdoc />
         int IGXDLMSBase.GetMethodCount()
         {
             return 0;
@@ -368,6 +410,7 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <inheritdoc />
         object IGXDLMSBase.GetValue(GXDLMSSettings settings, ValueEventArgs e)
         {
             switch (e.Index)
@@ -407,6 +450,7 @@ namespace Gurux.DLMS.Objects
             return null;
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.SetValue(GXDLMSSettings settings, ValueEventArgs e)
         {
             switch (e.Index)
@@ -459,6 +503,7 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.Load(GXXmlReader reader)
         {
             LnId = (short)reader.ReadElementContentAsInt("LnId");
@@ -476,6 +521,7 @@ namespace Gurux.DLMS.Objects
             Capabilities = (MacCapabilities)reader.ReadElementContentAsInt("Capabilities");
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.Save(GXXmlWriter writer)
         {
             writer.WriteElementString("LnId", LnId);
@@ -492,6 +538,7 @@ namespace Gurux.DLMS.Objects
             writer.WriteElementString("BeaconTxFrequency", BeaconTxFrequency);
             writer.WriteElementString("Capabilities", (int)Capabilities);
         }
+        /// <inheritdoc />
         void IGXDLMSBase.PostLoad(GXXmlReader reader)
         {
         }

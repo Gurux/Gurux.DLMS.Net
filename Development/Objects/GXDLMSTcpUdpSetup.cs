@@ -1,36 +1,29 @@
-//
 // --------------------------------------------------------------------------
-//  Gurux Ltd
+// Gurux Ltd
 //
+// Copyright (c) Gurux Ltd.
 //
+// This file is part of Gurux Device Framework.
 //
-// Filename:        $HeadURL$
+// Commit: $Format:%H$
+// Date:   $Format:%cI$
 //
-// Version:         $Revision$,
-//                  $Date$
-//                  $Author$
+// This software is available under either of the following licenses:
 //
-// Copyright (c) Gurux Ltd
+// 1. GNU General Public License, version 2 only (GPL-2.0-only).
+//    See the LICENSE file included with this distribution.
 //
-//---------------------------------------------------------------------------
+// 2. A commercial license granted by Gurux Ltd under a separate written
+//    agreement. Use under this option requires a valid commercial license
+//    and is governed by the terms of that agreement.
 //
-//  DESCRIPTION
+// If you have not obtained a commercial license from Gurux Ltd,
+// use of this software is governed by GPL-2.0-only.
 //
-// This file is a part of Gurux Device Framework.
+// Commercial licensing: https://www.gurux.fi/
 //
-// Gurux Device Framework is Open Source software; you can redistribute it
-// and/or modify it under the terms of the GNU General Public License
-// as published by the Free Software Foundation; version 2 of the License.
-// Gurux Device Framework is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
-// See the GNU General Public License for more details.
-//
-// More information of Gurux products: https://www.gurux.org
-//
-// This code is licensed under the GNU General Public License v2.
-// Full text may be retrieved at http://www.gnu.org/licenses/gpl-2.0.txt
-//---------------------------------------------------------------------------
+// SPDX-License-Identifier: GPL-2.0-only OR LicenseRef-Gurux-Commercial
+// --------------------------------------------------------------------------
 
 using System;
 using System.Collections.Generic;
@@ -42,13 +35,18 @@ using Gurux.DLMS.Internal;
 namespace Gurux.DLMS.Objects
 {
     /// <summary>
-    /// Online help:
-    /// https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSTcpUdpSetup
+    /// <para>This object configures the transport endpoint used for meter communication over an IP network. It links the listening port to IP settings and defines connection limits.</para>
     /// </summary>
+    /// <remarks>
+    /// <para><b>When to use it</b></para>
+    /// <para>Use it when setting the port on which a meter accepts remote connections and deciding how long idle TCP sessions can remain open.</para>
+    /// <para>Online help: <see href="https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSTcpUdpSetup" />.</para>
+    /// <para>COSEM interface class 41.</para>
+    /// </remarks>
     public class GXDLMSTcpUdpSetup : GXDLMSObject, IGXDLMSBase
     {
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSTcpUdpSetup" /> class.
         /// </summary>
         public GXDLMSTcpUdpSetup()
         : this("0.0.25.0.0.255")
@@ -56,19 +54,19 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSTcpUdpSetup" /> class.
         /// </summary>
-        /// <param name="ln">Logical Name of the object.</param>
+        /// <param name="ln">The six-part OBIS logical name identifying this object instance.</param>
         public GXDLMSTcpUdpSetup(string ln)
         : this(ln, 0)
         {
         }
 
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSTcpUdpSetup" /> class.
         /// </summary>
-        /// <param name="ln">Logical Name of the object.</param>
-        /// <param name="sn">Short Name of the object.</param>
+        /// <param name="ln">The six-part OBIS logical name identifying this object instance.</param>
+        /// <param name="sn">The base address for short-name referencing, or zero when using logical-name referencing.</param>
         public GXDLMSTcpUdpSetup(string ln, ushort sn)
         : base(ObjectType.TcpUdpSetup, ln, sn)
         {
@@ -78,9 +76,11 @@ namespace Gurux.DLMS.Objects
         }     
 
         /// <summary>
-        /// TCP/UDP port number on which the physical device is
-        /// listening for the DLMS/COSEM application.
+        /// <para>Sets the TCP or UDP listening port for meter communication, or the UDP endpoint used by CoAP.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 2 (Port).</para>
+        /// </remarks>
         [XmlIgnore()]
         [DefaultValue(4059)]
         public int Port
@@ -90,10 +90,12 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// References an IP setup object by its logical name. The referenced object
-        /// contains information about the IP Address settings of the IP layer
-        /// supporting the TCP-UDP layer.
+        /// <para>Identifies the IPv4 or IPv6 setup object that supplies the underlying network configuration.</para>
+        /// <para>See <see href="https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSIp4Setup">IPv4 setup</see> and <see href="https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSIp6Setup">IPv6 setup</see> for the underlying interface settings.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 3 (IP reference).</para>
+        /// </remarks>
         [XmlIgnore()]
         public string IPReference
         {
@@ -102,8 +104,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// TCP can indicate the maximum receive segment size to its partner.
+        /// <para>Advertises the maximum TCP receive segment size to the other endpoint during connection establishment.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 4 (Maximum segment size).</para>
+        /// </remarks>
         [XmlIgnore()]
         [DefaultValue(576)]
         public int MaximumSegmentSize
@@ -113,9 +118,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// The maximum number of simultaneous connections the COSEM
-        /// TCP/UDP based transport layer is able to support.
+        /// <para>Limits how many transport connections the meter can support at once.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 5 (Maximum simultaneous connections).</para>
+        /// </remarks>
         [XmlIgnore()]
         public int MaximumSimultaneousConnections
         {
@@ -124,12 +131,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Defines the time, expressed in seconds over which, if no frame is
-        /// received from the COSEM client, the inactive TCP connection shall be aborted.
-        /// When this value is set to 0, this means that the inactivity_time_out is
-        /// not operational. In other words, a TCP connection, once established,
-        /// in normal conditions � no power failure, etc. � will never be aborted by the COSEM server.
+        /// <para>Sets how many seconds without received traffic cause an idle TCP connection to close. Zero disables this timeout.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 6 (Inactivity timeout).</para>
+        /// </remarks>
         [XmlIgnore()]
         [DefaultValue(180)]
         public int InactivityTimeout
@@ -138,7 +144,7 @@ namespace Gurux.DLMS.Objects
             set;
         }
 
-        /// <inheritdoc>
+        /// <inheritdoc />
         public override object[] GetValues()
         {
             return new object[] { LogicalName, Port, IPReference,
@@ -149,12 +155,14 @@ namespace Gurux.DLMS.Objects
 
         #region IGXDLMSBase Members
 
+        /// <inheritdoc />
         byte[] IGXDLMSBase.Invoke(GXDLMSSettings settings, ValueEventArgs e)
         {
             e.Error = ErrorCode.ReadWriteDenied;
             return null;
         }
 
+        /// <inheritdoc />
         int[] IGXDLMSBase.GetAttributeIndexToRead(bool all)
         {
             List<int> attributes = new List<int>();
@@ -205,16 +213,19 @@ namespace Gurux.DLMS.Objects
             return new string[0];
         }
 
+        /// <inheritdoc />
         int IGXDLMSBase.GetMaxSupportedVersion()
         {
             return 0;
         }
 
+        /// <inheritdoc />
         int IGXDLMSBase.GetAttributeCount()
         {
             return 6;
         }
 
+        /// <inheritdoc />
         int IGXDLMSBase.GetMethodCount()
         {
             return 0;
@@ -250,6 +261,7 @@ namespace Gurux.DLMS.Objects
             throw new ArgumentException("GetDataType failed. Invalid attribute index.");
         }
 
+        /// <inheritdoc />
         object IGXDLMSBase.GetValue(GXDLMSSettings settings, ValueEventArgs e)
         {
             if (e.Index == 1)
@@ -280,6 +292,7 @@ namespace Gurux.DLMS.Objects
             return null;
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.SetValue(GXDLMSSettings settings, ValueEventArgs e)
         {
             if (e.Index == 1)
@@ -312,6 +325,7 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.Load(GXXmlReader reader)
         {
             Port = reader.ReadElementContentAsInt("Port");
@@ -321,6 +335,7 @@ namespace Gurux.DLMS.Objects
             InactivityTimeout = reader.ReadElementContentAsInt("InactivityTimeout");
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.Save(GXXmlWriter writer)
         {
             writer.WriteElementString("Port", Port);
@@ -330,6 +345,7 @@ namespace Gurux.DLMS.Objects
             writer.WriteElementString("InactivityTimeout", InactivityTimeout);
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.PostLoad(GXXmlReader reader)
         {
         }

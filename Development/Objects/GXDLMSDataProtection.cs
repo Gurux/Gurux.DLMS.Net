@@ -1,36 +1,29 @@
-//
 // --------------------------------------------------------------------------
-//  Gurux Ltd
+// Gurux Ltd
 //
+// Copyright (c) Gurux Ltd.
 //
+// This file is part of Gurux Device Framework.
 //
-// Filename:        $HeadURL$
+// Commit: $Format:%H$
+// Date:   $Format:%cI$
 //
-// Version:         $Revision$,
-//                  $Date$
-//                  $Author$
+// This software is available under either of the following licenses:
 //
-// Copyright (c) Gurux Ltd
+// 1. GNU General Public License, version 2 only (GPL-2.0-only).
+//    See the LICENSE file included with this distribution.
 //
-//---------------------------------------------------------------------------
+// 2. A commercial license granted by Gurux Ltd under a separate written
+//    agreement. Use under this option requires a valid commercial license
+//    and is governed by the terms of that agreement.
 //
-//  DESCRIPTION
+// If you have not obtained a commercial license from Gurux Ltd,
+// use of this software is governed by GPL-2.0-only.
 //
-// This file is a part of Gurux Device Framework.
+// Commercial licensing: https://www.gurux.fi/
 //
-// Gurux Device Framework is Open Source software; you can redistribute it
-// and/or modify it under the terms of the GNU General Public License
-// as published by the Free Software Foundation; version 2 of the License.
-// Gurux Device Framework is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
-// See the GNU General Public License for more details.
-//
-// More information of Gurux products: https://www.gurux.org
-//
-// This code is licensed under the GNU General Public License v2.
-// Full text may be retrieved at http://www.gnu.org/licenses/gpl-2.0.txt
-//---------------------------------------------------------------------------
+// SPDX-License-Identifier: GPL-2.0-only OR LicenseRef-Gurux-Commercial
+// --------------------------------------------------------------------------
 
 using System;
 using System.Collections.Generic;
@@ -42,13 +35,18 @@ using Gurux.DLMS.Objects.Enums;
 namespace Gurux.DLMS.Objects
 {
     /// <summary>
-    /// Online help:
-    /// https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSDataProtection
+    /// <para>Data protection applies security to a selected group of object attributes. It allows those values to be exchanged as a protected payload.</para>
     /// </summary>
+    /// <remarks>
+    /// <para><b>When to use it</b></para>
+    /// <para>Use it when a group of readings or settings must retain protection while passing through an intermediate system.</para>
+    /// <para>Online help: <see href="https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSDataProtection" />.</para>
+    /// <para>COSEM interface class 30.</para>
+    /// </remarks>
     public class GXDLMSDataProtection : GXDLMSObject, IGXDLMSBase
     {
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSDataProtection" /> class.
         /// </summary>
         public GXDLMSDataProtection()
         : this("0.0.43.2.0.255", 0)
@@ -56,19 +54,19 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSDataProtection" /> class.
         /// </summary>
-        /// <param name="ln">Logical Name of the object.</param>
+        /// <param name="ln">The six-part OBIS logical name identifying this object instance.</param>
         public GXDLMSDataProtection(string ln)
         : this(ln, 0)
         {
         }
 
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSDataProtection" /> class.
         /// </summary>
-        /// <param name="ln">Logical Name of the object.</param>
-        /// <param name="sn">Short Name of the object.</param>
+        /// <param name="ln">The six-part OBIS logical name identifying this object instance.</param>
+        /// <param name="sn">The base address for short-name referencing, or zero when using logical-name referencing.</param>
         public GXDLMSDataProtection(string ln, ushort sn)
         : base(ObjectType.DataProtection, ln, sn)
         {
@@ -78,8 +76,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Protection buffer.
+        /// <para>Contains the protected payload. Reading captures and protects the configured attributes; writing verifies the payload before applying its values.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 2 (Buffer).</para>
+        /// </remarks>
         [XmlIgnore()]
         public byte[] Buffer
         {
@@ -88,8 +89,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Protected objects.
+        /// <para>Lists the objects, attributes and optional selections included in the protected exchange.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 3 (Object list).</para>
+        /// </remarks>
         [XmlIgnore()]
         public List<GXKeyValuePair<GXDLMSObject, GXDLMSCaptureObject>> Objects
         {
@@ -98,8 +102,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Get parameters.
+        /// <para>Defines the security and key parameters used to protect data returned by a read.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 4 (Get parameters).</para>
+        /// </remarks>
         [XmlIgnore()]
         public List<GXDLMSDataProtectionParameter> GetParameters
         {
@@ -108,8 +115,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Set parameters.
+        /// <para>Defines the security and key parameters used to verify and process written data.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 5 (Set parameters).</para>
+        /// </remarks>
         [XmlIgnore()]
         public List<GXDLMSDataProtectionParameter> SetParameters
         {
@@ -118,8 +128,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Required protection.
+        /// <para>Specifies the protection required for protected reads, writes and method requests.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 6 (Required protection).</para>
+        /// </remarks>
         [XmlIgnore()]
         public RequiredProtection RequiredProtection
         {
@@ -130,8 +143,11 @@ namespace Gurux.DLMS.Objects
         /// <summary>
         /// Get protected attributes.
         /// </summary>
-        /// <param name="client">DLMS client.</param>
-        /// <returns>Action bytes.</returns>
+        /// <param name="client">The DLMS client used to encode the action request.</param>
+        /// <returns>No value is returned because this operation is not implemented.</returns>
+        /// <param name="objects">The DLMS objects whose attributes or methods are to be protected.</param>
+        /// <param name="parameters">The protection settings and key information for the requested operation.</param>
+        /// <exception cref="NotImplementedException">This operation is not implemented.</exception>
         public byte[][] GetProtectedAttributes(GXDLMSClient client, List<GXDLMSObject> objects, List<GXDLMSDataProtectionParameter> parameters)
         {
             throw new NotImplementedException();
@@ -141,6 +157,9 @@ namespace Gurux.DLMS.Objects
         /// Parse Get protected attributes response.
         /// </summary>
         /// <param name="data">Received data from the meter.</param>
+        /// <param name="objects">The DLMS objects whose attributes or methods are to be protected.</param>
+        /// <param name="parameters">The protection settings and key information for the requested operation.</param>
+        /// <exception cref="NotImplementedException">This operation is not implemented.</exception>
         public void ParseGetProtectedAttributes(byte[] data, List<GXDLMSObject> objects, List<GXDLMSDataProtectionParameter> parameters)
         {
             throw new NotImplementedException();
@@ -149,24 +168,32 @@ namespace Gurux.DLMS.Objects
         /// <summary>
         /// Set protected attributes.
         /// </summary>
-        /// <param name="client">DLMS client.</param>
-        /// <returns>Action bytes.</returns>
+        /// <param name="client">The DLMS client used to encode the action request.</param>
+        /// <returns>No value is returned because this operation is not implemented.</returns>
+        /// <param name="objects">The DLMS objects whose attributes or methods are to be protected.</param>
+        /// <param name="parameters">The protection settings and key information for the requested operation.</param>
+        /// <param name="attributes">The encoded attribute values or method arguments to protect.</param>
+        /// <exception cref="NotImplementedException">This operation is not implemented.</exception>
         public byte[][] SetProtectedAttributes(GXDLMSClient client, List<GXDLMSObject> objects, List<GXDLMSDataProtectionParameter> parameters, byte[] attributes)
         {
             throw new NotImplementedException();
         }
 
         /// <summary>
-        /// Set protected attributes.
+        /// Invokes a method using data protection.
         /// </summary>
-        /// <param name="client">DLMS client.</param>
-        /// <returns>Action bytes.</returns>
+        /// <param name="client">The DLMS client used to encode the action request.</param>
+        /// <returns>No value is returned because this operation is not implemented.</returns>
+        /// <param name="objects">The DLMS objects whose attributes or methods are to be protected.</param>
+        /// <param name="parameters">The protection settings and key information for the requested operation.</param>
+        /// <param name="attributes">The encoded attribute values or method arguments to protect.</param>
+        /// <exception cref="NotImplementedException">This operation is not implemented.</exception>
         public byte[][] InvokeProtectedMethod(GXDLMSClient client, List<GXDLMSObject> objects, List<GXDLMSDataProtectionParameter> parameters, byte[] attributes)
         {
             throw new NotImplementedException();
         }
 
-        /// <inheritdoc>
+        /// <inheritdoc />
         public override object[] GetValues()
         {
             return new object[] { LogicalName, Buffer, Objects, GetParameters, SetParameters, RequiredProtection };
@@ -174,12 +201,14 @@ namespace Gurux.DLMS.Objects
 
         #region IGXDLMSBase Members
 
+        /// <inheritdoc />
         byte[] IGXDLMSBase.Invoke(GXDLMSSettings settings, ValueEventArgs e)
         {
             e.Error = ErrorCode.ReadWriteDenied;
             return null;
         }
 
+        /// <inheritdoc />
         int[] IGXDLMSBase.GetAttributeIndexToRead(bool all)
         {
             List<int> attributes = new List<int>();
@@ -233,16 +262,19 @@ namespace Gurux.DLMS.Objects
             return new string[] { "GetProtectedAttributes", "SetProtectedAttributes", "InvokeProtectedMethod" };
         }
 
+        /// <inheritdoc />
         int IGXDLMSBase.GetMaxSupportedVersion()
         {
             return 0;
         }
 
+        /// <inheritdoc />
         int IGXDLMSBase.GetAttributeCount()
         {
             return 6;
         }
 
+        /// <inheritdoc />
         int IGXDLMSBase.GetMethodCount()
         {
             return 3;
@@ -267,6 +299,12 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <summary>
+        /// Encodes the selected data-protection parameter structures as a DLMS array.
+        /// </summary>
+        /// <param name="settings">The session settings used for object resolution and protocol value conversion.</param>
+        /// <param name="list">The collection of entries to populate or serialize.</param>
+        /// <returns>The DLMS-encoded array of protection parameter structures.</returns>
         private static byte[] GetProtectionParameters(GXDLMSSettings settings, List<GXDLMSDataProtectionParameter> list)
         {
             GXByteBuffer buff = new GXByteBuffer();
@@ -292,20 +330,21 @@ namespace Gurux.DLMS.Objects
                     buff.SetUInt8(DataType.Structure);
                     buff.SetUInt8(2);
                     GXCommon.SetData(settings, buff, DataType.Enum, it.KeyInfo.DataProtectionKeyType);
-                    buff.SetUInt8(DataType.Structure);
                     if (it.KeyInfo.DataProtectionKeyType == DataProtectionKeyType.Identified)
                     {
-                        buff.SetUInt8(1);
+                        // Identified key options are the enum CHOICE itself.
                         GXCommon.SetData(settings, buff, DataType.Enum, it.KeyInfo.IdentifiedKey.KeyType);
                     }
                     else if (it.KeyInfo.DataProtectionKeyType == DataProtectionKeyType.Wrapped)
                     {
+                        buff.SetUInt8(DataType.Structure);
                         buff.SetUInt8(2);
                         GXCommon.SetData(settings, buff, DataType.Enum, it.KeyInfo.WrappedKey.KeyType);
                         GXCommon.SetData(settings, buff, DataType.OctetString, it.KeyInfo.WrappedKey.Key);
                     }
                     else if (it.KeyInfo.DataProtectionKeyType == DataProtectionKeyType.Agreed)
                     {
+                        buff.SetUInt8(DataType.Structure);
                         buff.SetUInt8(2);
                         GXCommon.SetData(settings, buff, DataType.OctetString, it.KeyInfo.AgreedKey.Parameters);
                         GXCommon.SetData(settings, buff, DataType.OctetString, it.KeyInfo.AgreedKey.Data);
@@ -315,6 +354,7 @@ namespace Gurux.DLMS.Objects
             return buff.Array();
         }
 
+        /// <inheritdoc />
         object IGXDLMSBase.GetValue(GXDLMSSettings settings, ValueEventArgs e)
         {
             object ret;
@@ -346,6 +386,11 @@ namespace Gurux.DLMS.Objects
             return ret;
         }
 
+        /// <summary>
+        /// Encodes the protected-object capture descriptors as a DLMS array.
+        /// </summary>
+        /// <param name="settings">The session settings used for object resolution and protocol value conversion.</param>
+        /// <returns>The DLMS-encoded array of object capture descriptors.</returns>
         private byte[] GetObjectList(GXDLMSSettings settings)
         {
             GXByteBuffer buff = new GXByteBuffer();
@@ -385,6 +430,11 @@ namespace Gurux.DLMS.Objects
             return buff.Array();
         }
 
+        /// <summary>
+        /// Resolves decoded object descriptors and updates the protected-object list.
+        /// </summary>
+        /// <param name="settings">The session settings used for object resolution and protocol value conversion.</param>
+        /// <param name="e">The action or attribute event arguments containing decoded input values and receiving the error result.</param>
         private void SetObjects(GXDLMSSettings settings, ValueEventArgs e)
         {
             Objects.Clear();
@@ -451,6 +501,11 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <summary>
+        /// Converts decoded data-protection structures into local parameter objects.
+        /// </summary>
+        /// <param name="e">The action or attribute event arguments containing decoded input values and receiving the error result.</param>
+        /// <returns>The protection parameter objects decoded from the attribute value.</returns>
         private List<GXDLMSDataProtectionParameter> SetProtectionParameters(ValueEventArgs e)
         {
             List<GXDLMSDataProtectionParameter> list = new List<GXDLMSDataProtectionParameter>();
@@ -469,7 +524,15 @@ namespace Gurux.DLMS.Objects
                     p.KeyInfo.DataProtectionKeyType = (DataProtectionKeyType)Convert.ToInt32(keyInfo[0]);
                     if (p.KeyInfo.DataProtectionKeyType == DataProtectionKeyType.Identified)
                     {
-                        p.KeyInfo.IdentifiedKey.KeyType = (DataProtectionIdentifiedKeyType)Convert.ToInt32(keyInfo[0]);
+                        // Accept the old single-field wrapper on input only.
+                        object identified = keyInfo[1];
+                        if (identified is GXStructure legacy)
+                        {
+                            if (legacy.Count != 1)
+                                throw new ArgumentException("Identified key options must be an enum or a single-field legacy structure.");
+                            identified = legacy[0];
+                        }
+                        p.KeyInfo.IdentifiedKey.KeyType = (DataProtectionIdentifiedKeyType)Convert.ToInt32(identified);
                     }
                     else if (p.KeyInfo.DataProtectionKeyType == DataProtectionKeyType.Wrapped)
                     {
@@ -489,6 +552,7 @@ namespace Gurux.DLMS.Objects
             return list;
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.SetValue(GXDLMSSettings settings, ValueEventArgs e)
         {
             switch (e.Index)
@@ -517,6 +581,12 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <summary>
+        /// Reads data-protection parameter structures from the persisted XML content.
+        /// </summary>
+        /// <param name="reader">The XML reader positioned at the persisted object content.</param>
+        /// <param name="list">The collection of entries to populate or serialize.</param>
+        /// <param name="name">The enclosing XML element name.</param>
         private static void LoadParameters(GXXmlReader reader, List<GXDLMSDataProtectionParameter> list, string name)
         {
             if (reader.IsStartElement(name, true))
@@ -542,6 +612,7 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.Load(GXXmlReader reader)
         {
             string str = reader.ReadElementContentAsString("Buffer");
@@ -579,6 +650,12 @@ namespace Gurux.DLMS.Objects
             RequiredProtection = (RequiredProtection)reader.ReadElementContentAsInt("RequiredProtection", 0);
         }
 
+        /// <summary>
+        /// Writes data-protection parameter structures to the persisted XML content.
+        /// </summary>
+        /// <param name="writer">The XML writer receiving the persisted object content.</param>
+        /// <param name="list">The collection of entries to populate or serialize.</param>
+        /// <param name="name">The enclosing XML element name.</param>
         private static void SaveParameters(GXXmlWriter writer, List<GXDLMSDataProtectionParameter> list, string name)
         {
             if (list != null)
@@ -604,6 +681,7 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.Save(GXXmlWriter writer)
         {
             writer.WriteElementString("Buffer", GXDLMSTranslator.ToHex(Buffer));
@@ -625,6 +703,7 @@ namespace Gurux.DLMS.Objects
             SaveParameters(writer, SetParameters, "SetParameters");
             writer.WriteElementString("RequiredProtection", (int)RequiredProtection);
         }
+        /// <inheritdoc />
         void IGXDLMSBase.PostLoad(GXXmlReader reader)
         {
         }

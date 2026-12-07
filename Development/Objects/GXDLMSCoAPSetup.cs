@@ -1,36 +1,29 @@
-//
 // --------------------------------------------------------------------------
-//  Gurux Ltd
+// Gurux Ltd
 //
+// Copyright (c) Gurux Ltd.
 //
+// This file is part of Gurux Device Framework.
 //
-// Filename:        $HeadURL$
+// Commit: $Format:%H$
+// Date:   $Format:%cI$
 //
-// Version:         $Revision$,
-//                  $Date$
-//                  $Author$
+// This software is available under either of the following licenses:
 //
-// Copyright (c) Gurux Ltd
+// 1. GNU General Public License, version 2 only (GPL-2.0-only).
+//    See the LICENSE file included with this distribution.
 //
-//---------------------------------------------------------------------------
+// 2. A commercial license granted by Gurux Ltd under a separate written
+//    agreement. Use under this option requires a valid commercial license
+//    and is governed by the terms of that agreement.
 //
-//  DESCRIPTION
+// If you have not obtained a commercial license from Gurux Ltd,
+// use of this software is governed by GPL-2.0-only.
 //
-// This file is a part of Gurux Device Framework.
+// Commercial licensing: https://www.gurux.fi/
 //
-// Gurux Device Framework is Open Source software; you can redistribute it
-// and/or modify it under the terms of the GNU General Public License
-// as published by the Free Software Foundation; version 2 of the License.
-// Gurux Device Framework is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
-// See the GNU General Public License for more details.
-//
-// More information of Gurux products: https://www.gurux.org
-//
-// This code is licensed under the GNU General Public License v2.
-// Full text may be retrieved at http://www.gnu.org/licenses/gpl-2.0.txt
-//---------------------------------------------------------------------------
+// SPDX-License-Identifier: GPL-2.0-only OR LicenseRef-Gurux-Commercial
+// --------------------------------------------------------------------------
 
 using System;
 using System.Collections.Generic;
@@ -43,13 +36,18 @@ using Gurux.DLMS.Objects.Enums;
 namespace Gurux.DLMS.Objects
 {
     /// <summary>
-    /// Online help:
-    /// https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSCoAPSetup
+    /// <para>This object configures the CoAP layer used to carry meter communication over UDP. It controls acknowledgements, retries, message concurrency and wrapper details.</para>
     /// </summary>
+    /// <remarks>
+    /// <para><b>When to use it</b></para>
+    /// <para>Use it when configuring a CoAP endpoint or adjusting retry timing for a network with long delays.</para>
+    /// <para>Online help: <see href="https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSCoAPSetup" />.</para>
+    /// <para>COSEM interface class 152.</para>
+    /// </remarks>
     public class GXDLMSCoAPSetup : GXDLMSObject, IGXDLMSBase
     {
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSCoAPSetup" /> class.
         /// </summary>
         public GXDLMSCoAPSetup()
         : this("0.0.25.16.0.255", 0)
@@ -57,27 +55,30 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSCoAPSetup" /> class.
         /// </summary>
-        /// <param name="ln">Logical Name of the object.</param>
+        /// <param name="ln">The six-part OBIS logical name identifying this object instance.</param>
         public GXDLMSCoAPSetup(string ln)
         : this(ln, 0)
         {
         }
 
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSCoAPSetup" /> class.
         /// </summary>
-        /// <param name="ln">Logical Name of the object.</param>
-        /// <param name="sn">Short Name of the object.</param>
+        /// <param name="ln">The six-part OBIS logical name identifying this object instance.</param>
+        /// <param name="sn">The base address for short-name referencing, or zero when using logical-name referencing.</param>
         public GXDLMSCoAPSetup(string ln, ushort sn)
         : base(ObjectType.CoAPSetup, ln, sn)
         {
         }
 
         /// <summary>
-        /// TCP-UDP setup object.
+        /// <para>Identifies the TCP-UDP setup object providing the underlying UDP endpoint and port.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 2 (UDP reference).</para>
+        /// </remarks>
         [XmlIgnore()]
         public GXDLMSTcpUdpSetup UdpReference
         {
@@ -86,8 +87,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// The minimum initial ACK timeout in milliseconds.
+        /// <para>Sets the minimum initial wait for acknowledgement of a confirmable message, in milliseconds.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 3 (Acknowledgement timeout).</para>
+        /// </remarks>
         [XmlIgnore()]
         public UInt16 AckTimeout
         {
@@ -97,8 +101,11 @@ namespace Gurux.DLMS.Objects
 
 
         /// <summary>
-        /// The random factor to apply for randomness of the initial ACK timeout.
+        /// <para>Sets the random variation applied to the initial acknowledgement timeout. The stored factor is expressed in hundredths.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 4 (Acknowledgement random factor).</para>
+        /// </remarks>
         [XmlIgnore()]
         public UInt16 AckRandomFactor
         {
@@ -107,8 +114,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// The maximum number of retransmissions for a confirmable message.
+        /// <para>Limits how many times a confirmable message can be sent again without acknowledgement.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 5 (Maximum retransmissions).</para>
+        /// </remarks>
         [XmlIgnore()]
         public UInt16 MaxRetransmit
         {
@@ -117,8 +127,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// The amount of simultaneous outstanding CoAP request messages.
+        /// <para>Limits the number of requests that may remain outstanding at the same time.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 6 (NStart).</para>
+        /// </remarks>
         [XmlIgnore()]
         public UInt16 NStart
         {
@@ -127,8 +140,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Delay acknowledge timeout in milliseconds.
+        /// <para>Sets how long, in milliseconds, to wait for an application response before sending a separate acknowledgement.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 7 (Delayed acknowledgement timeout).</para>
+        /// </remarks>
         [XmlIgnore()]
         public UInt16 DelayAckTimeout
 
@@ -138,8 +154,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Exponential back off.
+        /// <para>Sets the factor that increases the delay between successive retransmissions. The stored factor is expressed in hundredths.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 8 (Exponential backoff).</para>
+        /// </remarks>
         [XmlIgnore()]
         public UInt16 ExponentialBackOff
 
@@ -149,8 +168,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Probing rate.
+        /// <para>Limits the average number of bytes per second sent to an endpoint that does not respond.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 9 (Probing rate).</para>
+        /// </remarks>
         [XmlIgnore()]
         public UInt16 ProbingRate
 
@@ -160,8 +182,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// CoAP Uri path.
+        /// <para>Sets the resource path used by the meter communication wrapper.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 10 (CoAP URI path).</para>
+        /// </remarks>
         [XmlIgnore()]
         public string CoAPUriPath
 
@@ -171,8 +196,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// CoAP transport mode.
+        /// <para>Selects support for reliable operation, unreliable operation or both.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 11 (Transport mode).</para>
+        /// </remarks>
         [XmlIgnore()]
         public TransportMode TransportMode
         {
@@ -181,8 +209,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// The version of the DLMS/COSEM CoAP wrapper.
+        /// <para>Identifies the version of the CoAP wrapper used for meter messages.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 12 (Wrapper version).</para>
+        /// </remarks>
         [XmlIgnore()]
         public object WrapperVersion
 
@@ -192,8 +223,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// The length of the Token.
+        /// <para>Sets the number of bytes used for CoAP client tokens that match responses to requests.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 13 (Token length).</para>
+        /// </remarks>
         [XmlIgnore()]
         public byte TokenLength
         {
@@ -201,7 +235,7 @@ namespace Gurux.DLMS.Objects
             set;
         }
 
-        /// <inheritdoc>
+        /// <inheritdoc />
         public override object[] GetValues()
         {
             return new object[] { LogicalName,
@@ -221,12 +255,14 @@ namespace Gurux.DLMS.Objects
 
         #region IGXDLMSBase Members
 
+        /// <inheritdoc />
         byte[] IGXDLMSBase.Invoke(GXDLMSSettings settings, ValueEventArgs e)
         {
             e.Error = ErrorCode.ReadWriteDenied;
             return null;
         }
 
+        /// <inheritdoc />
         int[] IGXDLMSBase.GetAttributeIndexToRead(bool all)
         {
             List<int> attributes = new List<int>();
@@ -323,16 +359,19 @@ namespace Gurux.DLMS.Objects
             return new string[0];
         }
 
+        /// <inheritdoc />
         int IGXDLMSBase.GetMaxSupportedVersion()
         {
             return 0;
         }
 
+        /// <inheritdoc />
         int IGXDLMSBase.GetAttributeCount()
         {
             return 13;
         }
 
+        /// <inheritdoc />
         int IGXDLMSBase.GetMethodCount()
         {
             return 0;
@@ -371,6 +410,7 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <inheritdoc />
         object IGXDLMSBase.GetValue(GXDLMSSettings settings, ValueEventArgs e)
         {
             object ret;
@@ -430,6 +470,7 @@ namespace Gurux.DLMS.Objects
             return ret;
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.SetValue(GXDLMSSettings settings, ValueEventArgs e)
         {
             switch (e.Index)
@@ -487,6 +528,7 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.Load(GXXmlReader reader)
         {
             UdpReference = null;
@@ -512,6 +554,7 @@ namespace Gurux.DLMS.Objects
             TokenLength = (byte)reader.ReadElementContentAsInt("TokenLength");
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.Save(GXXmlWriter writer)
         {
             if (UdpReference != null)
@@ -531,6 +574,7 @@ namespace Gurux.DLMS.Objects
             writer.WriteElementString("TokenLength", TokenLength);
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.PostLoad(GXXmlReader reader)
         {
             if (UdpReference != null)

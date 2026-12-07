@@ -35,7 +35,7 @@
 namespace Gurux.DLMS.Ecdsa.Enums
 {
     /// <summary>
-    /// Used ECC scheme.
+    /// Specifies the supported NIST elliptic curves for signing and key agreement.
     /// </summary>
     public enum Ecc
     {

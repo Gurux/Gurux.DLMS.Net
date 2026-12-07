@@ -1,36 +1,29 @@
-//
 // --------------------------------------------------------------------------
-//  Gurux Ltd
+// Gurux Ltd
 //
+// Copyright (c) Gurux Ltd.
 //
+// This file is part of Gurux Device Framework.
 //
-// Filename:        $HeadURL$
+// Commit: $Format:%H$
+// Date:   $Format:%cI$
 //
-// Version:         $Revision$,
-//                  $Date$
-//                  $Author$
+// This software is available under either of the following licenses:
 //
-// Copyright (c) Gurux Ltd
+// 1. GNU General Public License, version 2 only (GPL-2.0-only).
+//    See the LICENSE file included with this distribution.
 //
-//---------------------------------------------------------------------------
+// 2. A commercial license granted by Gurux Ltd under a separate written
+//    agreement. Use under this option requires a valid commercial license
+//    and is governed by the terms of that agreement.
 //
-//  DESCRIPTION
+// If you have not obtained a commercial license from Gurux Ltd,
+// use of this software is governed by GPL-2.0-only.
 //
-// This file is a part of Gurux Device Framework.
+// Commercial licensing: https://www.gurux.fi/
 //
-// Gurux Device Framework is Open Source software; you can redistribute it
-// and/or modify it under the terms of the GNU General Public License
-// as published by the Free Software Foundation; version 2 of the License.
-// Gurux Device Framework is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
-// See the GNU General Public License for more details.
-//
-// More information of Gurux products: https://www.gurux.org
-//
-// This code is licensed under the GNU General Public License v2.
-// Full text may be retrieved at http://www.gnu.org/licenses/gpl-2.0.txt
-//---------------------------------------------------------------------------
+// SPDX-License-Identifier: GPL-2.0-only OR LicenseRef-Gurux-Commercial
+// --------------------------------------------------------------------------
 
 using System;
 using System.Collections.Generic;
@@ -42,13 +35,18 @@ using Gurux.DLMS.Enums;
 namespace Gurux.DLMS.Objects
 {
     /// <summary>
-    /// Online help:
-    /// https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSSapAssignment
+    /// <para>SAP assignment maps server service access points to logical device names. This helps a client identify the logical devices available through a physical device.</para>
     /// </summary>
+    /// <remarks>
+    /// <para><b>When to use it</b></para>
+    /// <para>Use it to discover which server address belongs to a particular logical device.</para>
+    /// <para>Online help: <see href="https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSSAPAssignment" />.</para>
+    /// <para>COSEM interface class 17.</para>
+    /// </remarks>
     public class GXDLMSSapAssignment : GXDLMSObject, IGXDLMSBase
     {
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSSapAssignment" /> class.
         /// </summary>
         public GXDLMSSapAssignment()
         : base(ObjectType.SapAssignment, "0.0.41.0.0.255", 0)
@@ -57,9 +55,9 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSSapAssignment" /> class.
         /// </summary>
-        /// <param name="ln">Logical Name of the object.</param>
+        /// <param name="ln">The six-part OBIS logical name identifying this object instance.</param>
         public GXDLMSSapAssignment(string ln)
         : base(ObjectType.SapAssignment, ln, 0)
         {
@@ -67,16 +65,22 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSSapAssignment" /> class.
         /// </summary>
-        /// <param name="ln">Logical Name of the object.</param>
-        /// <param name="sn">Short Name of the object.</param>
+        /// <param name="ln">The six-part OBIS logical name identifying this object instance.</param>
+        /// <param name="sn">The base address for short-name referencing, or zero when using logical-name referencing.</param>
         public GXDLMSSapAssignment(string ln, ushort sn)
         : base(ObjectType.SapAssignment, ln, sn)
         {
             SapAssignmentList = new List<KeyValuePair<UInt16, string>>();
         }
 
+        /// <summary>
+        /// <para>Lists each assigned service access point identifier and its logical device name.</para>
+        /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 2 (Sap assignment list).</para>
+        /// </remarks>
         [XmlIgnore()]
         public List<KeyValuePair<UInt16, string>> SapAssignmentList
         {
@@ -84,19 +88,23 @@ namespace Gurux.DLMS.Objects
             set;
         }
 
-        /// <inheritdoc>
+        /// <inheritdoc />
         public override object[] GetValues()
         {
             return new object[] { LogicalName, SapAssignmentList };
         }
 
         /// <summary>
-        /// Add new SAP item.
+        /// Builds the request to invoke the add sap action.
+        /// <para>Connects a logical device to a SAP.</para>
         /// </summary>
-        /// <param name="client">DLMS client.</param>
+        /// <remarks>
+        /// <para>COSEM action 1. The returned frames must be sent to the device to execute the action.</para>
+        /// </remarks>
+        /// <param name="client">The DLMS client used to encode the action request.</param>
         /// <param name="id">SAP ID.</param>
         /// <param name="name">Logical device name.</param>
-        /// <returns>Generated bytes sent to the meter.</returns>
+        /// <returns>The encoded DLMS request frames to send to the device.</returns>
         public byte[][] AddSap(GXDLMSClient client, UInt16 id, string name)
         {
             GXByteBuffer data = new GXByteBuffer();
@@ -109,11 +117,15 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Remove SAP item.
+        /// Builds the request to invoke the remove sap action.
+        /// <para>Connects a logical device to a SAP.</para>
         /// </summary>
-        /// <param name="client">DLMS client.</param>
+        /// <remarks>
+        /// <para>COSEM action 1. The returned frames must be sent to the device to execute the action.</para>
+        /// </remarks>
+        /// <param name="client">The DLMS client used to encode the action request.</param>
         /// <param name="name">Logical device name.</param>
-        /// <returns>Generated bytes sent to the meter.</returns>
+        /// <returns>The encoded DLMS request frames to send to the device.</returns>
         public byte[][] RemoveSap(GXDLMSClient client, string name)
         {
             GXByteBuffer data = new GXByteBuffer();
@@ -127,6 +139,7 @@ namespace Gurux.DLMS.Objects
 
         #region IGXDLMSBase Members
 
+        /// <inheritdoc />
         int[] IGXDLMSBase.GetAttributeIndexToRead(bool all)
         {
             List<int> attributes = new List<int>();
@@ -155,16 +168,19 @@ namespace Gurux.DLMS.Objects
             return new string[] { "Connect logical device" };
         }
 
+        /// <inheritdoc />
         int IGXDLMSBase.GetMaxSupportedVersion()
         {
             return 0;
         }
 
+        /// <inheritdoc />
         int IGXDLMSBase.GetAttributeCount()
         {
             return 2;
         }
 
+        /// <inheritdoc />
         int IGXDLMSBase.GetMethodCount()
         {
             return 1;
@@ -184,6 +200,7 @@ namespace Gurux.DLMS.Objects
             throw new ArgumentException("GetDataType failed. Invalid attribute index.");
         }
 
+        /// <inheritdoc />
         object IGXDLMSBase.GetValue(GXDLMSSettings settings, ValueEventArgs e)
         {
             if (e.Index == 1)
@@ -217,6 +234,7 @@ namespace Gurux.DLMS.Objects
             return null;
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.SetValue(GXDLMSSettings settings, ValueEventArgs e)
         {
             if (e.Index == 1)
@@ -258,6 +276,7 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <inheritdoc />
         byte[] IGXDLMSBase.Invoke(GXDLMSSettings settings, ValueEventArgs e)
         {
             if (e.Index == 1)
@@ -296,6 +315,7 @@ namespace Gurux.DLMS.Objects
             return null;
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.Load(GXXmlReader reader)
         {
             SapAssignmentList.Clear();
@@ -311,6 +331,7 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.Save(GXXmlWriter writer)
         {
             if (SapAssignmentList != null)
@@ -328,6 +349,7 @@ namespace Gurux.DLMS.Objects
 
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.PostLoad(GXXmlReader reader)
         {
         }

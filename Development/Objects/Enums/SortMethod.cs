@@ -40,39 +40,54 @@ using System.Text;
 namespace Gurux.DLMS.Objects.Enums
 {
     /// <summary>
-    /// Sort methods.
+    /// Selects the Profile generic buffer retention and ordering rule when captured rows compete for space.
     /// </summary>
+    /// <remarks>
+    /// Select one named value. Numeric values are protocol identifiers, not an ordering or a permission hierarchy.
+    /// </remarks>
     public enum SortMethod
     {
         /// <summary>
-        /// First in first out
-        /// </summary>        
+        /// Retains rows in first-in, first-out order; when the buffer is full, removes the oldest row.
+        /// </summary>
         /// <remarks>
-        /// When circle buffer is full first item is removed.
+        /// COSEM enumeration code: 1 (0x01).
         /// </remarks>
         FiFo = 1,
         /// <summary>
-        /// Last in first out.
+        /// Uses last-in, first-out order; when the buffer is full, removes the most recently stored row.
         /// </summary>
         /// <remarks>
-        /// When circle buffer is full last item is removed.
+        /// COSEM enumeration code: 2 (0x02).
         /// </remarks>
         LiFo,
         /// <summary>
-        /// Largest is first.
+        /// Orders rows with the largest sort-object value first.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 3 (0x03).
+        /// </remarks>
         Largest,
         /// <summary>
-        /// Smallest is first.
+        /// Orders rows with the smallest sort-object value first.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 4 (0x04).
+        /// </remarks>
         Smallest,
         /// <summary>
-        /// Nearest to zero is first.
+        /// Orders rows with the sort-object value closest to zero first.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 5 (0x05).
+        /// </remarks>
         NearestToZero,
         /// <summary>
-        /// Farest from zero is first.
+        /// Orders rows with the sort-object value farthest from zero first. The member name retains its original spelling for compatibility.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 6 (0x06).
+        /// </remarks>
         FarestFromZero
     }
 }

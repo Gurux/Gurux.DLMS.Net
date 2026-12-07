@@ -35,29 +35,47 @@
 namespace Gurux.DLMS.Objects.Enums
 {
     /// <summary>
-    /// Credit Type.
+    /// Identifies how a credit is provided or made available to an account.
     /// </summary>
+    /// <remarks>
+    /// Select one named value. Numeric values are protocol identifiers, not an ordering or a permission hierarchy.
+    /// </remarks>
     public enum CreditType : byte
     {
         /// <summary>
-        /// Token credit.
+        /// Credit is supplied through tokens.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 0 (0x00).
+        /// </remarks>
         Token,
         /// <summary>
-        /// Reserved credit.
+        /// Reserved credit type; no application behavior is defined by this value.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 1 (0x01).
+        /// </remarks>
         Reserved,
         /// <summary>
-        /// Emergency credit.
+        /// Credit provides an emergency allowance according to the configured credit rules.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 2 (0x02).
+        /// </remarks>
         Emergency,
         /// <summary>
-        /// TimeBased credit.
+        /// Credit availability is based on time.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 3 (0x03).
+        /// </remarks>
         TimeBased,
         /// <summary>
-        /// Consumption based credit.
+        /// Credit availability is based on consumption.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 4 (0x04).
+        /// </remarks>
         ConsumptionBased
     }
 }

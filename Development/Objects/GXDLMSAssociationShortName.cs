@@ -1,36 +1,29 @@
-//
 // --------------------------------------------------------------------------
-//  Gurux Ltd
+// Gurux Ltd
 //
+// Copyright (c) Gurux Ltd.
 //
+// This file is part of Gurux Device Framework.
 //
-// Filename:        $HeadURL$
+// Commit: $Format:%H$
+// Date:   $Format:%cI$
 //
-// Version:         $Revision$,
-//                  $Date$
-//                  $Author$
+// This software is available under either of the following licenses:
 //
-// Copyright (c) Gurux Ltd
+// 1. GNU General Public License, version 2 only (GPL-2.0-only).
+//    See the LICENSE file included with this distribution.
 //
-//---------------------------------------------------------------------------
+// 2. A commercial license granted by Gurux Ltd under a separate written
+//    agreement. Use under this option requires a valid commercial license
+//    and is governed by the terms of that agreement.
 //
-//  DESCRIPTION
+// If you have not obtained a commercial license from Gurux Ltd,
+// use of this software is governed by GPL-2.0-only.
 //
-// This file is a part of Gurux Device Framework.
+// Commercial licensing: https://www.gurux.fi/
 //
-// Gurux Device Framework is Open Source software; you can redistribute it
-// and/or modify it under the terms of the GNU General Public License
-// as published by the Free Software Foundation; version 2 of the License.
-// Gurux Device Framework is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
-// See the GNU General Public License for more details.
-//
-// More information of Gurux products: https://www.gurux.org
-//
-// This code is licensed under the GNU General Public License v2.
-// Full text may be retrieved at http://www.gnu.org/licenses/gpl-2.0.txt
-//---------------------------------------------------------------------------
+// SPDX-License-Identifier: GPL-2.0-only OR LicenseRef-Gurux-Commercial
+// --------------------------------------------------------------------------
 
 using System;
 using System.Collections.Generic;
@@ -42,13 +35,21 @@ using Gurux.DLMS.Enums;
 namespace Gurux.DLMS.Objects
 {
     /// <summary>
-    /// Online help:
-    /// https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSAssociationShortName
+    /// <para>This object describes a client connection that accesses meter attributes through short addresses. It provides the address information needed to find objects in that connection.</para>
     /// </summary>
+    /// <remarks>
+    /// <para><b>When to use it</b></para>
+    /// <para>Use it when connecting to a meter that uses short name referencing and building its object list.</para>
+    /// <para><b>Versions</b></para>
+    /// <para>Attribute availability in the supplied component help depends on the object version (version 0: attributes 1-2; version 1: attributes 1-2; version 2: attributes 1-4). Use the version-specific descriptions above where provided.</para>
+    /// <para>Online help: <see href="https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSAssociationShortName" />.</para>
+    /// <para>Attribute 3 exposes access rights on the objects in <see cref="ObjectList" />. Use their attribute and method access APIs to inspect those rights.</para>
+    /// <para>COSEM interface class 12.</para>
+    /// </remarks>
     public class GXDLMSAssociationShortName : GXDLMSObject, IGXDLMSBase
     {
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSAssociationShortName" /> class.
         /// </summary>
         public GXDLMSAssociationShortName()
         : this("0.0.40.0.0.255", 0xFA00)
@@ -56,10 +57,10 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSAssociationShortName" /> class.
         /// </summary>
-        /// <param name="ln">Logical Name of the object.</param>
-        /// <param name="sn">Short Name of the object.</param>
+        /// <param name="ln">The six-part OBIS logical name identifying this object instance.</param>
+        /// <param name="sn">The base address for short-name referencing, or zero when using logical-name referencing.</param>
         public GXDLMSAssociationShortName(string ln, ushort sn)
         : base(ObjectType.AssociationShortName, ln, sn)
         {
@@ -78,8 +79,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// List of available objects in short name referencing.
+        /// <para>Lists the objects visible to the client, with each object's base short name, class, version and logical name.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 2 (Object list).</para>
+        /// </remarks>
         [XmlIgnore()]
         public GXDLMSObjectCollection ObjectList
         {
@@ -88,8 +92,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Security setup reference.
+        /// <para>Identifies the Security setup object responsible for this association's communication protection.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 4 (Security setup reference).</para>
+        /// </remarks>
         [XmlIgnore()]
         public string SecuritySetupReference
         {
@@ -97,7 +104,7 @@ namespace Gurux.DLMS.Objects
             set;
         }
 
-        /// <inheritdoc>
+        /// <inheritdoc />
         public override object[] GetValues()
         {
             return new object[] { LogicalName, ObjectList, null, SecuritySetupReference };
@@ -105,6 +112,7 @@ namespace Gurux.DLMS.Objects
 
         #region IGXDLMSBase Members
 
+        /// <inheritdoc />
         byte[] IGXDLMSBase.Invoke(GXDLMSSettings settings, ValueEventArgs e)
         {
             //Check reply_to_HLS_authentication
@@ -175,6 +183,7 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <inheritdoc />
         int[] IGXDLMSBase.GetAttributeIndexToRead(bool all)
         {
             List<int> attributes = new List<int>();
@@ -233,11 +242,13 @@ namespace Gurux.DLMS.Objects
                 "Add user", "Remove user"};
         }
 
+        /// <inheritdoc />
         int IGXDLMSBase.GetMaxSupportedVersion()
         {
             return 2;
         }
 
+        /// <inheritdoc />
         int IGXDLMSBase.GetAttributeCount()
         {
             if (Version < 2)
@@ -247,11 +258,19 @@ namespace Gurux.DLMS.Objects
             return 4;
         }
 
+        /// <inheritdoc />
         int IGXDLMSBase.GetMethodCount()
         {
             return 8;
         }
 
+        /// <summary>
+        /// Encodes the attribute and method access rights of an association-view object.
+        /// </summary>
+        /// <param name="settings">The session settings used for object resolution and protocol value conversion.</param>
+        /// <param name="item">The association-view object whose access rights are encoded.</param>
+        /// <param name="server">The server providing capture values or access-right callbacks.</param>
+        /// <param name="data">The destination or source buffer containing DLMS-encoded data.</param>
         private void GetAccessRights(GXDLMSSettings settings, GXDLMSObject item, GXDLMSServer server, GXByteBuffer data)
         {
             data.SetUInt8((byte)DataType.Structure);
@@ -336,6 +355,8 @@ namespace Gurux.DLMS.Objects
         /// <summary>
         /// Returns Association View.
         /// </summary>
+        /// <param name="settings">The DLMS session settings used to encode or decode the values.</param>
+        /// <param name="e">The attribute-access arguments, including the value and block-transfer state.</param>
         private GXByteBuffer GetObjects(GXDLMSSettings settings, ValueEventArgs e)
         {
             int cnt = ObjectList.Count;
@@ -377,6 +398,7 @@ namespace Gurux.DLMS.Objects
             return data;
         }
 
+        /// <inheritdoc />
         object IGXDLMSBase.GetValue(GXDLMSSettings settings, ValueEventArgs e)
         {
             if (ObjectList == null)
@@ -421,6 +443,10 @@ namespace Gurux.DLMS.Objects
             return null;
         }
 
+        /// <summary>
+        /// Applies decoded attribute and method access-right descriptions to association objects.
+        /// </summary>
+        /// <param name="buff">The decoded access-right descriptions.</param>
         void UpdateAccessRights(List<object> buff)
         {
             foreach (List<object> access in buff)
@@ -445,6 +471,7 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.SetValue(GXDLMSSettings settings, ValueEventArgs e)
         {
             if (e.Index == 1)
@@ -512,6 +539,7 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.Load(GXXmlReader reader)
         {
             string str = reader.ReadElementContentAsString("Secret");
@@ -526,12 +554,14 @@ namespace Gurux.DLMS.Objects
             SecuritySetupReference = reader.ReadElementContentAsString("SecuritySetupReference");
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.Save(GXXmlWriter writer)
         {
             writer.WriteElementString("Secret", GXDLMSTranslator.ToHex(Secret));
             writer.WriteElementString("SecuritySetupReference", SecuritySetupReference);
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.PostLoad(GXXmlReader reader)
         {
         }

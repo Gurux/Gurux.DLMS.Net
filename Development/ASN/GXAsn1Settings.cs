@@ -38,12 +38,13 @@ using System.Text;
 
 namespace Gurux.DLMS.ASN
 {
+    /// <summary>Maps ASN.1 tags to XML names and accumulates indented translator output.</summary>
     internal sealed class GXAsn1Settings
     {
         private int count;
 
         /// <summary>
-        /// Are comments used.
+        /// Gets or sets whether the generated XML includes explanatory comments.
         /// </summary>
         public bool Comments
         {
@@ -55,13 +56,16 @@ namespace Gurux.DLMS.ASN
         private Dictionary<short, string> tags = new Dictionary<short, string>();
         private Dictionary<string, short> tagbyName = new Dictionary<string, short>();
 
+        /// <summary>Registers a tag and its XML name in both lookup tables.</summary>
+        /// <param name="key">The ASN.1 tag value.</param>
+        /// <param name="value">The XML element name.</param>
         private void AddTag(short key, string value)
         {
             tags.Add(key, value);
             tagbyName.Add(value.ToLower(), key);
         }
 
-        /// <summary>Constructor.
+        /// <summary>Initializes the ASN.1 tag names used for XML translation.
         /// </summary>
         internal GXAsn1Settings()
         {
@@ -89,16 +93,23 @@ namespace Gurux.DLMS.ASN
             AddTag(-8, "Long");
         }
 
+        /// <summary>Looks up the XML element name for an ASN.1 tag.</summary>
+        /// <param name="value">The registered ASN.1 tag.</param>
+        /// <returns>The corresponding XML name.</returns>
         public string GetTag(short value)
         {
             return tags[value];
         }
 
+        /// <summary>Looks up an ASN.1 tag by its lowercase XML element name.</summary>
+        /// <param name="value">The lowercase registered XML name.</param>
+        /// <returns>The corresponding ASN.1 tag.</returns>
         public short GetTag(string value)
         {
             return tagbyName[value];
         }
 
+        /// <summary>Gets the number of characters currently accumulated in the XML output.</summary>
         public int XmlLength
         {
             get
@@ -151,6 +162,8 @@ namespace Gurux.DLMS.ASN
             }
         }
 
+        /// <summary>Appends text to the XML output without adding indentation or a line break.</summary>
+        /// <param name="value">The text to append.</param>
         public void Append(string value)
         {
             sb.Append(value);
@@ -175,7 +188,7 @@ namespace Gurux.DLMS.ASN
         }
 
         /// <summary>
-        /// Returns settings as string.
+        /// Returns the XML accumulated by the ASN.1 translator.
         /// </summary>
         public override string ToString()
         {

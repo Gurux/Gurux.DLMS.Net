@@ -1,36 +1,29 @@
-//
 // --------------------------------------------------------------------------
-//  Gurux Ltd
+// Gurux Ltd
 //
+// Copyright (c) Gurux Ltd.
 //
+// This file is part of Gurux Device Framework.
 //
-// Filename:        $HeadURL$
+// Commit: $Format:%H$
+// Date:   $Format:%cI$
 //
-// Version:         $Revision$,
-//                  $Date$
-//                  $Author$
+// This software is available under either of the following licenses:
 //
-// Copyright (c) Gurux Ltd
+// 1. GNU General Public License, version 2 only (GPL-2.0-only).
+//    See the LICENSE file included with this distribution.
 //
-//---------------------------------------------------------------------------
+// 2. A commercial license granted by Gurux Ltd under a separate written
+//    agreement. Use under this option requires a valid commercial license
+//    and is governed by the terms of that agreement.
 //
-//  DESCRIPTION
+// If you have not obtained a commercial license from Gurux Ltd,
+// use of this software is governed by GPL-2.0-only.
 //
-// This file is a part of Gurux Device Framework.
+// Commercial licensing: https://www.gurux.fi/
 //
-// Gurux Device Framework is Open Source software; you can redistribute it
-// and/or modify it under the terms of the GNU General Public License
-// as published by the Free Software Foundation; version 2 of the License.
-// Gurux Device Framework is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
-// See the GNU General Public License for more details.
-//
-// More information of Gurux products: https://www.gurux.org
-//
-// This code is licensed under the GNU General Public License v2.
-// Full text may be retrieved at http://www.gnu.org/licenses/gpl-2.0.txt
-//---------------------------------------------------------------------------
+// SPDX-License-Identifier: GPL-2.0-only OR LicenseRef-Gurux-Commercial
+// --------------------------------------------------------------------------
 
 using System;
 using System.Collections.Generic;
@@ -41,13 +34,18 @@ using Gurux.DLMS.Internal;
 namespace Gurux.DLMS.Objects
 {
     /// <summary>
-    /// Online help:
-    /// https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSPrimeNbOfdmPlcMacCounters
+    /// <para>Records successful traffic and channel access problems in the PRIME link layer.</para>
     /// </summary>
+    /// <remarks>
+    /// <para><b>When to use it</b></para>
+    /// <para>For example, inspect busy channel and access failure counts to investigate congestion.</para>
+    /// <para>Online help: <see href="https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSPrimeNbOfdmPlcMacCounters" />.</para>
+    /// <para>COSEM interface class 84.</para>
+    /// </remarks>
     public class GXDLMSPrimeNbOfdmPlcMacCounters : GXDLMSObject, IGXDLMSBase
     {
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSPrimeNbOfdmPlcMacCounters" /> class.
         /// </summary>
         public GXDLMSPrimeNbOfdmPlcMacCounters()
         : this("0.0.28.4.0.255", 0)
@@ -55,27 +53,30 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSPrimeNbOfdmPlcMacCounters" /> class.
         /// </summary>
-        /// <param name="ln">Logical Name of the object.</param>
+        /// <param name="ln">The six-part OBIS logical name identifying this object instance.</param>
         public GXDLMSPrimeNbOfdmPlcMacCounters(string ln)
         : this(ln, 0)
         {
         }
 
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSPrimeNbOfdmPlcMacCounters" /> class.
         /// </summary>
-        /// <param name="ln">Logical Name of the object.</param>
-        /// <param name="sn">Short Name of the object.</param>
+        /// <param name="ln">The six-part OBIS logical name identifying this object instance.</param>
+        /// <param name="sn">The base address for short-name referencing, or zero when using logical-name referencing.</param>
         public GXDLMSPrimeNbOfdmPlcMacCounters(string ln, ushort sn)
         : base(ObjectType.PrimeNbOfdmPlcMacCounters, ln, sn)
         {
         }
 
         /// <summary>
-        /// Count of successfully transmitted MSDUs.
+        /// <para>Counts data packets successfully transmitted.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 2 (TxDataPktCount).</para>
+        /// </remarks>
         [XmlIgnore()]
         public UInt32 TxDataPktCount
         {
@@ -84,8 +85,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Count of successfully received MSDUs whose destination address was this node.
+        /// <para>Counts data packets successfully received.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 3 (RxDataPktCount).</para>
+        /// </remarks>
         [XmlIgnore()]
         public UInt32 RxDataPktCount
         {
@@ -94,8 +98,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Count of successfully transmitted MAC control packets.
+        /// <para>Counts link control packets successfully transmitted.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 4 (TxCtrlPktCount).</para>
+        /// </remarks>
         [XmlIgnore()]
         public UInt32 TxCtrlPktCount
         {
@@ -104,8 +111,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Count of successfully received MAC control packets whose destination was this node.
+        /// <para>Counts link control packets successfully received.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 5 (RxCtrlPktCount).</para>
+        /// </remarks>
         [XmlIgnore()]
         public UInt32 RxCtrlPktCount
         {
@@ -114,8 +124,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Count of failed CSMA transmit attempts.
+        /// <para>Counts transmission requests that failed to gain channel access after the permitted attempts.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 6 (CsmaFailCount).</para>
+        /// </remarks>
         [XmlIgnore()]
         public UInt32 CsmaFailCount
         {
@@ -124,8 +137,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Count of number of times this node has to back off SCP transmission due to channel busy state.
+        /// <para>Counts channel access attempts that found the channel busy.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 7 (CsmaChBusyCount).</para>
+        /// </remarks>
         [XmlIgnore()]
         public UInt32 CsmaChBusyCount
         {
@@ -136,14 +152,17 @@ namespace Gurux.DLMS.Objects
         /// <summary>
         /// Reset all counters.
         /// </summary>
-        /// <param name="client">DLMS client.</param>
-        /// <returns>Action bytes.</returns>
+        /// <remarks>
+        /// <para>COSEM action 1. The returned frames must be sent to the device to execute the action.</para>
+        /// </remarks>
+        /// <param name="client">The DLMS client used to encode the action request.</param>
+        /// <returns>The encoded DLMS request frames to send to the device.</returns>
         public byte[][] Reset(GXDLMSClient client)
         {
             return client.Method(this, 1, (sbyte)0);
         }
 
-        /// <inheritdoc>
+        /// <inheritdoc />
         public override object[] GetValues()
         {
             return new object[] { LogicalName, TxDataPktCount, RxDataPktCount, TxCtrlPktCount, RxCtrlPktCount, CsmaFailCount, CsmaChBusyCount };
@@ -151,6 +170,7 @@ namespace Gurux.DLMS.Objects
 
         #region IGXDLMSBase Members
 
+        /// <inheritdoc />
         byte[] IGXDLMSBase.Invoke(GXDLMSSettings settings, ValueEventArgs e)
         {
             if (e.Index == 1)
@@ -164,6 +184,7 @@ namespace Gurux.DLMS.Objects
             return null;
         }
 
+        /// <inheritdoc />
         int[] IGXDLMSBase.GetAttributeIndexToRead(bool all)
         {
             List<int> attributes = new List<int>();
@@ -218,16 +239,19 @@ namespace Gurux.DLMS.Objects
             return new string[] { "Reset" };
         }
 
+        /// <inheritdoc />
         int IGXDLMSBase.GetMaxSupportedVersion()
         {
             return 0;
         }
 
+        /// <inheritdoc />
         int IGXDLMSBase.GetAttributeCount()
         {
             return 7;
         }
 
+        /// <inheritdoc />
         int IGXDLMSBase.GetMethodCount()
         {
             return 1;
@@ -252,6 +276,7 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <inheritdoc />
         object IGXDLMSBase.GetValue(GXDLMSSettings settings, ValueEventArgs e)
         {
             switch (e.Index)
@@ -277,6 +302,7 @@ namespace Gurux.DLMS.Objects
             return null;
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.SetValue(GXDLMSSettings settings, ValueEventArgs e)
         {
             switch (e.Index)
@@ -308,6 +334,7 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.Load(GXXmlReader reader)
         {
             TxDataPktCount = (UInt32)reader.ReadElementContentAsLong("TxDataPktCount");
@@ -318,6 +345,7 @@ namespace Gurux.DLMS.Objects
             CsmaChBusyCount = (UInt32)reader.ReadElementContentAsLong("CsmaChBusyCount");
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.Save(GXXmlWriter writer)
         {
             writer.WriteElementString("TxDataPktCount", TxDataPktCount);
@@ -327,6 +355,7 @@ namespace Gurux.DLMS.Objects
             writer.WriteElementString("CsmaFailCount", CsmaFailCount);
             writer.WriteElementString("CsmaChBusyCount", CsmaChBusyCount);
         }
+        /// <inheritdoc />
         void IGXDLMSBase.PostLoad(GXXmlReader reader)
         {
         }

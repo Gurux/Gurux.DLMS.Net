@@ -35,25 +35,33 @@
 namespace Gurux.DLMS.Objects.Enums
 {
     /// <summary>
-    /// Charge type.
+    /// Selects the event or quantity that triggers charge collection.
     /// </summary>
     /// <remarks>
-    ///  Online help:<br/>
-    ///  https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSCharge
+    /// Select one named value. Numeric values are protocol identifiers, not an ordering or a permission hierarchy.
     /// </remarks>
     public enum ChargeType : byte
     {
         /// <summary>
-        /// Consumption based collection.
+        /// Collects charges according to measured consumption.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 0 (0x00).
+        /// </remarks>
         ConsumptionBasedCollection,
         /// <summary>
-        /// Time based collection.
+        /// Collects charges according to elapsed time.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 1 (0x01).
+        /// </remarks>
         TimeBasedCollection,
         /// <summary>
-        /// Payment based collection.
+        /// Collects charges when a payment event occurs.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 2 (0x02).
+        /// </remarks>
         PaymentEventBasedCollection
     }
 }

@@ -35,25 +35,40 @@
 namespace Gurux.DLMS.Objects.Italy.Enums
 {
     /// <summary>
-    /// The default tariff.
+    /// Selects the default tariff band for a time interval in the Italian tariff plan.
     /// </summary>
+    /// <remarks>
+    /// Select one named value. Numeric values are protocol identifiers, not an ordering or a permission hierarchy.
+    /// </remarks>
     public enum DefaultTariffBand
     {
         /// <summary>
-        /// Not active.
+        /// No tariff band is active for this interval.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 0 (0x00).
+        /// </remarks>
         None = 0,
         /// <summary>
-        /// Tariff band 1.
+        /// Applies tariff band 1 to this interval.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 1 (0x01).
+        /// </remarks>
         TariffBand1,
         /// <summary>
-        /// Tariff band 2.
+        /// Applies tariff band 2 to this interval.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 2 (0x02).
+        /// </remarks>
         TariffBand2,
         /// <summary>
-        /// Tariff band 3.
+        /// Applies tariff band 3 to this interval.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 3 (0x03).
+        /// </remarks>
         TariffBand3
     }
 }

@@ -1,7 +1,7 @@
 //
 // --------------------------------------------------------------------------
 //  Gurux Ltd
-// 
+//
 //
 //
 // Filename:        $HeadURL$
@@ -19,24 +19,37 @@
 // This file is a part of Gurux Device Framework.
 //
 // Gurux Device Framework is Open Source software; you can redistribute it
-// and/or modify it under the terms of the GNU General Public License 
+// and/or modify it under the terms of the GNU General Public License
 // as published by the Free Software Foundation; version 2 of the License.
 // Gurux Device Framework is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of 
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. 
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
 // See the GNU General Public License for more details.
 //
 // More information of Gurux products: https://www.gurux.org
 //
-// This code is licensed under the GNU General Public License v2. 
+// This code is licensed under the GNU General Public License v2.
 // Full text may be retrieved at http://www.gnu.org/licenses/gpl-2.0.txt
 //---------------------------------------------------------------------------
 
-namespace Gurux.DLMS.Compression
+using System.Xml.Serialization;
+
+namespace Gurux.DLMS.Enums
 {
     /// <summary>
-    /// This event handler is called when V.44 compression is used.
+    /// Compression types.
     /// </summary>
-    /// <param name="args">V.44 compression arguments.</param>
-    public delegate void CompressionEventHandler(GXCompressionArgs args);
+    public enum Compression
+    {
+        /// <summary>
+        /// Compression is not used.
+        /// </summary>
+        [XmlEnum("0")]
+        None = 0,
+        /// <summary>
+        /// v44 compression.
+        /// </summary>
+        [XmlEnum("1")]
+        v44,
+    }
 }
