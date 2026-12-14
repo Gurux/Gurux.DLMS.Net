@@ -6931,7 +6931,6 @@ namespace Gurux.DLMS
             int cnt = info.PacketLength - reply.Position;
             if (cnt != 0)
             {
-                info.Data.Capacity = (offset + cnt);
                 info.Data.Set(reply.Data, reply.Position, cnt);
                 reply.Position += cnt;
                 //Remove CRC and EOP.
