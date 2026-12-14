@@ -451,7 +451,7 @@ namespace Gurux.DLMS.Objects
                     ret = ProbingRate;
                     break;
                 case 10:
-                    ret = ASCIIEncoding.ASCII.GetBytes(CoAPUriPath);
+                    ret = ASCIIEncoding.ASCII.GetBytes(CoAPUriPath ?? string.Empty);
                     break;
                 case 11:
                     ret = TransportMode;
@@ -590,3 +590,4 @@ namespace Gurux.DLMS.Objects
         #endregion
     }
 }
+

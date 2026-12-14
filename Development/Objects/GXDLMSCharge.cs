@@ -1,4 +1,4 @@
-// --------------------------------------------------------------------------
+﻿// --------------------------------------------------------------------------
 // Gurux Ltd
 //
 // Copyright (c) Gurux Ltd.
@@ -606,7 +606,7 @@ namespace Gurux.DLMS.Objects
                 case 9:
                     return new GXBitString((UInt32)ChargeConfiguration, 2);
                 case 10:
-                    return LastCollectionTime;
+                    return LastCollectionTime ?? new GXDateTime(DateTime.MinValue);
                 case 11:
                     return LastCollectionAmount;
                 case 12:

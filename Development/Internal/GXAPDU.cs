@@ -1,4 +1,4 @@
-// --------------------------------------------------------------------------
+﻿// --------------------------------------------------------------------------
 // Gurux Ltd
 //
 // Copyright (c) Gurux Ltd.
@@ -422,6 +422,8 @@ namespace Gurux.DLMS.Internal
                     len = GXCommon.GetObjectCount(data);
                     if (xml == null)
                     {
+                        if (settings.IsServer && security != Security.AuthenticationEncryption)
+                            throw new GXDLMSConfirmedServiceError(ConfirmedServiceError.InitiateError, ServiceError.Initiate, (byte)Initiate.Other);
                         ValidateDedicatedKey(security, cipher == null ? SecuritySuite.Suite0 : cipher.SecuritySuite, len);
                     }
                     if (len < 0 || len > data.Available)
@@ -545,6 +547,10 @@ namespace Gurux.DLMS.Internal
             if (settings.IsServer)
             {
                 settings.NegotiatedConformance = (Conformance)v & settings.ProposedConformance;
+                if (security == Security.None)
+                {
+                    settings.NegotiatedConformance &= ~Conformance.GeneralProtection;
+                }
                 if (xml != null)
                 {
                     xml.AppendStartTag((int)TranslatorGeneralTags.ProposedConformance, null, null, xml.OutputType == TranslatorOutputType.StandardXml);
@@ -570,6 +576,8 @@ namespace Gurux.DLMS.Internal
                     maxPdu = data.GetUInt16();
                     settings.ClientProposedConformance = (Conformance)v;
                     settings.ClientPduSize = maxPdu;
+                    if (settings.IsServer && maxPdu < 64)
+                        throw new GXDLMSConfirmedServiceError(ConfirmedServiceError.InitiateError, ServiceError.Initiate, (byte)Initiate.PduSizeTooShort);
                     settings.MaxPduSize = maxPdu;
                 }
                 catch (Exception)
@@ -618,11 +626,6 @@ namespace Gurux.DLMS.Internal
                     }
                     // NegotiatedMaxPduSize
                     xml.AppendLine(TranslatorGeneralTags.NegotiatedMaxPduSize, "Value", xml.IntegerToHex(settings.MaxPduSize, 4));
-                }
-                // If client asks too high PDU.
-                if (settings.MaxPduSize > settings.MaxServerPDUSize)
-                {
-                    settings.MaxPduSize = settings.MaxServerPDUSize;
                 }
             }
             if (response)
@@ -929,25 +932,14 @@ namespace Gurux.DLMS.Internal
         /// <returns>The application context identified by the field, or Unknown when it cannot be recognized.</returns>
         private static ApplicationContextName ParseApplicationContextName(GXDLMSSettings settings, GXByteBuffer buff, GXDLMSTranslatorStructure xml)
         {
-            //Get length.
-            int len = GetAssociationLength(buff);
-            if (buff.Available < len)
+            byte tag = GetAssociationField(buff, out int len);
+            if (tag != (byte)BerType.ObjectIdentifier || len != 7)
             {
-                throw new GXDLMSInsufficientDataException(len, buff.Available);
-            }
-            if (buff.GetUInt8() != 0x6)
-            {
-                throw new Exception("Encoding failed. Not an Object ID.");
+                throw new ArgumentException("Invalid application context name.");
             }
             if (settings.IsServer && settings.Cipher != null)
             {
                 settings.Cipher.Security = (byte)Security.None;
-            }
-            //Object ID length.
-            len = GetAssociationLength(buff);
-            if (len != 7)
-            {
-                throw new ArgumentException("Invalid application context name length.");
             }
             byte[] tmp = new byte[len];
             buff.Get(tmp);
@@ -963,7 +955,7 @@ namespace Gurux.DLMS.Internal
                     xml.AppendLine(TranslatorGeneralTags.ApplicationContextName, "Value", "UNKNOWN");
                     return ApplicationContextName.Unknown;
                 }
-                throw new Exception("Encoding failed. Invalid Application context name.");
+                throw new GXDLMSException(AssociationResult.PermanentRejected, SourceDiagnostic.ApplicationContextNameNotSupported);
             }
             byte name = tmp[6];
             if (xml != null)
@@ -1044,24 +1036,17 @@ namespace Gurux.DLMS.Internal
                 }
                 return ApplicationContextName.Unknown;
             }
-            if (settings.AssignedAssociation is GXDLMSAssociationLogicalName ln)
+            if (name < 1 || name > 4)
             {
-                if ((byte)ln.ApplicationContextName.ContextId == name)
+                throw new GXDLMSException(AssociationResult.PermanentRejected, SourceDiagnostic.ApplicationContextNameNotSupported);
+            }
+            if (settings.IsServer)
+            {
+                if (settings.UseLogicalNameReferencing ? name == 1 || name == 3 : name == 2 || name == 4)
                 {
                     return ApplicationContextName.Unknown;
                 }
-                //All connections are accepted if the There might be only one association view in some test meters.
-                if (settings.UseLogicalNameReferencing &&
-                    settings.Objects.GetObjects(ObjectType.AssociationLogicalName).Count == 1)
-                {
-                    return ApplicationContextName.Unknown;
-                }
-                if (!settings.UseLogicalNameReferencing &&
-                    settings.Objects.GetObjects(ObjectType.AssociationShortName).Count == 1)
-                {
-                    return ApplicationContextName.Unknown;
-                }
-                return ln.ApplicationContextName.ContextId;
+                return (ApplicationContextName)name;
             }
 
             if (settings.UseLogicalNameReferencing)
@@ -1263,7 +1248,7 @@ namespace Gurux.DLMS.Internal
             {
                 throw new ArgumentException("Invalid protocol version padding.");
             }
-            if (xml == null && (first & 0x80) == 0)
+            if (xml == null && settings.IsServer && (first & 0x80) == 0)
             {
                 return AcseServiceProvider.NoCommonAcseVersion;
             }
@@ -1310,6 +1295,11 @@ namespace Gurux.DLMS.Internal
             bool callingTitleSeen = false;
             bool requirements = false, mechanism = false, authenticationValue = false;
             bool respondingAuthentication = false;
+            if (xml == null && data.Available != 0)
+            {
+                // Check the complete BER structure before updating association settings.
+                ValidateAssociationField(new GXByteBuffer(data.SubArray(data.Position, data.Available)));
+            }
             settings.LastInitiateCommand = Command.None;
             settings.AssociationFields = 0;
             while (data.Position < data.Size)
@@ -1328,16 +1318,20 @@ namespace Gurux.DLMS.Internal
                     throw new GXDLMSInsufficientDataException(fieldSize, data.Available);
                 }
                 int fieldEnd = data.Position + fieldSize;
-                if (xml == null && (tag & (byte)BerType.Constructed) != 0)
-                {
-                    ValidateAssociationField(new GXByteBuffer(data.SubArray(data.Position, fieldSize)));
-                }
                 GXByteBuffer buff = new GXByteBuffer(data.SubArray(start, fieldEnd - start));
                 data.Position = fieldEnd;
                 switch (tag)
                 {
                     case (byte)BerType.Context | (byte)BerType.Constructed | (byte)PduType.ApplicationContextName://0xA1
-                        name = ParseApplicationContextName(settings, buff, xml);
+                        try
+                        {
+                            name = ParseApplicationContextName(settings, buff, xml);
+                        }
+                        catch (Exception ex) when (xml == null &&
+                            (ex is ArgumentException || ex is GXDLMSInsufficientDataException))
+                        {
+                            throw new GXDLMSException(AssociationResult.PermanentRejected, SourceDiagnostic.ApplicationContextNameNotSupported);
+                        }
                         // The final arc of the application-context OID selects
                         // plain (1/2) or ciphered (3/4) association services.
                         byte context = buff.GetUInt8(buff.Position - 1);
@@ -1415,86 +1409,59 @@ namespace Gurux.DLMS.Internal
                             }
                         }
                         break;
-                    case (byte)BerType.Context | (byte)BerType.Constructed | (byte)PduType.CalledAeQualifier:////SourceDiagnostic 0xA3
+                    case (byte)BerType.Context | (byte)BerType.Constructed | (byte)PduType.CalledAeQualifier://0xA3
                         {
+                            tag = GetAssociationField(buff, out len);
                             if (settings.IsServer)
                             {
-                                int fieldLength = GetAssociationLength(buff);
-                                if (fieldLength > buff.Available) throw new ArgumentException("Invalid called AE qualifier length.");
-                                int end = buff.Position + fieldLength;
-                                if (buff.GetUInt8() != (byte)BerType.OctetString) throw new ArgumentException("Invalid called AE qualifier tag.");
-                                int valueLength = GetAssociationLength(buff);
-                                if (valueLength != end - buff.Position) throw new ArgumentException("Invalid called AE qualifier length.");
-                                byte[] value = new byte[valueLength];
+                                // The unused called AE qualifier is a form-1 ANY value.
+                                byte[] value = new byte[len];
                                 buff.Get(value);
-                                if (xml != null) xml.AppendLine(TranslatorTags.CalledAEQualifier, "Value", GXCommon.ToHex(value, false));
+                                if (xml != null)
+                                {
+                                    xml.AppendLine(TranslatorTags.CalledAEQualifier, "Value", GXCommon.ToHex(value, false));
+                                }
                                 break;
                             }
-                            len = GetAssociationLength(buff);
-                            // ACSE service user tag.
-                            tag = buff.GetUInt8();
+                            // Result source diagnostic: ACSE service user or provider.
                             if (tag != 0xA1 && tag != 0xA2)
                             {
                                 throw new ArgumentException("Invalid result source diagnostic choice.");
                             }
-                            len = GetAssociationLength(buff);
-                            byte tag2 = buff.GetUInt8();
-                            if (tag2 == (byte)BerType.OctetString)
+                            if (buff.GetUInt8() != (byte)BerType.Integer ||
+                                GetAssociationLength(buff) != 1 || buff.Available != 1)
                             {
-                                byte[] CalledAEQualifier = new byte[len];
-                                buff.Get(CalledAEQualifier);
+                                throw new ArgumentException("Invalid result source diagnostic.");
+                            }
+                            byte diagnostic = buff.GetUInt8();
+                            if (tag == 0xA1)
+                            {
+                                ret = (SourceDiagnostic)diagnostic;
                                 if (xml != null)
                                 {
-                                    xml.AppendLine(TranslatorTags.CalledAEQualifier, "Value", GXCommon.ToHex(CalledAEQualifier, false));
+                                    if ((SourceDiagnostic)ret != SourceDiagnostic.None)
+                                    {
+                                        xml.AppendComment(ret.ToString());
+                                    }
+                                    xml.AppendLine(TranslatorGeneralTags.ACSEServiceUser, "Value", xml.IntegerToHex((int)ret, 2));
                                 }
                             }
                             else
                             {
-                                // Result source diagnostic component.
-                                if (tag2 != (byte)BerType.Integer)
-                                {
-                                    if (xml != null)
-                                    {
-                                        //RespondingAPTitle
-                                        xml.AppendComment("Invalid tag. " + tag2.ToString("X"));
-                                        continue;
-                                    }
-                                    throw new Exception("Invalid tag.");
-                                }
-                                if (GetAssociationLength(buff) != 1)
-                                {
-                                    throw new Exception("Invalid tag.");
-                                }
-                                if (tag == 0xA1)
-                                {
-                                    ret = (SourceDiagnostic)buff.GetUInt8();
-                                    if (xml != null)
-                                    {
-                                        if ((SourceDiagnostic)ret != SourceDiagnostic.None)
-                                        {
-                                            xml.AppendComment(ret.ToString());
-                                        }
-                                        xml.AppendLine(TranslatorGeneralTags.ACSEServiceUser, "Value", xml.IntegerToHex((int)ret, 2));
-                                    }
-                                }
-                                else
-                                {
-                                    //ACSEServiceProvicer
-                                    ret = (AcseServiceProvider)buff.GetUInt8();
-                                    if (xml != null)
-                                    {
-                                        if ((AcseServiceProvider)ret != AcseServiceProvider.None)
-                                        {
-                                            xml.AppendComment(ret.ToString());
-                                        }
-                                        xml.AppendLine(TranslatorGeneralTags.ACSEServiceProvider, "Value", xml.IntegerToHex((int)ret, 2));
-                                    }
-                                }
-                                settings.AssociationFields |= 4;
+                                ret = (AcseServiceProvider)diagnostic;
                                 if (xml != null)
                                 {
-                                    xml.AppendEndTag(TranslatorGeneralTags.ResultSourceDiagnostic);
+                                    if ((AcseServiceProvider)ret != AcseServiceProvider.None)
+                                    {
+                                        xml.AppendComment(ret.ToString());
+                                    }
+                                    xml.AppendLine(TranslatorGeneralTags.ACSEServiceProvider, "Value", xml.IntegerToHex((int)ret, 2));
                                 }
+                            }
+                            settings.AssociationFields |= 4;
+                            if (xml != null)
+                            {
+                                xml.AppendEndTag(TranslatorGeneralTags.ResultSourceDiagnostic);
                             }
                         }
                         break;
@@ -1539,6 +1506,10 @@ namespace Gurux.DLMS.Internal
                             //responding-AP-title-field
                             //Get len.
                             len = GetAssociationLength(buff);
+                            if (xml == null && len != 8)
+                            {
+                                throw new ArgumentException("Invalid responding AP title length.");
+                            }
                             settings.SourceSystemTitle = new byte[len];
                             buff.Get(settings.SourceSystemTitle);
                             if (xml != null)
@@ -1606,13 +1577,11 @@ namespace Gurux.DLMS.Internal
                         break;
                     //Server Challenge.
                     case (byte)BerType.Context | (byte)BerType.Constructed | (byte)PduType.SenderAcseRequirements://0xAA
-                        len = GetAssociationLength(buff);
-                        tag = buff.GetUInt8();
+                        tag = GetAssociationField(buff, out len);
                         if (tag != (byte)BerType.Context)
                         {
                             throw new ArgumentException("Invalid responding authentication tag.");
                         }
-                        len = GetAssociationLength(buff);
                         settings.StoCChallenge = new byte[len];
                         buff.Get(settings.StoCChallenge);
                         respondingAuthentication = true;
@@ -1635,6 +1604,16 @@ namespace Gurux.DLMS.Internal
                     //Client CalledAeInvocationId.
                     case (byte)BerType.Context | (byte)BerType.Constructed | (byte)PduType.CalledAeInvocationId://0xA5
                         {
+                            if (settings.IsServer)
+                            {
+                                // A called invocation ID does not identify the calling user.
+                                len = GetAssociationInteger(buff);
+                                if (xml != null)
+                                {
+                                    xml.AppendLine(TranslatorGeneralTags.CalledAeInvocationId, "Value", xml.IntegerToHex(len, 2));
+                                }
+                                break;
+                            }
                             len = GetAssociationLength(buff);
                             tag = buff.GetUInt8();
                             len = GetAssociationLength(buff);
@@ -1788,11 +1767,8 @@ namespace Gurux.DLMS.Internal
                         {
                             throw new Exception("Invalid tag.");
                         }
-                        if (buff.GetUInt8() != 0x80)
-                        {
-                            throw new Exception("Invalid tag.");
-                        }
-                        requirements = true;
+                        byte acseRequirements = buff.GetUInt8();
+                        requirements |= tag == 0x8A && acseRequirements == 0x80;
                         //SenderACSERequirements
                         if (xml != null)
                         {
@@ -1802,7 +1778,7 @@ namespace Gurux.DLMS.Internal
                     case (byte)BerType.Context | (byte)PduType.MechanismName://0x8B
                     case (byte)BerType.Context | (byte)PduType.CallingAeInvocationId://0x89
                         UpdateAuthentication(settings, buff);
-                        mechanism = true;
+                        mechanism |= tag == 0x8B;
                         if (xml != null)
                         {
                             if (xml.OutputType == TranslatorOutputType.SimpleXml)
@@ -1893,6 +1869,7 @@ namespace Gurux.DLMS.Internal
             }
             if (settings.IsServer && xml == null)
             {
+                if (settings.AssignedAssociation is GXDLMSAssociationLogicalName userAssociation && userAssociation.UserList.Count == 0) settings.UserId = -1;
                 if (settings.LastInitiateCommand == Command.None && !IsInitiateProtectionAllowed(settings, Security.None, null))
                 {
                     return ExceptionServiceError.DecipheringError;
@@ -1903,15 +1880,16 @@ namespace Gurux.DLMS.Internal
                 {
                     throw new GXDLMSException(AssociationResult.PermanentRejected, SourceDiagnostic.CallingApTitleNotRecognized);
                 }
-                if ((ciphered && (!requirements || !mechanism ||
-                    (settings.Authentication != Authentication.None && !authenticationValue))) ||
-                    (mechanism && settings.Authentication > Authentication.Low && !authenticationValue))
+                bool authenticationRequired = ciphered || requirements || mechanism || authenticationValue ||
+                    settings.Authentication != Authentication.None;
+                if (authenticationRequired && (!requirements || !mechanism ||
+                    (settings.Authentication != Authentication.None && !authenticationValue)))
                 {
                     throw new GXDLMSException(AssociationResult.PermanentRejected, SourceDiagnostic.AuthenticationFailure);
                 }
             }
-            if (xml == null && settings.Authentication > Authentication.Low &&
-                (authenticationValue || respondingAuthentication))
+            if (xml == null && ((authenticationValue && settings.Authentication != Authentication.Low) ||
+                (respondingAuthentication && settings.Authentication > Authentication.Low)))
             {
                 byte[] challenge = authenticationValue ? settings.CtoSChallenge : settings.StoCChallenge;
                 int minimum = settings.Authentication == Authentication.HighECDSA ? 32 : 8;
@@ -1949,16 +1927,68 @@ namespace Gurux.DLMS.Internal
         /// <returns>The number of content octets.</returns>
         internal static int GetAssociationLength(GXByteBuffer data)
         {
-            if (data.GetUInt8(data.Position) == 0x80)
+            byte length = data.GetUInt8();
+            if (length < 0x80)
             {
-                throw new ArgumentException("Indefinite association length.");
+                return length;
             }
-            int count = GXCommon.GetObjectCount(data);
-            if (count < 0)
+            int count = length & 0x7F;
+            if (count == 0 || count > 4)
             {
                 throw new ArgumentException("Invalid association length.");
             }
-            return count;
+            if (count > data.Available)
+            {
+                throw new GXDLMSInsufficientDataException(count, data.Available);
+            }
+            int value = 0;
+            while (count-- != 0)
+            {
+                value = (value << 8) | data.GetUInt8();
+                if (value > UInt16.MaxValue)
+                {
+                    throw new ArgumentException("Invalid association length.");
+                }
+            }
+            return value;
+        }
+
+        /// <summary>
+        /// Reads the single tagged value contained in a constructed association field.
+        /// </summary>
+        /// <param name="data">The buffer positioned at the outer length.</param>
+        /// <param name="length">The number of content octets in the tagged value.</param>
+        /// <returns>The inner BER tag.</returns>
+        private static byte GetAssociationField(GXByteBuffer data, out int length)
+        {
+            int count = GetAssociationLength(data);
+            if (count > data.Available)
+            {
+                throw new GXDLMSInsufficientDataException(count, data.Available);
+            }
+            int end = data.Position + count;
+            byte tag = data.GetUInt8();
+            length = GetAssociationLength(data);
+            if (length != end - data.Position)
+            {
+                throw new ArgumentException("Invalid association field length.");
+            }
+            return tag;
+        }
+
+        /// <summary>
+        /// Reads a one-octet INTEGER wrapped in a constructed association field.
+        /// </summary>
+        /// <param name="data">The buffer positioned at the outer length.</param>
+        /// <returns>The integer value.</returns>
+        private static byte GetAssociationInteger(GXByteBuffer data)
+        {
+            byte tag = GetAssociationField(data, out int length);
+            if (tag != (byte)BerType.Integer || length != 1)
+            {
+                throw new ArgumentException("Invalid association integer.");
+            }
+            return data.GetUInt8();
         }
 
         /// <summary>
@@ -1968,7 +1998,7 @@ namespace Gurux.DLMS.Internal
         /// <param name="depth">The current nesting depth.</param>
         private static void ValidateAssociationField(GXByteBuffer data, int depth = 0)
         {
-            if (depth > 16)
+            if (depth > 8)
             {
                 throw new ArgumentException("Association field nesting is too deep.");
             }
@@ -1980,7 +2010,7 @@ namespace Gurux.DLMS.Internal
                 {
                     throw new GXDLMSInsufficientDataException(count, data.Available);
                 }
-                if ((tag & (byte)BerType.Constructed) != 0)
+                if ((tag & (byte)BerType.Constructed) != 0 && tag != 0xBE)
                 {
                     ValidateAssociationField(new GXByteBuffer(data.SubArray(data.Position, count)), depth + 1);
                 }
@@ -1996,13 +2026,11 @@ namespace Gurux.DLMS.Internal
         /// <param name="xml">The destination for translated XML and diagnostic comments.</param>
         private static void UpdatePassword(GXDLMSSettings settings, GXByteBuffer buff, GXDLMSTranslatorStructure xml)
         {
-            int len = GetAssociationLength(buff);
             // Get authentication information.
-            if (buff.GetUInt8() != 0x80)
+            if (GetAssociationField(buff, out int len) != 0x80)
             {
                 throw new Exception("Invalid tag.");
             }
-            len = GetAssociationLength(buff);
             if (settings.Authentication == Authentication.Low)
             {
                 settings.Password = new byte[len];

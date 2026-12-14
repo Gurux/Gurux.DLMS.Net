@@ -125,6 +125,9 @@ namespace Gurux.DLMS
         /// </summary>
         internal bool action;
 
+        // Set only by autonomous server scheduling, never by client request decoding.
+        internal bool Internal;
+
         /// <summary>
         /// DLMS settings.
         /// </summary>

@@ -176,7 +176,7 @@ namespace Gurux.DLMS.Objects
             return null;
         }
 
-        private static ErrorCode ExecuteAction(GXDLMSSettings settings, ValueEventArgs parent, GXDLMSScriptAction action)
+        internal static ErrorCode ExecuteAction(GXDLMSSettings settings, ValueEventArgs parent, GXDLMSScriptAction action)
         {
             if (action == null || (action.Type != ScriptActionType.Write && action.Type != ScriptActionType.Execute))
             {
@@ -203,7 +203,8 @@ namespace Gurux.DLMS.Objects
                 : new ValueEventArgs(server, target, index, 0, write ? null : parameter);
             child.InvokeId = parent.InvokeId;
             child.action = !write;
-            if (server != null)
+            child.Internal = parent.Internal;
+            if (server != null && !parent.Internal)
             {
                 int access = write ? server.NotifyGetAttributeAccess(child) : server.NotifyGetMethodAccess(child);
                 int permission = write ? (int)AccessMode.Write : (int)MethodAccessMode.Access;

@@ -1,4 +1,4 @@
-// --------------------------------------------------------------------------
+﻿// --------------------------------------------------------------------------
 // Gurux Ltd
 //
 // Copyright (c) Gurux Ltd.
@@ -292,7 +292,7 @@ namespace Gurux.DLMS.Objects
                     buff.SetUInt8(DataType.Structure);
                     GXCommon.SetObjectCount(2, buff);
                     GXCommon.SetData(settings, buff, DataType.UInt8, CaptureTime.AttributeId);
-                    GXCommon.SetData(settings, buff, DataType.DateTime, CaptureTime.TimeStamp);
+                    GXCommon.SetData(settings, buff, DataType.DateTime, CaptureTime.TimeStamp ?? new GXDateTime(DateTime.MinValue));
                     ret = buff.Array();
                     break;
                 default:
@@ -414,7 +414,7 @@ namespace Gurux.DLMS.Objects
             writer.WriteElementString("TransferCompleted", BtCounter.BlockWiseTransferCompleted);
             writer.WriteElementString("TransferTimeout", BtCounter.BlockWiseTransferTimeout);
             writer.WriteElementString("AttributeId", CaptureTime.AttributeId);
-            writer.WriteElementString("TimeStamp", CaptureTime.TimeStamp);
+            writer.WriteElementString("TimeStamp", CaptureTime.TimeStamp ?? new GXDateTime(DateTime.MinValue));
         }
 
         /// <inheritdoc />

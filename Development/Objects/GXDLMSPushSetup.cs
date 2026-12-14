@@ -1,4 +1,4 @@
-// --------------------------------------------------------------------------
+﻿// --------------------------------------------------------------------------
 // Gurux Ltd
 //
 // Copyright (c) Gurux Ltd.
@@ -809,8 +809,8 @@ namespace Gurux.DLMS.Objects
                     break;
                 case 10:
                     buff.SetUInt8(DataType.Array);
-                    GXCommon.SetObjectCount(PushProtectionParameters.Length, buff);
-                    foreach (GXPushProtectionParameters it in PushProtectionParameters)
+                    GXCommon.SetObjectCount((PushProtectionParameters ?? new GXPushProtectionParameters[0]).Length, buff);
+                    foreach (GXPushProtectionParameters it in PushProtectionParameters ?? new GXPushProtectionParameters[0])
                     {
                         buff.SetUInt8(DataType.Structure);
                         buff.SetUInt8(2);
@@ -852,12 +852,12 @@ namespace Gurux.DLMS.Objects
                 case 12:
                     buff.SetUInt8(DataType.Structure);
                     GXCommon.SetObjectCount(2, buff);
-                    GXCommon.SetData(settings, buff, DataType.DateTime, ConfirmationParameters.StartDate);
+                    GXCommon.SetData(settings, buff, DataType.DateTime, ConfirmationParameters.StartDate ?? new GXDateTime(DateTime.MinValue));
                     GXCommon.SetData(settings, buff, DataType.UInt32, ConfirmationParameters.Interval);
                     ret = buff.Array();
                     break;
                 case 13:
-                    ret = LastConfirmationDateTime;
+                    ret = LastConfirmationDateTime ?? new GXDateTime(DateTime.MinValue);
                     break;
                 default:
                     e.Error = ErrorCode.ReadWriteDenied;
@@ -1290,7 +1290,7 @@ namespace Gurux.DLMS.Objects
                 if (Version > 1)
                 {
                     writer.WriteElementString("PushOperationMethod", (int)PushOperationMethod);
-                    writer.WriteElementString("ConfirmationParametersStartDate", ConfirmationParameters.StartDate);
+                    writer.WriteElementString("ConfirmationParametersStartDate", ConfirmationParameters.StartDate ?? new GXDateTime(DateTime.MinValue));
                     writer.WriteElementString("ConfirmationParametersInterval", ConfirmationParameters.Interval);
                     writer.WriteElementString("LastConfirmationDateTime", LastConfirmationDateTime);
                 }
@@ -1331,3 +1331,4 @@ namespace Gurux.DLMS.Objects
         #endregion
     }
 }
+

@@ -1,4 +1,4 @@
-// --------------------------------------------------------------------------
+﻿// --------------------------------------------------------------------------
 // Gurux Ltd
 //
 // Copyright (c) Gurux Ltd.
@@ -584,7 +584,7 @@ namespace Gurux.DLMS.Objects
             }
             if (e.Index == 10)
             {
-                return Time;
+                return Time ?? new GXDateTime(DateTime.MinValue);
             }
             e.Error = ErrorCode.ReadWriteDenied;
             return null;

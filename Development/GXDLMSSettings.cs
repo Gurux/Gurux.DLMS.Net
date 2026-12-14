@@ -1,4 +1,4 @@
-// --------------------------------------------------------------------------
+﻿// --------------------------------------------------------------------------
 // Gurux Ltd
 //
 // Copyright (c) Gurux Ltd.
@@ -623,9 +623,9 @@ namespace Gurux.DLMS
             return (byte)(value & 0xF0 | (value + 0x2) & 0xE);
         }
 
-        ///<summary>
-        ///Reset frame sequence.
-        ///</summary>
+        internal int HdlcSequenceError;
+
+        ///<summary>Resets HDLC send and receive sequence numbers.</summary>
         public void ResetFrameSequence()
         {
             if (IsServer)
@@ -648,6 +648,19 @@ namespace Gurux.DLMS
         /// <returns>True when the control field is accepted; otherwise, false.</returns>
         internal bool CheckFrame(byte frame, GXDLMSTranslatorStructure Xml)
         {
+            if (IsServer && Xml == null)
+            {
+                HdlcSequenceError = 0;
+                if ((frame & 3) == 3) { if (frame == 0x93) ResetFrameSequence(); return true; }
+                int nextReceive = (((ReceiverFrame >> 1) & 7) + 1) & 7;
+                int nextSend = (((SenderFrame >> 1) & 7) + 1) & 7;
+                if ((frame & 1) == 0 && ((frame >> 1) & 7) == ((ReceiverFrame >> 1) & 7)) HdlcSequenceError = 3;
+                else if (((frame >> 5) & 7) != nextSend) HdlcSequenceError = 2;
+                else if ((frame & 1) == 0 && ((frame >> 1) & 7) != nextReceive) HdlcSequenceError = 1;
+                else if ((frame & 1) == 0) ReceiverFrame = frame;
+                return true;
+            }
+
             //If notify
             if (frame == 0x13)
             {
@@ -1099,12 +1112,15 @@ namespace Gurux.DLMS
                     ln.AssociationStatus = AssociationStatus.NonAssociated;
                     ln.XDLMSContextInfo.CypheringInfo = null;
                     InvocationCounter = null;
-                    Cipher.SecurityPolicy = SecurityPolicy.None;
+                    if (Cipher != null)
+                    {
+                        Cipher.SecurityPolicy = SecurityPolicy.None;
+                        Cipher.SecuritySuite = SecuritySuite.Suite0;
+                        Cipher.Signing = Signing.None;
+                    }
                     EphemeralBlockCipherKey = null;
                     EphemeralBroadcastBlockCipherKey = null;
                     EphemeralAuthenticationKey = null;
-                    Cipher.SecuritySuite = SecuritySuite.Suite0;
-                    Cipher.Signing = Signing.None;
                 }
                 assignedAssociation = value;
                 ExpectedClientSystemTitle = null;
@@ -1506,3 +1522,4 @@ namespace Gurux.DLMS
         }
     }
 }
+
