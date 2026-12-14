@@ -1,4 +1,4 @@
-// --------------------------------------------------------------------------
+﻿// --------------------------------------------------------------------------
 // Gurux Ltd
 //
 // Copyright (c) Gurux Ltd.
@@ -28,6 +28,7 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
+using System.IO;
 using System.Xml.Serialization;
 using Gurux.DLMS.Internal;
 using Gurux.DLMS.Enums;
@@ -47,6 +48,108 @@ namespace Gurux.DLMS.Objects
     /// </remarks>
     public class GXDLMSImageTransfer : GXDLMSObject, IGXDLMSBase
     {
+        private string storageDirectory;
+        private uint maximumImageSize;
+        private Func<string, uint, bool> verifyImage, activateImage;
+        private byte[] transferIdentifier;
+        private uint transferSize;
+        private string ImagePath { get { return Path.Combine(storageDirectory, "image.bin"); } }
+
+        /// <summary>Configures bounded file storage and application-owned verification and activation hooks.</summary>
+        /// <param name="directory">Directory owned exclusively by this image object.</param>
+        /// <param name="maximumSize">Maximum accepted image size in bytes.</param>
+        /// <param name="verify">Verifier of the completed image; null denies verification.</param>
+        /// <param name="activate">Activator of a verified image; null denies activation.</param>
+        public void ConfigureStorage(string directory, uint maximumSize, Func<string, uint, bool> verify, Func<string, uint, bool> activate)
+        {
+            if (string.IsNullOrEmpty(directory) || maximumSize == 0) throw new ArgumentException("Invalid image storage configuration.");
+            storageDirectory = Path.GetFullPath(directory); maximumImageSize = maximumSize;
+            verifyImage = verify; activateImage = activate; Directory.CreateDirectory(storageDirectory);
+            string checkpoint = Path.Combine(storageDirectory, "transfer.bin");
+            if (!File.Exists(checkpoint)) return;
+            using (var input = new BinaryReader(File.OpenRead(checkpoint)))
+            {
+                if (input.ReadUInt32() != 0x47584954) throw new InvalidDataException("Invalid image checkpoint.");
+                uint size = input.ReadUInt32(), block = input.ReadUInt32();
+                int length = input.ReadInt32();
+                if (size == 0 || size > maximumSize || block != ImageBlockSize || length < 1 || length > 255) throw new InvalidDataException("Invalid image checkpoint bounds.");
+                byte[] id = input.ReadBytes(length); string bitmap = input.ReadString();
+                var status = (ImageTransferStatus)input.ReadByte();
+                uint count = (size + block - 1) / block;
+                if (id.Length != length || bitmap.Length != count || bitmap.Trim('0','1').Length != 0 || !File.Exists(ImagePath) || new FileInfo(ImagePath).Length != size)
+                    throw new InvalidDataException("Invalid image checkpoint data.");
+                transferSize=size; transferIdentifier=id; ImageTransferredBlocksStatus=bitmap; ImageTransferStatus=status;
+                ImageFirstNotTransferredBlockNumber=(uint)(bitmap.IndexOf('0') < 0 ? bitmap.Length : bitmap.IndexOf('0'));
+                ImageActivateInfo=new[] { new GXDLMSImageActivateInfo { Identification=id, Size=size } };
+            }
+        }
+        private void SaveTransfer()
+        {
+            string path=Path.Combine(storageDirectory,"transfer.bin");
+            using (var output = new BinaryWriter(File.Create(path+".tmp")))
+            {
+                output.Write(0x47584954u); output.Write(transferSize); output.Write(ImageBlockSize);
+                output.Write(transferIdentifier.Length); output.Write(transferIdentifier);
+                output.Write(ImageTransferredBlocksStatus); output.Write((byte)ImageTransferStatus);
+                output.Flush(); ((FileStream)output.BaseStream).Flush(true);
+            }
+            // File.Replace is atomic for an existing checkpoint on both supported platforms.
+            if (File.Exists(path)) File.Replace(path+".tmp",path,null); else File.Move(path+".tmp",path);
+        }
+        private byte[] InvokeStoredImage(ValueEventArgs e)
+        {
+            if (!ImageTransferEnabled || storageDirectory == null) { e.Error=ErrorCode.ReadWriteDenied; return null; }
+            try
+            {
+                var value=e.Parameters as List<object>;
+                if (e.Index==1)
+                {
+                    if (value==null || value.Count!=2 || !(value[0] is byte[] id) || id.Length==0 || id.Length>255 || !(value[1] is uint size) || size==0 || size>maximumImageSize || ImageBlockSize==0)
+                        throw new ArgumentException("Invalid image initiation.");
+                    if (transferIdentifier!=null && GXCommon.Compare(id,transferIdentifier) && size==transferSize && ImageTransferStatus==ImageTransferStatus.TransferInitiated) return null;
+                    using (var file=File.Create(ImagePath)) { file.SetLength(size); file.Flush(true); }
+                    transferIdentifier=(byte[])id.Clone(); transferSize=size;
+                    ImageTransferredBlocksStatus=new string('0',checked((int)((size+ImageBlockSize-1)/ImageBlockSize)));
+                    ImageFirstNotTransferredBlockNumber=0; ImageTransferStatus=ImageTransferStatus.TransferInitiated;
+                    ImageActivateInfo=new[] {new GXDLMSImageActivateInfo {Identification=transferIdentifier, Size=size}};
+                    SaveTransfer();
+                }
+                else if (e.Index==2)
+                {
+                    if (ImageTransferStatus!=ImageTransferStatus.TransferInitiated || value==null || value.Count!=2 || !(value[0] is uint index) || !(value[1] is byte[] block) || index>=ImageTransferredBlocksStatus.Length)
+                        throw new ArgumentException("Invalid image block.");
+                    long offset=(long)index*ImageBlockSize;
+                    if (block.Length!=Math.Min((long)ImageBlockSize,transferSize-offset)) throw new ArgumentException("Invalid image block size.");
+                    using (var file=new FileStream(ImagePath,FileMode.Open,FileAccess.ReadWrite,FileShare.None))
+                    {
+                        file.Position=offset;
+                        if (ImageTransferredBlocksStatus[(int)index]=='1') {
+                            byte[] previous=new byte[block.Length]; if (file.Read(previous,0,previous.Length)!=previous.Length || !GXCommon.Compare(previous,block)) throw new ArgumentException("Conflicting image block.");
+                        } else { file.Write(block,0,block.Length); file.Flush(true); }
+                    }
+                    char[] bitmap=ImageTransferredBlocksStatus.ToCharArray(); bitmap[(int)index]='1'; ImageTransferredBlocksStatus=new string(bitmap);
+                    int first=ImageTransferredBlocksStatus.IndexOf('0'); ImageFirstNotTransferredBlockNumber=(uint)(first<0 ? bitmap.Length : first); SaveTransfer();
+                }
+                else if (e.Index==3)
+                {
+                    if (transferIdentifier==null || ImageTransferredBlocksStatus.IndexOf('0')>=0 || verifyImage==null) { e.Error=ErrorCode.ReadWriteDenied; return null; }
+                    ImageTransferStatus=ImageTransferStatus.VerificationInitiated; SaveTransfer();
+                    bool ok=verifyImage(ImagePath,transferSize); ImageTransferStatus=ok ? ImageTransferStatus.VerificationSuccessful : ImageTransferStatus.VerificationFailed; SaveTransfer();
+                    if (!ok) e.Error=ErrorCode.ReadWriteDenied;
+                }
+                else if (e.Index==4)
+                {
+                    if (ImageTransferStatus!=ImageTransferStatus.VerificationSuccessful || activateImage==null) { e.Error=ErrorCode.ReadWriteDenied; return null; }
+                    ImageTransferStatus=ImageTransferStatus.ActivationInitiated; SaveTransfer();
+                    bool ok=activateImage(ImagePath,transferSize); ImageTransferStatus=ok ? ImageTransferStatus.ActivationSuccessful : ImageTransferStatus.ActivationFailed; SaveTransfer();
+                    if (!ok) e.Error=ErrorCode.ReadWriteDenied;
+                }
+                else e.Error=ErrorCode.ReadWriteDenied;
+            }
+            catch (Exception) { e.Error=ErrorCode.ReadWriteDenied; }
+            return null;
+        }
+
         /// <summary>
         /// Initializes a new instance of the <see cref="GXDLMSImageTransfer" /> class.
         /// </summary>
@@ -369,75 +472,7 @@ namespace Gurux.DLMS.Objects
         /// <inheritdoc />
         byte[] IGXDLMSBase.Invoke(GXDLMSSettings settings, ValueEventArgs e)
         {
-            //Image transfer initiate
-            if (e.Index == 1)
-            {
-                ImageFirstNotTransferredBlockNumber = 0;
-                ImageTransferredBlocksStatus = "";
-                List<object> value = (List<object>)e.Parameters;
-                byte[] imageIdentifier = (byte[])value[0];
-                ImageTransferStatus = ImageTransferStatus.TransferInitiated;
-                List<GXDLMSImageActivateInfo> list;
-                if (ImageActivateInfo == null)
-                {
-                    list = new List<GXDLMSImageActivateInfo>();
-                }
-                else
-                {
-                    list = new List<GXDLMSImageActivateInfo>(ImageActivateInfo);
-                }
-                GXDLMSImageActivateInfo item = null;
-                foreach (GXDLMSImageActivateInfo it in list)
-                {
-                    if (it.Identification == imageIdentifier)
-                    {
-                        item = it;
-                        break;
-                    }
-                }
-                if (item == null)
-                {
-                    item = new Objects.GXDLMSImageActivateInfo();
-                    list.Add(item);
-                }
-                item.Size = (UInt32)value[1];
-                item.Identification = imageIdentifier;
-                ImageActivateInfo = list.ToArray();
-                int cnt = (int)Math.Ceiling((double)item.Size / ImageBlockSize);
-                StringBuilder sb = new StringBuilder(cnt);
-                for (uint pos = 0; pos < cnt; ++pos)
-                {
-                    sb.Append('0');
-                }
-                ImageTransferredBlocksStatus = sb.ToString();
-                return null;
-            }
-            //Image block transfer
-            else if (e.Index == 2)
-            {
-                List<object> value = (List<object>)e.Parameters;
-                uint imageIndex = (uint)value[0];
-                char[] tmp = ImageTransferredBlocksStatus.ToCharArray();
-                tmp[(int)imageIndex] = '1';
-                ImageTransferredBlocksStatus = new string(tmp);
-                ImageFirstNotTransferredBlockNumber = imageIndex + 1;
-                return null;
-            }
-            //Image verify
-            else if (e.Index == 3)
-            {
-                return null;
-            }
-            //Image activate.
-            else if (e.Index == 4)
-            {
-                return null;
-            }
-            else
-            {
-                e.Error = ErrorCode.ReadWriteDenied;
-                return null;
-            }
+            return InvokeStoredImage(e);
         }
 
         /// <inheritdoc />

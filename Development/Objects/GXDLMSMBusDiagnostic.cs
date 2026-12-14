@@ -1,4 +1,4 @@
-// --------------------------------------------------------------------------
+﻿// --------------------------------------------------------------------------
 // Gurux Ltd
 //
 // Copyright (c) Gurux Ltd.
@@ -384,7 +384,7 @@ namespace Gurux.DLMS.Objects
                         //Add count
                         GXCommon.SetObjectCount(2, data);
                         GXCommon.SetData(settings, data, DataType.UInt8, CaptureTime.AttributeId);
-                        GXCommon.SetData(settings, data, DataType.DateTime, CaptureTime.TimeStamp);
+                        GXCommon.SetData(settings, data, DataType.DateTime, CaptureTime.TimeStamp ?? new GXDateTime(DateTime.MinValue));
                         return data.Array();
                     }
                 default:
@@ -562,7 +562,7 @@ namespace Gurux.DLMS.Objects
             writer.WriteElementString("FailedReceivedFrames", FailedReceivedFrames);
             writer.WriteStartElement("CaptureTime");
             writer.WriteElementString("AttributeId", CaptureTime.AttributeId);
-            writer.WriteElementString("TimeStamp", CaptureTime.TimeStamp);
+            writer.WriteElementString("TimeStamp", CaptureTime.TimeStamp ?? new GXDateTime(DateTime.MinValue));
             writer.WriteEndElement();
         }
 

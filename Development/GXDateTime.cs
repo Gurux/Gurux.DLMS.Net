@@ -747,7 +747,7 @@ namespace Gurux.DLMS
                 return Value.LocalDateTime.ToString(format.ToString().Trim(), culture);
             }
             string ret = Value.ToString(format.ToString().Trim(), culture);
-            if (Value.DateTime == Value.UtcDateTime)
+            if (Value.DateTime == Value.UtcDateTime && format.ToString().IndexOf("zzz", StringComparison.Ordinal) == -1)
             {
                 ret = ret + "Z";
             }
@@ -972,7 +972,7 @@ namespace Gurux.DLMS
                     return Value.LocalDateTime.ToString(tmp, culture);
                 }
                 string ret = Value.ToString(tmp, culture);
-                if (Value.DateTime == Value.UtcDateTime)
+                if (Value.DateTime == Value.UtcDateTime && format.ToString().IndexOf("zzz", StringComparison.Ordinal) == -1)
                 {
                     ret = ret.Substring(0, ret.Length - 6) + "Z";
                 }
@@ -1026,10 +1026,15 @@ namespace Gurux.DLMS
         }
 
 
-        private static DateTime GetNextScheduledDate(DateTime currentTime, GXDateTime value, bool includeCurrent)
+        internal static DateTime GetNextScheduledDate(DateTime currentTime, GXDateTime value, bool includeCurrent)
         {
             DateTime date = currentTime.Date;
-            while (date <= DateTime.MaxValue.Date)
+            if ((value.Skip & DateTimeSkips.Year) == 0 && date.Year < value.Value.Year)
+            {
+                date = new DateTime(value.Value.Year, 1, 1, 0, 0, 0, currentTime.Kind);
+            }
+            while (date <= DateTime.MaxValue.Date &&
+                ((value.Skip & DateTimeSkips.Year) != 0 || date.Year <= value.Value.Year))
             {
                 if (IsScheduledDate(date, value))
                 {
@@ -1671,3 +1676,4 @@ namespace Gurux.DLMS
         }
     }
 }
+

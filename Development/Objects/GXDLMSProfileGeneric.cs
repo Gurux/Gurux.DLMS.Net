@@ -1,4 +1,4 @@
-// --------------------------------------------------------------------------
+﻿// --------------------------------------------------------------------------
 // Gurux Ltd
 //
 // Copyright (c) Gurux Ltd.
@@ -493,8 +493,8 @@ namespace Gurux.DLMS.Objects
             {
                 cols = CaptureObjects;
             }
-            DataType[] types = new DataType[cols.Count];
-            foreach (GXKeyValuePair<GXDLMSObject, GXDLMSCaptureObject> it in cols)
+            DataType[] types = new DataType[CaptureObjects.Count];
+            foreach (GXKeyValuePair<GXDLMSObject, GXDLMSCaptureObject> it in CaptureObjects)
             {
                 if (it.Value.AttributeIndex == 0)
                 {
@@ -505,35 +505,6 @@ namespace Gurux.DLMS.Objects
                     types[pos] = it.Key.GetDataType(it.Value.AttributeIndex);
                 }
                 ++pos;
-            }
-            UInt16 columnStart = 1, columnEnd = 0;
-            if (e.Selector == 2)
-            {
-                List<object> arr = null;
-                if (e.Parameters is List<object>)
-                {
-                    arr = (List<object>)e.Parameters;
-                }
-                else if (e.Parameters != null)
-                {
-                    arr = new List<object>((object[])e.Parameters);
-                }
-                columnStart = (UInt16)arr[2];
-                columnEnd = (UInt16)arr[3];
-            }
-
-            if (columnStart > 1 || columnEnd != 0)
-            {
-                pos = 1;
-                cols = new List<GXKeyValuePair<GXDLMSObject, GXDLMSCaptureObject>>();
-                foreach (GXKeyValuePair<GXDLMSObject, GXDLMSCaptureObject> it in CaptureObjects)
-                {
-                    if (!(pos < columnStart || pos > columnEnd))
-                    {
-                        cols.Add(it);
-                    }
-                    ++pos;
-                }
             }
             GXByteBuffer data = new GXByteBuffer();
             if (settings.Index == 0)
@@ -745,6 +716,7 @@ namespace Gurux.DLMS.Objects
             {
                 if (e.Selector == 1) //Read by range
                 {
+                    var arrOriginal = arr;
                     GXDataInfo info = new GXDataInfo();
                     info.Type = DataType.DateTime;
                     DateTime start = ((GXDateTime)GXCommon.GetData(settings, new GXByteBuffer((byte[])arr[1]), info)).Value.LocalDateTime;
@@ -763,9 +735,14 @@ namespace Gurux.DLMS.Objects
                         }
                         columns = GetColumns(arr);
                     }
+                    var restricting = (List<object>)arrOriginal[0];
+                    int restrictingColumn = CaptureObjects.FindIndex(c => (int)c.Key.ObjectType == Convert.ToInt32(restricting[0]) &&
+                        c.Key.LogicalName == GXCommon.ToLogicalName(restricting[1]) && c.Value.AttributeIndex == Convert.ToInt32(restricting[2]) &&
+                        c.Value.DataIndex == Convert.ToInt32(restricting[3]));
+                    if (restrictingColumn < 0) throw new ArgumentException("Unknown restricting object.");
                     foreach (object[] row in Buffer)
                     {
-                        DateTime tm = Convert.ToDateTime(row[0]);
+                        DateTime tm = row[restrictingColumn] is GXDateTime captured ? captured.Value.LocalDateTime : Convert.ToDateTime(row[restrictingColumn]);
                         if (tm >= start && tm <= end)
                         {
                             table.Add(row);
@@ -779,38 +756,16 @@ namespace Gurux.DLMS.Objects
                     {
                         start = 1;
                     }
-                    int count = Convert.ToInt32(arr[1]);
-                    if (count == 0)
-                    {
-                        count = Buffer.Count;
-                    }
-                    if (start + count > Buffer.Count + 1)
-                    {
-                        count = Buffer.Count;
-                    }
-
-                    int colStart = 1;
-                    int colCount = 0;
-                    if (arr.Count > 2)
-                    {
-                        colStart = Convert.ToUInt16(arr[2]);
-                    }
-                    if (arr.Count > 3)
-                    {
-                        colCount = Convert.ToUInt16(arr[3]);
-                    }
-                    else if (colStart != 1)
-                    {
-                        colCount = CaptureObjects.Count;
-                    }
-                    if (colStart != 1 || colCount != 0)
-                    {
-                        columns = new List<GXKeyValuePair<GXDLMSObject, GXDLMSCaptureObject>>();
-                        for (int pos = 0; pos != colCount; ++pos)
-                        {
-                            columns.Add(CaptureObjects[colStart + pos - 1]);
-                        }
-                    }
+                    int end = Convert.ToInt32(arr[1]);
+                    if (end == 0) end = Buffer.Count;
+                    end = Math.Min(end, Buffer.Count);
+                    int count = Math.Max(0, end - start + 1);
+                    int firstColumn = arr.Count > 2 ? Convert.ToUInt16(arr[2]) : 1;
+                    int lastColumn = arr.Count > 3 ? Convert.ToUInt16(arr[3]) : 0;
+                    if (firstColumn == 0) firstColumn = 1;
+                    if (lastColumn == 0) lastColumn = CaptureObjects.Count;
+                    if (firstColumn > lastColumn || lastColumn > CaptureObjects.Count) throw new ArgumentOutOfRangeException("columns");
+                    columns = CaptureObjects.GetRange(firstColumn - 1, lastColumn - firstColumn + 1);
 
                     //Get rows.
                     // Starting index is 1.
@@ -1322,13 +1277,11 @@ namespace Gurux.DLMS.Objects
             }
             else if (e.Index == 8)
             {
-                //Any write access to one of the attributes will automatically call a reset
-                //and this call will propagate to all other profiles capturing this profile.
-                if (settings != null && settings.IsServer)
-                {
-                    Reset();
-                }
                 ProfileEntries = Convert.ToUInt32(e.Value);
+                lock (Buffer) {
+                    while (ProfileEntries != 0 && Buffer.Count > ProfileEntries) Buffer.RemoveAt(0);
+                    EntriesInUse = (uint)Buffer.Count;
+                }
             }
             else
             {
@@ -1501,3 +1454,4 @@ namespace Gurux.DLMS.Objects
         #endregion
     }
 }
+

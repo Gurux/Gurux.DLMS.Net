@@ -157,6 +157,7 @@ namespace Gurux.DLMS
         /// When data was received last time.
         /// </summary>
         DateTime dataReceived = DateTime.MinValue;
+        private GXDLMSConnectionEventArgs lastConnectionInfo;
 
         /// <summary>
         /// Find object.
@@ -934,6 +935,9 @@ namespace Gurux.DLMS
         /// When connection is made client tells what kind of services it want's to use.
         /// Meter returns functionality what it can offer.
         /// </remarks>
+        public Conformance NegotiatedConformance { get { return Settings.NegotiatedConformance; } }
+
+        /// <summary>Gets or sets the proposed server services.</summary>
         public Conformance Conformance
         {
             get
@@ -1150,6 +1154,7 @@ namespace Gurux.DLMS
                 }
             }
             dataReceived = DateTime.MinValue;
+            lastConnectionInfo = null;
             Settings.GbtCount = 0;
         }
 
@@ -1267,10 +1272,10 @@ namespace Gurux.DLMS
             return true;
         }
 
-        ///<summary>
-        /// Handles client request.
-        /// </summary>
-        ///<param name="sr">Server reply parameters. </param>
+        private DateTime lastHdlcOctet;
+
+        /// <summary>Handles received transport bytes and produces a server reply.</summary>
+        /// <param name="sr">Request bytes and transport reply state.</param>
         public virtual void HandleRequest(GXServerReply sr)
         {
             sr.Reply = null;
@@ -1286,6 +1291,9 @@ namespace Gurux.DLMS
             {
                 if (!sr.IsStreaming)
                 {
+                    if ((Settings.InterfaceType == InterfaceType.HDLC || Settings.InterfaceType == InterfaceType.HdlcWithModeE) &&
+                        receivedData.Size != 0 && (DateTime.UtcNow - lastHdlcOctet).TotalMilliseconds >= (Hdlc == null ? 500 : Hdlc.InterCharachterTimeout)) receivedData.Clear();
+                    lastHdlcOctet = DateTime.UtcNow;
                     receivedData.Set(sr.Data);
                     bool first = Settings.ServerAddress == 0 && Settings.ClientAddress == 0;
                     //If using optical probe.
@@ -1359,6 +1367,7 @@ namespace Gurux.DLMS
                     catch (GXDLMSExceptionResponse ex)
                     {
                         dataReceived = DateTime.Now;
+                        lastConnectionInfo = sr.ConnectionInfo;
                         receivedData.Size = 0;
                         sr.Reply = ReportExceptionResponse(ex);
                         info.Clear();
@@ -1367,12 +1376,13 @@ namespace Gurux.DLMS
                     catch (Exception)
                     {
                         dataReceived = DateTime.Now;
+                        lastConnectionInfo = sr.ConnectionInfo;
                         receivedData.Size = 0;
                         if (info.Command == Command.GeneralSigning)
                         {
                             sr.Reply = ReportExceptionResponse(new GXDLMSExceptionResponse(ExceptionStateError.ServiceNotAllowed, ExceptionServiceError.DecipheringError, 0));
                         }
-                        else
+                        else if (!(GXDLMS.UseHdlc(Settings.InterfaceType) && info.Command == Command.None))
                         {
                             sr.Reply = ReportError(info.Command, ErrorCode.HardwareFault);
                         }
@@ -1386,6 +1396,12 @@ namespace Gurux.DLMS
                     }
                     receivedData.Clear();
                     sr.Command = info.Command;
+                    if (GXDLMS.UseHdlc(Settings.InterfaceType) && Hdlc != null && Hdlc.InactivityTimeout > 0 &&
+                        dataReceived != DateTime.MinValue && (DateTime.Now-dataReceived).TotalSeconds >= Hdlc.InactivityTimeout)
+                    {
+                        Reset(true);
+                        Settings.ResetFrameSequence();
+                    }
                     if (info.Command == Command.DisconnectRequest && Settings.Connected == ConnectionState.None)
                     {
                         // Check is data send to this server.
@@ -1410,10 +1426,24 @@ namespace Gurux.DLMS
                             return;
                         }
                     }
+                    if (GXDLMS.UseHdlc(Settings.InterfaceType) && info.Command != Command.Snrm && info.Command != Command.DisconnectRequest)
+                    {
+                        if ((Settings.Connected & ConnectionState.Hdlc) == 0)
+                        {
+                            sr.Reply=GXDLMS.GetHdlcFrame(Settings,(byte)Command.DisconnectMode,new GXByteBuffer()); info.Clear(); return;
+                        }
+                        if (Settings.HdlcSequenceError != 0)
+                        {
+                            if (Settings.HdlcSequenceError == 2) sr.Reply=GXDLMS.GetHdlcFrame(Settings,(byte)Command.UnacceptableFrame,new GXByteBuffer());
+                            else sr.Reply=GXDLMS.GetHdlcFrame(Settings,(byte)((((((Settings.ReceiverFrame>>1)&7)+1)&7)<<5)|0x11),new GXByteBuffer());
+                            info.Clear(); dataReceived=DateTime.Now; return;
+                        }
+                    }
                     //If the next frame is request from the client.
                     if ((info.MoreData & RequestTypes.Frame) == RequestTypes.Frame)
                     {
                         dataReceived = DateTime.Now;
+                        lastConnectionInfo = sr.ConnectionInfo;
                         sr.Reply = GXDLMS.GetHdlcFrame(Settings, Settings.ReceiverReady(), replyData);
                         return;
                     }
@@ -1426,7 +1456,9 @@ namespace Gurux.DLMS
                         }
                         else if (replyData.Size == 0)
                         {
-                            sr.Reply = GXDLMS.GetHdlcFrame(Settings, Settings.ReceiverReady(), replyData);
+                            sr.Reply = GXDLMS.GetHdlcFrame(Settings, Settings.KeepAlive(), replyData);
+                            info.Clear();
+                            dataReceived = DateTime.Now;
                             return;
                         }
                     }
@@ -1489,6 +1521,7 @@ namespace Gurux.DLMS
                 }
                 info.Clear();
                 dataReceived = DateTime.Now;
+                lastConnectionInfo = sr.ConnectionInfo;
                 // Save command if there is more data available.
                 // This is needed when Windows size is bigger than one.
                 if ((sr.MoreData & RequestTypes.Frame) != 0)
@@ -1576,6 +1609,15 @@ namespace Gurux.DLMS
             {
                 //Get next frame.
                 frame = Settings.NextSend(false);
+            }
+            if (Settings.UseLogicalNameReferencing && (cmd == Command.ReadRequest || cmd == Command.WriteRequest) ||
+                !Settings.UseLogicalNameReferencing && (cmd == Command.GetRequest || cmd == Command.SetRequest || cmd == Command.MethodRequest))
+            {
+                if (GXDLMS.UseHdlc(Settings.InterfaceType)) replyData.Set(GXCommon.LLCReplyBytes);
+                replyData.SetUInt8(Command.ExceptionResponse);
+                replyData.SetUInt8(ExceptionStateError.ServiceNotAllowed);
+                replyData.SetUInt8(ExceptionServiceError.ServiceNotSupported);
+                cmd = Command.None;
             }
             switch (cmd)
             {
@@ -1932,6 +1974,18 @@ namespace Gurux.DLMS
         /// <returns>Encoded response bytes.</returns>
         protected byte[] ReportError(Command cmd, ErrorCode error)
         {
+            if (cmd == Command.GloGetRequest || cmd == Command.GloSetRequest || cmd == Command.GloMethodRequest ||
+                cmd == Command.DedGetRequest || cmd == Command.DedSetRequest || cmd == Command.DedMethodRequest)
+            {
+                // The received protected PDU could not be decoded. Do not feed its
+                // outer command to the plain-response ciphering mapper.
+                replyData.Clear();
+                if (GXDLMS.UseHdlc(Settings.InterfaceType)) replyData.Set(GXCommon.LLCReplyBytes);
+                replyData.SetUInt8(Command.ExceptionResponse);
+                replyData.SetUInt8(ExceptionStateError.ServiceNotAllowed);
+                replyData.SetUInt8(ExceptionServiceError.DecipheringError);
+                return AddPduToFrame(Command.ExceptionResponse, 0, replyData, true);
+            }
             switch (cmd)
             {
                 case Command.ReadRequest:
@@ -1998,6 +2052,7 @@ namespace Gurux.DLMS
             try
             {
                 ret = GXAPDU.ParsePDU(Settings, Settings.Cipher, data, null);
+                if (Settings.DLMSVersion > 6) Settings.DLMSVersion = 6;
                 if (Convert.ToInt32(ret) == 0 &&
                     (Settings.LastInitiateCommand != Command.InitiateRequest || (Settings.AssociationFields & 1) == 0))
                 {
@@ -2047,7 +2102,7 @@ namespace Gurux.DLMS
                         error.SetUInt8(ServiceError.Initiate);
                         error.SetUInt8(Initiate.PduSizeTooShort);
                     }
-                    else if (Settings.DLMSVersion != 6)
+                    else if (Settings.DLMSVersion < 6)
                     {
                         Settings.DLMSVersion = 6;
                         result = AssociationResult.PermanentRejected;
@@ -2069,7 +2124,7 @@ namespace Gurux.DLMS
                         if (AssignedAssociation is GXDLMSAssociationLogicalName ln2 &&
                             ln2.AuthenticationMechanismName.MechanismId != Settings.Authentication)
                         {
-                            ret = SourceDiagnostic.ApplicationContextNameNotSupported;
+                            ret = SourceDiagnostic.AuthenticationFailure;
                         }
                         else
                         {
@@ -2143,6 +2198,12 @@ namespace Gurux.DLMS
                 {
                     result = AssociationResult.PermanentRejected;
                 }
+            }
+            catch (GXDLMSConfirmedServiceError e)
+            {
+                result = AssociationResult.PermanentRejected;
+                ret = SourceDiagnostic.NoReasonGiven;
+                error = new GXByteBuffer(GenerateConfirmedServiceError(e.ConfirmedServiceError, e.ServiceError, e.ServiceErrorValue));
             }
             catch (GXDLMSException e)
             {
@@ -2467,74 +2528,300 @@ namespace Gurux.DLMS
         /// <summary>
         /// Run the background processes.
         /// </summary>
-        /// <returns>Wait time before next exent is triggered.</returns>
-        /// <param name="wait">Receives the delay before the next background event.</param>
+        /// <returns>Wait time in seconds before the next event is triggered.</returns>
+        /// <param name="wait">Wait handle used by the background process.</param>
         public int Run(EventWaitHandle wait)
         {
-            List<KeyValuePair<GXDLMSObject, int>> list = new List<KeyValuePair<GXDLMSObject, int>>();
             waiting = wait;
-            DateTime now = DateTime.Now;
+            return Run(DateTime.Now);
+        }
+
+        internal int Run(DateTime now)
+        {
+            // COSEM schedules and the C server operate with one-second resolution.
+            now = now.AddTicks(-(now.Ticks % TimeSpan.TicksPerSecond));
             DateTime next = now.AddDays(1);
             foreach (GXDLMSProfileGeneric it in Items.GetObjects(ObjectType.ProfileGeneric))
             {
                 if (it.CapturePeriod != 0)
                 {
-                    UInt32 seconds = (UInt32)(now - now.Date).TotalSeconds;
-                    seconds = it.CapturePeriod - (seconds % it.CapturePeriod);
-                    if (seconds == 0)
+                    long seconds = new DateTimeOffset(now).ToUnixTimeSeconds();
+                    long remainder = seconds % it.CapturePeriod;
+                    UpdateNext(ref next, now.AddSeconds(it.CapturePeriod - remainder));
+                    if (remainder == 0)
                     {
-                        seconds = it.CapturePeriod;
-                    }
-                    if (next > now.AddSeconds(seconds))
-                    {
-                        next = now.AddSeconds(seconds);
-                    }
-                    if (!ExecutionTimes.ContainsKey(it) ||
-                        ExecutionTimes[it].AddSeconds(it.CapturePeriod) <= now)
-                    {
-                        it.Capture(this);
-                        ExecutionTimes[it] = now.AddSeconds(seconds).AddSeconds(-it.CapturePeriod);
+                        ExecutionTimes[it] = now;
+                        InvokeScheduledAction(it, 2, null);
                     }
                 }
             }
 
+            foreach (GXDLMSActionSchedule it in Items.GetObjects(ObjectType.ActionSchedule))
+            {
+                if (it.Target == null || it.ExecutionTime == null)
+                {
+                    continue;
+                }
+                ExecutionTimes.TryGetValue(it, out DateTime executed);
+                foreach (GXDateTime time in it.ExecutionTime)
+                {
+                    if (time == null)
+                    {
+                        continue;
+                    }
+                    bool due = MatchesSchedule(time, now);
+                    bool run = executed < now && due;
+                    UpdateNext(ref next, NextScheduledDate(due ? now.AddSeconds(1) : now, time));
+                    if (run)
+                    {
+                        foreach (GXDLMSScript script in it.Target.Scripts)
+                        {
+                            if (script.Id != it.ExecutedScriptSelector)
+                            {
+                                continue;
+                            }
+                            foreach (GXDLMSScriptAction action in script.Actions)
+                            {
+                                if (action == null)
+                                {
+                                    break;
+                                }
+                                if (action.Target is GXDLMSPushSetup push &&
+                                    !IsPushWindowActive(push, now))
+                                {
+                                    ExecutionTimes[it] = now;
+                                    continue;
+                                }
+                                ExecutionTimes[it] = now;
+                                ValueEventArgs parent = new ValueEventArgs(this, it.Target, 1, 0, it.ExecutedScriptSelector);
+                                parent.Internal = true;
+                                if (GXDLMSScriptTable.ExecuteAction(Settings, parent, action) != ErrorCode.Ok)
+                                {
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            foreach (GXDLMSActivityCalendar it in Items.GetObjects(ObjectType.ActivityCalendar))
+            {
+                RunActivityCalendar(it, now, ref next);
+            }
+
+            List<KeyValuePair<GXDLMSObject, int>> list = new List<KeyValuePair<GXDLMSObject, int>>();
+            List<ValueEventArgs> connectionActions = new List<ValueEventArgs>();
             foreach (GXDLMSAutoConnect it in Items.GetObjects(ObjectType.AutoConnect))
             {
                 foreach (var time in it.CallingWindow)
                 {
                     if (time.Key.Compare(now) != 1 && time.Value.Compare(now) != -1)
                     {
-                        if (ExecutionTimes.ContainsKey(it))
+                        if (!ExecutionTimes.TryGetValue(it, out DateTime executed) || executed < now)
                         {
-                            DateTime tmp = ExecutionTimes[it];
-                            if (tmp < now)
+                            ExecutionTimes[it] = now;
+                            ValueEventArgs e = new ValueEventArgs(this, it, 1, 0, null);
+                            e.action = true;
+                            e.Internal = true;
+                            PreAction(new ValueEventArgs[] { e });
+                            if (!e.Handled && e.Error == ErrorCode.Ok)
                             {
-                                list.Add(new KeyValuePair<GXDLMSObject, int>(it, 1));
-                                ExecutionTimes[it] = now;
+                                // Keep the existing hook for opening outbound connections.
+                                list.Add(new KeyValuePair<GXDLMSObject, int>(it, e.Index));
+                                connectionActions.Add(e);
                             }
                         }
-                        else
-                        {
-                            list.Add(new KeyValuePair<GXDLMSObject, int>(it, 1));
-                            ExecutionTimes.Add(it, now);
-                        }
-                        break;
                     }
-                    else
-                    {
-                        DateTime tmp = GXDateTime.GetNextScheduledDates(now, time.Key, 1)[0];
-                        if (tmp < next)
-                        {
-                            next = tmp;
-                        }
-                    }
+                    UpdateNext(ref next, NextScheduledDate(now.AddSeconds(1), time.Key));
                 }
             }
             if (list.Count != 0)
             {
                 Execute(list);
+                foreach (ValueEventArgs e in connectionActions)
+                {
+                    PostAction(new ValueEventArgs[] { e });
+                }
             }
-            return (int)(next - now).TotalSeconds;
+
+            if (Settings.PreEstablishedSystemTitle != null || (Settings.Connected & ConnectionState.Dlms) != 0)
+            {
+                int timeout = 0;
+                if (GXDLMS.UseHdlc(InterfaceType) && Hdlc != null)
+                {
+                    timeout = Hdlc.InactivityTimeout;
+                }
+                else if (InterfaceType == InterfaceType.WRAPPER && Wrapper != null)
+                {
+                    timeout = Wrapper.InactivityTimeout;
+                }
+                if (timeout != 0)
+                {
+                    DateTime expires = dataReceived.AddSeconds(timeout);
+                    if (expires <= now)
+                    {
+                        Disconnected(lastConnectionInfo ?? new GXDLMSConnectionEventArgs { ServerAddress = Settings.ServerAddress });
+                        Reset();
+                    }
+                    else
+                    {
+                        UpdateNext(ref next, expires);
+                    }
+                }
+            }
+            return (int)Math.Ceiling((next - now).TotalSeconds);
+        }
+
+        private static void UpdateNext(ref DateTime next, DateTime value)
+        {
+            if (value < next)
+            {
+                next = value;
+            }
+        }
+
+        private static DateTime NextScheduledDate(DateTime now, GXDateTime time)
+        {
+            if (time == null || ((time.Skip & DateTimeSkips.Year) == 0 && time.Value.Year < now.Year))
+            {
+                return DateTime.MaxValue;
+            }
+            GXDateTime template = time.CopyExact();
+            template.Skip |= DateTimeSkips.Ms;
+            try
+            {
+                return GXDateTime.GetNextScheduledDate(now, template, true);
+            }
+            catch (ArgumentOutOfRangeException)
+            {
+                return DateTime.MaxValue;
+            }
+        }
+
+        private static bool MatchesSchedule(GXDateTime time, DateTime now)
+        {
+            return NextScheduledDate(now, time) == now;
+        }
+
+        private static bool IsPushWindowActive(GXDLMSPushSetup push, DateTime now)
+        {
+            if (push.CommunicationWindow.Count == 0)
+            {
+                return true;
+            }
+            foreach (var window in push.CommunicationWindow)
+            {
+                if (window.Key.Compare(now) != 1 && window.Value.Compare(now) == 1)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        private void InvokeScheduledAction(GXDLMSObject target, int index, object parameter)
+        {
+            ValueEventArgs e = new ValueEventArgs(this, target, index, 0, parameter);
+            e.action = true;
+            e.Internal = true;
+            ValueEventArgs[] args = { e };
+            PreAction(args);
+            if (!e.Handled && e.Error == ErrorCode.Ok)
+            {
+                ((IGXDLMSBase)target).Invoke(Settings, e);
+                PostAction(args);
+            }
+        }
+
+        private void RunActivityCalendar(GXDLMSActivityCalendar calendar, DateTime now, ref DateTime next)
+        {
+            const DateTimeSkips fields = DateTimeSkips.Year | DateTimeSkips.Month | DateTimeSkips.Day |
+                DateTimeSkips.Hour | DateTimeSkips.Minute | DateTimeSkips.Second;
+            if (calendar.Time != null && (calendar.Time.Skip & fields) != fields)
+            {
+                bool activate = MatchesSchedule(calendar.Time, now);
+                if (activate)
+                {
+                    InvokeScheduledAction(calendar, 1, (sbyte)0);
+                }
+                UpdateNext(ref next, NextScheduledDate(activate ? now.AddSeconds(1) : now, calendar.Time));
+            }
+
+            int dayId = -1;
+            foreach (GXDLMSSpecialDaysTable table in Items.GetObjects(ObjectType.SpecialDaysTable))
+            {
+                if (table.Entries == null)
+                {
+                    continue;
+                }
+                foreach (GXDLMSSpecialDay day in table.Entries)
+                {
+                    if (day.Date != null && MatchesSchedule(day.Date, now.Date))
+                    {
+                        dayId = day.DayId;
+                        break;
+                    }
+                }
+                if (dayId != -1)
+                {
+                    break;
+                }
+            }
+            if (dayId == -1 && calendar.SeasonProfileActive != null && calendar.SeasonProfileActive.Length != 0)
+            {
+                GXDLMSSeasonProfile season = calendar.SeasonProfileActive[calendar.SeasonProfileActive.Length - 1];
+                foreach (GXDLMSSeasonProfile candidate in calendar.SeasonProfileActive)
+                {
+                    if (candidate.Start == null || (candidate.Start.Skip & fields) == fields)
+                    {
+                        continue;
+                    }
+                    GXDateTime start = candidate.Start.CopyExact();
+                    // Season starts use the meter's date fields; deviation is ignored.
+                    start.Value = new DateTimeOffset(DateTime.SpecifyKind(start.Value.DateTime, DateTimeKind.Local));
+                    start.Skip |= DateTimeSkips.Hour | DateTimeSkips.Minute | DateTimeSkips.Second | DateTimeSkips.Ms;
+                    if (start.Compare(now) != 1)
+                    {
+                        season = candidate;
+                    }
+                }
+                if (calendar.WeekProfileTableActive != null)
+                {
+                    foreach (GXDLMSWeekProfile week in calendar.WeekProfileTableActive)
+                    {
+                        if (week.Name == season.WeekName || GXCommon.Compare(week.Name, season.WeekName))
+                        {
+                            int[] days = { week.Sunday, week.Monday, week.Tuesday, week.Wednesday,
+                                week.Thursday, week.Friday, week.Saturday };
+                            dayId = days[(int)now.DayOfWeek];
+                            break;
+                        }
+                    }
+                }
+            }
+            if (calendar.DayProfileTableActive != null)
+            {
+                foreach (GXDLMSDayProfile day in calendar.DayProfileTableActive)
+                {
+                    if (day.DaySchedules == null)
+                    {
+                        continue;
+                    }
+                    foreach (GXDLMSDayProfileAction action in day.DaySchedules)
+                    {
+                        if (day.DayId == dayId && action.StartTime != null && MatchesSchedule(action.StartTime, now))
+                        {
+                            GXDLMSObject script = Items.FindByLN(ObjectType.ScriptTable, action.ScriptLogicalName);
+                            if (script != null)
+                            {
+                                InvokeScheduledAction(script, 1, action.ScriptSelector);
+                            }
+                        }
+                        UpdateNext(ref next, NextScheduledDate(now.AddSeconds(1), action.StartTime));
+                    }
+                }
+            }
         }
 
         /// <summary>
@@ -2602,3 +2889,5 @@ namespace Gurux.DLMS
         }
     }
 }
+
+

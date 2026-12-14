@@ -171,11 +171,14 @@ namespace Gurux.DLMS.Secure
                     cipher.BlockCipherKey,
                     cipher.AuthenticationKey);
                 p.Type = CountType.Tag;
+                // Array() can alias the buffer when the challenge fills its capacity.
+                // Authenticate it before reusing that buffer for the proof header.
+                byte[] proofTag = GXSecure.EncryptAesGcm(p, tmp);
                 challenge.Clear();
                 //Security suite is 0.
                 challenge.SetUInt8((byte)((int)Security.Authentication | (int)settings.Cipher.SecuritySuite));
                 challenge.SetUInt32((UInt32)p.InvocationCounter);
-                challenge.Set(GXSecure.EncryptAesGcm(p, tmp));
+                challenge.Set(proofTag);
                 tmp = challenge.Array();
                 return tmp;
             }

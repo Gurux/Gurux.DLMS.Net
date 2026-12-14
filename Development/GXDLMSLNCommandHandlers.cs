@@ -1,4 +1,4 @@
-// --------------------------------------------------------------------------
+﻿// --------------------------------------------------------------------------
 // Gurux Ltd
 //
 // Copyright (c) Gurux Ltd.
@@ -66,10 +66,12 @@ namespace Gurux.DLMS
         public static void HandleGetRequest(GXDLMSSettings settings, GXDLMSServer server, GXByteBuffer data, GXByteBuffer replyData, GXDLMSTranslatorStructure xml, Command cipheredCommand)
         {
             //Return error if connection is not established.
-            if (xml == null && (settings.Connected & ConnectionState.Dlms) == 0 && cipheredCommand == Command.None)
+            if (xml == null && (settings.Connected & ConnectionState.Dlms) == 0 && (cipheredCommand == Command.None || settings.AssignedAssociation is GXDLMSAssociationLogicalName pending && pending.AssociationStatus != Objects.Enums.AssociationStatus.Associated))
             {
-                replyData.Set(GXDLMSServer.GenerateConfirmedServiceError(ConfirmedServiceError.InitiateError,
-                              ServiceError.Service, (byte)Service.Unsupported));
+                if (GXDLMS.UseHdlc(settings.InterfaceType)) replyData.Set(GXCommon.LLCReplyBytes);
+                replyData.SetUInt8(Command.ExceptionResponse);
+                replyData.SetUInt8(ExceptionStateError.ServiceNotAllowed);
+                replyData.SetUInt8(ExceptionServiceError.ServiceNotSupported);
                 return;
             }
             byte invokeID = 0;
@@ -162,10 +164,12 @@ namespace Gurux.DLMS
         public static void HandleSetRequest(GXDLMSSettings settings, GXDLMSServer server, GXByteBuffer data, GXByteBuffer replyData, GXDLMSTranslatorStructure xml, Command cipheredCommand)
         {
             //Return error if connection is not established.
-            if (xml == null && (settings.Connected & ConnectionState.Dlms) == 0 && cipheredCommand == Command.None)
+            if (xml == null && (settings.Connected & ConnectionState.Dlms) == 0 && (cipheredCommand == Command.None || settings.AssignedAssociation is GXDLMSAssociationLogicalName pending && pending.AssociationStatus != Objects.Enums.AssociationStatus.Associated))
             {
-                replyData.Set(GXDLMSServer.GenerateConfirmedServiceError(ConfirmedServiceError.InitiateError,
-                              ServiceError.Service, (byte)Service.Unsupported));
+                if (GXDLMS.UseHdlc(settings.InterfaceType)) replyData.Set(GXCommon.LLCReplyBytes);
+                replyData.SetUInt8(Command.ExceptionResponse);
+                replyData.SetUInt8(ExceptionStateError.ServiceNotAllowed);
+                replyData.SetUInt8(ExceptionServiceError.ServiceNotSupported);
                 return;
             }
             // Get type.
@@ -496,10 +500,12 @@ namespace Gurux.DLMS
             {
                 obj = settings.Objects.FindByLN(ci, GXCommon.ToLogicalName(ln));
             }
-            if ((settings.Connected & ConnectionState.Dlms) == 0 && cipheredCommand == Command.None && (ci != ObjectType.AssociationLogicalName || id != 1))
+            if ((settings.Connected & ConnectionState.Dlms) == 0 && (cipheredCommand == Command.None || settings.AssignedAssociation is GXDLMSAssociationLogicalName pending && pending.AssociationStatus != Objects.Enums.AssociationStatus.Associated) && (ci != ObjectType.AssociationLogicalName || id != 1))
             {
-                replyData.Set(GXDLMSServer.GenerateConfirmedServiceError(ConfirmedServiceError.InitiateError,
-                              ServiceError.Service, (byte)Service.Unsupported));
+                if (GXDLMS.UseHdlc(settings.InterfaceType)) replyData.Set(GXCommon.LLCReplyBytes);
+                replyData.SetUInt8(Command.ExceptionResponse);
+                replyData.SetUInt8(ExceptionStateError.ServiceNotAllowed);
+                replyData.SetUInt8(ExceptionServiceError.ServiceNotSupported);
                 return;
             }
             ValueEventArgs e = null;
@@ -1140,7 +1146,7 @@ namespace Gurux.DLMS
                     if ((obj is GXDLMSAssociationLogicalName
                             || obj is GXDLMSAssociationShortName) && attributeIndex == 1)
                     {
-                        GXDLMS.AppendData(settings, obj, attributeIndex, bb, new byte[] { 0, 0, 40, 0, 0, 255 });
+                        GXDLMS.AppendData(settings, obj, attributeIndex, bb, ln);
                     }
                     else
                     {
@@ -1889,7 +1895,7 @@ namespace Gurux.DLMS
                                                GXByteBuffer reply, GXDLMSTranslatorStructure xml, Command cipheredCommand)
         {
             //Return error if connection is not established.
-            if (xml == null && (settings.Connected & ConnectionState.Dlms) == 0 && cipheredCommand == Command.None)
+            if (xml == null && (settings.Connected & ConnectionState.Dlms) == 0 && (cipheredCommand == Command.None || settings.AssignedAssociation is GXDLMSAssociationLogicalName pending && pending.AssociationStatus != Objects.Enums.AssociationStatus.Associated))
             {
                 reply.Set(GXDLMSServer.GenerateConfirmedServiceError(ConfirmedServiceError.InitiateError,
                           ServiceError.Service, (byte)Service.Unsupported));
@@ -2163,3 +2169,5 @@ namespace Gurux.DLMS
 
     }
 }
+
+

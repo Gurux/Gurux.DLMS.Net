@@ -1,4 +1,4 @@
-// --------------------------------------------------------------------------
+﻿// --------------------------------------------------------------------------
 // Gurux Ltd
 //
 // Copyright (c) Gurux Ltd.
@@ -2944,6 +2944,15 @@ namespace Gurux.DLMS
                 return GetHdlcData(server, settings, reply, data, notify);
             }
 
+            // Validate the frame checksum before addresses, sequence numbers or
+            // connection state can be changed by an untrusted frame.
+            if (server && data.Xml == null && (frameLen < 7 ||
+                GXFCS16.CountFCS16(reply.Data, packetStartID + 1, frameLen - 2) != reply.GetUInt16(packetStartID + frameLen - 1)))
+            {
+                reply.Position = eopPos + 1;
+                data.IsComplete = false;
+                return GetHdlcData(server, settings, reply, data, notify);
+            }
             // Check addresses.
             int source, target;
             bool ret;
@@ -3231,7 +3240,9 @@ namespace Gurux.DLMS
         {
             // Get destination and source addresses.
             target = GXCommon.GetHDLCAddress(reply);
+            int sourceStart = reply.Position;
             source = GXCommon.GetHDLCAddress(reply);
+            if (server && reply.Position - sourceStart != 1) return false;
             if (server)
             {
                 // Check that server addresses match.

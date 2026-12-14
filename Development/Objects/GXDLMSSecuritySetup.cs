@@ -1,4 +1,4 @@
-// --------------------------------------------------------------------------
+﻿// --------------------------------------------------------------------------
 // Gurux Ltd
 //
 // Copyright (c) Gurux Ltd.
@@ -1124,31 +1124,43 @@ namespace Gurux.DLMS.Objects
         /// <param name="e">The action or attribute event arguments containing decoded input values and receiving the error result.</param>
         private void KeyTransfer(GXDLMSSettings settings, ValueEventArgs e)
         {
-            // Keys are take in action after reply is generated.
-            foreach (List<object> item in e.Parameters as List<object>)
+            // Validate and unwrap the whole batch with the original KEK before
+            // publishing any key. A rejected transfer must leave every key intact.
+            var staged = new Dictionary<GlobalKeyType, byte[]>();
+            if (!(e.Parameters is List<object> values) || values.Count == 0)
             {
-                GlobalKeyType type = (GlobalKeyType)Convert.ToInt32(item[0]);
-                byte[] data = (byte[])item[1];
-                //if settings.Cipher is null non secure server is used.
-                //Keys are take in action after reply is generated.
-                switch (type)
+                e.Error = ErrorCode.ReadWriteDenied;
+                return;
+            }
+            try
+            {
+                foreach (object value in values)
                 {
-                    case GlobalKeyType.UnicastEncryption:
-                        Guek = GXDLMSSecureClient.Decrypt(settings.Kek, data);
-                        break;
-                    case GlobalKeyType.BroadcastEncryption:
-                        Gbek = GXDLMSSecureClient.Decrypt(settings.Kek, data);
-                        break;
-                    case GlobalKeyType.Authentication:
-                        Gak = GXDLMSSecureClient.Decrypt(settings.Kek, data);
-                        break;
-                    case GlobalKeyType.Kek:
-                        Kek = GXDLMSSecureClient.Decrypt(settings.Kek, data);
-                        break;
-                    default:
-                        //Invalid type
-                        e.Error = ErrorCode.InconsistentClass;
-                        break;
+                    if (!(value is List<object> item) || item.Count != 2 || !(item[1] is byte[] data))
+                        throw new ArgumentException("Invalid key transfer structure.");
+                    GlobalKeyType type = (GlobalKeyType)Convert.ToInt32(item[0]);
+                    if (type != GlobalKeyType.UnicastEncryption && type != GlobalKeyType.BroadcastEncryption &&
+                        type != GlobalKeyType.Authentication && type != GlobalKeyType.Kek || staged.ContainsKey(type))
+                        throw new ArgumentException("Invalid or repeated key identifier.");
+                    byte[] key = GXDLMSSecureClient.Decrypt(settings.Kek, data);
+                    if (key.Length != (SecuritySuite == SecuritySuite.Suite2 ? 32 : 16))
+                        throw new ArgumentException("Invalid key length.");
+                    staged.Add(type, key);
+                }
+            }
+            catch (Exception)
+            {
+                e.Error = ErrorCode.ReadWriteDenied;
+                return;
+            }
+            foreach (var pair in staged)
+            {
+                switch (pair.Key)
+                {
+                    case GlobalKeyType.UnicastEncryption: Guek = pair.Value; break;
+                    case GlobalKeyType.BroadcastEncryption: Gbek = pair.Value; break;
+                    case GlobalKeyType.Authentication: Gak = pair.Value; break;
+                    case GlobalKeyType.Kek: Kek = pair.Value; break;
                 }
             }
         }
@@ -1213,37 +1225,27 @@ namespace Gurux.DLMS.Objects
         /// <param name="e">The action arguments containing the transferred global key types and wrapped key bytes.</param>
         internal void ApplyKeys(GXDLMSSettings settings, ValueEventArgs e)
         {
-            try
+            if (e.Error != ErrorCode.Ok) return;
+            // KeyTransfer has already validated and atomically unwrapped this batch.
+            // Do not unwrap again: the batch may replace KEK before another key.
+            foreach (List<object> item in (List<object>)e.Parameters)
             {
-                foreach (List<object> item in e.Parameters as List<object>)
+                switch ((GlobalKeyType)Convert.ToInt32(item[0]))
                 {
-                    GlobalKeyType type = (GlobalKeyType)Convert.ToInt32(item[0]);
-                    byte[] data = (byte[])item[1];
-                    switch (type)
-                    {
-                        case GlobalKeyType.UnicastEncryption:
-                            settings.Cipher.BlockCipherKey = GXDLMSSecureClient.Decrypt(settings.Kek, data);
-                            break;
-                        case GlobalKeyType.BroadcastEncryption:
-                            settings.Cipher.BroadcastBlockCipherKey = GXDLMSSecureClient.Decrypt(settings.Kek, data);
-                            break;
-                        case GlobalKeyType.Authentication:
-                            //if settings.Cipher is null non secure server is used.
-                            settings.Cipher.AuthenticationKey = GXDLMSSecureClient.Decrypt(settings.Kek, data);
-                            break;
-                        case GlobalKeyType.Kek:
-                            settings.Kek = GXDLMSSecureClient.Decrypt(settings.Kek, data);
-                            break;
-                        default:
-                            //Invalid type
-                            e.Error = ErrorCode.ReadWriteDenied;
-                            break;
-                    }
+                    case GlobalKeyType.UnicastEncryption:
+                        settings.Cipher.BlockCipherKey = Guek;
+                        settings.EphemeralBlockCipherKey = Guek;
+                        break;
+                    case GlobalKeyType.BroadcastEncryption:
+                        settings.Cipher.BroadcastBlockCipherKey = Gbek;
+                        settings.EphemeralBroadcastBlockCipherKey = Gbek;
+                        break;
+                    case GlobalKeyType.Authentication:
+                        settings.Cipher.AuthenticationKey = Gak;
+                        settings.EphemeralAuthenticationKey = Gak;
+                        break;
+                    case GlobalKeyType.Kek: settings.Kek = Kek; break;
                 }
-            }
-            catch (Exception)
-            {
-                e.Error = ErrorCode.ReadWriteDenied;
             }
         }
 

@@ -1,4 +1,4 @@
-// --------------------------------------------------------------------------
+﻿// --------------------------------------------------------------------------
 // Gurux Ltd
 //
 // Copyright (c) Gurux Ltd.
@@ -358,7 +358,7 @@ namespace Gurux.DLMS.Objects
                     }
                     return bb.Array();
                 case 8:
-                    return CaptureTime;
+                    return CaptureTime ?? new GXDateTime(DateTime.MinValue);
             }
             e.Error = ErrorCode.ReadWriteDenied;
             return null;
