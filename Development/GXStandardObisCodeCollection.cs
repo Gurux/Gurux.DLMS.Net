@@ -80,6 +80,107 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
+        /// Parses the interface classes and the OBIS mask of an OBIS definition once,
+        /// so that Find does not have to split strings on every call.
+        /// </summary>
+        /// <param name="it">OBIS definition.</param>
+        internal static void Prepare(GXStandardObisCode it)
+        {
+            if (it.Interfaces != null && it.Interfaces != "*")
+            {
+                it.InterfaceList = it.Interfaces.Split(new char[] { ',' });
+            }
+            try
+            {
+                GXObisRange[][] ranges = new GXObisRange[6][];
+                for (int pos = 0; pos != 6; ++pos)
+                {
+                    ranges[pos] = ParseField(it.OBIS[pos]);
+                }
+                it.Ranges = ranges;
+            }
+            catch (Exception)
+            {
+                //Unknown syntax. Find uses the original string matching for this definition.
+                it.Ranges = null;
+            }
+        }
+
+        /// <summary>
+        /// Parses one OBIS mask field, e.g. "5", "0-64", "0-99,255" or "&amp;".
+        /// </summary>
+        /// <param name="field">OBIS mask field.</param>
+        /// <returns>Allowed value ranges.</returns>
+        static GXObisRange[] ParseField(string field)
+        {
+            if (field == "&")
+            {
+                return new GXObisRange[]
+                {
+                    new GXObisRange() { Min = 0, Max = 0 },
+                    new GXObisRange() { Min = 1, Max = 1 },
+                    new GXObisRange() { Min = 7, Max = 7 }
+                };
+            }
+            string[] parts = field.Split(new char[] { ',' });
+            GXObisRange[] ranges = new GXObisRange[parts.Length];
+            for (int pos = 0; pos != parts.Length; ++pos)
+            {
+                string[] values = parts[pos].Split(new char[] { '-' });
+                ranges[pos].Min = byte.Parse(values[0]);
+                ranges[pos].Max = values.Length == 1 ? ranges[pos].Min : byte.Parse(values[1]);
+            }
+            return ranges;
+        }
+
+        /// <summary>
+        /// Determines whether an OBIS definition matches the interface class and OBIS code.
+        /// </summary>
+        /// <param name="it">OBIS definition.</param>
+        /// <param name="ic">The COSEM interface class identifier, or zero to match any class.</param>
+        /// <param name="icText">Interface class as text.</param>
+        /// <param name="obisCode">The six OBIS bytes to match, or null to match any code.</param>
+        /// <returns>True if the definition matches.</returns>
+        static bool Matches(GXStandardObisCode it, int ic, string icText, byte[] obisCode)
+        {
+            if (it.Ranges == null)
+            {
+                return EqualsInterface(it, ic) && EqualsObisCode(it.OBIS, obisCode);
+            }
+            if (ic != 0 && it.InterfaceList != null && Array.IndexOf(it.InterfaceList, icText) == -1)
+            {
+                return false;
+            }
+            if (obisCode == null)
+            {
+                return true;
+            }
+            for (int pos = 0; pos != 6; ++pos)
+            {
+                if (!InRange(it.Ranges[pos], obisCode[pos]))
+                {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        /// <summary>
+        /// Determines whether a value is inside one of the ranges.
+        /// </summary>
+        static bool InRange(GXObisRange[] ranges, byte value)
+        {
+            foreach (GXObisRange r in ranges)
+            {
+                if (value >= r.Min && value <= r.Max)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        /// <summary>
         /// Finds OBIS definitions matching the requested code, interface class and standard.
         /// </summary>
         /// <param name="obisCode">The OBIS code to match, or null to include all codes.</param>
@@ -474,10 +575,11 @@ namespace Gurux.DLMS
         {
             GXStandardObisCode tmp;
             List<GXStandardObisCode> list = new List<GXStandardObisCode>();
+            string icText = IC.ToString();
             foreach (GXStandardObisCode it in this)
             {
                 //Interface is tested first because it's faster.
-                if (EqualsInterface(it, IC) && EqualsObisCode(it.OBIS, obisCode))
+                if (Matches(it, IC, icText, obisCode))
                 {
                     tmp = new GXStandardObisCode(it.OBIS, it.Description, it.Interfaces, it.DataType);
                     tmp.UIDataType = it.UIDataType;

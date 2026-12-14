@@ -110,6 +110,17 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
+        /// Interface classes split once from Interfaces. Null when all classes are allowed.
+        /// </summary>
+        internal string[] InterfaceList;
+
+        /// <summary>
+        /// OBIS mask parsed once: the allowed value ranges for each of the six fields.
+        /// Null when the mask could not be parsed.
+        /// </summary>
+        internal GXObisRange[][] Ranges;
+
+        /// <summary>
         /// Returns the OBIS mask and its description as a readable string.
         /// </summary>
         /// <returns>The dotted OBIS mask followed by its description.</returns>
@@ -117,5 +128,14 @@ namespace Gurux.DLMS
         {
             return string.Join(".", OBIS) + " " + Description;
         }
+    }
+
+    /// <summary>
+    /// Range of allowed values for one OBIS field.
+    /// </summary>
+    struct GXObisRange
+    {
+        internal byte Min;
+        internal byte Max;
     }
 }

@@ -43,9 +43,15 @@ namespace Gurux.DLMS
     public class GXDLMSConverter
     {
         /// <summary>
+        /// Standard OBIS codes, shared by all converters that use the same standard.
+        /// </summary>
+        private static readonly Dictionary<Standard, GXStandardObisCodeCollection> SharedCodes =
+            new Dictionary<Standard, GXStandardObisCodeCollection>();
+
+        /// <summary>
         /// Collection of standard OBIS codes.
         /// </summary>
-        private GXStandardObisCodeCollection codes = new GXStandardObisCodeCollection();
+        private readonly GXStandardObisCodeCollection codes;
         Standard Standard;
 
         /// <summary>
@@ -65,6 +71,14 @@ namespace Gurux.DLMS
         public GXDLMSConverter(Standard standard)
         {
             Standard = standard;
+            lock (SharedCodes)
+            {
+                if (!SharedCodes.TryGetValue(standard, out codes))
+                {
+                    codes = new GXStandardObisCodeCollection();
+                    SharedCodes[standard] = codes;
+                }
+            }
         }
 
         /// <summary>
@@ -263,10 +277,11 @@ namespace Gurux.DLMS
         /// <summary>
         /// Read standard OBIS code information from the file.
         /// </summary>
-        /// <param name="codes">Collection of standard OBIS codes.</param>
+        /// <param name="target">Collection where the standard OBIS codes are added after they are read and parsed.</param>
         /// <param name="standard">DLMS standard defining the OBIS codes.</param>
-        private static void ReadStandardObisInfo(Standard standard, GXStandardObisCodeCollection codes)
+        private static void ReadStandardObisInfo(Standard standard, GXStandardObisCodeCollection target)
         {
+            GXStandardObisCodeCollection codes = new GXStandardObisCodeCollection();
 #if !WINDOWS_UWP
             if (standard != Standard.DLMS)
             {
@@ -299,6 +314,11 @@ namespace Gurux.DLMS
 #else
             //TODO:
 #endif
+            foreach (GXStandardObisCode it in codes)
+            {
+                GXStandardObisCodeCollection.Prepare(it);
+            }
+            target.AddRange(codes);
         }
 
         /// <summary>
