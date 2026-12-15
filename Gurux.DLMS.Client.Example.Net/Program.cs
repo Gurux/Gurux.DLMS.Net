@@ -260,9 +260,11 @@ namespace Gurux.DLMS.Client.Example.Net
         /// <summary>Writes an already localized warning message to standard error using the warning template.</summary>
         /// <param name="message">Localized warning message to write to standard error.</param>
         private static void Warn(string message) => Console.Error.WriteLine(string.Format(CultureInfo.CurrentCulture, Properties.Resources.WarningMessage, message));
+
         /// <summary>Writes an error to standard error, including diagnostic details only when a debugger is attached.</summary>
         /// <param name="ex">Failure to classify or report.</param>
         private static void ReportError(Exception ex) => Console.Error.WriteLine(Debugger.IsAttached ? ex.ToString() : ex.Message);
+
         /// <summary>Registers the example PDU, custom object and compression callbacks on the client.</summary>
         /// <param name="settings">Client transport, protocol and operation settings.</param>
         private static void ConfigureCallbacks(Settings settings)
@@ -297,25 +299,6 @@ namespace Gurux.DLMS.Client.Example.Net
                     }
                     */
                 return null;
-            };
-            //Enable Compression:
-            //settings.client.CompressionOptions.EnableCompression = true;
-            settings.client.OnCompression += e =>
-            {
-                if (e.Operation == CompressionOperation.Compress)
-                {
-                    // Compress data using GXV44 compression.
-                    //  This is just an example, you can use any compression method you like.
-                    // GXV44Encoder encoder = new GXV44Encoder();
-                    // e.OutputData = encoder.Compress(e.InputData);
-                }
-                else
-                {
-                    // Decompress data using GXV44 compression.
-                    //  This is just an example, you can use any compression method you like.
-                    // GXV44Decoder decoder = new GXV44Decoder();
-                    // e.OutputData = decoder.Decompress(e.InputData);
-                }
             };
         }
     }

@@ -63,7 +63,7 @@ Usage: Gurux.DLMS.Client.Example.Net -h HOST -p PORT [options]
  -B HEX      Block cipher key (16 bytes; Suite2: 32 bytes).
  -b HEX      Broadcast block cipher key (16 bytes; Suite2: 32 bytes).
  -D HEX      Dedicated key (16 bytes; Suite2: 32 bytes).
- -F COUNTER  Initial invocation counter, 0–4294967295.
+ -F COUNTER  Initial invocation counter, 0–4294967295 (default: 1).
  -v LN       Invocation-counter object, for example 0.0.43.1.0.255.
  -I          Automatically increase the invoke ID.
  -g OBJECTS  Read selected attributes, for example "0.0.1.0.0.255:2;1.0.1.8.0.255:2".
