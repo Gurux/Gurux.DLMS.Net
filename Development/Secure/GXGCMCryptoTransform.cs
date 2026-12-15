@@ -44,7 +44,7 @@ namespace Gurux.DLMS.Secure
     {
         internal readonly byte[] _nonceAndCounter;
         private readonly ICryptoTransform _counterEncryptor;
-        private readonly SymmetricAlgorithm _symmetricAlgorithm;
+        private readonly Action<byte[], byte[]> _browserEncrypt;
 
         /// <summary>
         /// Tracks the counter incremented for each encrypted keystream block.
@@ -69,12 +69,7 @@ namespace Gurux.DLMS.Secure
             {
                 throw new ArgumentNullException(nameof(cipherKey));
             }
-            if (symmetricAlgorithm == null)
-            {
-                throw new ArgumentNullException(nameof(symmetricAlgorithm));
-            }
             _algorithmInitialblockCounter = algorithmInitialblockCounter;
-            _symmetricAlgorithm = symmetricAlgorithm;
             _nonceAndCounter = new byte[16];
             GXByteBuffer bb = new GXByteBuffer();
             bb.Set(nonce);
@@ -91,8 +86,10 @@ namespace Gurux.DLMS.Secure
             bb.SetUInt32(counter);
             bb.SetUInt32(_algorithmInitialblockCounter);
             bb.Get(_nonceAndCounter);
-            var zeroIv = new byte[_symmetricAlgorithm.BlockSize / 8];
-            _counterEncryptor = symmetricAlgorithm.CreateEncryptor(cipherKey, zeroIv);
+            if (symmetricAlgorithm == null)
+                _browserEncrypt = GXDLMSAuthenticatedCipher.BrowserAesFactory(cipherKey);
+            else
+                _counterEncryptor = symmetricAlgorithm.CreateEncryptor(cipherKey, new byte[16]);
         }
 
         /// <inheritdoc/>
@@ -107,10 +104,13 @@ namespace Gurux.DLMS.Secure
         public int TransformBlock(byte[] inputBuffer, int inputOffset, int inputCount, byte[] outputBuffer,
             int outputOffset)
         {
-            byte[] counterModeBlock = new byte[_symmetricAlgorithm.BlockSize / 8];
+            byte[] counterModeBlock = new byte[16];
             for (int pos = 0; pos < inputCount; pos += 16)
             {
-                _counterEncryptor.TransformBlock(_nonceAndCounter, 0, _nonceAndCounter.Length, counterModeBlock, 0);
+                if (_browserEncrypt != null)
+                    _browserEncrypt(_nonceAndCounter, counterModeBlock);
+                else
+                    _counterEncryptor.TransformBlock(_nonceAndCounter, 0, _nonceAndCounter.Length, counterModeBlock, 0);
                 IncreaseBlockCounter();
                 for (int pos2 = 0; pos2 != Math.Min(16, inputCount - pos); ++pos2)
                 {
@@ -139,7 +139,7 @@ namespace Gurux.DLMS.Secure
         {
             get
             {
-                return _symmetricAlgorithm.BlockSize / 8;
+                return 16;
             }
         }
 
@@ -148,7 +148,7 @@ namespace Gurux.DLMS.Secure
         {
             get
             {
-                return _symmetricAlgorithm.BlockSize / 8;
+                return 16;
             }
         }
         /// <inheritdoc/>

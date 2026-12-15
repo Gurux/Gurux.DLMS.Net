@@ -2216,7 +2216,7 @@ namespace Gurux.DLMS
                     case (byte)Command.Aarq:
                         value.Position = 0;
                         settings.SourceSystemTitle = null;
-                        GXAPDU.ParsePDU(settings, settings.Cipher, value, xml);
+                        GXAPDU.ParsePDU(settings, settings.Cipher, value, xml, null);
                         //Update new dedicated key.
                         if (settings.Cipher != null && settings.Cipher.DedicatedKey != null)
                         {
@@ -2254,7 +2254,7 @@ namespace Gurux.DLMS
                         settings = new GXDLMSSettings(false, InterfaceType.HDLC);
                         GetCiphering(settings, true);
                         settings.SourceSystemTitle = null;
-                        GXAPDU.ParsePDU(settings, settings.Cipher, value, xml);
+                        GXAPDU.ParsePDU(settings, settings.Cipher, value, xml, null);
                         if (msg != null)
                         {
                             msg.SystemTitle = settings.SourceSystemTitle;

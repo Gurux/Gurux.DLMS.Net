@@ -51,7 +51,7 @@ namespace Gurux.DLMS.Client.Example.Net
         /// <summary>Trace verbosity used by the reader; defaults to informational messages.</summary>
         public TraceLevel trace = TraceLevel.Info;
         /// <summary>DLMS client populated with the requested addressing and security options.</summary>
-        public GXDLMSSecureClient client = new(true);
+        public GXDLMSSecureClient client = new(true) { Ciphering = { InvocationCounter = 1 } };
         /// <summary>Logical name used for public invocation-counter discovery, or null to disable discovery.</summary>
         public string invocationCounter;
         /// <summary>Logical names and attribute indices selected for explicit reads.</summary>
@@ -85,7 +85,7 @@ namespace Gurux.DLMS.Client.Example.Net
                 return 1;
             }
 
-            const string options = "h:p:c:s:r:i:It:a:P:g:S:C:n:v:o:T:A:B:D:d:l:F:m:E:V:G:M:K:N:W:w:f:L:b:R:ux:O:z:";
+            const string options = "h:p:c:s:r:i:It:a:P:g:S:C:n:v:o:T:A:B:D:d:l:F:m:E:V:G:M:K:N:W:w:f:L:b:R:ux:O:z:Z:";
             // Check missing values before the shared parser can consume the next option as a value.
             // TODO: This is a workaround for a bug in the shared parser. Remove this check when the bug is fixed.
             for (int index = 0; index < args.Length; ++index)
@@ -299,7 +299,16 @@ namespace Gurux.DLMS.Client.Example.Net
                                 throw Invalid(tag, value, Properties.Resources.ExpectedSerial);
                             }
                         }
-
+                        break;
+                    case 'Z':
+                        if (string.Compare("v44", it.Value, true) == 0)
+                        {
+                            settings.client.CompressionOptions.Algorithm = Enums.Compression.v44;
+                        }
+                        else
+                        {
+                            throw new ArgumentException("Invalid compression option '" + it.Value + "'. (v44)");
+                        }
                         break;
                 }
             }

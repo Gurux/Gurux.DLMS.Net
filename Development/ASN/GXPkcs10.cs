@@ -33,6 +33,10 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text;
 using System.Net;
+#if NET9_0_OR_GREATER
+using Crypto = System.Security.Cryptography;
+using System.Security.Cryptography.X509Certificates;
+#endif
 using Gurux.DLMS.Objects.Enums;
 
 namespace Gurux.DLMS.ASN
@@ -300,24 +304,31 @@ namespace Gurux.DLMS.ASN
 
             /////////////////////////////
             // signature
-            //Get raw data
+            Signature = ((GXBitString)seq[2]).Value;
+#if NET9_0_OR_GREATER
+            if (!OperatingSystem.IsBrowser())
+            {
+                if (!GXAsn1Converter.IsEcdsaSignature(Signature, PublicKey.Scheme == Ecdsa.Enums.Ecc.P256 ? 32 : 48))
+                {
+                    throw new ArgumentException("Invalid CSR signature.");
+                }
+                // LoadSigningRequest validates the signature over the original request.
+                CertificateRequest.LoadSigningRequest(data, SignatureAlgorithm == HashAlgorithm.Sha256WithEcdsa
+                    ? Crypto.HashAlgorithmName.SHA256 : Crypto.HashAlgorithmName.SHA384);
+                return;
+            }
+#endif
+#if !WINDOWS_UWP
             GXByteBuffer tmp2 = new GXByteBuffer();
             tmp2.Set(data);
             GXAsn1Converter.GetNext(tmp2);
             tmp2.Size = tmp2.Position;
             tmp2.Position = 1;
             GXCommon.GetObjectCount(tmp2);
-            //Get signature.
-            Signature = ((GXBitString)seq[2]).Value;
             GXEcdsa e = new GXEcdsa(PublicKey);
-            GXAsn1Sequence tmp3 = (GXAsn1Sequence)GXAsn1Converter.FromByteArray(Signature);
-            GXByteBuffer bb = new GXByteBuffer();
             int size = SignatureAlgorithm == HashAlgorithm.Sha256WithEcdsa ? 32 : 48;
-#if !WINDOWS_UWP
-            //Some implementations might add extra byte. It must removed.
-            bb.Set(((GXAsn1Integer)tmp3[0]).Value, ((GXAsn1Integer)tmp3[0]).Value.Length == size ? 0 : 1, size);
-            bb.Set(((GXAsn1Integer)tmp3[1]).Value, ((GXAsn1Integer)tmp3[1]).Value.Length == size ? 0 : 1, size);
-            if (!e.Verify(bb.Array(), tmp2.SubArray(tmp2.Position, tmp2.Available)))
+            byte[] rawSignature = GXAsn1Converter.DecodeEcdsaSignature(Signature, size);
+            if (!e.Verify(rawSignature, tmp2.SubArray(tmp2.Position, tmp2.Available)))
             {
                 throw new ArgumentException("Invalid Signature.");
             }
@@ -420,12 +431,18 @@ namespace Gurux.DLMS.ASN
             }
         }
 
-        /// <summary>
-        /// Sign
-        /// </summary>
-        /// <param name="key">Private key. </param>
-        /// <param name="hashAlgorithm">Used algorithm for signing. </param>
 #if !WINDOWS_UWP
+        // DER INTEGER uses the minimum signed encoding of the positive scalar.
+        private static GXAsn1Integer PositiveInteger(byte[] bytes)
+        {
+            int start = 0;
+            while (start < bytes.Length - 1 && bytes[start] == 0) ++start;
+            int pad = (bytes[start] & 0x80) == 0 ? 0 : 1;
+            byte[] result = new byte[bytes.Length - start + pad];
+            Buffer.BlockCopy(bytes, start, result, pad, bytes.Length - start);
+            return new GXAsn1Integer(result);
+        }
+
         void Sign(GXPrivateKey key, HashAlgorithm hashAlgorithm)
         {
             byte[] data = GXAsn1Converter.ToByteArray(GetData());
@@ -434,7 +451,7 @@ namespace Gurux.DLMS.ASN
             GXByteBuffer bb = new GXByteBuffer();
             bb.Set(e.Sign(data));
             int size = SignatureAlgorithm == HashAlgorithm.Sha256WithEcdsa ? 32 : 48;
-            object[] tmp = new object[] { new GXAsn1Integer(bb.SubArray(0, size)), new GXAsn1Integer(bb.SubArray(size, size)) };
+            object[] tmp = new object[] { PositiveInteger(bb.SubArray(0, size)), PositiveInteger(bb.SubArray(size, size)) };
             Signature = GXAsn1Converter.ToByteArray(tmp);
         }
 
@@ -450,6 +467,22 @@ namespace Gurux.DLMS.ASN
             {
                 throw new ArgumentException(nameof(subject));
             }
+#if NET9_0_OR_GREATER
+            if (!OperatingSystem.IsBrowser())
+            {
+                bool p256 = kp.Key.Scheme == Ecdsa.Enums.Ecc.P256;
+                using var key = Crypto.ECDsa.Create(new Crypto.ECParameters
+                {
+                    Curve = p256 ? Crypto.ECCurve.NamedCurves.nistP256 : Crypto.ECCurve.NamedCurves.nistP384,
+                    Q = new Crypto.ECPoint { X = kp.Key.X, Y = kp.Key.Y },
+                    D = kp.Value.RawValue
+                });
+                var name = new X500DistinguishedName(GXAsn1Converter.ToByteArray(GXAsn1Converter.EncodeSubject(subject)));
+                var request = new CertificateRequest(name, key,
+                    p256 ? Crypto.HashAlgorithmName.SHA256 : Crypto.HashAlgorithmName.SHA384);
+                return new GXPkcs10(request.CreateSigningRequest());
+            }
+#endif
             GXPkcs10 pkc10 = new GXPkcs10();
             pkc10.Algorithm = X9ObjectIdentifier.IdECPublicKey;
             pkc10.PublicKey = kp.Key;

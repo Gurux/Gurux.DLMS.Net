@@ -34,6 +34,10 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Numerics;
+#if NET9_0_OR_GREATER
+using System.Formats.Asn1;
+using Crypto = System.Security.Cryptography;
+#endif
 #if !WINDOWS_UWP
 using System.Security.Cryptography.X509Certificates;
 #endif //!WINDOWS_UWP
@@ -416,10 +420,169 @@ namespace Gurux.DLMS.ASN
             return cert;
         }
 
+        private void ValidateProfile(bool basicConstraintsExists, GXAsn1Sequence subjectName)
+        {
+            string CN = X509NameConverter.GetString(X509Name.CN);
+            if (!basicConstraintsExists)
+            {
+                // Verify that subject Common Name includes system title.
+                bool commonNameFound = false;
+                foreach (KeyValuePair<object, object> it in subjectName)
+                {
+                    if (CN == it.Key.ToString())
+                    {
+                        if (Convert.ToString(it.Value).Length != 16)
+                        {
+                            throw new GXDLMSCertificateException("System title is not included in Common Name.");
+                        }
+                        commonNameFound = true;
+                        break;
+                    }
+                }
+                if (!commonNameFound)
+                {
+                    throw new GXDLMSCertificateException("Common name doesn't exist.");
+                }
+            }
+
+            if (KeyUsage == KeyUsage.None)
+            {
+                throw new Exception("Key usage not present. It's mandatory.");
+            }
+            if ((KeyUsage & (KeyUsage.KeyCertSign | KeyUsage.CrlSign)) != 0 && !basicConstraintsExists)
+            {
+                throw new Exception("Basic Constraints value not present. It's mandatory.");
+            }
+            if (KeyUsage == (KeyUsage.DigitalSignature | KeyUsage.KeyAgreement) && ExtendedKeyUsage == ExtendedKeyUsage.None)
+            {
+                throw new Exception("Extended key usage not present. It's mandotory for TLS.");
+            }
+            if (ExtendedKeyUsage != ExtendedKeyUsage.None &&
+                KeyUsage != (KeyUsage.DigitalSignature | KeyUsage.KeyAgreement))
+            {
+                throw new Exception("Extended key usage present. It's used only for TLS.");
+            }
+        }
+
+#if NET9_0_OR_GREATER
+        private static byte[] ReadSignedBody(byte[] data, out byte[] signature, out HashAlgorithm algorithm)
+        {
+            var reader = new AsnReader(data, AsnEncodingRules.DER);
+            var certificate = reader.ReadSequence();
+            reader.ThrowIfNotEmpty();
+            byte[] body = certificate.ReadEncodedValue().ToArray();
+            var identifier = certificate.ReadSequence();
+            algorithm = HashAlgorithmConverter.FromString(identifier.ReadObjectIdentifier());
+            identifier.ThrowIfNotEmpty();
+            if (algorithm != HashAlgorithm.Sha256WithEcdsa && algorithm != HashAlgorithm.Sha384WithEcdsa)
+            {
+                throw new GXDLMSCertificateException("DLMS requires ECDSA with SHA256 or SHA384.");
+            }
+            signature = certificate.ReadBitString(out int unused);
+            certificate.ThrowIfNotEmpty();
+            var fields = new AsnReader(body, AsnEncodingRules.DER).ReadSequence();
+            if (fields.PeekTag().TagClass == TagClass.ContextSpecific)
+            {
+                fields.ReadEncodedValue();
+            }
+            fields.ReadInteger();
+            var inner = fields.ReadSequence();
+            if (unused != 0 || inner.ReadObjectIdentifier() != HashAlgorithmConverter.GetString(algorithm))
+            {
+                throw new GXDLMSCertificateException("Invalid certificate signature algorithm.");
+            }
+            inner.ThrowIfNotEmpty();
+            return body;
+        }
+
+        private void LoadCertificate(byte[] data)
+        {
+            using var cert = X509CertificateLoader.LoadCertificate(data);
+            ReadSignedBody(data, out byte[] signature, out HashAlgorithm algorithm);
+            RawData = data;
+            Signature = signature;
+            SignatureAlgorithm = PublicKeyAlgorithm = algorithm;
+            Version = (CertificateVersion)(cert.Version - 1);
+            SerialNumber = new BigInteger(cert.GetSerialNumber(), isUnsigned: true);
+            IssuerRaw = cert.IssuerName.RawData;
+            Issuer = GXAsn1Converter.GetSubject((GXAsn1Sequence)GXAsn1Converter.FromByteArray(IssuerRaw));
+            var subjectName = (GXAsn1Sequence)GXAsn1Converter.FromByteArray(cert.SubjectName.RawData);
+            Subject = GXAsn1Converter.GetSubject(subjectName);
+            ValidFrom = cert.NotBefore.ToUniversalTime();
+            ValidTo = cert.NotAfter.ToUniversalTime();
+            using var key = cert.PublicKey.GetECDsaPublicKey();
+            if (key == null || (key.KeySize != 256 && key.KeySize != 384))
+            {
+                throw new GXDLMSCertificateException("Expected a DLMS EC public key.");
+            }
+            PublicKey = GXPublicKey.FromRawBytes(cert.PublicKey.EncodedKeyValue.RawData);
+            bool constraints = false;
+            KeyUsage = KeyUsage.None;
+            foreach (var extension in cert.Extensions)
+            {
+                switch (extension)
+                {
+                    case X509BasicConstraintsExtension basic:
+                        constraints = true;
+                        BasicConstraints = basic.CertificateAuthority;
+                        break;
+                    case X509KeyUsageExtension usage:
+                        int flags = (int)usage.KeyUsages;
+                        KeyUsage = (KeyUsage)(GXCommon.SwapBits((byte)flags) |
+                            (GXCommon.SwapBits((byte)(flags >> 8)) << 8));
+                        break;
+                    case X509EnhancedKeyUsageExtension enhanced:
+                        foreach (var oid in enhanced.EnhancedKeyUsages)
+                        {
+                            ExtendedKeyUsage |= oid.Value switch
+                            {
+                                "1.3.6.1.5.5.7.3.1" => ExtendedKeyUsage.ServerAuth,
+                                "1.3.6.1.5.5.7.3.2" => ExtendedKeyUsage.ClientAuth,
+                                _ => throw new GXDLMSCertificateException("Invalid extended key usage.")
+                            };
+                        }
+                        break;
+                    case X509SubjectKeyIdentifierExtension subjectId:
+                        SubjectKeyIdentifier = subjectId.SubjectKeyIdentifierBytes.ToArray();
+                        break;
+                    case X509AuthorityKeyIdentifierExtension authority:
+                        AuthorityKeyIdentifier = authority.KeyIdentifier?.ToArray();
+                        if (authority.SerialNumber.HasValue)
+                        {
+                            AuthorityCertificationSerialNumber = new BigInteger(
+                                authority.SerialNumber.Value.Span, isUnsigned: true, isBigEndian: true);
+                        }
+                        if (authority.NamedIssuer != null)
+                        {
+                            AuthorityCertIssuer = GXAsn1Converter.GetSubject((GXAsn1Sequence)
+                                GXAsn1Converter.FromByteArray(authority.NamedIssuer.RawData));
+                        }
+                        break;
+                    case X509SubjectAlternativeNameExtension names:
+                        var dns = new List<string>();
+                        foreach (string name in names.EnumerateDnsNames())
+                        {
+                            dns.Add("DNS:" + name);
+                        }
+                        SubjectAlternativeName = string.Join(", ", dns);
+                        break;
+                }
+            }
+            ValidateProfile(constraints, subjectName);
+        }
+#endif
+
         //  https://tools.ietf.org/html/rfc5280#section-4.1
         /// <summary>Parses the DER certificate and validates the certificate fields required by DLMS.</summary>
         private void Init(byte[] data)
         {
+#if NET9_0_OR_GREATER
+            if (!OperatingSystem.IsBrowser())
+            {
+                LoadCertificate(data);
+                return;
+            }
+#endif
             RawData = data;
             GXAsn1Sequence seq = (GXAsn1Sequence)GXAsn1Converter.FromByteArray(data);
             if (seq.Count != 3)
@@ -497,7 +660,6 @@ namespace Gurux.DLMS.ASN
                 throw new ArgumentException(nameof(ValidTo));
             }
             Subject = GXAsn1Converter.GetSubject((GXAsn1Sequence)reqInfo[5]);
-            string CN = X509NameConverter.GetString(X509Name.CN);
             // Subject public key Info
             GXAsn1Sequence subjectPKInfo = (GXAsn1Sequence)reqInfo[6];
             PublicKey = GXPublicKey.FromRawBytes(((GXBitString)subjectPKInfo[1]).Value);
@@ -639,45 +801,7 @@ namespace Gurux.DLMS.ASN
                     }
                 }
             }
-            if (!basicConstraintsExists)
-            {
-                // Verify that subject Common Name includes system title.
-                bool commonNameFound = false;
-                foreach (KeyValuePair<object, object> it in (GXAsn1Sequence)reqInfo[5])
-                {
-                    if (CN == it.Key.ToString())
-                    {
-                        if (Convert.ToString(it.Value).Length != 16)
-                        {
-                            throw new GXDLMSCertificateException("System title is not included in Common Name.");
-                        }
-                        commonNameFound = true;
-                        break;
-                    }
-                }
-                if (!commonNameFound)
-                {
-                    throw new GXDLMSCertificateException("Common name doesn't exist.");
-                }
-            }
-
-            if (KeyUsage == KeyUsage.None)
-            {
-                throw new Exception("Key usage not present. It's mandotory.");
-            }
-            if ((KeyUsage & (KeyUsage.KeyCertSign | KeyUsage.CrlSign)) != 0 && !basicConstraintsExists)
-            {
-                throw new Exception("Basic Constraints value not present. It's mandotory.");
-            }
-            if (KeyUsage == (KeyUsage.DigitalSignature | KeyUsage.KeyAgreement) && ExtendedKeyUsage == ExtendedKeyUsage.None)
-            {
-                throw new Exception("Extended key usage not present. It's mandotory for TLS.");
-            }
-            if (ExtendedKeyUsage != ExtendedKeyUsage.None &&
-                KeyUsage != (KeyUsage.DigitalSignature | KeyUsage.KeyAgreement))
-            {
-                throw new Exception("Extended key usage present. It's used only for TLS.");
-            }
+            ValidateProfile(basicConstraintsExists, (GXAsn1Sequence)reqInfo[5]);
             PublicKeyAlgorithm = HashAlgorithmConverter.FromString(((GXAsn1Sequence)seq[1])[0].ToString());
             if (PublicKeyAlgorithm != HashAlgorithm.Sha256WithEcdsa &&
                PublicKeyAlgorithm != HashAlgorithm.Sha384WithEcdsa)
@@ -775,8 +899,9 @@ namespace Gurux.DLMS.ASN
             seq = new GXAsn1Sequence();
             if (BasicConstraints)
             {
-                //BasicConstraints is critical if it exists.
-                s1.Add(BasicConstraints);
+                // The critical flag belongs to Extension, cA to its encoded sequence.
+                s1.Add(true);
+                seq.Add(true);
             }
             else if (KeyUsage == KeyUsage.None)
             {
@@ -1053,6 +1178,25 @@ namespace Gurux.DLMS.ASN
                 throw new ArgumentNullException(nameof(certifier));
             }
             //Get raw data
+#if NET9_0_OR_GREATER
+            if (!OperatingSystem.IsBrowser())
+            {
+                byte[] body = ReadSignedBody(Encoded, out byte[] signature, out HashAlgorithm algorithm);
+                if (!GXAsn1Converter.IsEcdsaSignature(signature, certifier.Scheme == Ecc.P256 ? 32 : 48))
+                {
+                    return false;
+                }
+                using var key = Crypto.ECDsa.Create(new Crypto.ECParameters
+                {
+                    Curve = certifier.Scheme == Ecc.P256 ? Crypto.ECCurve.NamedCurves.nistP256 :
+                        Crypto.ECCurve.NamedCurves.nistP384,
+                    Q = new Crypto.ECPoint { X = certifier.X, Y = certifier.Y }
+                });
+                return key.VerifyData(body, signature, algorithm == HashAlgorithm.Sha256WithEcdsa ?
+                    Crypto.HashAlgorithmName.SHA256 : Crypto.HashAlgorithmName.SHA384,
+                    Crypto.DSASignatureFormat.Rfc3279DerSequence);
+            }
+#endif
             GXByteBuffer tmp2 = new GXByteBuffer();
             tmp2.Set(Encoded);
             GXAsn1Converter.GetNext(tmp2);
@@ -1060,13 +1204,9 @@ namespace Gurux.DLMS.ASN
             tmp2.Position = 1;
             GXCommon.GetObjectCount(tmp2);
             GXEcdsa e = new GXEcdsa(certifier);
-            GXAsn1Sequence tmp3 = (GXAsn1Sequence)GXAsn1Converter.FromByteArray(Signature);
-            GXByteBuffer bb = new GXByteBuffer();
             int size = SignatureAlgorithm == HashAlgorithm.Sha256WithEcdsa ? 32 : 48;
-            //Some implementations might add extra byte. It must removed.
-            bb.Set(((GXAsn1Integer)tmp3[0]).Value, ((GXAsn1Integer)tmp3[0]).Value.Length == size ? 0 : 1, size);
-            bb.Set(((GXAsn1Integer)tmp3[1]).Value, ((GXAsn1Integer)tmp3[1]).Value.Length == size ? 0 : 1, size);
-            return e.Verify(bb.Array(), tmp2.SubArray(tmp2.Position, tmp2.Available));
+            byte[] rawSignature = GXAsn1Converter.DecodeEcdsaSignature(Signature, size);
+            return e.Verify(rawSignature, tmp2.SubArray(tmp2.Position, tmp2.Available));
         }
 #endif //!WINDOWS_UWP
 

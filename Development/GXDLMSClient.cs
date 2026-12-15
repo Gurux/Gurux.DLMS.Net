@@ -1335,7 +1335,7 @@ namespace Gurux.DLMS
         /// <seealso cref="MaxReceivePDUSize"/>
         public void ParseAAREResponse(GXByteBuffer reply)
         {
-            object result = GXAPDU.ParsePDU(Settings, Settings.Cipher, reply, null);
+            object result = GXAPDU.ParsePDU(Settings, Settings.Cipher, reply, null, manufacturerId);
             if (result is ExceptionServiceError serviceError && serviceError != ExceptionServiceError.None)
             {
                 throw new GXDLMSExceptionResponse(ExceptionStateError.ServiceNotAllowed,
