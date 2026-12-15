@@ -42,6 +42,7 @@ namespace Gurux.DLMS.Objects.Italy
         {
             WinterSeason = new GXBandDescriptor();
             SummerSeason = new GXBandDescriptor();
+            WeeklyActivation = "0000000000000000";
         }
 
         /// <summary>
@@ -75,7 +76,7 @@ namespace Gurux.DLMS.Objects.Italy
         }
 
         /// <summary>
-        /// Weekly activation.
+        /// 16-bit recurring holiday mask (UNI/TS 11291-11-2, Table I.4).
         /// </summary>
         [XmlIgnore()]
         public string WeeklyActivation

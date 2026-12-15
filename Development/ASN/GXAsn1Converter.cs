@@ -36,6 +36,10 @@ using System.Globalization;
 using Gurux.DLMS.Objects.Enums;
 using Gurux.DLMS.Ecdsa.Enums;
 using System.IO;
+#if NET9_0_OR_GREATER
+using System.Formats.Asn1;
+using Gurux.DLMS.Ecdsa;
+#endif
 
 namespace Gurux.DLMS.ASN
 {
@@ -53,6 +57,28 @@ namespace Gurux.DLMS.ASN
         }
 
 #if NET9_0_OR_GREATER
+        internal static byte[] ReadSignedData(byte[] data, out byte[] signature, out HashAlgorithm algorithm)
+        {
+            var reader = new AsnReader(data, AsnEncodingRules.DER);
+            var signed = reader.ReadSequence();
+            reader.ThrowIfNotEmpty();
+            byte[] body = signed.ReadEncodedValue().ToArray();
+            var identifier = signed.ReadSequence();
+            algorithm = HashAlgorithmConverter.FromString(identifier.ReadObjectIdentifier());
+            identifier.ThrowIfNotEmpty();
+            if (algorithm != HashAlgorithm.Sha256WithEcdsa && algorithm != HashAlgorithm.Sha384WithEcdsa)
+            {
+                throw new GXDLMSCertificateException("DLMS requires ECDSA with SHA256 or SHA384.");
+            }
+            signature = signed.ReadBitString(out int unused);
+            signed.ThrowIfNotEmpty();
+            if (unused != 0)
+            {
+                throw new GXDLMSCertificateException("Invalid ECDSA signature bit string.");
+            }
+            return body;
+        }
+
         // Some platform providers interpret negative INTEGERs as unsigned.
         internal static bool IsEcdsaSignature(byte[] signature, int width)
         {

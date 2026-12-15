@@ -467,19 +467,7 @@ namespace Gurux.DLMS.ASN
 #if NET9_0_OR_GREATER
         private static byte[] ReadSignedBody(byte[] data, out byte[] signature, out HashAlgorithm algorithm)
         {
-            var reader = new AsnReader(data, AsnEncodingRules.DER);
-            var certificate = reader.ReadSequence();
-            reader.ThrowIfNotEmpty();
-            byte[] body = certificate.ReadEncodedValue().ToArray();
-            var identifier = certificate.ReadSequence();
-            algorithm = HashAlgorithmConverter.FromString(identifier.ReadObjectIdentifier());
-            identifier.ThrowIfNotEmpty();
-            if (algorithm != HashAlgorithm.Sha256WithEcdsa && algorithm != HashAlgorithm.Sha384WithEcdsa)
-            {
-                throw new GXDLMSCertificateException("DLMS requires ECDSA with SHA256 or SHA384.");
-            }
-            signature = certificate.ReadBitString(out int unused);
-            certificate.ThrowIfNotEmpty();
+            byte[] body = GXAsn1Converter.ReadSignedData(data, out signature, out algorithm);
             var fields = new AsnReader(body, AsnEncodingRules.DER).ReadSequence();
             if (fields.PeekTag().TagClass == TagClass.ContextSpecific)
             {
@@ -487,7 +475,7 @@ namespace Gurux.DLMS.ASN
             }
             fields.ReadInteger();
             var inner = fields.ReadSequence();
-            if (unused != 0 || inner.ReadObjectIdentifier() != HashAlgorithmConverter.GetString(algorithm))
+            if (inner.ReadObjectIdentifier() != HashAlgorithmConverter.GetString(algorithm))
             {
                 throw new GXDLMSCertificateException("Invalid certificate signature algorithm.");
             }

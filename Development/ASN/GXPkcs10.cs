@@ -222,11 +222,64 @@ namespace Gurux.DLMS.ASN
             return cert;
         }
 
+        private void ReadAttributes(GXAsn1Context attributes)
+        {
+            foreach (GXAsn1Sequence it in attributes)
+            {
+                List<object> values = new List<object>();
+                foreach (object v in (List<object>)((KeyValuePair<object, object>)it[1]).Key)
+                {
+                    values.Add(v);
+                }
+                Attributes.Add(new KeyValuePair<PkcsObjectIdentifier, object[]>(PkcsObjectIdentifierConverter.FromString(it[0].ToString()), values.ToArray()));
+            }
+        }
+
+#if NET9_0_OR_GREATER
+        private void LoadRequest(byte[] data)
+        {
+            byte[] body = GXAsn1Converter.ReadSignedData(data, out byte[] signature, out HashAlgorithm algorithm);
+            // LoadSigningRequest validates the signature over the original request.
+            var request = CertificateRequest.LoadSigningRequest(data, algorithm == HashAlgorithm.Sha256WithEcdsa
+                ? Crypto.HashAlgorithmName.SHA256 : Crypto.HashAlgorithmName.SHA384);
+            using var key = request.PublicKey.GetECDsaPublicKey();
+            if (key == null || (key.KeySize != 256 && key.KeySize != 384) ||
+                !GXAsn1Converter.IsEcdsaSignature(signature, key.KeySize / 8))
+            {
+                throw new GXDLMSCertificateException("Invalid DLMS CSR key or signature.");
+            }
+            Algorithm = X9ObjectIdentifier.IdECPublicKey;
+            PublicKey = GXPublicKey.FromRawBytes(request.PublicKey.EncodedKeyValue.RawData);
+            Signature = signature;
+            SignatureAlgorithm = algorithm;
+            Subject = GXAsn1Converter.GetSubject((GXAsn1Sequence)
+                GXAsn1Converter.FromByteArray(request.SubjectName.RawData));
+
+            // Preserve the Gurux attribute representation, including extension requests.
+            var fields = new System.Formats.Asn1.AsnReader(body, System.Formats.Asn1.AsnEncodingRules.DER).ReadSequence();
+            Version = (CertificateVersion)(int)fields.ReadInteger();
+            fields.ReadEncodedValue(); // Subject
+            fields.ReadEncodedValue(); // SubjectPublicKeyInfo
+            if (fields.HasData)
+            {
+                ReadAttributes((GXAsn1Context)GXAsn1Converter.FromByteArray(fields.ReadEncodedValue().ToArray()));
+            }
+            fields.ThrowIfNotEmpty();
+        }
+#endif
+
         /// <summary>Parses a DER-encoded PKCS #10 certification request and verifies its signature.</summary>
         private void Init(byte[] data)
         {
             rawData = data;
             Attributes = new List<KeyValuePair<PkcsObjectIdentifier, object[]>>();
+#if NET9_0_OR_GREATER
+            if (!OperatingSystem.IsBrowser())
+            {
+                LoadRequest(data);
+                return;
+            }
+#endif
             GXAsn1Sequence seq = (GXAsn1Sequence)GXAsn1Converter.FromByteArray(data);
             if (seq.Count < 3)
             {
@@ -261,15 +314,7 @@ namespace Gurux.DLMS.ASN
             if (reqInfo.Count > 3)
             {
                 //PkcsObjectIdentifier
-                foreach (GXAsn1Sequence it in (GXAsn1Context)reqInfo[3])
-                {
-                    List<object> values = new List<object>();
-                    foreach (object v in (List<object>)((KeyValuePair<object, object>)it[1]).Key)
-                    {
-                        values.Add(v);
-                    }
-                    Attributes.Add(new KeyValuePair<PkcsObjectIdentifier, object[]>(PkcsObjectIdentifierConverter.FromString(it[0].ToString()), values.ToArray()));
-                }
+                ReadAttributes((GXAsn1Context)reqInfo[3]);
             }
             GXAsn1Sequence tmp = (GXAsn1Sequence)subjectPKInfo[0];
             Algorithm = X9ObjectIdentifierConverter.FromString(tmp[0].ToString());
@@ -305,19 +350,6 @@ namespace Gurux.DLMS.ASN
             /////////////////////////////
             // signature
             Signature = ((GXBitString)seq[2]).Value;
-#if NET9_0_OR_GREATER
-            if (!OperatingSystem.IsBrowser())
-            {
-                if (!GXAsn1Converter.IsEcdsaSignature(Signature, PublicKey.Scheme == Ecdsa.Enums.Ecc.P256 ? 32 : 48))
-                {
-                    throw new ArgumentException("Invalid CSR signature.");
-                }
-                // LoadSigningRequest validates the signature over the original request.
-                CertificateRequest.LoadSigningRequest(data, SignatureAlgorithm == HashAlgorithm.Sha256WithEcdsa
-                    ? Crypto.HashAlgorithmName.SHA256 : Crypto.HashAlgorithmName.SHA384);
-                return;
-            }
-#endif
 #if !WINDOWS_UWP
             GXByteBuffer tmp2 = new GXByteBuffer();
             tmp2.Set(data);

@@ -30,64 +30,69 @@ using System;
 namespace Gurux.DLMS.Objects.Italy.Enums
 {
     /// <summary>
-    /// Identifies recurring holidays used by the Italian tariff plan.
+    /// Recurring holiday masks for the Italian tariff plan (UNI/TS 11291-11-2:2017, Table I.4).
     /// </summary>
     [Flags]
     public enum WeeklyActivation
     {
         /// <summary>
-        /// 1st January of every year.
+        /// No holidays enabled.
         /// </summary>
-        January1,
+        None = 0,
 
         /// <summary>
-        /// 6th January of every year.
+        /// January 1.
         /// </summary>
-        January6,
+        January1 = 1 << 0,
 
         /// <summary>
-        /// Easter Monday of every year.
+        /// January 6.
         /// </summary>
-        EasterMonday,
+        January6 = 1 << 1,
 
         /// <summary>
-        /// 25th April of every year
+        /// Easter Monday.
         /// </summary>
-        April25,
+        EasterMonday = 1 << 2,
 
         /// <summary>
-        /// 1st May of every year.
+        /// April 25.
         /// </summary>
-        May1,
+        April25 = 1 << 3,
 
         /// <summary>
-        /// 2nd June of every year.
+        /// May 1.
         /// </summary>
-        June2,
+        May1 = 1 << 4,
 
         /// <summary>
-        /// 15th August of every year
+        /// June 2.
         /// </summary>
-        August15,
+        June2 = 1 << 5,
 
         /// <summary>
-        /// 1st November of every year.
+        /// August 15.
         /// </summary>
-        November1,
+        August15 = 1 << 6,
 
         /// <summary>
-        /// 8th December of every year
+        /// November 1.
         /// </summary>
-        December8,
+        November1 = 1 << 7,
 
         /// <summary>
-        /// 25th December of every year.
+        /// December 8.
         /// </summary>
-        December25,
+        December8 = 1 << 8,
 
         /// <summary>
-        ///  26th December of every year.
+        /// December 25.
         /// </summary>
-        December26
+        December25 = 1 << 9,
+
+        /// <summary>
+        /// December 26.
+        /// </summary>
+        December26 = 1 << 10
     }
 }
