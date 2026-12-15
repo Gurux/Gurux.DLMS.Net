@@ -57,9 +57,19 @@ namespace Gurux.DLMS.Secure
         {
             _authenticationKey = authenticationKey;
             _additionalAuthenticatedData = additionalAuthenticatedData;
-            _aes = Aes.Create();
-            _aes.Mode = CipherMode.ECB;
-            _aes.Padding = PaddingMode.None;
+#if NET5_0_OR_GREATER
+            if (OperatingSystem.IsBrowser())
+            {
+                if (GXDLMSAuthenticatedCipher.BrowserAesFactory == null)
+                    throw new PlatformNotSupportedException("Configure BrowserAesFactory for WebAssembly.");
+            }
+            else
+#endif
+            {
+                _aes = Aes.Create();
+                _aes.Mode = CipherMode.ECB;
+                _aes.Padding = PaddingMode.None;
+            }
             _encrypt = new GXGCMCryptoTransform(_aes, cipherKey, nonce, counter, 2);
             if (_authenticationKey != null)
             {

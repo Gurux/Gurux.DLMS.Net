@@ -2051,7 +2051,7 @@ namespace Gurux.DLMS
             byte name;
             try
             {
-                ret = GXAPDU.ParsePDU(Settings, Settings.Cipher, data, null);
+                ret = GXAPDU.ParsePDU(Settings, Settings.Cipher, data, null, null);
                 if (Settings.DLMSVersion > 6) Settings.DLMSVersion = 6;
                 if (Convert.ToInt32(ret) == 0 &&
                     (Settings.LastInitiateCommand != Command.InitiateRequest || (Settings.AssociationFields & 1) == 0))

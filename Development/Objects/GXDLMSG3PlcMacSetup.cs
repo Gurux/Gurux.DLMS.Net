@@ -670,17 +670,17 @@ namespace Gurux.DLMS.Objects
                 attributes.Add(22);
             }
             //MacBroadcastMaxCwEnabled
-            if (all || CanRead(23))
+            if (Version >= 2 && (all || CanRead(23)))
             {
                 attributes.Add(23);
             }
             //MacTransmitAtten
-            if (all || CanRead(24))
+            if (Version >= 2 && (all || CanRead(24)))
             {
                 attributes.Add(24);
             }
             //MacPosTable
-            if (all || CanRead(25))
+            if (Version >= 2 && (all || CanRead(25)))
             {
                 attributes.Add(25);
             }

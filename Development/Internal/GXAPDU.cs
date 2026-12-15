@@ -1157,9 +1157,10 @@ namespace Gurux.DLMS.Internal
         /// <param name="cipher">The ciphering provider used for association security.</param>
         /// <param name="buff">The buffer containing the encoded association fields.</param>
         /// <param name="xml">The optional XML translation output.</param>
+        /// <param name="manufacturerId">The manufacturer ID.</param>
         /// <returns>The association result or diagnostic obtained from the decoded fields.</returns>
         static internal object ParsePDU(GXDLMSSettings settings, GXICipher cipher,
-                GXByteBuffer buff, GXDLMSTranslatorStructure xml)
+                GXByteBuffer buff, GXDLMSTranslatorStructure xml, string manufacturerId)
         {
             settings.UserId = -1;
             // Get AARE tag and length
@@ -1179,17 +1180,20 @@ namespace Gurux.DLMS.Internal
                 }
             }
             int len = GetAssociationLength(buff);
-            if (xml == null && len < buff.Available)
-            {
-                throw new ArgumentException("Invalid association length.");
-            }
             if (len != buff.Available)
             {
                 if (xml == null)
                 {
-                    throw new GXDLMSInsufficientDataException(len, buff.Available);
+                    if (manufacturerId != "LGZ")
+                    {
+                        //Some Landis+Gyr meters send wrong length. So we will ignore this error for LGZ meters.
+                        throw new GXDLMSInsufficientDataException(len, buff.Available);
+                    }
                 }
-                xml.AppendComment("Error: Invalid data size.");
+                else
+                {
+                    xml.AppendComment("Error: Invalid association length.");
+                }
             }
             //Opening tags
             if (xml != null)

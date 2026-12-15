@@ -52,6 +52,55 @@ namespace Gurux.DLMS.ASN
 
         }
 
+#if NET9_0_OR_GREATER
+        // Some platform providers interpret negative INTEGERs as unsigned.
+        internal static bool IsEcdsaSignature(byte[] signature, int width)
+        {
+            try
+            {
+                var reader = new System.Formats.Asn1.AsnReader(signature, System.Formats.Asn1.AsnEncodingRules.DER);
+                var pair = reader.ReadSequence();
+                reader.ThrowIfNotEmpty();
+                for (int i = 0; i != 2; ++i)
+                {
+                    var value = pair.ReadInteger();
+                    if (value.Sign <= 0 || value.GetByteCount(isUnsigned: true) > width)
+                    {
+                        return false;
+                    }
+                }
+                return !pair.HasData;
+            }
+            catch (System.Formats.Asn1.AsnContentException)
+            {
+                return false;
+            }
+        }
+#endif
+
+        // Both X.509 and PKCS#10 encode (r, s) as two DER INTEGERs. The
+        // DLMS verifier expects fixed-width unsigned coordinates instead.
+        internal static byte[] DecodeEcdsaSignature(byte[] signature, int size)
+        {
+            GXAsn1Sequence pair = (GXAsn1Sequence)FromByteArray(signature);
+            if (pair.Count != 2) throw new ArgumentException("Invalid ECDSA signature.");
+            byte[] result = new byte[2 * size];
+            for (int i = 0; i < 2; ++i)
+            {
+                byte[] bytes = ((GXAsn1Integer)pair[i]).Value;
+                if (bytes.Length == 0 || bytes[0] >= 0x80 ||
+                    (bytes[0] == 0 && (bytes.Length == 1 || bytes[1] < 0x80)))
+                {
+                    throw new ArgumentException("Invalid ECDSA component.");
+                }
+                int offset = bytes[0] == 0 ? 1 : 0;
+                int length = bytes.Length - offset;
+                if (length == 0 || length > size) throw new ArgumentException("Invalid ECDSA component.");
+                Buffer.BlockCopy(bytes, offset, result, (i + 1) * size - length, length);
+            }
+            return result;
+        }
+
         /// <summary>
         /// Returns default file path.
         /// </summary>

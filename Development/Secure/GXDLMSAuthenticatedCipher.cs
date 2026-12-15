@@ -33,6 +33,10 @@ namespace Gurux.DLMS.Secure
     /// <summary>Bounded DLMS authenticated-encryption content without a command envelope.</summary>
     public static class GXDLMSAuthenticatedCipher
     {
+        /// <summary>Creates a single-block AES encryptor for WebAssembly, where Aes.Create is unavailable.
+        /// The factory takes the key and returns an operation on two 16-byte buffers (input, output).</summary>
+        public static Func<byte[], Action<byte[], byte[]>> BrowserAesFactory { get; set; }
+
         /// <summary>Validates the suite, eight-byte system title, and suite-specific key lengths and returns the security-control byte.</summary>
         private static byte Validate(SecuritySuite suite, byte[] title, byte[] blockKey, byte[] authenticationKey)
         {
