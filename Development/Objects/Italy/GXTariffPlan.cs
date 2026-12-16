@@ -25,6 +25,7 @@
 // SPDX-License-Identifier: GPL-2.0-only OR LicenseRef-Gurux-Commercial
 // --------------------------------------------------------------------------
 
+using Gurux.DLMS.Objects.Italy.Enums;
 using System;
 using System.Xml.Serialization;
 
@@ -42,7 +43,7 @@ namespace Gurux.DLMS.Objects.Italy
         {
             WinterSeason = new GXBandDescriptor();
             SummerSeason = new GXBandDescriptor();
-            WeeklyActivation = "0000000000000000";
+            WeeklyActivation = WeeklyActivation.None;
         }
 
         /// <summary>
@@ -76,10 +77,15 @@ namespace Gurux.DLMS.Objects.Italy
         }
 
         /// <summary>
-        /// 16-bit recurring holiday mask (UNI/TS 11291-11-2, Table I.4).
+        /// Gets or sets the recurring holidays enabled for this tariff plan.
         /// </summary>
+        /// <remarks>
+        /// Combine flags with the bitwise OR operator (<c>|</c>) to enable multiple holidays.
+        /// The default value, <see cref="Enums.WeeklyActivation.None"/>, disables all recurring holidays.
+        /// The flags are encoded as a 16-bit mask according to UNI/TS 11291-11-2:2017, Table I.4.
+        /// </remarks>
         [XmlIgnore()]
-        public string WeeklyActivation
+        public WeeklyActivation WeeklyActivation
         {
             get;
             set;

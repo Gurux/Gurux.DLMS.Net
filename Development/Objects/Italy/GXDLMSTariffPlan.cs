@@ -307,7 +307,7 @@ namespace Gurux.DLMS.Objects.Italy
                         GetSeason(Plan.WinterSeason, data);
                         GetSeason(Plan.SummerSeason, data);
 
-                        GXCommon.SetData(null, data, DataType.BitString, Plan.WeeklyActivation);
+                        GXCommon.SetData(null, data, DataType.BitString, new GXBitString((uint)Plan.WeeklyActivation, 16));
                         data.SetUInt8((byte)DataType.Array);
                         if (Plan.SpecialDays == null)
                         {
@@ -427,7 +427,8 @@ namespace Gurux.DLMS.Objects.Italy
                             Plan.DefaultTariffBand = Convert.ToByte(it[0]);
                             UpdateSeason(Plan.WinterSeason, (it[1] as List<object>)[0] as List<object>);
                             UpdateSeason(Plan.SummerSeason, (it[1] as List<object>)[1] as List<object>);
-                            Plan.WeeklyActivation = Convert.ToString(it[2]);
+                            GXBitString activation = it[2] as GXBitString ?? new GXBitString(Convert.ToString(it[2]));
+                            Plan.WeeklyActivation = (WeeklyActivation)activation.ToInteger();
                             List<UInt16> days = new List<ushort>();
                             foreach (UInt16 v in (List<object>)it[3])
                             {
