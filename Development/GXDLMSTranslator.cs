@@ -52,6 +52,7 @@ namespace Gurux.DLMS
         byte[] systemTitle, blockCipherKey, authenticationKey, dedicatedKey, serverSystemTitle;
         GXCryptoNotifier cryptoNotifier = new GXCryptoNotifier();
         UInt16 SAck = 0, RAck = 0;
+        private static readonly string[] SupervisoryFrameNames = { "RR", "RNR", "REJ", "SREJ" };
         int senderAddress = -1;
         byte? lastSenderFrame, lastReceiverFrame;
         byte SSendSequence = 0;
@@ -1099,7 +1100,6 @@ namespace Gurux.DLMS
             //If S -frame.
             else if ((frame & 3) == (byte)HdlcFrameType.Sframe)
             {
-                xml.AppendComment("S frame.");
                 byte receiveSequence = (byte)((frame >> 5) & 7);
                 if (!sending && (SSendSequence + 1) % 8 == receiveSequence)
                 {
@@ -1114,7 +1114,7 @@ namespace Gurux.DLMS
                     int expected = ((sending ? RSendSequence : SSendSequence) + 1) % 8;
                     xml.AppendComment("Invalid S frame. Expected N(R): " + expected);
                 }
-                xml.AppendComment("S: " + receiveSequence);
+                xml.AppendComment(SupervisoryFrameNames[(frame >> 2) & 3] + " N(R): " + receiveSequence);
             }
             //Handle U-frame.
             else if ((frame & 3) == (byte)HdlcFrameType.Uframe)
@@ -1215,7 +1215,7 @@ namespace Gurux.DLMS
                 {
                     lastReceiverFrame = frame;
                 }
-                xml.AppendComment("S: " + sendSequence + " N: " + receiveSequence);
+                xml.AppendComment("N(S): " + sendSequence + " N(R): " + receiveSequence);
             }
         }
 
