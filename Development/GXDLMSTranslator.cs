@@ -1489,10 +1489,8 @@ namespace Gurux.DLMS
                                     {
                                         xml.AppendLine("<NextFrame Value=\"" + GXCommon.ToHex(data.Data.Data, false, data.Data.Position, data.Data.Size - data.Data.Position) + "\" />");
                                     }
-                                    if (data.MoreData != RequestTypes.DataBlock)
-                                    {
-                                        multipleFrames = false;
-                                    }
+                                    // The last segment has no Frame flag of its own.
+                                    multipleFrames = (data.MoreData & RequestTypes.Frame) != 0;
                                 }
                                 else
                                 {
