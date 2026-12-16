@@ -106,17 +106,7 @@ namespace Gurux.DLMS.Client.Example.Net.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Gurux DLMS sample reads data from a DLMS/COSEM device.
-        ///Usage: Gurux.DLMS.Client.Example.Net -h HOST -p PORT [options]
-        ///       Gurux.DLMS.Client.Example.Net -S PORT[:BAUD:FRAMING] [options]
-        ///
-        /// --help, -?  Show this help.
-        /// -h HOST     Host name or IP address.
-        /// -p PORT     TCP/UDP port, 1–65535.
-        /// -u          Use UDP (CoAP selects UDP automatically).
-        /// -S PORT     Serial port, for example COM1 or COM1:9600:8None1.
-        /// -i TYPE     Interface type, for example HDLC, WRAPPER or HdlcWithModeE.
-        /// -r sn|ln    Refer [rest of string was truncated]&quot;;.
+        ///   Looks up a localized string similar to Gurux DLMS sample reads data from a DLMS/COSEM device. Usage: Gurux.DLMS.Client.Example.Net -h HOST -p PORT [options]        Gurux.DLMS.Client.Example.Net -S PORT[:BAUD:FRAMING] [options]   --help, -?  Show this help.  -h HOST     Host name or IP address.  -p PORT     TCP/UDP port, 1–65535.  -u          Use UDP (CoAP selects UDP automatically).  -S PORT     Serial port, for example COM1 or COM1:9600:8None1.  -i TYPE     Interface type, for example HDLC, WRAPPER or HdlcWithModeE.  -r sn|ln    Referencing mod [rest of string was truncated].
         /// </summary>
         internal static string CommandLineHelp {
             get {

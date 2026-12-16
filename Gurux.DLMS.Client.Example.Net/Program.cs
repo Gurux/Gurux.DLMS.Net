@@ -241,9 +241,9 @@ namespace Gurux.DLMS.Client.Example.Net
                     // Preserve the library's ReadAll sequence while keeping file diagnostics in the app.
                     if (!cached)
                     {
-                        await reader.GetScalersAndUnitsAsync();
+                        await reader.GetScalersAndUnitsAsync(cancellationToken: token);
                         token.ThrowIfCancellationRequested();
-                        await reader.GetProfileGenericColumnsAsync();
+                        await reader.GetProfileGenericColumnsAsync(cancellationToken: token);
                     }
 
                     token.ThrowIfCancellationRequested();
