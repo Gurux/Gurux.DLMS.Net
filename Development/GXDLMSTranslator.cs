@@ -52,7 +52,8 @@ namespace Gurux.DLMS
         byte[] systemTitle, blockCipherKey, authenticationKey, dedicatedKey, serverSystemTitle;
         GXCryptoNotifier cryptoNotifier = new GXCryptoNotifier();
         UInt16 SAck = 0, RAck = 0;
-        bool sending = false;
+        int senderAddress = -1;
+        byte? lastSenderFrame, lastReceiverFrame;
         byte SSendSequence = 0;
         byte SReceiveSequence = 0;
         byte RSendSequence = 0;
@@ -990,7 +991,8 @@ namespace Gurux.DLMS
         {
             multipleFrames = false;
             pduFrames.Clear();
-            sending = false;
+            senderAddress = -1;
+            lastSenderFrame = lastReceiverFrame = null;
             SSendSequence = SReceiveSequence = RSendSequence = RReceiveSequence = 0;
             SAck = RAck = 0;
         }
@@ -1056,9 +1058,10 @@ namespace Gurux.DLMS
         /// <summary>
         /// Tracks HDLC sequence numbers and adds frame-control diagnostics to the XML output.
         /// </summary>
+        /// <param name="source">Source address from the HDLC header.</param>
         /// <param name="frame">The HDLC frame-control byte to inspect.</param>
         /// <param name="xml">The destination for translated XML and diagnostic comments.</param>
-        private void CheckFrame(byte frame, GXDLMSTranslatorStructure xml)
+        private void CheckFrame(int source, byte frame, GXDLMSTranslatorStructure xml)
         {
             //Skip notification frames.
             if (frame == 0x13)
@@ -1066,38 +1069,39 @@ namespace Gurux.DLMS
                 xml.AppendComment("Notification frame.");
                 return;
             }
-            sending = !sending;
+            if (senderAddress == -1 || frame == (byte)Command.Snrm)
+            {
+                senderAddress = source;
+            }
+            bool sending = source == senderAddress;
             if (frame == (byte)Command.Snrm)
             {
-                sending = true;
+                lastSenderFrame = lastReceiverFrame = null;
                 xml.AppendComment("SNRM frame.");
                 SSendSequence = SReceiveSequence = RSendSequence = RReceiveSequence = 0;
                 SAck = RAck = 0;
             }
             else if (frame == (byte)Command.Ua)
             {
-                sending = false;
+                lastSenderFrame = lastReceiverFrame = null;
                 SSendSequence = SReceiveSequence = RSendSequence = RReceiveSequence = 0;
                 SAck = RAck = 0;
                 xml.AppendComment("UA frame.");
             }
             else if (frame == (byte)Command.DisconnectRequest)
             {
-                sending = false;
                 xml.AppendComment("Disconnect Request frame.");
             }
             else if (frame == (byte)Command.DisconnectMode)
             {
-                sending = false;
                 xml.AppendComment("Disconnect mode.");
             }
             //If S -frame.
-            else if ((frame & (byte)HdlcFrameType.Sframe) == (byte)HdlcFrameType.Sframe)
+            else if ((frame & 3) == (byte)HdlcFrameType.Sframe)
             {
                 xml.AppendComment("S frame.");
                 byte receiveSequence = (byte)((frame >> 5) & 7);
-                byte sendSequence = (byte)((frame >> 1) & 7);
-                if (!sending && SSendSequence + 1 == receiveSequence)
+                if (!sending && (SSendSequence + 1) % 8 == receiveSequence)
                 {
                     ++RAck;
                 }
@@ -1107,18 +1111,25 @@ namespace Gurux.DLMS
                 }
                 else if (SSendSequence != 0 && RSendSequence != 0)
                 {
-                    byte expected = 0;
-                    xml.AppendComment("Invalid I Frame: " + frame.ToString("X") + ". Expected: " + expected.ToString("X"));
+                    int expected = ((sending ? RSendSequence : SSendSequence) + 1) % 8;
+                    xml.AppendComment("Invalid S frame. Expected N(R): " + expected);
                 }
+                xml.AppendComment("S: " + receiveSequence);
             }
             //Handle U-frame.
-            else if ((frame & 1) == (byte)HdlcFrameType.Uframe)
+            else if ((frame & 3) == (byte)HdlcFrameType.Uframe)
             {
                 xml.AppendComment("U frame.");
             }
             else //I-frame.
             {
-                if (frame == 0x10 && SReceiveSequence == 0 && SSendSequence == 0)
+                byte sendSequence = (byte)((frame >> 1) & 7);
+                byte receiveSequence = (byte)((frame >> 5) & 7);
+                if (frame == (sending ? lastSenderFrame : lastReceiverFrame))
+                {
+                    xml.AppendComment("Repeated I frame.");
+                }
+                else if (frame == 0x10 && SReceiveSequence == 0 && SSendSequence == 0)
                 {
                     xml.AppendComment("AARQ frame.");
                 }
@@ -1129,8 +1140,6 @@ namespace Gurux.DLMS
                 }
                 else
                 {
-                    byte sendSequence = (byte)((frame >> 1) & 7);
-                    byte receiveSequence = (byte)((frame >> 5) & 7);
                     if (sending)
                     {
                         //If send.
@@ -1198,6 +1207,15 @@ namespace Gurux.DLMS
                         }
                     }
                 }
+                if (sending)
+                {
+                    lastSenderFrame = frame;
+                }
+                else
+                {
+                    lastReceiverFrame = frame;
+                }
+                xml.AppendComment("S: " + sendSequence + " N: " + receiveSequence);
             }
         }
 
@@ -1381,8 +1399,22 @@ namespace Gurux.DLMS
                                 xml.AppendComment("Logical address:" + logical.ToString() + ", Physical address:" + physical.ToString());
                             }
                             xml.AppendLine("<SourceAddress Value=\"" + settings.ClientAddress.ToString("X") + "\" />");
-                            //Check frame.
-                            CheckFrame(data.FrameId, xml);
+                            if (Comments)
+                            {
+                                // Use the wire address because the translator can swap client and server addresses.
+                                int position = msg.Message.Position;
+                                msg.Message.Position = offset;
+                                int source;
+                                try
+                                {
+                                    GXDLMS.GetHdlcAddressInfo(msg.Message, out _, out source, out _);
+                                }
+                                finally
+                                {
+                                    msg.Message.Position = position;
+                                }
+                                CheckFrame(source, data.FrameId, xml);
+                            }
                             xml.AppendLine("<FrameType Value=\"" + data.FrameId.ToString("X") + "\" />");
                             if (data.FrameId == 0x97 && data.Data.Size > 2)
                             {
