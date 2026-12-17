@@ -2624,21 +2624,24 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Run due server tasks synchronously using UTC meter time.
-        /// Serialize calls with request processing.
+        /// Runs due server tasks synchronously using UTC meter time.
         /// </summary>
-        /// <param name="time">Current Unix time in seconds.</param>
-        /// <returns>Next absolute Unix second, or uint.MaxValue if none is pending.</returns>
-        public uint Run(uint time)
+        /// <param name="now">Current meter time, including its UTC offset.</param>
+        /// <returns>The delay until the next check, or null if no task is pending.</returns>
+        /// <remarks>
+        /// Serialize calls with request processing. Schedules are evaluated at whole-second
+        /// precision, but the delay accounts for the fractional part of the current second.
+        /// </remarks>
+        public TimeSpan? Run(DateTimeOffset now)
         {
-            DateTime now = DateTimeOffset.FromUnixTimeSeconds(time).UtcDateTime;
-            DateTime next = RunTasks(now, DateTime.MaxValue);
+            DateTime utc = now.UtcDateTime;
+            DateTime currentSecond = utc.AddTicks(-(utc.Ticks % TimeSpan.TicksPerSecond));
+            DateTime next = RunTasks(currentSecond, DateTime.MaxValue);
             if (next == DateTime.MaxValue)
             {
-                return uint.MaxValue;
+                return null;
             }
-            double seconds = Math.Ceiling((next - now).TotalSeconds);
-            return (uint)Math.Min(uint.MaxValue, time + seconds);
+            return next > utc ? next - utc : TimeSpan.Zero;
         }
 
         /// <summary>Runs due tasks at whole-second precision.</summary>
