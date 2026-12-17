@@ -101,6 +101,16 @@ jobs:
                 $revision = [Math]::Max($revision, $latest.Revision + 1)
               }
             }
+            # NuGet's index may lag behind a successful release.
+            $tagPrefix = "refs/tags/$env:PROJECT_ID/v$prefix."
+            $tags = git ls-remote --tags --refs origin "$tagPrefix*"
+            if ($LASTEXITCODE -ne 0) { throw 'Cannot read remote release tags.' }
+            $pattern = '\s' + [regex]::Escape($tagPrefix) + '([0-9]+)$'
+            foreach ($tag in $tags) {
+              if ($tag -match $pattern) {
+                $revision = [Math]::Max($revision, [int]$Matches[1] + 1)
+              }
+            }
             $version = "$prefix.$revision"
           }
           if ($version -notmatch '^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$') {
@@ -150,8 +160,7 @@ jobs:
           # The adjacent .snupkg is also pushed when present.
           dotnet nuget push "$env:PACKAGE_PATH" `
             --api-key "$env:NUGET_API_KEY" `
-            --source https://api.nuget.org/v3/index.json `
-            --skip-duplicate
+            --source https://api.nuget.org/v3/index.json
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           "Published $env:PROJECT_ID version $env:BUILD_BUILDNUMBER" >> $env:GITHUB_STEP_SUMMARY
 
