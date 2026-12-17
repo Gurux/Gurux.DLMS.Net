@@ -33,6 +33,7 @@ using Gurux.DLMS.Internal;
 
 namespace Gurux.DLMS.Objects
 {
+
     /// <summary>
     /// Reports whether the device has been assigned an address since its last power-up.
     /// </summary>
@@ -41,6 +42,7 @@ namespace Gurux.DLMS.Objects
     /// </remarks>
     public enum AddressState : byte
     {
+
         /// <summary>
         /// No address has been assigned since the device powered up.
         /// </summary>
@@ -71,6 +73,7 @@ namespace Gurux.DLMS.Objects
     /// </remarks>
     public class GXDLMSWirelessModeQchannel : GXDLMSObject, IGXDLMSBase
     {
+
         /// <summary>
         /// Initializes a new instance of the <see cref="GXDLMSWirelessModeQchannel" /> class.
         /// </summary>
@@ -184,7 +187,7 @@ namespace Gurux.DLMS.Objects
         /// <inheritdoc />
         string[] IGXDLMSBase.GetNames()
         {
-            return new string[] { Internal.GXCommon.GetLogicalNameString(), "Address State", "Device Address", "Address Mask" };
+            return new string[] { Internal.GXCommon.GetLogicalNameString(), Properties.Resources.CosemAddressState, Properties.Resources.CosemDeviceAddress, Properties.Resources.CosemAddressMask };
         }
 
         /// <inheritdoc />
@@ -225,7 +228,7 @@ namespace Gurux.DLMS.Objects
                 case 4:
                     return DataType.OctetString;
                 default:
-                    throw new ArgumentException("GetDataType failed. Invalid attribute index.");
+                    throw new ArgumentException(Properties.Resources.GetDataTypeFailedInvalidAttributeIndex);
             }
         }
 
@@ -276,13 +279,18 @@ namespace Gurux.DLMS.Objects
         void IGXDLMSBase.Load(GXXmlReader reader)
         {
             AddressState = (AddressState)reader.ReadElementContentAsInt("AddressState");
+            DeviceAddress = GXCommon.HexToBytes(reader.ReadElementContentAsString("DeviceAddress"));
+            AddressMask = GXCommon.HexToBytes(reader.ReadElementContentAsString("AddressMask"));
         }
 
         /// <inheritdoc />
         void IGXDLMSBase.Save(GXXmlWriter writer)
         {
             writer.WriteElementString("AddressState", (int)AddressState);
+            writer.WriteElementString("DeviceAddress", GXCommon.ToHex(DeviceAddress, false));
+            writer.WriteElementString("AddressMask", GXCommon.ToHex(AddressMask, false));
         }
+
         /// <inheritdoc />
         void IGXDLMSBase.PostLoad(GXXmlReader reader)
         {

@@ -35,6 +35,7 @@ using Gurux.DLMS.Objects.Enums;
 
 namespace Gurux.DLMS.Objects
 {
+
     /// <summary>
     /// <para>This object configures time synchronization with an NTP server. It defines the server endpoint and any authentication needed to trust its time responses.</para>
     /// </summary>
@@ -46,6 +47,7 @@ namespace Gurux.DLMS.Objects
     /// </remarks>
     public class GXDLMSNtpSetup : GXDLMSObject, IGXDLMSBase
     {
+
         /// <summary>
         /// Initializes a new instance of the <see cref="GXDLMSNtpSetup" /> class.
         /// </summary>
@@ -287,13 +289,13 @@ namespace Gurux.DLMS.Objects
         /// <inheritdoc />
         string[] IGXDLMSBase.GetNames()
         {
-            return new string[] { GXCommon.GetLogicalNameString(), "Activated", "ServerAddress", "Port", "Authentication", "Keys", "ClientKey" };
+            return new string[] { GXCommon.GetLogicalNameString(), Properties.Resources.CosemActivated, Properties.Resources.CosemServerAddress, Properties.Resources.CosemPort, Properties.Resources.CosemAuthentication, Properties.Resources.CosemKeys, Properties.Resources.CosemClientKey };
         }
 
         /// <inheritdoc />
         string[] IGXDLMSBase.GetMethodNames()
         {
-            return new string[] { "Synchronize", "Add authentication key", "Delete authentication key" };
+            return new string[] { Properties.Resources.CosemSynchronize, Properties.Resources.CosemAddAuthenticationKey, Properties.Resources.CosemDeleteAuthenticationKey };
         }
 
         /// <inheritdoc />
@@ -352,7 +354,7 @@ namespace Gurux.DLMS.Objects
                     dt = DataType.OctetString;
                     break;
                 default:
-                    throw new ArgumentException("GetDataType failed. Invalid attribute index.");
+                    throw new ArgumentException(Properties.Resources.GetDataTypeFailedInvalidAttributeIndex);
             }
             return dt;
         }
@@ -370,7 +372,7 @@ namespace Gurux.DLMS.Objects
                     ret = Activated;
                     break;
                 case 3:
-                    ret = ServerAddress;
+                    ret = ServerAddress == null ? null : System.Text.Encoding.ASCII.GetBytes(ServerAddress);
                     break;
                 case 4:
                     ret = Port;
@@ -495,6 +497,7 @@ namespace Gurux.DLMS.Objects
             writer.WriteEndElement();//Keys
             writer.WriteElementString("ClientKey", GXCommon.ToHex(ClientKey, false));
         }
+
         /// <inheritdoc />
         void IGXDLMSBase.PostLoad(GXXmlReader reader)
         {

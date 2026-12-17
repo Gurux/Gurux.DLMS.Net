@@ -34,6 +34,7 @@ using Gurux.DLMS.Enums;
 
 namespace Gurux.DLMS.Objects
 {
+
     /// <summary>
     /// <para>This object describes a client connection that accesses meter attributes through short addresses. It provides the address information needed to find objects in that connection.</para>
     /// </summary>
@@ -48,6 +49,7 @@ namespace Gurux.DLMS.Objects
     /// </remarks>
     public class GXDLMSAssociationShortName : GXDLMSObject, IGXDLMSBase
     {
+
         /// <summary>
         /// Initializes a new instance of the <see cref="GXDLMSAssociationShortName" /> class.
         /// </summary>
@@ -224,22 +226,22 @@ namespace Gurux.DLMS.Objects
             if (Version < 2)
             {
                 return new string[] {Internal.GXCommon.GetLogicalNameString(),
-                             "Object List"};
+                             Properties.Resources.CosemObjectList};
             }
             return new string[] {Internal.GXCommon.GetLogicalNameString(),
-                             "Object List",
-                             "Access Rights List",
-                             "Security Setup Reference"
+                             Properties.Resources.CosemObjectList,
+                             Properties.Resources.CosemAccessRightsList,
+                             Properties.Resources.CosemSecuritySetupReference
                             };
         }
 
         /// <inheritdoc />
         string[] IGXDLMSBase.GetMethodNames()
         {
-            return new string[] { "Getlist by classid", "Getobj by logicalname",
-                "Read by logicalname", "Get attributes&services", "Change LLS secret",
-                "Change HLS secret", "Get HLS challenge", "Reply to HLS challenge",
-                "Add user", "Remove user"};
+            return new string[] { Properties.Resources.CosemGetlistByClassid, Properties.Resources.CosemGetobjByLogicalname,
+                Properties.Resources.CosemReadByLogicalname, Properties.Resources.CosemGetAttributesServices, Properties.Resources.CosemChangeLLSSecret,
+                Properties.Resources.CosemChangeHLSSecret, Properties.Resources.CosemGetHLSChallenge, Properties.Resources.CosemReplyToHLSChallenge,
+                Properties.Resources.CosemAddUser, Properties.Resources.CosemRemoveUser};
         }
 
         /// <inheritdoc />
@@ -299,7 +301,7 @@ namespace Gurux.DLMS.Objects
                 }
                 else
                 {
-                    m = (int)AccessMode.ReadWrite;
+                    m = (int)item.GetAccess(e.Index);
                 }
                 //attribute_access_item
                 data.SetUInt8((byte)DataType.Structure);
@@ -320,7 +322,7 @@ namespace Gurux.DLMS.Objects
                 }
                 else
                 {
-                    m = (int)MethodAccessMode.Access;
+                    m = (int)item.GetMethodAccess(e.Index);
                 }
                 //attribute_access_item
                 data.SetUInt8((byte)DataType.Structure);
@@ -349,7 +351,7 @@ namespace Gurux.DLMS.Objects
             {
                 return DataType.OctetString;
             }
-            throw new ArgumentException("GetDataType failed. Invalid attribute index.");
+            throw new ArgumentException(Properties.Resources.GetDataTypeFailedInvalidAttributeIndex);
         }
 
         /// <summary>
@@ -357,6 +359,7 @@ namespace Gurux.DLMS.Objects
         /// </summary>
         /// <param name="settings">The DLMS session settings used to encode or decode the values.</param>
         /// <param name="e">The attribute-access arguments, including the value and block-transfer state.</param>
+        /// <returns>Encoded portion of the association view for this transfer.</returns>
         private GXByteBuffer GetObjects(GXDLMSSettings settings, ValueEventArgs e)
         {
             int cnt = ObjectList.Count;
@@ -453,6 +456,11 @@ namespace Gurux.DLMS.Objects
             {
                 ushort sn = (ushort)((short)access[0] & 0xFFFF);
                 GXDLMSObject obj = ObjectList.FindBySN(sn);
+                if (obj == null && (sn == ShortName || (ShortName == 0 && sn == 0xFA00)))
+                {
+                    ShortName = sn;
+                    obj = this;
+                }
                 if (obj != null)
                 {
                     foreach (List<object> attributeAccess in (List<object>)access[1])

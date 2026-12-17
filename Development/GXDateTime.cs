@@ -35,6 +35,7 @@ using Gurux.DLMS.Internal;
 
 namespace Gurux.DLMS
 {
+
     /// <summary>
     /// Represents a COSEM date and time with skipped fields, clock status and a time zone offset.
     /// </summary>
@@ -43,6 +44,7 @@ namespace Gurux.DLMS
 #endif//!WINDOWS_UWP
     public class GXDateTime : IConvertible
     {
+
         /// <summary>Initializes an unset COSEM date and time using DateTimeOffset.MinValue.</summary>
         public GXDateTime() : this(DateTime.MinValue, null)
         {
@@ -62,6 +64,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>Copies the COSEM date or time with its original offset, status, and skipped fields.</summary>
+        /// <returns>An independent copy preserving the meter time fields.</returns>
         internal GXDateTime CopyExact()
         {
             return (GXDateTime)MemberwiseClone();
@@ -166,9 +169,14 @@ namespace Gurux.DLMS
             return -1;
         }
 
-        // Localized scheduling metadata is separate from the COSEM weekday field.
+        /// <summary>Stores the weekday parsed from a localized schedule separately from the COSEM weekday.</summary>
         private int? ScheduledDayOfWeek { get; set; }
 
+        /// <summary>Extracts the localized weekday from a wildcard date.</summary>
+        /// <param name="value">Schedule text to parse.</param>
+        /// <param name="culture">Culture providing weekday names and date separators.</param>
+        /// <returns>The normalized schedule, or the original text if no weekday was found.</returns>
+        /// <exception cref="FormatException">The weekday name is invalid.</exception>
         private string ParseLocalizedWeekdaySchedule(string value, CultureInfo culture)
         {
             int space = value.IndexOf(' ');
@@ -179,9 +187,15 @@ namespace Gurux.DLMS
             string date = value.Substring(0, space);
             string separator = date.IndexOf('/') >= 0 ? "/" : culture.DateTimeFormat.DateSeparator;
             int last = date.LastIndexOf(separator, StringComparison.Ordinal);
-            if (last <= 0) return value;
+            if (last <= 0)
+            {
+                return value;
+            }
             int middle = date.LastIndexOf(separator, last - 1, StringComparison.Ordinal);
-            if (middle < 0) return value;
+            if (middle < 0)
+            {
+                return value;
+            }
             string[] fields = { date.Substring(0, middle), date.Substring(middle + separator.Length, last - middle - separator.Length), date.Substring(last + separator.Length) };
             if (fields.Length != 3 || fields[0].Length == 0 || IsNumeric(fields[0][0]) || fields[0][0] == '*')
             {
@@ -206,10 +220,16 @@ namespace Gurux.DLMS
             }
             if (dayOfWeek == -1)
             {
-                throw new FormatException("Invalid localized day of week.");
+                throw new FormatException(Properties.Resources.InvalidLocalizedDayOfWeek);
             }
-            if (fields[1].Trim('*').Length == 0) fields[1] = "*";
-            if (fields[2].Trim('*').Length == 0) fields[2] = "*";
+            if (fields[1].Trim('*').Length == 0)
+            {
+                fields[1] = "*";
+            }
+            if (fields[2].Trim('*').Length == 0)
+            {
+                fields[2] = "*";
+            }
             string[] dateFields = culture.DateTimeFormat.ShortDatePattern
                 .Split(new[] { culture.DateTimeFormat.DateSeparator }, StringSplitOptions.None);
             for (int pos = 0; pos != dateFields.Length; ++pos)
@@ -241,6 +261,26 @@ namespace Gurux.DLMS
             DayOfWeek = 0xFF;
             if (!string.IsNullOrEmpty(value))
             {
+                if (CultureInfo.InvariantCulture.Equals(culture))
+                {
+                    // Accept invariant XML from bindings using a 12-hour clock and RFC 822 offset.
+                    value = value.Trim();
+                    value = System.Text.RegularExpressions.Regex.Replace(value,
+                        @"(?<!\d)(0?[1-9]|1[0-2])(:[0-5]\d:[0-5]\d) (AM|PM)(?= |$)", m =>
+                        {
+                            int hour = int.Parse(m.Groups[1].Value, CultureInfo.InvariantCulture) % 12;
+                            if (m.Groups[3].Value == "PM")
+                            {
+                                hour += 12;
+                            }
+                            return hour.ToString("00", CultureInfo.InvariantCulture) + m.Groups[2].Value;
+                        });
+                    value = System.Text.RegularExpressions.Regex.Replace(value, @" ([+-]\d{2})(\d{2})$", "$1:$2");
+                    if (this is GXDate && value.EndsWith("  AM", StringComparison.Ordinal))
+                    {
+                        value = value.Substring(0, value.Length - 4);
+                    }
+                }
                 value = ParseLocalizedWeekdaySchedule(value, culture);
                 StringBuilder format = new StringBuilder();
                 format.Append(GetDateTimeFormat(culture));
@@ -336,7 +376,7 @@ namespace Gurux.DLMS
                                 }
                                 else if (tmp.Length != 0 && !tmp.Equals("G"))
                                 {
-                                    throw new Exception("Invalid date time format.");
+                                    throw new Exception(Properties.Resources.InvalidDateTimeFormat);
                                 }
                             }
                             else
@@ -1026,6 +1066,12 @@ namespace Gurux.DLMS
         }
 
 
+        /// <summary>Finds the next time matching the specified COSEM fields.</summary>
+        /// <param name="currentTime">Lower bound of the search.</param>
+        /// <param name="value">Schedule with skipped fields treated as wildcards.</param>
+        /// <param name="includeCurrent">Whether the lower bound may match.</param>
+        /// <returns>The first matching time.</returns>
+        /// <exception cref="ArgumentOutOfRangeException">No future date matches the schedule.</exception>
         internal static DateTime GetNextScheduledDate(DateTime currentTime, GXDateTime value, bool includeCurrent)
         {
             DateTime date = currentTime.Date;
@@ -1072,9 +1118,13 @@ namespace Gurux.DLMS
                 }
                 date = date.AddDays(1);
             }
-            throw new ArgumentOutOfRangeException(nameof(value), "No future scheduled date can be calculated.");
+            throw new ArgumentOutOfRangeException(nameof(value), Properties.Resources.NoFutureScheduledDate);
         }
 
+        /// <summary>Checks the calendar portion of a schedule.</summary>
+        /// <param name="date">Candidate date.</param>
+        /// <param name="value">Schedule to match.</param>
+        /// <returns>True if the date satisfies the specified calendar fields.</returns>
         private static bool IsScheduledDate(DateTime date, GXDateTime value)
         {
             if ((value.Skip & DateTimeSkips.Year) == 0 && date.Year != value.Value.Year ||
@@ -1239,7 +1289,10 @@ namespace Gurux.DLMS
         /// <returns>The calculated signed adjustment in milliseconds.</returns>
         public static long GetDifference(DateTime start, GXDateTime to)
         {
-            if (to.ScheduledDayOfWeek.HasValue) return (long)(GetNextScheduledDate(start, to, true) - start).TotalMilliseconds;
+            if (to.ScheduledDayOfWeek.HasValue)
+            {
+                return (long)(GetNextScheduledDate(start, to, true) - start).TotalMilliseconds;
+            }
             long diff = 0;
             //Compare ms.
             if ((to.Skip & DateTimeSkips.Ms) == 0)

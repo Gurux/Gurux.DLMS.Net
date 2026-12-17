@@ -305,7 +305,17 @@ namespace Gurux.DLMS.Objects
             ModemVersions = GXLoRaWanModemVersions.FromStructure(reader.ReadElementContentAsObject("ModemVersions", null, null, 0));
             DeviceAddress = Convert.ToUInt32(reader.ReadElementContentAsObject("DeviceAddress", null, null, 0));
             JoinStrategy = Convert.ToByte(reader.ReadElementContentAsObject("JoinStrategy", null, null, 0));
-            MulticastParameters = GXLpwanCodec.List(reader.ReadElementContentAsObject("MulticastParameters", null, null, 0), item => GXLoRaWanMulticastParameters.FromStructure(item));
+            object multicast;
+            if (reader.IsStartElement("MulticastParameters", false) && !reader.HasTypeAttribute)
+            {
+                string hex = reader.ReadElementContentAsString("MulticastParameters");
+                multicast = GXDLMSClient.GetValue(new GXByteBuffer(Gurux.DLMS.Internal.GXCommon.HexToBytes(hex)));
+            }
+            else
+            {
+                multicast = reader.ReadElementContentAsObject("MulticastParameters", null, null, 0);
+            }
+            MulticastParameters = GXLpwanCodec.List(multicast, item => GXLoRaWanMulticastParameters.FromStructure(item));
         }
 
         /// <inheritdoc/>

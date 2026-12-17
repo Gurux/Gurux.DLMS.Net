@@ -36,6 +36,7 @@ using System.Linq;
 
 namespace Gurux.DLMS.Objects
 {
+
     /// <summary>
     /// <para>A profile stores rows of captured object values. Its capture list defines the columns, while capture and sorting settings control how rows are collected and retained.</para>
     /// </summary>
@@ -55,6 +56,7 @@ namespace Gurux.DLMS.Objects
     /// </remarks>
     public class GXDLMSProfileGeneric : GXDLMSObject, IGXDLMSBase
     {
+
         /// <summary>
         /// Initializes a new instance of the <see cref="GXDLMSProfileGeneric" /> class.
         /// </summary>
@@ -448,14 +450,14 @@ namespace Gurux.DLMS.Objects
         /// <inheritdoc />
         string[] IGXDLMSBase.GetNames()
         {
-            return new string[] {Internal.GXCommon.GetLogicalNameString(), "Buffer", "CaptureObjects",
-                             "Capture Period", "Sort Method", "Sort Object", "Entries In Use", "Profile Entries"};
+            return new string[] {Internal.GXCommon.GetLogicalNameString(), Properties.Resources.CosemBuffer, Properties.Resources.CosemCaptureObjects,
+                             Properties.Resources.CosemCapturePeriod, Properties.Resources.CosemSortMethod, Properties.Resources.CosemSortObject, Properties.Resources.CosemEntriesInUse, Properties.Resources.CosemProfileEntries};
         }
 
         /// <inheritdoc />
         string[] IGXDLMSBase.GetMethodNames()
         {
-            return new string[] { "Reset", "Capture" };
+            return new string[] { Properties.Resources.ResetLabel, Properties.Resources.CaptureLabel };
         }
 
         /// <inheritdoc />
@@ -531,6 +533,14 @@ namespace Gurux.DLMS.Objects
                     if (cols == null || cols.Contains(CaptureObjects[pos]))
                     {
                         tp = types[pos];
+                        // Historical samples can have a different integer width from
+                        // the current register. Keep the decoded cell type on clients.
+                        if (settings != null && !settings.IsServer &&
+                            (tp == DataType.Int64 || tp == DataType.UInt64 || tp == DataType.Int32 || tp == DataType.UInt32) &&
+                            (value is int || value is uint || value is long || value is ulong))
+                        {
+                            tp = GXDLMSConverter.GetDLMSDataType(value);
+                        }
                         if (tp == DataType.None)
                         {
                             tp = GXDLMSConverter.GetDLMSDataType(value);
@@ -641,7 +651,7 @@ namespace Gurux.DLMS.Objects
             }
             else
             {
-                throw new ArgumentOutOfRangeException("Invalid selector.");
+                throw new ArgumentOutOfRangeException(Properties.Resources.InvalidSelector);
             }
         }
 
@@ -739,7 +749,10 @@ namespace Gurux.DLMS.Objects
                     int restrictingColumn = CaptureObjects.FindIndex(c => (int)c.Key.ObjectType == Convert.ToInt32(restricting[0]) &&
                         c.Key.LogicalName == GXCommon.ToLogicalName(restricting[1]) && c.Value.AttributeIndex == Convert.ToInt32(restricting[2]) &&
                         c.Value.DataIndex == Convert.ToInt32(restricting[3]));
-                    if (restrictingColumn < 0) throw new ArgumentException("Unknown restricting object.");
+                    if (restrictingColumn < 0)
+                    {
+                        throw new ArgumentException(Properties.Resources.UnknownRestrictingObject);
+                    }
                     foreach (object[] row in Buffer)
                     {
                         DateTime tm = row[restrictingColumn] is GXDateTime captured ? captured.Value.LocalDateTime : Convert.ToDateTime(row[restrictingColumn]);
@@ -757,14 +770,26 @@ namespace Gurux.DLMS.Objects
                         start = 1;
                     }
                     int end = Convert.ToInt32(arr[1]);
-                    if (end == 0) end = Buffer.Count;
+                    if (end == 0)
+                    {
+                        end = Buffer.Count;
+                    }
                     end = Math.Min(end, Buffer.Count);
                     int count = Math.Max(0, end - start + 1);
                     int firstColumn = arr.Count > 2 ? Convert.ToUInt16(arr[2]) : 1;
                     int lastColumn = arr.Count > 3 ? Convert.ToUInt16(arr[3]) : 0;
-                    if (firstColumn == 0) firstColumn = 1;
-                    if (lastColumn == 0) lastColumn = CaptureObjects.Count;
-                    if (firstColumn > lastColumn || lastColumn > CaptureObjects.Count) throw new ArgumentOutOfRangeException("columns");
+                    if (firstColumn == 0)
+                    {
+                        firstColumn = 1;
+                    }
+                    if (lastColumn == 0)
+                    {
+                        lastColumn = CaptureObjects.Count;
+                    }
+                    if (firstColumn > lastColumn || lastColumn > CaptureObjects.Count)
+                    {
+                        throw new ArgumentOutOfRangeException("columns");
+                    }
                     columns = CaptureObjects.GetRange(firstColumn - 1, lastColumn - firstColumn + 1);
 
                     //Get rows.
@@ -780,7 +805,7 @@ namespace Gurux.DLMS.Objects
                 }
                 else
                 {
-                    throw new Exception("Invalid selector.");
+                    throw new Exception(Properties.Resources.InvalidSelector);
                 }
             }
             return GetData(settings, e, table, columns);
@@ -840,7 +865,7 @@ namespace Gurux.DLMS.Objects
                     ret = DataType.UInt32;
                     break;
                 default:
-                    throw new ArgumentException("GetDataType failed. Invalid attribute index.");
+                    throw new ArgumentException(Properties.Resources.GetDataTypeFailedInvalidAttributeIndex);
             }
             return ret;
         }
@@ -930,7 +955,7 @@ namespace Gurux.DLMS.Objects
                     {
                         if (row.Count != cols.Count)
                         {
-                            throw new Exception("The number of columns does not match.");
+                            throw new Exception(Properties.Resources.TheNumberOfColumnsDoesNotMatch);
                         }
                         for (int pos = 0; pos != row.Count; ++pos)
                         {
@@ -1128,7 +1153,7 @@ namespace Gurux.DLMS.Objects
                     }
                     if (tmp.Count != 4)
                     {
-                        throw new GXDLMSException("Invalid structure format.");
+                        throw new GXDLMSException(Properties.Resources.InvalidStructureFormat);
                     }
                     int v = Convert.ToInt16(tmp[0]);
                     if (Enum.GetName(typeof(ObjectType), v) == null)
@@ -1236,7 +1261,7 @@ namespace Gurux.DLMS.Objects
                 {
                     if (tmp.Count != 4)
                     {
-                        throw new GXDLMSException("Invalid structure format.");
+                        throw new GXDLMSException(Properties.Resources.InvalidStructureFormat);
                     }
                     ObjectType type = (ObjectType)Convert.ToInt16(tmp[0]);
                     if (type != ObjectType.None)
@@ -1279,8 +1304,15 @@ namespace Gurux.DLMS.Objects
             {
                 ProfileEntries = Convert.ToUInt32(e.Value);
                 lock (Buffer) {
-                    while (ProfileEntries != 0 && Buffer.Count > ProfileEntries) Buffer.RemoveAt(0);
-                    EntriesInUse = (uint)Buffer.Count;
+                    while (ProfileEntries != 0 && Buffer.Count > ProfileEntries)
+                    {
+                        Buffer.RemoveAt(0);
+                    }
+                    // A client may have read only a range of the remote buffer.
+                    if (settings != null && settings.IsServer)
+                    {
+                        EntriesInUse = (uint)Buffer.Count;
+                    }
                 }
             }
             else

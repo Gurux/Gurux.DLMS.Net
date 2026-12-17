@@ -42,11 +42,13 @@ using System.Text;
 
 namespace Gurux.DLMS
 {
+
     /// <summary>
     /// GXDLMSServer implements methods to implement DLMS/COSEM meter/proxy.
     /// </summary>
     public abstract class GXDLMSServer
     {
+
         /// <summary>
         /// DLMS settings.
         /// </summary>
@@ -56,7 +58,8 @@ namespace Gurux.DLMS
             private set;
         }
 
-        EventWaitHandle waiting = null;
+        /// <summary>Signals completion to the waiting server thread.</summary>
+        EventWaitHandle _waiting = null;
 
         /// <summary>
         /// List of times when last objects are executed last time.
@@ -64,18 +67,21 @@ namespace Gurux.DLMS
         public Dictionary<GXDLMSObject, DateTime> ExecutionTimes;
 
 
-        private readonly GXReplyData info = new GXReplyData();
+        /// <summary>Accumulates the current request across incoming frames.</summary>
+        private readonly GXReplyData _info = new GXReplyData();
 
         /// <summary>
         /// Received data.
         /// </summary>
-        private GXByteBuffer receivedData = new GXByteBuffer();
+        private GXByteBuffer _receivedData = new GXByteBuffer();
 
         /// <summary>
         /// Reply data.
         /// </summary>
-        private GXByteBuffer replyData = new GXByteBuffer();
-        private string flaID;
+        private GXByteBuffer _replyData = new GXByteBuffer();
+
+        /// <summary>Manufacturer FLAG identifier used in the meter identification response.</summary>
+        private string _flaID;
 
         /// <summary>
         /// Client system title.
@@ -117,15 +123,15 @@ namespace Gurux.DLMS
         {
             get
             {
-                return flaID;
+                return _flaID;
             }
             set
             {
                 if (!string.IsNullOrEmpty(value) && value.Length != 3)
                 {
-                    throw new ArgumentOutOfRangeException("Invalid FLAG ID.");
+                    throw new ArgumentOutOfRangeException(Properties.Resources.InvalidFLAGID);
                 }
-                flaID = value;
+                _flaID = value;
             }
         }
 
@@ -149,15 +155,19 @@ namespace Gurux.DLMS
             }
         }
 
+        /// <summary>Tracks the active multi-block operation.</summary>
         internal GXDLMSLongTransaction transaction;
 
-        bool Initialized = false;
+        /// <summary>Indicates whether the server object list has been initialized.</summary>
+        bool _initialized = false;
 
         /// <summary>
         /// When data was received last time.
         /// </summary>
-        DateTime dataReceived = DateTime.MinValue;
-        private GXDLMSConnectionEventArgs lastConnectionInfo;
+        DateTime _dataReceived = DateTime.MinValue;
+
+        /// <summary>Connection details retained for server callbacks.</summary>
+        private GXDLMSConnectionEventArgs _lastConnectionInfo;
 
         /// <summary>
         /// Find object.
@@ -362,6 +372,8 @@ namespace Gurux.DLMS
         }
 
         /// <summary>Returns whether the association's attribute access grants a read operation.</summary>
+        /// <param name="access">Access flags for the requested operation.</param>
+        /// <returns>True if the association permits reading.</returns>
         internal bool HasReadAccess(int access)
         {
             int allowed = AssignedAssociation is GXDLMSAssociationLogicalName association && association.Version >= 3
@@ -371,6 +383,12 @@ namespace Gurux.DLMS
         }
 
         /// <summary>Checks a Version 3 operation's signing requirements before application callbacks run.</summary>
+        /// <param name="arg">Operation receiving the admitted signing flags.</param>
+        /// <param name="access">Access flags for the requested operation.</param>
+        /// <param name="method">True for a method invocation, false for attribute access.</param>
+        /// <param name="cipheredCommand">Protection command wrapping the received request.</param>
+        /// <param name="minimumPlaintextLength">Minimum response size in bytes before signing.</param>
+        /// <returns>True if the request and response meet the protection requirements.</returns>
         internal bool CheckSignedAccess(ValueEventArgs arg, int access, bool method, Command cipheredCommand, int minimumPlaintextLength = 5)
         {
             arg.CipheredCommand = cipheredCommand;
@@ -406,6 +424,9 @@ namespace Gurux.DLMS
         }
 
         /// <summary>Checks that the response can satisfy the admitted signing and GCM requirements.</summary>
+        /// <param name="access">Access flags for the requested operation.</param>
+        /// <param name="minimumPlaintextLength">Minimum response size in bytes before signing.</param>
+        /// <returns>True if the required response protection is available.</returns>
         internal bool CanProtectSignedResponse(int access, int minimumPlaintextLength = 5)
         {
             if ((access & (int)AccessMode3.DigitallySignedResponse) == 0)
@@ -419,6 +440,9 @@ namespace Gurux.DLMS
         }
 
         /// <summary>Checks the protection actually applied to the received request.</summary>
+        /// <param name="access">Access flags for the requested operation.</param>
+        /// <param name="cipheredCommand">Protection command wrapping the received request.</param>
+        /// <returns>True if all required request protections were applied.</returns>
         internal bool HasRequiredRequestProtection(int access, Command cipheredCommand)
         {
             return ((access & (int)AccessMode3.DigitallySignedRequest) == 0 || cipheredCommand == Command.GeneralSigning) &&
@@ -873,7 +897,7 @@ namespace Gurux.DLMS
                 }
                 else
                 {
-                    throw new ArgumentOutOfRangeException("Invalid association type.");
+                    throw new ArgumentOutOfRangeException(Properties.Resources.InvalidAssociationType);
                 }
             }
         }
@@ -982,20 +1006,20 @@ namespace Gurux.DLMS
         public void Initialize(bool manually)
         {
             GXDLMSObject associationObject = null;
-            Initialized = true;
+            _initialized = true;
             if (manually)
             {
                 return;
             }
             if (InterfaceType == InterfaceType.HdlcWithModeE)
             {
-                if (string.IsNullOrEmpty(flaID))
+                if (string.IsNullOrEmpty(_flaID))
                 {
-                    throw new Exception("Invalid flag ID.");
+                    throw new Exception(Properties.Resources.InvalidFLAGID);
                 }
                 if (LocalPortSetup == null)
                 {
-                    throw new Exception("Default LocalPortSetup is not set.");
+                    throw new Exception(Properties.Resources.DefaultLocalPortSetupIsNotSet);
                 }
 
             }
@@ -1005,7 +1029,7 @@ namespace Gurux.DLMS
                 if (this.UseLogicalNameReferencing &&
                         (string.IsNullOrEmpty(it.LogicalName) || it.LogicalName.Split('.').Length != 6))
                 {
-                    throw new Exception("Invalid Logical Name.");
+                    throw new Exception(Properties.Resources.InvalidLogicalName);
                 }
                 it.Start(this);
                 if (it is GXDLMSAssociationShortName && !UseLogicalNameReferencing)
@@ -1068,6 +1092,7 @@ namespace Gurux.DLMS
         /// <summary>
         /// Update short names.
         /// </summary>
+        /// <param name="force">Whether to reassign existing short names.</param>
         private void UpdateShortNames(bool force)
         {
             //Arrange items by Short Name.
@@ -1131,12 +1156,12 @@ namespace Gurux.DLMS
             Settings.Connected = ConnectionState.None;
             Settings.PendingSignedResponse = false;
             Settings.ReceivedSecurity = Security.None;
-            replyData.Clear();
-            receivedData.Clear();
+            _replyData.Clear();
+            _receivedData.Clear();
             Settings.Password = null;
             if (!connected)
             {
-                info.Clear();
+                _info.Clear();
                 Settings.ServerAddress = 0;
                 Settings.ClientAddress = 0;
                 AssignedAssociation = null;
@@ -1153,8 +1178,8 @@ namespace Gurux.DLMS
                     Settings.Cipher.Security = (byte)Security.None;
                 }
             }
-            dataReceived = DateTime.MinValue;
-            lastConnectionInfo = null;
+            _dataReceived = DateTime.MinValue;
+            _lastConnectionInfo = null;
             Settings.GbtCount = 0;
         }
 
@@ -1219,7 +1244,7 @@ namespace Gurux.DLMS
                     reply = GXDLMS.GetCoAPFrame(Settings, cmd, data, RequestTypes.None);
                     break;
                 default:
-                    throw new Exception("Unknown interface type " + InterfaceType);
+                    throw new Exception(string.Format(System.Globalization.CultureInfo.CurrentCulture, Properties.Resources.UnknownInterfaceType, InterfaceType));
             }
             return reply;
         }
@@ -1230,17 +1255,17 @@ namespace Gurux.DLMS
         /// <returns>True when a complete IEC packet has been found; otherwise, false.</returns>
         private bool GetIecPacket()
         {
-            if (receivedData.Size < 5)
+            if (_receivedData.Size < 5)
             {
                 return false;
             }
             int eop = -1;
             int bop = -1;
             //Find EOP.
-            for (int pos = receivedData.Size - 2; pos != 2; --pos)
+            for (int pos = _receivedData.Size - 2; pos != 2; --pos)
             {
-                if (receivedData.GetUInt8(pos) == 0x0D &&
-                    receivedData.GetUInt8(pos + 1) == 0x0A)
+                if (_receivedData.GetUInt8(pos) == 0x0D &&
+                    _receivedData.GetUInt8(pos + 1) == 0x0A)
                 {
                     eop = pos;
                     break;
@@ -1254,11 +1279,11 @@ namespace Gurux.DLMS
             byte ch;
             for (int pos = eop - 1; pos != -1; --pos)
             {
-                ch = receivedData.GetUInt8(pos);
+                ch = _receivedData.GetUInt8(pos);
                 if (ch == 6 ||
-                    (pos + 2 < receivedData.Size && ch == '/' &&
-                        receivedData.GetUInt8(pos + 1) == '?' &&
-                        receivedData.GetUInt8(pos + 2) == '!'))
+                    (pos + 2 < _receivedData.Size && ch == '/' &&
+                        _receivedData.GetUInt8(pos + 1) == '?' &&
+                        _receivedData.GetUInt8(pos + 2) == '!'))
                 {
                     bop = pos;
                     break;
@@ -1268,11 +1293,12 @@ namespace Gurux.DLMS
             {
                 return false;
             }
-            receivedData.Position = bop;
+            _receivedData.Position = bop;
             return true;
         }
 
-        private DateTime lastHdlcOctet;
+        /// <summary>UTC arrival time of the last HDLC octet for inter-character timeout checks.</summary>
+        private DateTime _lastHdlcOctet;
 
         /// <summary>Handles received transport bytes and produces a server reply.</summary>
         /// <param name="sr">Request bytes and transport reply state.</param>
@@ -1283,18 +1309,21 @@ namespace Gurux.DLMS
             {
                 return;
             }
-            if (!Initialized)
+            if (!_initialized)
             {
-                throw new Exception("Server not Initialized.");
+                throw new Exception(Properties.Resources.ServerNotInitialized);
             }
             try
             {
                 if (!sr.IsStreaming)
                 {
                     if ((Settings.InterfaceType == InterfaceType.HDLC || Settings.InterfaceType == InterfaceType.HdlcWithModeE) &&
-                        receivedData.Size != 0 && (DateTime.UtcNow - lastHdlcOctet).TotalMilliseconds >= (Hdlc == null ? 500 : Hdlc.InterCharachterTimeout)) receivedData.Clear();
-                    lastHdlcOctet = DateTime.UtcNow;
-                    receivedData.Set(sr.Data);
+                        _receivedData.Size != 0 && (DateTime.UtcNow - _lastHdlcOctet).TotalMilliseconds >= (Hdlc == null ? 500 : Hdlc.InterCharachterTimeout))
+                    {
+                        _receivedData.Clear();
+                    }
+                    _lastHdlcOctet = DateTime.UtcNow;
+                    _receivedData.Set(sr.Data);
                     bool first = Settings.ServerAddress == 0 && Settings.ClientAddress == 0;
                     //If using optical probe.
                     if (Settings.InterfaceType == InterfaceType.HdlcWithModeE)
@@ -1306,21 +1335,21 @@ namespace Gurux.DLMS
                             {
                                 return;
                             }
-                            if (receivedData.GetUInt8(receivedData.Position) == 6)
+                            if (_receivedData.GetUInt8(_receivedData.Position) == 6)
                             {
                                 //User changes the baud rate.
                                 //Only Mode E is allowed.
-                                if (receivedData.GetUInt8(receivedData.Position + 1) != 0x32 || receivedData.GetUInt8(receivedData.Position + 3) != 0x32)
+                                if (_receivedData.GetUInt8(_receivedData.Position + 1) != 0x32 || _receivedData.GetUInt8(_receivedData.Position + 3) != 0x32)
                                 {
-                                    receivedData.Clear();
+                                    _receivedData.Clear();
                                     return;
                                 }
-                                BaudRate baudrate = (BaudRate)receivedData.GetUInt8(receivedData.Position + 2) - '0';
+                                BaudRate baudrate = (BaudRate)_receivedData.GetUInt8(_receivedData.Position + 2) - '0';
                                 if (baudrate > LocalPortSetup.ProposedBaudrate)
                                 {
                                     baudrate = LocalPortSetup.ProposedBaudrate;
                                 }
-                                receivedData.Clear();
+                                _receivedData.Clear();
                                 //Return used baud rate.
                                 Settings.Connected = ConnectionState.Iec;
                                 //"2" //(HDLC protocol procedure) (Binary mode)
@@ -1335,26 +1364,26 @@ namespace Gurux.DLMS
                                 //Change the baud rate.
                                 sr.NewBaudRate = 300 << (int)baudrate;
                             }
-                            else if (receivedData.GetUInt8(receivedData.Position) == '/')
+                            else if (_receivedData.GetUInt8(_receivedData.Position) == '/')
                             {
-                                string meterAddress = ASCIIEncoding.ASCII.GetString(receivedData.SubArray(receivedData.Position + 3, receivedData.Available - 5));
+                                string meterAddress = ASCIIEncoding.ASCII.GetString(_receivedData.SubArray(_receivedData.Position + 3, _receivedData.Available - 5));
                                 //If meter address is wrong.
                                 if (meterAddress != "" && meterAddress != LocalPortSetup.DeviceAddress)
                                 {
-                                    receivedData.Clear();
+                                    _receivedData.Clear();
                                     return;
                                 }
-                                receivedData.Clear();
-                                receivedData.SetUInt8((byte)'/');
+                                _receivedData.Clear();
+                                _receivedData.SetUInt8((byte)'/');
                                 //Add flag ID.
-                                receivedData.Set(ASCIIEncoding.ASCII.GetBytes(flaID));
+                                _receivedData.Set(ASCIIEncoding.ASCII.GetBytes(_flaID));
                                 //Add proposed baud rate.
-                                receivedData.SetUInt8('0' + LocalPortSetup.ProposedBaudrate);
+                                _receivedData.SetUInt8('0' + LocalPortSetup.ProposedBaudrate);
                                 //Add device address.
-                                receivedData.Add(LocalPortSetup.DeviceAddress);
-                                receivedData.Add("\r\n");
-                                sr.Reply = receivedData.Array();
-                                receivedData.Clear();
+                                _receivedData.Add(LocalPortSetup.DeviceAddress);
+                                _receivedData.Add("\r\n");
+                                sr.Reply = _receivedData.Array();
+                                _receivedData.Clear();
                             }
                             return;
                         }
@@ -1362,103 +1391,122 @@ namespace Gurux.DLMS
                     try
                     {
                         Settings.ReceivedSecurity = Security.None;
-                        GXDLMS.GetData(Settings, receivedData, info, null);
+                        GXDLMS.GetData(Settings, _receivedData, _info, null);
                     }
                     catch (GXDLMSExceptionResponse ex)
                     {
-                        dataReceived = DateTime.Now;
-                        lastConnectionInfo = sr.ConnectionInfo;
-                        receivedData.Size = 0;
+                        _dataReceived = DateTime.Now;
+                        _lastConnectionInfo = sr.ConnectionInfo;
+                        _receivedData.Size = 0;
                         sr.Reply = ReportExceptionResponse(ex);
-                        info.Clear();
+                        _info.Clear();
                         return;
                     }
                     catch (Exception)
                     {
-                        dataReceived = DateTime.Now;
-                        lastConnectionInfo = sr.ConnectionInfo;
-                        receivedData.Size = 0;
-                        if (info.Command == Command.GeneralSigning)
+                        _dataReceived = DateTime.Now;
+                        _lastConnectionInfo = sr.ConnectionInfo;
+                        _receivedData.Size = 0;
+                        if (_info.Command == Command.GeneralSigning)
                         {
                             sr.Reply = ReportExceptionResponse(new GXDLMSExceptionResponse(ExceptionStateError.ServiceNotAllowed, ExceptionServiceError.DecipheringError, 0));
                         }
-                        else if (!(GXDLMS.UseHdlc(Settings.InterfaceType) && info.Command == Command.None))
+                        else if (!(GXDLMS.UseHdlc(Settings.InterfaceType) && _info.Command == Command.None))
                         {
-                            sr.Reply = ReportError(info.Command, ErrorCode.HardwareFault);
+                            sr.Reply = ReportError(_info.Command, ErrorCode.HardwareFault);
                         }
-                        info.Clear();
+                        _info.Clear();
                         return;
                     }
                     //If all data is not received yet.
-                    if (!info.IsComplete)
+                    if (!_info.IsComplete)
                     {
                         return;
                     }
-                    receivedData.Clear();
-                    sr.Command = info.Command;
+                    _receivedData.Clear();
+                    sr.Command = _info.Command;
                     if (GXDLMS.UseHdlc(Settings.InterfaceType) && Hdlc != null && Hdlc.InactivityTimeout > 0 &&
-                        dataReceived != DateTime.MinValue && (DateTime.Now-dataReceived).TotalSeconds >= Hdlc.InactivityTimeout)
+                        _dataReceived != DateTime.MinValue && (DateTime.Now-_dataReceived).TotalSeconds >= Hdlc.InactivityTimeout)
                     {
                         Reset(true);
                         Settings.ResetFrameSequence();
                     }
-                    if (info.Command == Command.DisconnectRequest && Settings.Connected == ConnectionState.None)
+                    if (_info.Command == Command.DisconnectRequest && Settings.Connected == ConnectionState.None)
                     {
                         // Check is data send to this server.
                         if (IsTarget(Settings.ServerAddress,
                                       Settings.ClientAddress))
                         {
-                            sr.Reply = GXDLMS.GetHdlcFrame(Settings, (byte)Command.DisconnectMode, replyData);
+                            sr.Reply = GXDLMS.GetHdlcFrame(Settings, (byte)Command.DisconnectMode, _replyData);
                         }
-                        info.Clear();
+                        _info.Clear();
                         return;
                     }
-                    if ((first || info.Command == Command.Snrm ||
-                        (Settings.InterfaceType == InterfaceType.WRAPPER && info.Command == Command.Aarq)) &&
+                    if ((first || _info.Command == Command.Snrm ||
+                        (Settings.InterfaceType == InterfaceType.WRAPPER && _info.Command == Command.Aarq)) &&
                         Settings.InterfaceType != InterfaceType.PDU)
                     {
                         // Check is data send to this server.
                         if (!IsTarget(Settings.ServerAddress,
                                       Settings.ClientAddress))
                         {
-                            info.Clear();
+                            _info.Clear();
                             Settings.ClientAddress = Settings.ServerAddress = 0;
                             return;
                         }
                     }
-                    if (GXDLMS.UseHdlc(Settings.InterfaceType) && info.Command != Command.Snrm && info.Command != Command.DisconnectRequest)
+                    if (GXDLMS.UseHdlc(Settings.InterfaceType) && _info.Command != Command.Snrm && _info.Command != Command.DisconnectRequest)
                     {
                         if ((Settings.Connected & ConnectionState.Hdlc) == 0)
                         {
-                            sr.Reply=GXDLMS.GetHdlcFrame(Settings,(byte)Command.DisconnectMode,new GXByteBuffer()); info.Clear(); return;
+                            sr.Reply=GXDLMS.GetHdlcFrame(Settings,(byte)Command.DisconnectMode,new GXByteBuffer()); _info.Clear(); return;
                         }
                         if (Settings.HdlcSequenceError != 0)
                         {
-                            if (Settings.HdlcSequenceError == 2) sr.Reply=GXDLMS.GetHdlcFrame(Settings,(byte)Command.UnacceptableFrame,new GXByteBuffer());
-                            else sr.Reply=GXDLMS.GetHdlcFrame(Settings,(byte)((((((Settings.ReceiverFrame>>1)&7)+1)&7)<<5)|0x11),new GXByteBuffer());
-                            info.Clear(); dataReceived=DateTime.Now; return;
+                            if (Settings.HdlcSequenceError == 2)
+                            {
+                                sr.Reply=GXDLMS.GetHdlcFrame(Settings,(byte)Command.UnacceptableFrame,new GXByteBuffer());
+                            }
+                            else
+                            {
+                                sr.Reply=GXDLMS.GetHdlcFrame(Settings,(byte)((((((Settings.ReceiverFrame>>1)&7)+1)&7)<<5)|0x11),new GXByteBuffer());
+                            }
+                            _info.Clear(); _dataReceived=DateTime.Now; return;
                         }
                     }
                     //If the next frame is request from the client.
-                    if ((info.MoreData & RequestTypes.Frame) == RequestTypes.Frame)
+                    if ((_info.MoreData & RequestTypes.Frame) == RequestTypes.Frame)
                     {
-                        dataReceived = DateTime.Now;
-                        lastConnectionInfo = sr.ConnectionInfo;
-                        sr.Reply = GXDLMS.GetHdlcFrame(Settings, Settings.ReceiverReady(), replyData);
+                        _dataReceived = DateTime.Now;
+                        _lastConnectionInfo = sr.ConnectionInfo;
+                        sr.Reply = GXDLMS.GetHdlcFrame(Settings, Settings.ReceiverReady(), _replyData);
+                        return;
+                    }
+                    if (_info.IsComplete && _info.Command == Command.DataNotificationConfirm && _info.MoreData == RequestTypes.None)
+                    {
+                        foreach (GXDLMSObject item in Items)
+                        {
+                            if (item is GXDLMSPushSetup push && push.HandlePushConfirmation(_info))
+                            {
+                                break;
+                            }
+                        }
+                        _info.Clear();
+                        sr.Reply = null;
                         return;
                     }
                     //Update command if transaction and next frame is asked.
-                    if (info.Command == Command.None)
+                    if (_info.Command == Command.None)
                     {
                         if (transaction != null)
                         {
-                            info.Command = transaction.command;
+                            _info.Command = transaction.command;
                         }
-                        else if (replyData.Size == 0)
+                        else if (_replyData.Size == 0)
                         {
-                            sr.Reply = GXDLMS.GetHdlcFrame(Settings, Settings.KeepAlive(), replyData);
-                            info.Clear();
-                            dataReceived = DateTime.Now;
+                            sr.Reply = GXDLMS.GetHdlcFrame(Settings, Settings.KeepAlive(), _replyData);
+                            _info.Clear();
+                            _dataReceived = DateTime.Now;
                             return;
                         }
                     }
@@ -1468,9 +1516,9 @@ namespace Gurux.DLMS
                         Settings.InterfaceType == InterfaceType.PlcHdlc) &&
                         Hdlc != null && Hdlc.InactivityTimeout != 0)
                     {
-                        if (info.Command != Command.Snrm)
+                        if (_info.Command != Command.Snrm)
                         {
-                            int elapsed = (int)(DateTime.Now - dataReceived).TotalSeconds;
+                            int elapsed = (int)(DateTime.Now - _dataReceived).TotalSeconds;
                             //If inactivity time out is elapsed.
                             if (elapsed >= Hdlc.InactivityTimeout)
                             {
@@ -1483,9 +1531,9 @@ namespace Gurux.DLMS
                     else if (Settings.InterfaceType == InterfaceType.WRAPPER && 
                         Wrapper != null && Wrapper.InactivityTimeout != 0)
                     {
-                        if (info.Command != Command.Aarq)
+                        if (_info.Command != Command.Aarq)
                         {
-                            int elapsed = (int)(DateTime.Now - dataReceived).TotalSeconds;
+                            int elapsed = (int)(DateTime.Now - _dataReceived).TotalSeconds;
                             //If inactivity time out is elapsed.
                             if (elapsed >= Wrapper.InactivityTimeout)
                             {
@@ -1499,52 +1547,52 @@ namespace Gurux.DLMS
                 {
                     if (sr.Command != Command.None)
                     {
-                        info.Command = sr.Command;
+                        _info.Command = sr.Command;
                     }
                     else
                     {
                         //If GBT is streaming.
-                        info.Command = Command.GeneralBlockTransfer;
+                        _info.Command = Command.GeneralBlockTransfer;
                     }
                 }
                 try
                 {
-                    sr.Reply = HandleCommand(info.Command, info.Data, sr, info.CipheredCommand, true);
+                    sr.Reply = HandleCommand(_info.Command, _info.Data, sr, _info.CipheredCommand, true);
                 }
                 catch (Exception)
                 {
-                    receivedData.Size = 0;
+                    _receivedData.Size = 0;
                     if (InterfaceType == InterfaceType.HDLC || InterfaceType == InterfaceType.HdlcWithModeE)
                     {
-                        sr.Reply = GXDLMS.GetHdlcFrame(Settings, (byte)Command.UnacceptableFrame, replyData);
+                        sr.Reply = GXDLMS.GetHdlcFrame(Settings, (byte)Command.UnacceptableFrame, _replyData);
                     }
                 }
-                info.Clear();
-                dataReceived = DateTime.Now;
-                lastConnectionInfo = sr.ConnectionInfo;
+                _info.Clear();
+                _dataReceived = DateTime.Now;
+                _lastConnectionInfo = sr.ConnectionInfo;
                 // Save command if there is more data available.
                 // This is needed when Windows size is bigger than one.
                 if ((sr.MoreData & RequestTypes.Frame) != 0)
                 {
-                    info.Command = sr.Command;
-                    info.MoreData |= RequestTypes.Frame;
+                    _info.Command = sr.Command;
+                    _info.MoreData |= RequestTypes.Frame;
                 }
             }
             catch (GXDLMSConfirmedServiceError e)
             {
                 Debug.WriteLine(e.ToString());
-                replyData.Clear();
-                replyData.Set(GenerateConfirmedServiceError(e.ConfirmedServiceError, e.ServiceError, e.ServiceErrorValue));
-                info.Clear();
-                sr.Reply = AddPduToFrame(info.Command, 0, replyData, true);
+                _replyData.Clear();
+                _replyData.Set(GenerateConfirmedServiceError(e.ConfirmedServiceError, e.ServiceError, e.ServiceErrorValue));
+                _info.Clear();
+                sr.Reply = AddPduToFrame(_info.Command, 0, _replyData, true);
             }
             catch (Exception ex)
             {
                 Debug.WriteLine(ex.ToString());
-                if (info.Command != Command.None)
+                if (_info.Command != Command.None)
                 {
-                    sr.Reply = ReportError(info.Command, ErrorCode.HardwareFault);
-                    info.Clear();
+                    sr.Reply = ReportError(_info.Command, ErrorCode.HardwareFault);
+                    _info.Clear();
                 }
                 else
                 {
@@ -1605,7 +1653,7 @@ namespace Gurux.DLMS
                 Settings.ReceivedSecurity = Security.None;
             }
             byte frame = 0;
-            if (GXDLMS.UseHdlc(Settings.InterfaceType) && replyData.Size != 0)
+            if (GXDLMS.UseHdlc(Settings.InterfaceType) && _replyData.Size != 0)
             {
                 //Get next frame.
                 frame = Settings.NextSend(false);
@@ -1613,10 +1661,13 @@ namespace Gurux.DLMS
             if (Settings.UseLogicalNameReferencing && (cmd == Command.ReadRequest || cmd == Command.WriteRequest) ||
                 !Settings.UseLogicalNameReferencing && (cmd == Command.GetRequest || cmd == Command.SetRequest || cmd == Command.MethodRequest))
             {
-                if (GXDLMS.UseHdlc(Settings.InterfaceType)) replyData.Set(GXCommon.LLCReplyBytes);
-                replyData.SetUInt8(Command.ExceptionResponse);
-                replyData.SetUInt8(ExceptionStateError.ServiceNotAllowed);
-                replyData.SetUInt8(ExceptionServiceError.ServiceNotSupported);
+                if (GXDLMS.UseHdlc(Settings.InterfaceType))
+                {
+                    _replyData.Set(GXCommon.LLCReplyBytes);
+                }
+                _replyData.SetUInt8(Command.ExceptionResponse);
+                _replyData.SetUInt8(ExceptionStateError.ServiceNotAllowed);
+                _replyData.SetUInt8(ExceptionServiceError.ServiceNotSupported);
                 cmd = Command.None;
             }
             switch (cmd)
@@ -1624,28 +1675,28 @@ namespace Gurux.DLMS
                 case Command.AccessRequest:
                     if (data.Size != 0)
                     {
-                        GXDLMSLNCommandHandler.HandleAccessRequest(Settings, this, data, replyData, null, cipheredCommand);
+                        GXDLMSLNCommandHandler.HandleAccessRequest(Settings, this, data, _replyData, null, cipheredCommand);
                     }
                     break;
                 case Command.SetRequest:
-                    GXDLMSLNCommandHandler.HandleSetRequest(Settings, this, data, replyData, null, cipheredCommand);
+                    GXDLMSLNCommandHandler.HandleSetRequest(Settings, this, data, _replyData, null, cipheredCommand);
                     break;
                 case Command.WriteRequest:
-                    GXDLMSSNCommandHandler.HandleWriteRequest(Settings, this, data, replyData, null, cipheredCommand);
+                    GXDLMSSNCommandHandler.HandleWriteRequest(Settings, this, data, _replyData, null, cipheredCommand);
                     break;
                 case Command.GetRequest:
                     if (data.Size != 0)
                     {
-                        GXDLMSLNCommandHandler.HandleGetRequest(Settings, this, data, replyData, null, cipheredCommand);
+                        GXDLMSLNCommandHandler.HandleGetRequest(Settings, this, data, _replyData, null, cipheredCommand);
                     }
                     break;
                 case Command.ReadRequest:
-                    GXDLMSSNCommandHandler.HandleReadRequest(Settings, this, data, replyData, null, cipheredCommand);
+                    GXDLMSSNCommandHandler.HandleReadRequest(Settings, this, data, _replyData, null, cipheredCommand);
                     break;
                 case Command.MethodRequest:
                     if (data.Size != 0)
                     {
-                        GXDLMSLNCommandHandler.HandleMethodRequest(Settings, this, data, sr.ConnectionInfo, replyData, null, cipheredCommand);
+                        GXDLMSLNCommandHandler.HandleMethodRequest(Settings, this, data, sr.ConnectionInfo, _replyData, null, cipheredCommand);
                     }
                     break;
                 case Command.Snrm:
@@ -1697,7 +1748,7 @@ namespace Gurux.DLMS
                     //Get next frame.
                     break;
                 default:
-                    throw new Exception("Invalid command: " + (int)cmd);
+                    throw new Exception(string.Format(System.Globalization.CultureInfo.CurrentCulture, Properties.Resources.InvalidCommandValue, (int)cmd));
             }
             byte[] reply;
             if (addFrame)
@@ -1705,7 +1756,7 @@ namespace Gurux.DLMS
                 bool final = true;
                 if ((Settings.InterfaceType == InterfaceType.HDLC ||
                     Settings.InterfaceType == InterfaceType.HdlcWithModeE) &&
-                    replyData.Available > Settings.Hdlc.MaxInfoTX)
+                    _replyData.Available > Settings.Hdlc.MaxInfoTX)
                 {
                     sr.MoreData |= RequestTypes.Frame;
                     if (sr.HdlcWindowCount == 0 && Settings.Hdlc.WindowSizeTX != 1)
@@ -1732,7 +1783,7 @@ namespace Gurux.DLMS
                     sr.HdlcWindowCount = 0;
                 }
                 sr.GbtCount = Settings.GbtCount;
-                reply = AddPduToFrame(cmd, frame, replyData, final);
+                reply = AddPduToFrame(cmd, frame, _replyData, final);
             }
             else
             {
@@ -1777,7 +1828,7 @@ namespace Gurux.DLMS
         private bool HandleGeneralBlockTransfer(GXByteBuffer data, GXServerReply sr, Command cipheredCommand)
         {
             //If GBT data is in multiple frames.
-            if (replyData.Available != 0)
+            if (_replyData.Available != 0)
             {
                 return true;
             }
@@ -1797,7 +1848,7 @@ namespace Gurux.DLMS
                     int len = GXCommon.GetObjectCount(data);
                     if (len > data.Size - data.Position)
                     {
-                        replyData.Set(GXDLMSServer.GenerateConfirmedServiceError(ConfirmedServiceError.InitiateError,
+                        _replyData.Set(GXDLMSServer.GenerateConfirmedServiceError(ConfirmedServiceError.InitiateError,
                         ServiceError.Service, (byte)Service.Unsupported));
                     }
                 }
@@ -1814,11 +1865,11 @@ namespace Gurux.DLMS
                         }
                         if (transaction.command == Command.GetRequest)
                         {
-                            GXDLMSLNCommandHandler.GetRequestNextDataBlock(Settings, 0, this, data, replyData, null, true, cipheredCommand);
+                            GXDLMSLNCommandHandler.GetRequestNextDataBlock(Settings, 0, this, data, _replyData, null, true, cipheredCommand);
                         }
                         else
                         {
-                            GXDLMSLNCommandHandler.MethodRequestNextDataBlock(Settings, 0, this, data, replyData, null, true, cipheredCommand);
+                            GXDLMSLNCommandHandler.MethodRequestNextDataBlock(Settings, 0, this, data, _replyData, null, true, cipheredCommand);
                         }
                         if (sr.GbtCount != 0)
                         {
@@ -1852,17 +1903,17 @@ namespace Gurux.DLMS
                         {
                             return false;
                         }
-                        replyData.Clear();
+                        _replyData.Clear();
                         if (GXDLMS.UseHdlc(Settings.InterfaceType))
                         {
-                            replyData.Set(GXCommon.LLCReplyBytes);
+                            _replyData.Set(GXCommon.LLCReplyBytes);
                         }
-                        replyData.SetUInt8(Command.GeneralBlockTransfer);
-                        replyData.SetUInt8((byte)(0x80 | windowSize));
+                        _replyData.SetUInt8(Command.GeneralBlockTransfer);
+                        _replyData.SetUInt8((byte)(0x80 | windowSize));
                         ++Settings.BlockIndex;
-                        replyData.SetUInt16(bn);
-                        replyData.SetUInt16(blockNumber);
-                        replyData.SetUInt8(0);
+                        _replyData.SetUInt16(bn);
+                        _replyData.SetUInt16(blockNumber);
+                        _replyData.SetUInt8(0);
                     }
                 }
                 else if (data.Available != 0)
@@ -1885,28 +1936,30 @@ namespace Gurux.DLMS
                     {
                         return false;
                     }
-                    replyData.Clear();
+                    _replyData.Clear();
                     if (GXDLMS.UseHdlc(Settings.InterfaceType))
                     {
-                        replyData.Set(GXCommon.LLCReplyBytes);
+                        _replyData.Set(GXCommon.LLCReplyBytes);
                     }
-                    replyData.SetUInt8(Command.GeneralBlockTransfer);
-                    replyData.SetUInt8((byte)(0x80 | windowSize));
+                    _replyData.SetUInt8(Command.GeneralBlockTransfer);
+                    _replyData.SetUInt8((byte)(0x80 | windowSize));
                     ++Settings.BlockIndex;
-                    replyData.SetUInt16(bn);
-                    replyData.SetUInt16(blockNumber);
-                    replyData.SetUInt8(0);
+                    _replyData.SetUInt16(bn);
+                    _replyData.SetUInt16(blockNumber);
+                    _replyData.SetUInt8(0);
                 }
             }
             return true;
         }
 
         /// <summary>Dispatches a complete GBT request after its outer protection is established.</summary>
+        /// <param name="sr">Server request and reply state.</param>
+        /// <param name="cipheredCommand">Protection command wrapping the received request.</param>
         private void CompleteGeneralBlockTransfer(GXServerReply sr, Command cipheredCommand)
         {
             GXDLMSLongTransaction completed = transaction;
             transaction = null;
-            replyData.Clear();
+            _replyData.Clear();
             Command command = completed.command;
             GXByteBuffer request = completed.data;
             if (command == Command.GeneralSigning)
@@ -1918,7 +1971,7 @@ namespace Gurux.DLMS
                 GXDLMS.GetPdu(Settings, decoded);
                 if (decoded.CipheredCommand != Command.GeneralSigning)
                 {
-                    throw new GXDLMSCipherException("The GBT request could not be verified.");
+                    throw new GXDLMSCipherException(Properties.Resources.TheGBTRequestCouldNotBeVerified);
                 }
                 command = decoded.Command;
                 request = decoded.Data;
@@ -1932,7 +1985,7 @@ namespace Gurux.DLMS
                     cipheredCommand = Command.None;
                 }
             }
-            replyData.Add(HandleCommand(command, request, sr, cipheredCommand, false));
+            _replyData.Add(HandleCommand(command, request, sr, cipheredCommand, false));
         }
 
         /// <summary>
@@ -1951,19 +2004,19 @@ namespace Gurux.DLMS
             bb.SetUInt8(ex.ExceptionServiceError);
             if (ex.ExceptionServiceError == ExceptionServiceError.InvocationCounterError)
             {
-                replyData.SetUInt32((UInt32)Settings.ExpectedInvocationCounter);
+                _replyData.SetUInt32((UInt32)Settings.ExpectedInvocationCounter);
             }
             if (Settings.UseLogicalNameReferencing)
             {
-                GXDLMSLNParameters p = new GXDLMSLNParameters(Settings, 0, Command.ExceptionResponse, 1, bb, null, 0xFF, info.CipheredCommand);
-                GXDLMS.GetLNPdu(p, replyData);
+                GXDLMSLNParameters p = new GXDLMSLNParameters(Settings, 0, Command.ExceptionResponse, 1, bb, null, 0xFF, _info.CipheredCommand);
+                GXDLMS.GetLNPdu(p, _replyData);
             }
             else
             {
                 GXDLMSSNParameters p = new GXDLMSSNParameters(Settings, Command.ExceptionResponse, 1, 0, null, bb);
-                GXDLMS.GetSNPdu(p, replyData);
+                GXDLMS.GetSNPdu(p, _replyData);
             }
-            return AddPduToFrame(Command.ExceptionResponse, 0, replyData, true);
+            return AddPduToFrame(Command.ExceptionResponse, 0, _replyData, true);
         }
 
         /// <summary>
@@ -1979,12 +2032,15 @@ namespace Gurux.DLMS
             {
                 // The received protected PDU could not be decoded. Do not feed its
                 // outer command to the plain-response ciphering mapper.
-                replyData.Clear();
-                if (GXDLMS.UseHdlc(Settings.InterfaceType)) replyData.Set(GXCommon.LLCReplyBytes);
-                replyData.SetUInt8(Command.ExceptionResponse);
-                replyData.SetUInt8(ExceptionStateError.ServiceNotAllowed);
-                replyData.SetUInt8(ExceptionServiceError.DecipheringError);
-                return AddPduToFrame(Command.ExceptionResponse, 0, replyData, true);
+                _replyData.Clear();
+                if (GXDLMS.UseHdlc(Settings.InterfaceType))
+                {
+                    _replyData.Set(GXCommon.LLCReplyBytes);
+                }
+                _replyData.SetUInt8(Command.ExceptionResponse);
+                _replyData.SetUInt8(ExceptionStateError.ServiceNotAllowed);
+                _replyData.SetUInt8(ExceptionServiceError.DecipheringError);
+                return AddPduToFrame(Command.ExceptionResponse, 0, _replyData, true);
             }
             switch (cmd)
             {
@@ -2015,16 +2071,16 @@ namespace Gurux.DLMS
             }
             if (Settings.UseLogicalNameReferencing)
             {
-                GXDLMS.GetLNPdu(new GXDLMSLNParameters(Settings, 0, cmd, 1, null, null, (byte)error, info.CipheredCommand), replyData);
+                GXDLMS.GetLNPdu(new GXDLMSLNParameters(Settings, 0, cmd, 1, null, null, (byte)error, _info.CipheredCommand), _replyData);
             }
             else
             {
                 GXByteBuffer bb = new GXByteBuffer();
                 bb.SetUInt8(error);
                 GXDLMSSNParameters p = new GXDLMSSNParameters(Settings, cmd, 1, (byte)error, null, bb);
-                GXDLMS.GetSNPdu(p, replyData);
+                GXDLMS.GetSNPdu(p, _replyData);
             }
-            return AddPduToFrame(cmd, 0, replyData, true);
+            return AddPduToFrame(cmd, 0, _replyData, true);
         }
 
         ///<summary>
@@ -2052,7 +2108,10 @@ namespace Gurux.DLMS
             try
             {
                 ret = GXAPDU.ParsePDU(Settings, Settings.Cipher, data, null, null);
-                if (Settings.DLMSVersion > 6) Settings.DLMSVersion = 6;
+                if (Settings.DLMSVersion > 6)
+                {
+                    Settings.DLMSVersion = 6;
+                }
                 if (Convert.ToInt32(ret) == 0 &&
                     (Settings.LastInitiateCommand != Command.InitiateRequest || (Settings.AssociationFields & 1) == 0))
                 {
@@ -2062,14 +2121,14 @@ namespace Gurux.DLMS
                 {
                     if (GXDLMS.UseHdlc(Settings.InterfaceType))
                     {
-                        replyData.Set(GXCommon.LLCReplyBytes);
+                        _replyData.Set(GXCommon.LLCReplyBytes);
                     }
-                    replyData.SetUInt8(Command.ExceptionResponse);
-                    replyData.SetUInt8(ExceptionStateError.ServiceNotAllowed);
-                    replyData.SetUInt8(e);
+                    _replyData.SetUInt8(Command.ExceptionResponse);
+                    _replyData.SetUInt8(ExceptionStateError.ServiceNotAllowed);
+                    _replyData.SetUInt8(e);
                     if (e == ExceptionServiceError.InvocationCounterError)
                     {
-                        replyData.SetUInt32((UInt32)Settings.ExpectedInvocationCounter);
+                        _replyData.SetUInt32((UInt32)Settings.ExpectedInvocationCounter);
                     }
                     return;
                 }
@@ -2217,10 +2276,10 @@ namespace Gurux.DLMS
             }
             if (GXDLMS.UseHdlc(Settings.InterfaceType))
             {
-                replyData.Set(GXCommon.LLCReplyBytes);
+                _replyData.Set(GXCommon.LLCReplyBytes);
             }
             // Generate AARE packet.
-            GXAPDU.GenerateAARE(Settings, replyData, result, ret, Settings.Cipher, error, null);
+            GXAPDU.GenerateAARE(Settings, _replyData, result, ret, Settings.Cipher, error, null);
         }
 
         /// <summary>
@@ -2233,7 +2292,7 @@ namespace Gurux.DLMS
             //Return error if connection is not established.
             if ((Settings.Connected & ConnectionState.Dlms) == 0)
             {
-                replyData.Add(GenerateConfirmedServiceError(ConfirmedServiceError.InitiateError,
+                _replyData.Add(GenerateConfirmedServiceError(ConfirmedServiceError.InitiateError,
                               ServiceError.Service, (byte)Service.Unsupported));
                 return;
             }
@@ -2241,7 +2300,7 @@ namespace Gurux.DLMS
             if (length != data.Available || data.GetUInt8() != 0x80 ||
                 GXAPDU.GetAssociationLength(data) != 1)
             {
-                throw new ArgumentException("Invalid release request.");
+                throw new ArgumentException(Properties.Resources.InvalidReleaseRequest);
             }
             byte reason = data.GetUInt8();
             bool hasInformation = data.Available != 0;
@@ -2249,7 +2308,7 @@ namespace Gurux.DLMS
             {
                 if (data.GetUInt8() != 0xBE)
                 {
-                    throw new ArgumentException("Invalid release user information.");
+                    throw new ArgumentException(Properties.Resources.InvalidReleaseUserInformation);
                 }
                 // Verify against a private copy: a rejected release must not
                 // replace the active key, counter or negotiated parameters.
@@ -2274,16 +2333,16 @@ namespace Gurux.DLMS
                     verification.Cipher.SecuritySuite != Settings.Cipher.SecuritySuite ||
                     !SameReleaseKey(verification.Cipher.DedicatedKey, Settings.Cipher.DedicatedKey))))
                 {
-                    throw new ArgumentException("Release parameters do not match the association.");
+                    throw new ArgumentException(Properties.Resources.ReleaseParametersDoNotMatchTheAssociation);
                 }
             }
             else if (Settings.Cipher != null && Settings.Cipher.Security != Security.None)
             {
-                throw new ArgumentException("Protected release user information is required.");
+                throw new ArgumentException(Properties.Resources.ProtectedReleaseUserInformationIsRequired);
             }
             if (GXDLMS.UseHdlc(Settings.InterfaceType))
             {
-                replyData.Set(0, GXCommon.LLCReplyBytes);
+                _replyData.Set(0, GXCommon.LLCReplyBytes);
             }
             GXByteBuffer body = new GXByteBuffer();
             body.SetUInt8(0x80);
@@ -2302,25 +2361,30 @@ namespace Gurux.DLMS
             }
             if (Settings.Gateway != null && Settings.Gateway.PhysicalDeviceAddress != null)
             {
-                replyData.SetUInt8(Command.GatewayResponse);
-                replyData.SetUInt8(Settings.Gateway.NetworkId);
-                replyData.SetUInt8((byte)Settings.Gateway.PhysicalDeviceAddress.Length);
-                replyData.Set(Settings.Gateway.PhysicalDeviceAddress);
+                _replyData.SetUInt8(Command.GatewayResponse);
+                _replyData.SetUInt8(Settings.Gateway.NetworkId);
+                _replyData.SetUInt8((byte)Settings.Gateway.PhysicalDeviceAddress.Length);
+                _replyData.Set(Settings.Gateway.PhysicalDeviceAddress);
             }
 
-            replyData.SetUInt8(0x63);
-            GXCommon.SetObjectCount(body.Size, replyData);
-            replyData.Set(body);
+            _replyData.SetUInt8(0x63);
+            GXCommon.SetObjectCount(body.Size, _replyData);
+            _replyData.Set(body);
         }
 
+        /// <summary>Compares the keys used during release.</summary>
+        /// <param name="first">First key.</param>
+        /// <param name="second">Second key.</param>
+        /// <returns>True if both keys are absent or have equal contents.</returns>
         private static bool SameReleaseKey(byte[] first, byte[] second)
         {
             return first == null ? second == null : second != null && GXCommon.Compare(first, second);
         }
 
         ///<summary>
-        ///Parse SNRM Request. If server do not accept client empty byte array is returned.
+        /// Parses the SNRM request and negotiates HDLC link parameters.
         /// </summary>
+        /// <param name="data">HDLC negotiation parameters from the client.</param>
         private void HandleSnrmRequest(GXByteBuffer data)
         {
             //Initialize default settings.
@@ -2360,20 +2424,20 @@ namespace Gurux.DLMS
                     Settings.Hdlc.WindowSizeRX = (byte)Hdlc.WindowSizeTransmit;
                 }
             }
-            replyData.SetUInt8(0x81); // FromatID
-            replyData.SetUInt8(0x80); // GroupID
-            replyData.SetUInt8(0); // Length
-            replyData.SetUInt8(HDLCInfo.MaxInfoTX);
-            GXDLMS.AppendHdlcParameter(replyData, Settings.Hdlc.MaxInfoTX);
-            replyData.SetUInt8(HDLCInfo.MaxInfoRX);
-            GXDLMS.AppendHdlcParameter(replyData, Settings.Hdlc.MaxInfoRX);
-            replyData.SetUInt8(HDLCInfo.WindowSizeTX);
-            replyData.SetUInt8(4);
-            replyData.SetUInt32(Settings.Hdlc.WindowSizeTX);
-            replyData.SetUInt8(HDLCInfo.WindowSizeRX);
-            replyData.SetUInt8(4);
-            replyData.SetUInt32(Settings.Hdlc.WindowSizeRX);
-            replyData.SetUInt8(2, (byte)(replyData.Size - 3));
+            _replyData.SetUInt8(0x81); // FromatID
+            _replyData.SetUInt8(0x80); // GroupID
+            _replyData.SetUInt8(0); // Length
+            _replyData.SetUInt8(HDLCInfo.MaxInfoTX);
+            GXDLMS.AppendHdlcParameter(_replyData, Settings.Hdlc.MaxInfoTX);
+            _replyData.SetUInt8(HDLCInfo.MaxInfoRX);
+            GXDLMS.AppendHdlcParameter(_replyData, Settings.Hdlc.MaxInfoRX);
+            _replyData.SetUInt8(HDLCInfo.WindowSizeTX);
+            _replyData.SetUInt8(4);
+            _replyData.SetUInt32(Settings.Hdlc.WindowSizeTX);
+            _replyData.SetUInt8(HDLCInfo.WindowSizeRX);
+            _replyData.SetUInt8(4);
+            _replyData.SetUInt32(Settings.Hdlc.WindowSizeRX);
+            _replyData.SetUInt8(2, (byte)(_replyData.Size - 3));
         }
 
         ///<summary>
@@ -2384,31 +2448,31 @@ namespace Gurux.DLMS
             //Return error if connection is not established.
             if ((Settings.Connected & ConnectionState.Hdlc) == 0)
             {
-                replyData.Add(GenerateConfirmedServiceError(ConfirmedServiceError.InitiateError,
+                _replyData.Add(GenerateConfirmedServiceError(ConfirmedServiceError.InitiateError,
                               ServiceError.Service, (byte)Service.Unsupported));
                 return;
             }
 
-            replyData.SetUInt8(0x81); // FromatID
-            replyData.SetUInt8(0x80); // GroupID
-            replyData.SetUInt8(0); // Length
+            _replyData.SetUInt8(0x81); // FromatID
+            _replyData.SetUInt8(0x80); // GroupID
+            _replyData.SetUInt8(0); // Length
 
-            replyData.SetUInt8(HDLCInfo.MaxInfoTX);
-            GXDLMS.AppendHdlcParameter(replyData, Settings.Hdlc.MaxInfoTX);
+            _replyData.SetUInt8(HDLCInfo.MaxInfoTX);
+            GXDLMS.AppendHdlcParameter(_replyData, Settings.Hdlc.MaxInfoTX);
 
-            replyData.SetUInt8(HDLCInfo.MaxInfoRX);
-            GXDLMS.AppendHdlcParameter(replyData, Settings.Hdlc.MaxInfoRX);
+            _replyData.SetUInt8(HDLCInfo.MaxInfoRX);
+            GXDLMS.AppendHdlcParameter(_replyData, Settings.Hdlc.MaxInfoRX);
 
-            replyData.SetUInt8(HDLCInfo.WindowSizeTX);
-            replyData.SetUInt8(4);
-            replyData.SetUInt32(Settings.Hdlc.WindowSizeTX);
+            _replyData.SetUInt8(HDLCInfo.WindowSizeTX);
+            _replyData.SetUInt8(4);
+            _replyData.SetUInt32(Settings.Hdlc.WindowSizeTX);
 
-            replyData.SetUInt8(HDLCInfo.WindowSizeRX);
-            replyData.SetUInt8(4);
-            replyData.SetUInt32(Settings.Hdlc.WindowSizeRX);
+            _replyData.SetUInt8(HDLCInfo.WindowSizeRX);
+            _replyData.SetUInt8(4);
+            _replyData.SetUInt32(Settings.Hdlc.WindowSizeRX);
 
-            int len = replyData.Position - 3;
-            replyData.SetUInt8(2, (byte)len); // Length.
+            int len = _replyData.Position - 3;
+            _replyData.SetUInt8(2, (byte)len); // Length.
         }
 
         /// <summary>
@@ -2474,7 +2538,7 @@ namespace Gurux.DLMS
             }
             if ((Settings.ProposedConformance & Conformance.GeneralBlockTransfer) == 0 && reply.Length != 1)
             {
-                throw new ArgumentException("Data is not fit to one PDU. Use general block transfer.");
+                throw new ArgumentException(Properties.Resources.DataIsNotFitToOnePDU);
             }
             return reply;
         }
@@ -2503,6 +2567,16 @@ namespace Gurux.DLMS
             return reply;
         }
 
+        /// <summary>Poll from the transport loop. Send returned frames, if any, on the original connection.</summary>
+        /// <param name="push">Push setup holding the pending notification and retry policy.</param>
+        /// <param name="timeoutSeconds">Seconds to wait for confirmation before applying the repetition delay.</param>
+        /// <returns>Frames to resend on the original connection, or an empty array when no retry is due.</returns>
+        /// <exception cref="InvalidOperationException">Logical name referencing is disabled or the protection mode has changed.</exception>
+        public byte[][] RetryPush(GXDLMSPushSetup push, uint timeoutSeconds)
+        {
+            return GXDLMSNotify.SendConfirmed(Settings, push, default, null, timeoutSeconds);
+        }
+
         /// <summary>
         /// Generates push setup message.
         /// </summary>
@@ -2522,7 +2596,20 @@ namespace Gurux.DLMS
             {
                 AddData(it.Key, it.Value.AttributeIndex, buff);
             }
-            return GenerateDataNotificationMessages(date, buff);
+            if (push.Version >= 2 && push.PushOperationMethod == Gurux.DLMS.Objects.Enums.PushOperationMethod.Confirmed)
+            {
+                return GXDLMSNotify.SendConfirmed(Settings, push, date, buff.Array());
+            }
+            var previous = Settings.ServiceClass;
+            try
+            {
+                Settings.ServiceClass = ServiceClass.UnConfirmed;
+                return GenerateDataNotificationMessages(date, buff);
+            }
+            finally
+            {
+                Settings.ServiceClass = previous;
+            }
         }
 
         /// <summary>
@@ -2532,15 +2619,44 @@ namespace Gurux.DLMS
         /// <param name="wait">Wait handle used by the background process.</param>
         public int Run(EventWaitHandle wait)
         {
-            waiting = wait;
+            _waiting = wait;
             return Run(DateTime.Now);
         }
 
+        /// <summary>
+        /// Run due server tasks synchronously using UTC meter time.
+        /// Serialize calls with request processing.
+        /// </summary>
+        /// <param name="time">Current Unix time in seconds.</param>
+        /// <returns>Next absolute Unix second, or uint.MaxValue if none is pending.</returns>
+        public uint Run(uint time)
+        {
+            DateTime now = DateTimeOffset.FromUnixTimeSeconds(time).UtcDateTime;
+            DateTime next = RunTasks(now, DateTime.MaxValue);
+            if (next == DateTime.MaxValue)
+            {
+                return uint.MaxValue;
+            }
+            double seconds = Math.Ceiling((next - now).TotalSeconds);
+            return (uint)Math.Min(uint.MaxValue, time + seconds);
+        }
+
+        /// <summary>Runs due tasks at whole-second precision.</summary>
+        /// <param name="now">Current meter time.</param>
+        /// <returns>Seconds until the next check, capped at one day.</returns>
         internal int Run(DateTime now)
         {
-            // COSEM schedules and the C server operate with one-second resolution.
             now = now.AddTicks(-(now.Ticks % TimeSpan.TicksPerSecond));
-            DateTime next = now.AddDays(1);
+            DateTime next = RunTasks(now, now.AddDays(1));
+            return (int)Math.Ceiling((next - now).TotalSeconds);
+        }
+
+        /// <summary>Processes due meter tasks and connection timeouts.</summary>
+        /// <param name="now">Current meter time.</param>
+        /// <param name="next">Upper bound for the next check.</param>
+        /// <returns>Earliest deadline found or the supplied upper bound.</returns>
+        private DateTime RunTasks(DateTime now, DateTime next)
+        {
             foreach (GXDLMSProfileGeneric it in Items.GetObjects(ObjectType.ProfileGeneric))
             {
                 if (it.CapturePeriod != 0)
@@ -2616,7 +2732,7 @@ namespace Gurux.DLMS
             {
                 foreach (var time in it.CallingWindow)
                 {
-                    if (time.Key.Compare(now) != 1 && time.Value.Compare(now) != -1)
+                    if (CompareWindow(time.Key, now) != 1 && CompareWindow(time.Value, now) != -1)
                     {
                         if (!ExecutionTimes.TryGetValue(it, out DateTime executed) || executed < now)
                         {
@@ -2658,10 +2774,11 @@ namespace Gurux.DLMS
                 }
                 if (timeout != 0)
                 {
-                    DateTime expires = dataReceived.AddSeconds(timeout);
+                    DateTime received = now.Kind == DateTimeKind.Utc ? _dataReceived.ToUniversalTime() : _dataReceived;
+                    DateTime expires = received.AddSeconds(timeout);
                     if (expires <= now)
                     {
-                        Disconnected(lastConnectionInfo ?? new GXDLMSConnectionEventArgs { ServerAddress = Settings.ServerAddress });
+                        Disconnected(_lastConnectionInfo ?? new GXDLMSConnectionEventArgs { ServerAddress = Settings.ServerAddress });
                         Reset();
                     }
                     else
@@ -2670,9 +2787,12 @@ namespace Gurux.DLMS
                     }
                 }
             }
-            return (int)Math.Ceiling((next - now).TotalSeconds);
+            return next;
         }
 
+        /// <summary>Keeps the earlier of two task deadlines.</summary>
+        /// <param name="next">Earliest known deadline, updated when an earlier task is found.</param>
+        /// <param name="value">Candidate deadline.</param>
         private static void UpdateNext(ref DateTime next, DateTime value)
         {
             if (value < next)
@@ -2681,6 +2801,10 @@ namespace Gurux.DLMS
             }
         }
 
+        /// <summary>Resolves the next occurrence of a meter schedule.</summary>
+        /// <param name="now">Current meter time.</param>
+        /// <param name="time">Schedule to evaluate.</param>
+        /// <returns>Next occurrence or the maximum date if none is scheduled.</returns>
         private static DateTime NextScheduledDate(DateTime now, GXDateTime time)
         {
             if (time == null || ((time.Skip & DateTimeSkips.Year) == 0 && time.Value.Year < now.Year))
@@ -2699,11 +2823,34 @@ namespace Gurux.DLMS
             }
         }
 
+        /// <summary>Tests whether a scheduled action is due.</summary>
+        /// <param name="time">Scheduled action time.</param>
+        /// <param name="now">Current meter time.</param>
+        /// <returns>True if the schedule matches the current time.</returns>
         private static bool MatchesSchedule(GXDateTime time, DateTime now)
         {
             return NextScheduledDate(now, time) == now;
         }
 
+        /// <summary>Compares a window boundary using the meter clock fields.</summary>
+        /// <param name="value">Window boundary.</param>
+        /// <param name="now">Current meter time.</param>
+        /// <returns>Comparison result for the boundary relative to the meter time.</returns>
+        private static int CompareWindow(GXDateTime value, DateTime now)
+        {
+            if (now.Kind == DateTimeKind.Utc)
+            {
+                // Compare uses LocalDateTime. Keep the meter fields unchanged.
+                value = value.CopyExact();
+                value.Value = new DateTimeOffset(DateTime.SpecifyKind(value.Value.DateTime, DateTimeKind.Local));
+            }
+            return value.Compare(now);
+        }
+
+        /// <summary>Tests the configured push communication windows.</summary>
+        /// <param name="push">Push setup defining the windows.</param>
+        /// <param name="now">Current meter time.</param>
+        /// <returns>True if the push may be sent now.</returns>
         private static bool IsPushWindowActive(GXDLMSPushSetup push, DateTime now)
         {
             if (push.CommunicationWindow.Count == 0)
@@ -2712,7 +2859,7 @@ namespace Gurux.DLMS
             }
             foreach (var window in push.CommunicationWindow)
             {
-                if (window.Key.Compare(now) != 1 && window.Value.Compare(now) == 1)
+                if (CompareWindow(window.Key, now) != 1 && CompareWindow(window.Value, now) == 1)
                 {
                     return true;
                 }
@@ -2720,6 +2867,10 @@ namespace Gurux.DLMS
             return false;
         }
 
+        /// <summary>Invokes a scheduled COSEM method through the server callbacks.</summary>
+        /// <param name="target">Object receiving the action.</param>
+        /// <param name="index">Method index.</param>
+        /// <param name="parameter">Method argument.</param>
         private void InvokeScheduledAction(GXDLMSObject target, int index, object parameter)
         {
             ValueEventArgs e = new ValueEventArgs(this, target, index, 0, parameter);
@@ -2734,6 +2885,10 @@ namespace Gurux.DLMS
             }
         }
 
+        /// <summary>Runs due calendar actions and updates the next check.</summary>
+        /// <param name="calendar">Activity calendar to evaluate.</param>
+        /// <param name="now">Current meter time.</param>
+        /// <param name="next">Earliest known deadline, updated when an earlier task is found.</param>
         private void RunActivityCalendar(GXDLMSActivityCalendar calendar, DateTime now, ref DateTime next)
         {
             const DateTimeSkips fields = DateTimeSkips.Year | DateTimeSkips.Month | DateTimeSkips.Day |
@@ -2879,6 +3034,7 @@ namespace Gurux.DLMS
         {
             PreRead(args);
         }
+
         /// <summary>
         /// Invokes the server callback after attribute values have been retrieved.
         /// </summary>

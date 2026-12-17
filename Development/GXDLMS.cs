@@ -42,11 +42,13 @@ using Gurux.DLMS.Compression;
 
 namespace Gurux.DLMS
 {
+
     /// <summary>
     /// GXDLMS implements methods to communicate with DLMS/COSEM metering devices.
     /// </summary>
     sealed class GXDLMS
     {
+
         /// <summary>
         /// Determines whether the interface transports DLMS data using HDLC framing.
         /// </summary>
@@ -59,7 +61,10 @@ namespace Gurux.DLMS
                 type == InterfaceType.PlcHdlc;
         }
 
+        /// <summary>Number of bytes reserved for the ciphering header and authentication overhead.</summary>
         const byte CipheringHeaderSize = 7 + 12 + 3;
+
+        /// <summary>Offset used to distinguish data type tags from command tags.</summary>
         internal const int DataTypeOffset = 0xFF0000;
 
         /// <summary>
@@ -320,11 +325,11 @@ namespace Gurux.DLMS
                         {
                             if (obj is null)
                             {
-                                throw new Exception("Custom object must derived from GXDLMSObject.");
+                                throw new Exception(Properties.Resources.CustomObjectMustDerivedFromGXDLMSObject);
                             }
                             if (obj is not IGXDLMSBase)
                             {
-                                throw new Exception("Custom object must implement IGXDLMSBase.");
+                                throw new Exception(Properties.Resources.CustomObjectMustImplementIGXDLMSBase);
                             }
                             availableObjectTypes.Add((ObjectType)type, obj.GetType());
                         }
@@ -575,11 +580,11 @@ namespace Gurux.DLMS
             {
                 if (settings.ClientAddress == 0)
                 {
-                    throw new ArgumentException("Invalid Client Address");
+                    throw new ArgumentException(Properties.Resources.InvalidClientAddress);
                 }
                 if (settings.ServerAddress == 0)
                 {
-                    throw new ArgumentException("Invalid Server Address");
+                    throw new ArgumentException(Properties.Resources.InvalidServerAddress);
                 }
             }
         }
@@ -651,7 +656,7 @@ namespace Gurux.DLMS
                 Command.ReleaseRequest => Command.ReleaseRequest,
                 Command.ReleaseResponse => Command.ReleaseResponse,
                 Command.AccessRequest or Command.AccessResponse => Command.GeneralCiphering,
-                _ => throw new GXDLMSException("Invalid GLO command."),
+                _ => throw new GXDLMSException(Properties.Resources.InvalidGLOCommand),
             };
             return (byte)cmd;
         }
@@ -671,11 +676,11 @@ namespace Gurux.DLMS
                 Command.GetResponse => Command.DedGetResponse,
                 Command.SetResponse => Command.DedSetResponse,
                 Command.MethodResponse => Command.DedMethodResponse,
-                Command.DataNotification => Command.GeneralDedCiphering,
+                Command.DataNotificationConfirm or Command.DataNotification => Command.GeneralDedCiphering,
                 Command.ReleaseRequest => Command.ReleaseRequest,
                 Command.ReleaseResponse => Command.ReleaseResponse,
                 Command.AccessRequest or Command.AccessResponse => Command.GeneralDedCiphering,
-                _ => throw new GXDLMSException("Invalid DED command."),
+                _ => throw new GXDLMSException(Properties.Resources.InvalidDEDCommand),
             };
             return (byte)cmd;
         }
@@ -779,7 +784,7 @@ namespace Gurux.DLMS
                 if (settings.Cipher.BroadcastBlockCipherKey == null ||
                     settings.Cipher.BroadcastBlockCipherKey.Length == 0)
                 {
-                    throw new Exception("Invalid Broadcast block cipher key.");
+                    throw new Exception(Properties.Resources.InvalidBroadcastBlockCipherKey);
                 }
                 return settings.Cipher.BroadcastBlockCipherKey;
             }
@@ -935,6 +940,9 @@ namespace Gurux.DLMS
         }
 
         /// <summary>Checks response signing credentials before invoking application operations.</summary>
+        /// <param name="settings">Session containing the signing credentials and negotiated limits.</param>
+        /// <param name="minimumPlaintextLength">Minimum response size in bytes before signing.</param>
+        /// <returns>True if the response can be signed.</returns>
         internal static bool CanSignResponse(GXDLMSSettings settings, int minimumPlaintextLength = 5)
         {
             GXICipher cipher = settings?.Cipher;
@@ -1009,7 +1017,7 @@ namespace Gurux.DLMS
             }
             if (sign && !CanSignResponse(p.settings))
             {
-                throw new System.Security.Cryptography.CryptographicException("Signing credentials or system titles are invalid.");
+                throw new System.Security.Cryptography.CryptographicException(Properties.Resources.SigningCredentialsOrSystemTitlesAreInvalid);
             }
 
             var keyid = sign ? (byte)0 : p.settings.Cipher.Signing switch
@@ -1331,6 +1339,10 @@ namespace Gurux.DLMS
 
         // Five signed fields, maximum definite content lengths, the signature,
         // and the optional inner GCM service. The APDU itself is not included.
+
+        /// <summary>Calculates the size of the general signing envelope.</summary>
+        /// <param name="cipher">Cipher configuration specifying the security suite.</param>
+        /// <returns>Envelope overhead in bytes.</returns>
         internal static int SigningEnvelopeSize(GXICipher cipher)
         {
             int signature = cipher.SecuritySuite == SecuritySuite.Suite1 ? 64 : 96;
@@ -1389,6 +1401,7 @@ namespace Gurux.DLMS
                 }
                 if (p.command == Command.EventNotification ||
                     p.command == Command.DataNotification ||
+                    p.command == Command.DataNotificationConfirm ||
                     p.command == Command.AccessRequest ||
                     p.command == Command.AccessResponse)
                 {
@@ -1422,7 +1435,7 @@ namespace Gurux.DLMS
                     }
                     MultipleBlocks(p, reply, ciphering);
                 }
-                else if (p.command != Command.ReleaseRequest && p.command != Command.ExceptionResponse && p.command != Command.DataNotificationConfirm)
+                else if (p.command != Command.ReleaseRequest && p.command != Command.ExceptionResponse)
                 {
                     //Get request size can be bigger than PDU size.
                     if (p.command != Command.GetRequest &&
@@ -1641,7 +1654,7 @@ namespace Gurux.DLMS
                                 }
                                 if (len <= 0)
                                 {
-                                    throw new ArgumentOutOfRangeException(nameof(p), "The PDU size cannot carry a GBT block.");
+                                    throw new ArgumentOutOfRangeException(nameof(p), Properties.Resources.GbtBlockExceedsPdu);
                                 }
                                 p.lastBlock = len == p.data.Available;
                             }
@@ -2046,7 +2059,7 @@ namespace Gurux.DLMS
                         }
                         else
                         {
-                            throw new ArgumentException("Invalid command.");
+                            throw new ArgumentException(Properties.Resources.InvalidCommand);
                         }
                         reply.SetUInt8((byte)p.command);
                         //Set object count.
@@ -2122,7 +2135,7 @@ namespace Gurux.DLMS
                 return (UInt32)((value & 0xFE00000) << 4 | (value & 0x1FC000) << 3
                                 | (value & 0x3F80) << 2 | (value & 0x7F) << 1 | 1);
             }
-            throw new ArgumentException("Invalid address.");
+            throw new ArgumentException(Properties.Resources.InvalidAddress);
         }
 
         /// <summary>
@@ -2149,7 +2162,7 @@ namespace Gurux.DLMS
             }
             else
             {
-                throw new ArgumentException("Invalid address type.");
+                throw new ArgumentException(Properties.Resources.InvalidAddressType);
             }
             return bb.Array();
         }
@@ -2286,13 +2299,13 @@ namespace Gurux.DLMS
             }
             else
             {
-                throw new ArgumentException("Invalid CoAP option type.");
+                throw new ArgumentException(Properties.Resources.InvalidCoAPOptionType);
             }
             //Add opt delta to type.
             UInt16 delta = (UInt16)(type - last);
             if (value.Size > 1034)
             {
-                throw new ArgumentException("CoAP option value is too long.");
+                throw new ArgumentException(Properties.Resources.CoAPOptionValueIsTooLong);
             }
             byte deltaNibble;
             if (delta < 13)
@@ -2770,7 +2783,7 @@ namespace Gurux.DLMS
             }
             else
             {
-                throw new Exception("Data length is too high.");
+                throw new Exception(Properties.Resources.DataLengthIsTooHigh);
             }
             bb.SetUInt16(0, (UInt16)val);
             return bb.Array();
@@ -2781,6 +2794,7 @@ namespace Gurux.DLMS
         /// </summary>
         /// <param name="server">Is server.</param>
         /// <param name="data">Received data.</param>
+        /// <returns>True if the LLC header matches the expected direction.</returns>
         private static bool GetLLCBytes(bool server,
                                         GXByteBuffer data)
         {
@@ -2848,7 +2862,7 @@ namespace Gurux.DLMS
                 ch = reply.GetUInt8(eopPos);
                 if (ch != GXCommon.HDLCFrameStartEnd)
                 {
-                    throw new GXDLMSException("Invalid data format.");
+                    throw new GXDLMSException(Properties.Resources.InvalidDataFormat);
                 }
                 //Get address.
                 target = GXCommon.GetHDLCAddress(reply);
@@ -3035,7 +3049,7 @@ namespace Gurux.DLMS
                 }
                 if (data.Xml == null)
                 {
-                    throw new Exception("Invalid header checksum.");
+                    throw new Exception(Properties.Resources.InvalidHeaderChecksum);
                 }
                 data.Xml.AppendComment("Invalid header checksum.");
             }
@@ -3049,7 +3063,7 @@ namespace Gurux.DLMS
                 {
                     if (data.Xml == null)
                     {
-                        throw new Exception("Invalid data checksum.");
+                        throw new Exception(Properties.Resources.InvalidDataChecksum);
                     }
                     data.Xml.AppendComment("Invalid data checksum.");
                 }
@@ -3101,26 +3115,26 @@ namespace Gurux.DLMS
                         FrmrRejectReason rejectReason = (FrmrRejectReason)reply.GetUInt8();
                         if ((rejectReason & FrmrRejectReason.InvalidControlField) != 0)
                         {
-                            throw new Exception("Invalid control field");
+                            throw new Exception(Properties.Resources.InvalidControlField);
                         }
                         if ((rejectReason & FrmrRejectReason.InvalidFrameState) != 0)
                         {
-                            throw new Exception("Invalid frame state");
+                            throw new Exception(Properties.Resources.InvalidFrameState);
                         }
                         if ((rejectReason & FrmrRejectReason.InformationTooLong) != 0)
                         {
-                            throw new Exception("Information too long.");
+                            throw new Exception(Properties.Resources.InformationTooLong);
                         }
                         if ((rejectReason & FrmrRejectReason.InvalidNr) != 0)
                         {
-                            throw new Exception(string.Format("Invalid N(R). Expected: {0}, actual: {1}",
+                            throw new Exception(string.Format(System.Globalization.CultureInfo.CurrentCulture, Properties.Resources.InvalidNRExpected,
                                 sequenceNumber.ToString("X2"), cfc.ToString("X2")));
                         }
                         int extra = (int)rejectReason;
                         extra &= ~0xF;
                         if (extra != 0)
                         {
-                            throw new Exception("Vendor specific error: " + extra.ToString("X2"));
+                            throw new Exception(string.Format(System.Globalization.CultureInfo.CurrentCulture, Properties.Resources.VendorSpecificError, extra.ToString("X2")));
                         }
                     }
                 }
@@ -3188,7 +3202,7 @@ namespace Gurux.DLMS
                             }
                             if (!llc)
                             {
-                                throw new Exception("LLC bytes are missing from the message.");
+                                throw new Exception(Properties.Resources.LLCBytesAreMissingFromTheMessage);
                             }
                         }
                         else if (!llc)
@@ -3242,7 +3256,10 @@ namespace Gurux.DLMS
             target = GXCommon.GetHDLCAddress(reply);
             int sourceStart = reply.Position;
             source = GXCommon.GetHDLCAddress(reply);
-            if (server && reply.Position - sourceStart != 1) return false;
+            if (server && reply.Position - sourceStart != 1)
+            {
+                return false;
+            }
             if (server)
             {
                 // Check that server addresses match.
@@ -3331,6 +3348,7 @@ namespace Gurux.DLMS
         /// <param name="buff">Received data.</param>
         /// <param name="data">Reply information.</param>
         /// <param name="notify">Notify information.</param>
+        /// <returns>True for ordinary data or an incomplete header, false for a notification.</returns>
         static bool GetTcpData(GXDLMSSettings settings,
                 GXByteBuffer buff,
                 GXReplyData data,
@@ -3395,6 +3413,7 @@ namespace Gurux.DLMS
         /// <param name="buff">Received data.</param>
         /// <param name="data">Reply information.</param>
         /// <param name="notify">Notify information.</param>
+        /// <returns>True for ordinary data or an incomplete header, false for a notification.</returns>
         static bool GetSmsData(GXDLMSSettings settings,
                                GXByteBuffer buff, GXReplyData data, GXReplyData notify)
         {
@@ -3444,7 +3463,7 @@ namespace Gurux.DLMS
                 2 => buff.GetUInt16(),
                 4 => buff.GetUInt32(),
                 8 => buff.GetUInt64(),
-                _ => throw new Exception("Invalid Coap data."),
+                _ => throw new Exception(Properties.Resources.InvalidCoapData),
             };
             return token;
         }
@@ -3509,6 +3528,7 @@ namespace Gurux.DLMS
         /// <param name="buff">Received data.</param>
         /// <param name="data">Reply information.</param>
         /// <param name="notify">Notify information.</param>
+        /// <returns>True if the CoAP message was accepted.</returns>
         static bool GetCoAPData(GXDLMSSettings settings,
                                GXByteBuffer buff, GXReplyData data, GXReplyData notify)
         {
@@ -3658,7 +3678,7 @@ namespace Gurux.DLMS
                                     buff.Position = buff.Size;
                                     return false;
                                 }
-                                throw new ArgumentException(string.Format("Invalid CoAP block number. It is {0} and it should be {1}.", blockNumber, settings.Coap.BlockNumber));
+                                throw new ArgumentException(string.Format(System.Globalization.CultureInfo.CurrentCulture, Properties.Resources.InvalidCoAPBlockNumber, blockNumber, settings.Coap.BlockNumber));
                             }
                             if (settings != null)
                             {
@@ -4192,7 +4212,7 @@ namespace Gurux.DLMS
                     byte ch = buff.GetUInt8();
                     if (ch != (int)PlcDataLinkData.Request)
                     {
-                        throw new Exception("Parsing MAC LLC data failed. Invalid DataLink data request.");
+                        throw new Exception(Properties.Resources.ParsingMACLLCDataFailedInvalidDataLink);
                     }
 
                     _ = buff.GetUInt8();
@@ -4224,7 +4244,7 @@ namespace Gurux.DLMS
                         {
                             if (data.Xml == null)
                             {
-                                throw new Exception("Invalid data checksum.");
+                                throw new Exception(Properties.Resources.InvalidDataChecksum);
                             }
                             data.Xml.AppendComment("Invalid data checksum.");
                         }
@@ -4245,6 +4265,7 @@ namespace Gurux.DLMS
         /// <param name="settings">DLMS settings.</param>
         /// <param name="buff">Received data.</param>
         /// <param name="data">Reply information.</param>
+        /// <returns>The HDLC frame control byte, or zero for an incomplete frame.</returns>
         static byte GetPlcHdlcData(GXDLMSSettings settings,
                                    GXByteBuffer buff, GXReplyData data)
         {
@@ -4258,7 +4279,7 @@ namespace Gurux.DLMS
             byte frameLen = GetPlcSfskFrameSize(buff);
             if (frameLen == 0)
             {
-                throw new Exception("Invalid PLC frame size.");
+                throw new Exception(Properties.Resources.InvalidPLCFrameSize);
             }
             if (buff.Available < frameLen)
             {
@@ -4305,7 +4326,7 @@ namespace Gurux.DLMS
                     {
                         if (data.Xml == null)
                         {
-                            throw new Exception("Invalid data checksum.");
+                            throw new Exception(Properties.Resources.InvalidDataChecksum);
                         }
                         data.Xml.AppendComment("Invalid data checksum.");
                     }
@@ -4425,9 +4446,7 @@ namespace Gurux.DLMS
                 if (data.Xml == null && settings.ClientAddress != 0
                         && settings.ClientAddress != value)
                 {
-                    throw new Exception("Source addresses do not match. It is "
-                        + value.ToString() + ". It should be "
-                        + settings.ClientAddress.ToString());
+                    throw new Exception(string.Format(System.Globalization.CultureInfo.CurrentCulture, Properties.Resources.SourceAddressMismatch, value, settings.ClientAddress));
                 }
                 settings.ClientAddress = value;
                 value = buff.GetUInt16();
@@ -4436,10 +4455,7 @@ namespace Gurux.DLMS
                 if (data.Xml == null && settings.ServerAddress != 0
                         && settings.ServerAddress != value)
                 {
-                    throw new Exception("Destination addresses do not match. It is "
-                    + value.ToString() + ". It should be "
-                    + settings.ServerAddress.ToString()
-                    + ".");
+                    throw new Exception(string.Format(System.Globalization.CultureInfo.CurrentCulture, Properties.Resources.DestinationAddressMismatch, value, settings.ServerAddress));
                 }
                 settings.ServerAddress = value;
             }
@@ -4453,10 +4469,7 @@ namespace Gurux.DLMS
                 {
                     if (notify == null)
                     {
-                        throw new Exception("Source addresses do not match. It is "
-                        + value.ToString() + ". It should be "
-                        + settings.ServerAddress.ToString()
-                        + ".");
+                        throw new Exception(string.Format(System.Globalization.CultureInfo.CurrentCulture, Properties.Resources.SourceAddressMismatch, value, settings.ServerAddress));
                     }
                     notify.SourceAddress = value;
                     ret = false;
@@ -4473,9 +4486,7 @@ namespace Gurux.DLMS
                 {
                     if (notify == null)
                     {
-                        throw new Exception("Destination addresses do not match. It is "
-                        + value.ToString() + ". It should be "
-                        + settings.ClientAddress.ToString() + ".");
+                        throw new Exception(string.Format(System.Globalization.CultureInfo.CurrentCulture, Properties.Resources.DestinationAddressMismatch, value, settings.ClientAddress));
                     }
                     ret = false;
                     notify.TargetAddress = value;
@@ -4508,9 +4519,7 @@ namespace Gurux.DLMS
                 if (data.Xml == null && settings.ClientAddress != 0
                         && settings.ClientAddress != value)
                 {
-                    throw new Exception("Source addresses do not match. It is "
-                        + value.ToString() + ". It should be "
-                        + settings.ClientAddress.ToString());
+                    throw new Exception(string.Format(System.Globalization.CultureInfo.CurrentCulture, Properties.Resources.SourceAddressMismatch, value, settings.ClientAddress));
                 }
                 settings.ClientAddress = value;
                 value = buff.GetUInt8();
@@ -4519,10 +4528,7 @@ namespace Gurux.DLMS
                 if (data.Xml == null && settings.ServerAddress != 0
                         && settings.ServerAddress != value)
                 {
-                    throw new Exception("Destination addresses do not match. It is "
-                    + value.ToString() + ". It should be "
-                    + settings.ServerAddress.ToString()
-                    + ".");
+                    throw new Exception(string.Format(System.Globalization.CultureInfo.CurrentCulture, Properties.Resources.DestinationAddressMismatch, value, settings.ServerAddress));
                 }
                 settings.ServerAddress = value;
             }
@@ -4536,10 +4542,7 @@ namespace Gurux.DLMS
                 {
                     if (notify == null)
                     {
-                        throw new Exception("Source addresses do not match. It is "
-                        + value.ToString() + ". It should be "
-                        + settings.ServerAddress.ToString()
-                        + ".");
+                        throw new Exception(string.Format(System.Globalization.CultureInfo.CurrentCulture, Properties.Resources.SourceAddressMismatch, value, settings.ServerAddress));
                     }
                     notify.SourceAddress = value;
                     ret = false;
@@ -4556,9 +4559,7 @@ namespace Gurux.DLMS
                 {
                     if (notify == null)
                     {
-                        throw new Exception("Destination addresses do not match. It is "
-                        + value.ToString() + ". It should be "
-                        + settings.ClientAddress.ToString() + ".");
+                        throw new Exception(string.Format(System.Globalization.CultureInfo.CurrentCulture, Properties.Resources.DestinationAddressMismatch, value, settings.ClientAddress));
                     }
                     ret = false;
                     notify.TargetAddress = value;
@@ -4577,6 +4578,7 @@ namespace Gurux.DLMS
         /// <param name="settings">DLMS settings.</param>
         /// <param name="reply">Received reply.</param>
         /// <param name="index">Starting index.</param>
+        /// <returns>True if processing can continue with the response payload.</returns>
         static bool ReadResponseDataBlockResult(GXDLMSSettings settings, GXReplyData reply, int index)
         {
             reply.Error = 0;
@@ -4615,7 +4617,7 @@ namespace Gurux.DLMS
             // Check block length when all data is received.
             if (blockLength != reply.Data.Size - reply.Data.Position)
             {
-                throw new GXDLMSException("Invalid block length.");
+                throw new GXDLMSException(Properties.Resources.InvalidBlockLength);
             }
             reply.Command = Command.None;
             if (reply.Xml != null)
@@ -4644,6 +4646,7 @@ namespace Gurux.DLMS
         /// <param name="reply">Received data from the client.</param>
         /// <param name="settings">DLMS communication settings.</param>
         /// <param name="index">Index of the item to process.</param>
+        /// <returns>True if processing can continue with the response payload.</returns>
         static bool HandleReadResponse(GXDLMSSettings settings, GXReplyData reply, int index)
         {
             int pos, cnt = reply.TotalCount;
@@ -4760,13 +4763,13 @@ namespace Gurux.DLMS
                         UInt32 number = reply.Data.GetUInt16();
                         if (number != settings.BlockIndex)
                         {
-                            throw new ArgumentException(string.Format("Invalid Block number. It is {0} and it should be {1}.", number, settings.BlockIndex));
+                            throw new ArgumentException(string.Format(System.Globalization.CultureInfo.CurrentCulture, Properties.Resources.InvalidBlockNumber, number, settings.BlockIndex));
                         }
                         settings.IncreaseBlockIndex();
                         reply.MoreData = (RequestTypes)(reply.MoreData | RequestTypes.DataBlock);
                         break;
                     default:
-                        throw new GXDLMSException("HandleReadResponse failed. Invalid tag.");
+                        throw new GXDLMSException(Properties.Resources.HandleReadResponseFailedInvalidTag);
                 }
             }
             if (reply.Xml != null)
@@ -4840,7 +4843,7 @@ namespace Gurux.DLMS
                 }
                 else
                 {
-                    throw new GXDLMSException("HandleActionResponseNormal failed. Invalid tag.");
+                    throw new GXDLMSException(Properties.Resources.HandleActionResponseNormalFailedInvalidTag);
                 }
                 if (data.Xml != null && (ret != 0 || data.Data.Position < data.Data.Size))
                 {
@@ -5034,7 +5037,7 @@ namespace Gurux.DLMS
             if (reply.MoreData == RequestTypes.None && settings != null && settings.Command == Command.MethodRequest &&
                 settings.CommandType == (byte)ActionResponseType.WithList)
             {
-                throw new NotImplementedException("Action with list is not implemented.");
+                throw new NotImplementedException(Properties.Resources.ActionWithListIsNotImplemented);
             }
             return ret;
         }
@@ -5065,7 +5068,7 @@ namespace Gurux.DLMS
                     HandleActionResponseWithBlock(settings, data, index);
                     break;
                 case ActionResponseType.WithList:
-                    throw new ArgumentException("Invalid Command.");
+                    throw new ArgumentException(Properties.Resources.InvalidCommand);
                 case ActionResponseType.NextBlock:
                     UInt32 number = data.Data.GetUInt32();
                     if (data.Xml != null)
@@ -5081,7 +5084,7 @@ namespace Gurux.DLMS
                     settings.IncreaseBlockIndex();
                     break;
                 default:
-                    throw new ArgumentException("Invalid Command.");
+                    throw new ArgumentException(Properties.Resources.InvalidCommand);
             }
             if (data.Xml != null)
             {
@@ -5160,7 +5163,7 @@ namespace Gurux.DLMS
             }
             else
             {
-                throw new ArgumentException("Invalid data type.");
+                throw new ArgumentException(Properties.Resources.InvalidDataType);
             }
             if (data.Xml != null)
             {
@@ -5259,7 +5262,7 @@ namespace Gurux.DLMS
         {
             if (reply.Xml == null && settings.AutoIncreaseInvokeID && reply.InvokeId != GetInvokeIDPriority(settings, false))
             {
-                throw new Exception(string.Format("Invalid invoke ID. Expected: {0} Actual: {1}", GetInvokeIDPriority(settings, false).ToString("X"), reply.InvokeId.ToString("X")));
+                throw new Exception(string.Format(System.Globalization.CultureInfo.CurrentCulture, Properties.Resources.InvalidInvokeIDExpected, GetInvokeIDPriority(settings, false).ToString("X"), reply.InvokeId.ToString("X")));
             }
         }
 
@@ -5269,6 +5272,7 @@ namespace Gurux.DLMS
         /// <param name="settings">DLMS settings.</param>
         /// <param name="reply">Received data from the client.</param>
         /// <param name="index">Block index number.</param>
+        /// <returns>True if processing can continue with the response payload.</returns>
         static bool HandleGetResponse(GXDLMSSettings settings,
                                       GXReplyData reply, int index)
         {
@@ -5299,7 +5303,7 @@ namespace Gurux.DLMS
                     ret = false;
                     break;
                 default:
-                    throw new ArgumentException("Invalid Get response.");
+                    throw new ArgumentException(Properties.Resources.InvalidGetResponse);
             }
             if (reply.Xml != null)
             {
@@ -5795,9 +5799,10 @@ namespace Gurux.DLMS
                         data.Data.Clear();
                         data.Data.Set(encrypted);
                         data.Data.Position = pos;
-                        throw new Exception("Failed to decrypt the data.");
+                        throw new Exception(Properties.Resources.FailedToDecryptTheData);
                     }
                     if (data.Command == Command.DataNotification ||
+                        data.Command == Command.DataNotificationConfirm ||
                         data.Command == Command.InformationReport ||
                         data.Command == Command.GatewayRequest ||
                         data.Command == Command.GatewayResponse)
@@ -5829,11 +5834,11 @@ namespace Gurux.DLMS
                 settings.compression(args);
                 if (args.Operation != Compression.Enums.CompressionOperation.Decompress)
                 {
-                    throw new Exception("Decompression was not successful.");
+                    throw new Exception(Properties.Resources.DecompressionWasNotSuccessful);
                 }
                 return args.OutputData;
             }
-            throw new Exception("Data is compressed but compression handler is not defined.");
+            throw new Exception(Properties.Resources.MissingDecompressionHandler);
         }
 
         /// <summary>
@@ -5857,7 +5862,7 @@ namespace Gurux.DLMS
                 }
                 return args.OutputData;
             }
-            throw new Exception("Data compression failed. Compression handler is not defined.");
+            throw new Exception(Properties.Resources.MissingCompressionHandler);
         }
 
 
@@ -5925,11 +5930,11 @@ namespace Gurux.DLMS
                                 {
                                     if (settings.IsServer)
                                     {
-                                        throw new Exception("Ciphered failed. Client system title is unknown.");
+                                        throw new Exception(Properties.Resources.CipheredFailedClientSystemTitleIsUnknown);
                                     }
                                     else
                                     {
-                                        throw new Exception("Ciphered failed. Server system title is unknown.");
+                                        throw new Exception(Properties.Resources.CipheredFailedServerSystemTitleIsUnknown);
                                     }
                                 }
                                 p = new AesGcmParameter(settings,
@@ -5947,7 +5952,7 @@ namespace Gurux.DLMS
                             if ((access & (int)AccessMode3.DigitallySignedResponse) != 0 &&
                                 (p.Security & required) != required)
                             {
-                                throw new GXDLMSCipherException("The signed response does not satisfy its required GCM protection.");
+                                throw new GXDLMSCipherException(Properties.Resources.InsufficientSignedResponseProtection);
                             }
                         }
                         data.SystemTitle = p.SystemTitle;
@@ -5961,13 +5966,13 @@ namespace Gurux.DLMS
                             settings.Cipher.Security != Security.None && settings.Cipher.Signing != Signing.GeneralSigning &&
                             settings.Cipher.Security != p.Security)
                         {
-                            throw new GXDLMSCipherException(string.Format("Data is ciphered using different security level. Actual: {0}. Expected: {1}", p.Security, settings.Cipher.Security));
+                            throw new GXDLMSCipherException(string.Format(System.Globalization.CultureInfo.CurrentCulture, Properties.Resources.DataIsCipheredUsingDifferentSecurityLevel, p.Security, settings.Cipher.Security));
                         }
                         if (data.Command != Command.GeneralSigning && settings.ExpectedInvocationCounter != 0)
                         {
                             if (p.InvocationCounter < settings.ExpectedInvocationCounter)
                             {
-                                throw new GXDLMSCipherException(string.Format("Data is ciphered using invalid invocation counter value. Actual: {0}. Expected: {1}", p.InvocationCounter, settings.ExpectedInvocationCounter));
+                                throw new GXDLMSCipherException(string.Format(System.Globalization.CultureInfo.CurrentCulture, Properties.Resources.DataIsCipheredUsingInvalidInvocationCounter, p.InvocationCounter, settings.ExpectedInvocationCounter));
                             }
                             settings.ExpectedInvocationCounter = p.InvocationCounter;
                         }
@@ -6004,7 +6009,7 @@ namespace Gurux.DLMS
                     if (outer != Command.GeneralSigning && outer != Command.GeneralBlockTransfer &&
                         outer != Command.GatewayResponse && outer != Command.Aare && outer != Command.ReleaseResponse)
                     {
-                        throw new GXDLMSCipherException("The response requires a verified digital signature.");
+                        throw new GXDLMSCipherException(Properties.Resources.TheResponseRequiresAVerifiedDigitalSignature);
                     }
                 }
                 GetPduCore(settings, data);
@@ -6028,6 +6033,10 @@ namespace Gurux.DLMS
             }
         }
 
+        /// <summary>Decodes the command and payload of a received DLMS PDU.</summary>
+        /// <param name="settings">Session used to interpret the message.</param>
+        /// <param name="data">Received bytes and resulting reply state.</param>
+        /// <exception cref="ArgumentException">The notification confirmation has an invalid date or length.</exception>
         private static void GetPduCore(GXDLMSSettings settings, GXReplyData data)
         {
             byte ch;
@@ -6038,7 +6047,7 @@ namespace Gurux.DLMS
                 //If PDU is missing.
                 if (data.Data.Size - data.Data.Position == 0)
                 {
-                    throw new InvalidOperationException("Invalid PDU.");
+                    throw new InvalidOperationException(Properties.Resources.InvalidPDU);
                 }
                 if (settings.InterfaceType == InterfaceType.PrimeDcWrapper)
                 {
@@ -6062,7 +6071,7 @@ namespace Gurux.DLMS
                         cmd != Command.ExceptionResponse &&
                         cmd != Command.Aare)
                     {
-                        throw new GXDLMSException("Invalid reply. The client has closed the connection.");
+                        throw new GXDLMSException(Properties.Resources.ClientClosedConnection);
                     }
                 }
                 switch (cmd)
@@ -6091,7 +6100,7 @@ namespace Gurux.DLMS
                             else
                             {
                                 data.Command = Command.None;
-                                throw new ArgumentException("Invalid Command.");
+                                throw new ArgumentException(Properties.Resources.InvalidCommand);
                             }
                         }
                         break;
@@ -6225,6 +6234,18 @@ namespace Gurux.DLMS
                             HandleGloDedResponse(settings, data, index);
                         }
                         break;
+                    case Command.DataNotificationConfirm:
+                        if (data.MoreData == RequestTypes.None)
+                        {
+                            data.InvokeId = data.Data.GetUInt32();
+                            int length = data.Data.GetUInt8();
+                            if ((length != 0 && length != 12) || data.Data.Available != length)
+                            {
+                                throw new ArgumentException(Properties.Resources.InvalidNotificationConfirmation);
+                            }
+                            data.Data.Position += length;
+                        }
+                        break;
                     case Command.DataNotification:
                         HandleDataNotification(settings, data);
                         //Client handles this.
@@ -6271,7 +6292,7 @@ namespace Gurux.DLMS
                         else
                         {
                             data.Command = Command.None;
-                            throw new ArgumentException("Invalid Command.");
+                            throw new ArgumentException(Properties.Resources.InvalidCommand);
                         }
                 }
             }
@@ -6415,7 +6436,10 @@ namespace Gurux.DLMS
             // access-request-specification OPTIONAL. Its contents must be consumed
             // in both XML and client-data paths before the result data list.
             int present = reply.Data.GetUInt8();
-            if (present > 1) throw new FormatException("Invalid ACCESS request-specification presence flag.");
+            if (present > 1)
+            {
+                throw new FormatException(Properties.Resources.InvalidACCESSRequestSpecificationPresenceFlag);
+            }
             if (present != 0)
             {
                 len = GXCommon.GetObjectCount(reply.Data);
@@ -6424,7 +6448,9 @@ namespace Gurux.DLMS
                 {
                     AccessServiceCommandType type = (AccessServiceCommandType)reply.Data.GetUInt8();
                     if (type != AccessServiceCommandType.Get && type != AccessServiceCommandType.Set && type != AccessServiceCommandType.Action)
-                        throw new NotSupportedException("Unsupported ACCESS request specification type.");
+                    {
+                        throw new NotSupportedException(Properties.Resources.UnsupportedACCESSRequestSpecificationType);
+                    }
                     int ci = reply.Data.GetUInt16();
                     byte[] ln = new byte[6];
                     reply.Data.Get(ln);
@@ -6434,8 +6460,13 @@ namespace Gurux.DLMS
                         reply.Xml.AppendStartTag(TranslatorTags.AccessRequestSpecification);
                         reply.Xml.AppendStartTag(Command.AccessRequest, type);
                         if (type == AccessServiceCommandType.Action)
+                        {
                             GXDLMSLNCommandHandler.AppendMethodDescriptor(reply.Xml, ci, ln, index);
-                        else GXDLMSLNCommandHandler.AppendAttributeDescriptor(reply.Xml, ci, ln, index);
+                        }
+                        else
+                        {
+                            GXDLMSLNCommandHandler.AppendAttributeDescriptor(reply.Xml, ci, ln, index);
+                        }
                         reply.Xml.AppendEndTag(Command.AccessRequest, type);
                         reply.Xml.AppendEndTag(TranslatorTags.AccessRequestSpecification);
                     }
@@ -6488,7 +6519,10 @@ namespace Gurux.DLMS
                     TranslatorTags.ListOfAccessResponseSpecification);
                 reply.Xml.AppendEndTag(TranslatorTags.AccessResponseBody);
                 reply.Xml.AppendEndTag(Command.AccessResponse);
-                if (reply.Data.Available != 0) throw new FormatException("Unexpected trailing ACCESS response bytes.");
+                if (reply.Data.Available != 0)
+                {
+                    throw new FormatException(Properties.Resources.UnexpectedTrailingACCESSResponseBytes);
+                }
             }
         }
 
@@ -6502,6 +6536,7 @@ namespace Gurux.DLMS
             int start = reply.Data.Position - 1;
             //Get invoke id.
             UInt32 invokeId = reply.Data.GetUInt32();
+            reply.InvokeId = invokeId;
             reply.Time = DateTime.MinValue;
             int len = reply.Data.GetUInt8();
             byte[] tmp = null;
@@ -6830,7 +6865,7 @@ namespace Gurux.DLMS
                     }
                     break;
                 default:
-                    throw new ArgumentException("Invalid Interface type.");
+                    throw new ArgumentException(Properties.Resources.InvalidInterfaceType);
             }
             // If all data is not read yet.
             if (!data.IsComplete)
@@ -6906,6 +6941,8 @@ namespace Gurux.DLMS
                         notify.IsComplete = data.IsComplete;
                         notify.MoreData = data.MoreData;
                         notify.Command = data.Command;
+                        notify.InvokeId = data.InvokeId;
+                        notify.CipheredCommand = data.CipheredCommand;
                         data.Command = Command.None;
                         notify.Time = data.Time;
                         data.Time = DateTime.MinValue;
@@ -7165,7 +7202,7 @@ namespace Gurux.DLMS
                     1 => data.GetUInt8(),
                     2 => data.GetUInt16(),
                     4 => (object)data.GetUInt32(),
-                    _ => throw new GXDLMSException("Invalid Exception."),
+                    _ => throw new GXDLMSException(Properties.Resources.InvalidException),
                 };
                 // RX / TX are delivered from the partner's point of view =>
                 // reversed to ours
@@ -7190,7 +7227,7 @@ namespace Gurux.DLMS
                         settings.Hdlc.WindowSizeTX = Convert.ToByte(val);
                         break;
                     default:
-                        throw new GXDLMSException("Invalid UA response.");
+                        throw new GXDLMSException(Properties.Resources.InvalidUAResponse);
                 }
             }
         }

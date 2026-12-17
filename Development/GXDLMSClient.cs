@@ -39,6 +39,7 @@ using System.Text;
 
 namespace Gurux.DLMS
 {
+
     /// <summary>
     /// GXDLMSClient implements methods to communicate with DLMS/COSEM metering devices.
     /// </summary>
@@ -50,6 +51,7 @@ namespace Gurux.DLMS
     /// </remarks>
     public class GXDLMSClient
     {
+
         /// <summary>
         /// Manufacturer ID (FLAG ID).
         /// </summary>
@@ -57,7 +59,7 @@ namespace Gurux.DLMS
         /// Three-character manufacturer identifier used for manufacturer-specific functionality.
         /// This ID is standardized and assigned by the DLMS User Association.
         /// </remarks>
-        private string manufacturerId;
+        private string _manufacturerId;
 
         /// <summary>
         /// Translator for converting DLMS PDUs to/from XML format.
@@ -71,7 +73,7 @@ namespace Gurux.DLMS
         /// Used for High Level Security (HLS) authentication. The challenge is a random
         /// value used in the authentication process.
         /// </remarks>
-        private byte[] InitializeChallenge;
+        private byte[] _initializeChallenge;
 
         /// <summary>
         /// Initial PDU size that is restored after the connection is closed.
@@ -79,9 +81,13 @@ namespace Gurux.DLMS
         /// <remarks>
         /// Stores the maximum PDU size negotiated during connection establishment.
         /// </remarks>
-        private UInt16 InitializePduSize;
-        private UInt16? ReleasePduSize;
-        private Conformance? ReleaseConformance;
+        private UInt16 _initializePduSize;
+
+        /// <summary>PDU size used to validate the release response.</summary>
+        private UInt16? _releasePduSize;
+
+        /// <summary>Conformance flags expected in the release response.</summary>
+        private Conformance? _releaseConformance;
 
         /// <summary>
         /// Initial maximum HDLC transmission window size that is restored after the connection is closed.
@@ -89,7 +95,7 @@ namespace Gurux.DLMS
         /// <remarks>
         /// Defines the maximum information field size for transmitting HDLC frames.
         /// </remarks>
-        private UInt16 InitializeMaxInfoTX;
+        private UInt16 _initializeMaxInfoTX;
 
         /// <summary>
         /// Initial maximum HDLC receive window size that is restored after the connection is closed.
@@ -97,7 +103,7 @@ namespace Gurux.DLMS
         /// <remarks>
         /// Defines the maximum information field size for receiving HDLC frames.
         /// </remarks>
-        private UInt16 InitializeMaxInfoRX;
+        private UInt16 _initializeMaxInfoRX;
 
         /// <summary>
         /// Initial maximum HDLC window size in transmission that is restored after the connection is closed.
@@ -105,7 +111,7 @@ namespace Gurux.DLMS
         /// <remarks>
         /// Specifies the number of frames that can be transmitted before an acknowledgment is required.
         /// </remarks>
-        private byte InitializeWindowSizeTX;
+        private byte _initializeWindowSizeTX;
 
         /// <summary>
         /// Initial maximum HDLC window size in receive that is restored after the connection is closed.
@@ -113,7 +119,7 @@ namespace Gurux.DLMS
         /// <remarks>
         /// Specifies the number of frames that can be received before an acknowledgment must be sent.
         /// </remarks>
-        private byte InitializeWindowSizeRX;
+        private byte _initializeWindowSizeRX;
 
         /// <summary>
         /// Controls whether XML client throws exceptions or serializes them as default.
@@ -154,15 +160,15 @@ namespace Gurux.DLMS
         {
             get
             {
-                return manufacturerId;
+                return _manufacturerId;
             }
             set
             {
                 if (!string.IsNullOrEmpty(value) && value.Length != 3)
                 {
-                    throw new ArgumentOutOfRangeException("Manufacturer ID is 3 chars long string");
+                    throw new ArgumentOutOfRangeException(Properties.Resources.ManufacturerIDIs3CharsLongString);
                 }
-                manufacturerId = value;
+                _manufacturerId = value;
             }
         }
 
@@ -173,7 +179,7 @@ namespace Gurux.DLMS
         /// Maps ObjectType enumeration values to their corresponding .NET Type implementations.
         /// Used internally for creating instances of DLMS objects.
         /// </remarks>
-        private static Dictionary<ObjectType, Type> AvailableObjectTypes = new Dictionary<ObjectType, Type>();
+        private static Dictionary<ObjectType, Type> _availableObjectTypes = new Dictionary<ObjectType, Type>();
 
         /// <summary>
         /// Static constructor. Initializes available COSEM object types.
@@ -184,7 +190,7 @@ namespace Gurux.DLMS
         /// </remarks>
         static GXDLMSClient()
         {
-            GXDLMS.GetAvailableObjects(AvailableObjectTypes);
+            GXDLMS.GetAvailableObjects(_availableObjectTypes);
         }
 
         /// <summary>
@@ -623,7 +629,7 @@ namespace Gurux.DLMS
             {
                 if (value < -1 || value > 255)
                 {
-                    throw new ArgumentOutOfRangeException("Invalid user Id.");
+                    throw new ArgumentOutOfRangeException(Properties.Resources.InvalidUserId);
                 }
                 Settings.UserId = value;
             }
@@ -1167,10 +1173,10 @@ namespace Gurux.DLMS
         {
             //Save default values.
             Settings.Closing = false;
-            InitializeMaxInfoTX = HdlcSettings.MaxInfoTX;
-            InitializeMaxInfoRX = HdlcSettings.MaxInfoRX;
-            InitializeWindowSizeTX = HdlcSettings.WindowSizeTX;
-            InitializeWindowSizeRX = HdlcSettings.WindowSizeRX;
+            _initializeMaxInfoTX = HdlcSettings.MaxInfoTX;
+            _initializeMaxInfoRX = HdlcSettings.MaxInfoRX;
+            _initializeWindowSizeTX = HdlcSettings.WindowSizeTX;
+            _initializeWindowSizeRX = HdlcSettings.WindowSizeRX;
             Settings.Connected = ConnectionState.None;
             Settings.PendingSignedResponse = false;
             Settings.SignedResponseRequirements.Clear();
@@ -1262,12 +1268,12 @@ namespace Gurux.DLMS
             }
             if (ProposedConformance == 0)
             {
-                throw new Exception("Invalid conformance.");
+                throw new Exception(Properties.Resources.InvalidConformance);
             }
             //Save default values.
             Settings.Closing = false;
-            InitializePduSize = MaxReceivePDUSize;
-            InitializeChallenge = Settings.CtoSChallenge;
+            _initializePduSize = MaxReceivePDUSize;
+            _initializeChallenge = Settings.CtoSChallenge;
             Settings.NegotiatedConformance = (Conformance)0;
             Settings.ResetBlockIndex();
             Settings.ServerPublicKeyCertificate = null;
@@ -1335,7 +1341,7 @@ namespace Gurux.DLMS
         /// <seealso cref="MaxReceivePDUSize"/>
         public void ParseAAREResponse(GXByteBuffer reply)
         {
-            object result = GXAPDU.ParsePDU(Settings, Settings.Cipher, reply, null, manufacturerId);
+            object result = GXAPDU.ParsePDU(Settings, Settings.Cipher, reply, null, _manufacturerId);
             if (result is ExceptionServiceError serviceError && serviceError != ExceptionServiceError.None)
             {
                 throw new GXDLMSExceptionResponse(ExceptionStateError.ServiceNotAllowed,
@@ -1343,7 +1349,7 @@ namespace Gurux.DLMS
             }
             if (Settings.LastInitiateCommand != Command.InitiateResponse || Settings.AssociationFields != 7)
             {
-                throw new GXDLMSException("Association response is missing required fields.");
+                throw new GXDLMSException(Properties.Resources.AssociationResponseIsMissingRequiredFields);
             }
             IsAuthenticationRequired = Convert.ToInt32(result) == (int)SourceDiagnostic.AuthenticationRequired;
             if (IsAuthenticationRequired)
@@ -1357,7 +1363,7 @@ namespace Gurux.DLMS
             System.Diagnostics.Debug.WriteLine("- Server max PDU size is " + MaxReceivePDUSize);
             if (DLMSVersion != 6)
             {
-                throw new GXDLMSException("Invalid DLMS version number.");
+                throw new GXDLMSException(Properties.Resources.InvalidDLMSVersionNumber);
             }
         }
 
@@ -1396,12 +1402,12 @@ namespace Gurux.DLMS
                 Settings.Authentication != Authentication.HighGMAC &&
                     (Settings.Password == null || Settings.Password.Length == 0))
             {
-                throw new ArgumentException("Password is invalid.");
+                throw new ArgumentException(Properties.Resources.PasswordIsInvalid);
             }
             Settings.ResetBlockIndex();
             byte[] challenge;
             //Count challenge for Landis+Gyr. L+G is using custom way to count the challenge.
-            if (manufacturerId == "LGZ" && Settings.Authentication == Enums.Authentication.High)
+            if (_manufacturerId == "LGZ" && Settings.Authentication == Enums.Authentication.High)
             {
                 challenge = EncryptLandisGyrHighLevelAuthentication(Settings.Password, Settings.StoCChallenge);
                 if (UseLogicalNameReferencing)
@@ -1485,7 +1491,7 @@ namespace Gurux.DLMS
         public void ParseApplicationAssociationResponse(GXByteBuffer reply)
         {
             //Landis+Gyr is not returning StoC.
-            if (manufacturerId == "LGZ" && Settings.Authentication == Enums.Authentication.High)
+            if (_manufacturerId == "LGZ" && Settings.Authentication == Enums.Authentication.High)
             {
                 Settings.Connected |= ConnectionState.Dlms;
             }
@@ -1503,7 +1509,7 @@ namespace Gurux.DLMS
 #if !WINDOWS_UWP
                         if (Settings.Cipher.Equals(new KeyValuePair<byte[], byte[]>()))
                         {
-                            throw new ArgumentNullException("SigningKeyPair is empty.");
+                            throw new ArgumentNullException(Properties.Resources.SigningKeyPairIsEmpty);
                         }
                         GXByteBuffer tmp2 = new GXByteBuffer();
                         tmp2.Set(Settings.SourceSystemTitle);
@@ -1608,8 +1614,8 @@ namespace Gurux.DLMS
             {
                 return null;
             }
-            ReleasePduSize = Settings.MaxPduSize;
-            ReleaseConformance = Settings.NegotiatedConformance;
+            _releasePduSize = Settings.MaxPduSize;
+            _releaseConformance = Settings.NegotiatedConformance;
             GXByteBuffer buff = new GXByteBuffer();
             if (!UseProtectedRelease || Settings.Cipher.Security == Security.None)
             {
@@ -1626,7 +1632,7 @@ namespace Gurux.DLMS
                 buff.SetUInt8(01);
                 buff.SetUInt8(00);
                 //Restore default PDU size for the release.
-                MaxReceivePDUSize = InitializePduSize;
+                MaxReceivePDUSize = _initializePduSize;
                 Settings.NegotiatedConformance = Settings.ProposedConformance;
                 GXAPDU.GenerateUserInformation(Settings, Settings.Cipher, null, buff);
                 //Increase IC.
@@ -1649,8 +1655,8 @@ namespace Gurux.DLMS
             Settings.Connected &= ~ConnectionState.Dlms;
             Settings.Closing = true;
             //Restore default values.
-            MaxReceivePDUSize = InitializePduSize;
-            Settings.CtoSChallenge = InitializeChallenge;
+            MaxReceivePDUSize = _initializePduSize;
+            Settings.CtoSChallenge = _initializeChallenge;
             return reply;
         }
 
@@ -1663,34 +1669,34 @@ namespace Gurux.DLMS
             value.Position = 0;
             if (value.GetUInt8() != (byte)Command.ReleaseResponse)
             {
-                throw new ArgumentException("Invalid release response.");
+                throw new ArgumentException(Properties.Resources.InvalidReleaseResponse);
             }
             int length = GXCommon.GetObjectCount(value);
             if (length != value.Available)
             {
-                throw new ArgumentException("Invalid release response length.");
+                throw new ArgumentException(Properties.Resources.InvalidReleaseResponseLength);
             }
             if (value.Available != 0 && value.GetUInt8(value.Position) == 0x80)
             {
                 value.GetUInt8();
                 if (GXCommon.GetObjectCount(value) != 1)
                 {
-                    throw new ArgumentException("Invalid release response reason.");
+                    throw new ArgumentException(Properties.Resources.InvalidReleaseResponseReason);
                 }
                 byte reason = value.GetUInt8();
                 if (!Enum.IsDefined(typeof(ReleaseResponseReason), (ReleaseResponseReason)reason))
                 {
-                    throw new ArgumentException("Invalid release response reason.");
+                    throw new ArgumentException(Properties.Resources.InvalidReleaseResponseReason);
                 }
             }
             if (value.Available != 0)
             {
                 if (value.GetUInt8(value.Position) != 0xBE)
                 {
-                    throw new ArgumentException("Invalid release response.");
+                    throw new ArgumentException(Properties.Resources.InvalidReleaseResponse);
                 }
-                UInt16 expectedPduSize = ReleasePduSize ?? Settings.MaxPduSize;
-                Conformance expectedConformance = ReleaseConformance ?? Settings.NegotiatedConformance;
+                UInt16 expectedPduSize = _releasePduSize ?? Settings.MaxPduSize;
+                Conformance expectedConformance = _releaseConformance ?? Settings.NegotiatedConformance;
                 value.GetUInt8();
                 ExceptionServiceError error = GXAPDU.ParseUserInformation(Settings, Settings.Cipher, value, null,
                     Settings.Cipher != null && Settings.Cipher.Security != Security.None);
@@ -1701,15 +1707,15 @@ namespace Gurux.DLMS
                 }
                 if (Settings.LastInitiateCommand != Command.InitiateResponse)
                 {
-                    throw new ArgumentException("Invalid release response initiate service.");
+                    throw new ArgumentException(Properties.Resources.InvalidReleaseResponseInitiateService);
                 }
                 if (expectedPduSize != Settings.MaxPduSize)
                 {
-                    throw new ArgumentException("Invalid release response.");
+                    throw new ArgumentException(Properties.Resources.InvalidReleaseResponse);
                 }
                 if (expectedConformance != Settings.NegotiatedConformance)
                 {
-                    throw new ArgumentException("Invalid release response.");
+                    throw new ArgumentException(Properties.Resources.InvalidReleaseResponse);
                 }
             }
         }
@@ -1753,13 +1759,13 @@ namespace Gurux.DLMS
             if (GXDLMS.UseHdlc(Settings.InterfaceType))
             {
                 //Restore default HDLC values.
-                HdlcSettings.MaxInfoTX = InitializeMaxInfoTX;
-                HdlcSettings.MaxInfoRX = InitializeMaxInfoRX;
-                HdlcSettings.WindowSizeTX = InitializeWindowSizeTX;
-                HdlcSettings.WindowSizeRX = InitializeWindowSizeRX;
+                HdlcSettings.MaxInfoTX = _initializeMaxInfoTX;
+                HdlcSettings.MaxInfoRX = _initializeMaxInfoRX;
+                HdlcSettings.WindowSizeTX = _initializeWindowSizeTX;
+                HdlcSettings.WindowSizeRX = _initializeWindowSizeRX;
             }
             //Restore default values.
-            MaxReceivePDUSize = InitializePduSize;
+            MaxReceivePDUSize = _initializePduSize;
             Settings.Connected = ConnectionState.None;
             Settings.PendingSignedResponse = false;
             Settings.SignedResponseRequirements.Clear();
@@ -1777,7 +1783,7 @@ namespace Gurux.DLMS
         /// </remarks>
         public static Type[] GetObjectTypes()
         {
-            return GXDLMS.GetObjectTypes(AvailableObjectTypes);
+            return GXDLMS.GetObjectTypes(_availableObjectTypes);
         }
 
         /// <summary>
@@ -1789,7 +1795,7 @@ namespace Gurux.DLMS
         /// </remarks>
         public static KeyValuePair<ObjectType, int>[] GetObjectTypes2()
         {
-            return GXDLMS.GetObjectTypes2(AvailableObjectTypes);
+            return GXDLMS.GetObjectTypes2(_availableObjectTypes);
         }
 
         /// <summary>
@@ -1806,14 +1812,18 @@ namespace Gurux.DLMS
         internal static GXDLMSObject CreateDLMSObject(GXDLMSSettings settings, int ClassID, object Version, int BaseName, object LN, object AccessRights, int lnVersion)
         {
             ObjectType type = (ObjectType)ClassID;
-            GXDLMSObject obj = GXDLMS.CreateObject(settings, (int)type, Convert.ToByte(Version), AvailableObjectTypes);
+            GXDLMSObject obj = GXDLMS.CreateObject(settings, (int)type, Convert.ToByte(Version), _availableObjectTypes);
             UpdateObjectData(obj, type, Version, BaseName, LN, AccessRights, lnVersion);
             return obj;
         }
 
         /// <summary>
-        /// Reserved for internal use.
+        /// Decodes the association view and filters unsupported or inactive objects.
         /// </summary>
+        /// <param name="buff">Encoded association view.</param>
+        /// <param name="onlyKnownObjects">Whether to omit unsupported object types.</param>
+        /// <param name="ignoreInactiveObjects">Whether to omit objects with an inactive logical name.</param>
+        /// <returns>Objects retained from the association view.</returns>
         private GXDLMSObjectCollection ParseSNObjects(GXByteBuffer buff, bool onlyKnownObjects, bool ignoreInactiveObjects)
         {
             //Get array tag.
@@ -1821,7 +1831,7 @@ namespace Gurux.DLMS
             //Check that data is in the array
             if (size != 0x01)
             {
-                throw new GXDLMSException("Invalid response.");
+                throw new GXDLMSException(Properties.Resources.InvalidResponse);
             }
             GXDLMSObjectCollection items = new GXDLMSObjectCollection(this);
             long cnt = GXCommon.GetObjectCount(buff);
@@ -1837,12 +1847,12 @@ namespace Gurux.DLMS
                 info.Clear();
                 if (objects.Count != 4)
                 {
-                    throw new GXDLMSException("Invalid structure format.");
+                    throw new GXDLMSException(Properties.Resources.InvalidStructureFormat);
                 }
                 int ot = Convert.ToUInt16(objects[1]);
                 int baseName = Convert.ToInt32(objects[0]) & 0xFFFF;
                 int version = Convert.ToByte(objects[2]);
-                if (!onlyKnownObjects || AvailableObjectTypes.ContainsKey((ObjectType)ot))
+                if (!onlyKnownObjects || _availableObjectTypes.ContainsKey((ObjectType)ot))
                 {
                     GXDLMSObject comp = CreateDLMSObject(Settings, ot, objects[2], baseName, objects[3], null, 2);
                     if (comp != null)
@@ -2057,7 +2067,7 @@ namespace Gurux.DLMS
         {
             if (data == null || data.Size == 0)
             {
-                throw new GXDLMSException("ParseObjects failed. Invalid parameter.");
+                throw new GXDLMSException(Properties.Resources.ParseObjectsFailedInvalidParameter);
             }
             GXDLMSObjectCollection objects = null;
             if (UseLogicalNameReferencing)
@@ -2137,8 +2147,12 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Reserved for internal use.
+        /// Decodes the association view and filters unsupported or inactive objects.
         /// </summary>
+        /// <param name="buff">Encoded association view.</param>
+        /// <param name="onlyKnownObjects">Whether to omit unsupported object types.</param>
+        /// <param name="ignoreInactiveObjects">Whether to omit objects with an inactive logical name.</param>
+        /// <returns>Objects retained from the association view.</returns>
         private GXDLMSObjectCollection ParseLNObjects(
         GXByteBuffer buff,
         bool onlyKnownObjects,
@@ -2148,7 +2162,7 @@ namespace Gurux.DLMS
             //Check that data is in the array.
             if (size != 0x01)
             {
-                throw new GXDLMSException("Invalid response.");
+                throw new GXDLMSException(Properties.Resources.InvalidResponse);
             }
             //get object count
             int cnt = GXCommon.GetObjectCount(buff);
@@ -2164,7 +2178,7 @@ namespace Gurux.DLMS
                 GXStructure objects = (GXStructure)GXCommon.GetData(Settings, buff, info);
                 if (objects.Count != 4)
                 {
-                    throw new GXDLMSException("Invalid structure format.");
+                    throw new GXDLMSException(Properties.Resources.InvalidStructureFormat);
                 }
                 ++objectCnt;
                 int ot = Convert.ToInt16(objects[0]);
@@ -2185,12 +2199,12 @@ namespace Gurux.DLMS
                 GXStructure objects = (GXStructure)GXCommon.GetData(Settings, buff, info);
                 if (objects.Count != 4)
                 {
-                    throw new GXDLMSException("Invalid structure format.");
+                    throw new GXDLMSException(Properties.Resources.InvalidStructureFormat);
                 }
                 ++objectCnt;
                 UInt16 ot = Convert.ToUInt16(objects[0]);
                 int version = Convert.ToByte(objects[1]);
-                if (!onlyKnownObjects || AvailableObjectTypes.ContainsKey((ObjectType)ot))
+                if (!onlyKnownObjects || _availableObjectTypes.ContainsKey((ObjectType)ot))
                 {
                     GXDLMSObject comp = CreateDLMSObject(Settings, ot, objects[1], 0, objects[2], objects[3], lnVersion);
                     if (comp != null)
@@ -2325,7 +2339,7 @@ namespace Gurux.DLMS
             int cnt = GXCommon.GetObjectCount(data);
             if (list.Count != cnt)
             {
-                throw new ArgumentOutOfRangeException("List size and values size do not match.");
+                throw new ArgumentOutOfRangeException(Properties.Resources.ValueCountMismatch);
             }
             foreach (GXDLMSAccessItem it in list)
             {
@@ -2336,7 +2350,7 @@ namespace Gurux.DLMS
             cnt = GXCommon.GetObjectCount(data);
             if (list.Count != cnt)
             {
-                throw new ArgumentOutOfRangeException("List size and values size do not match.");
+                throw new ArgumentOutOfRangeException(Properties.Resources.ValueCountMismatch);
             }
             foreach (GXDLMSAccessItem it in list)
             {
@@ -2557,7 +2571,7 @@ namespace Gurux.DLMS
         {
             if (name == null || (index < 1 && Standard != Standard.Italy))
             {
-                throw new ArgumentOutOfRangeException("Invalid parameter");
+                throw new ArgumentOutOfRangeException(Properties.Resources.InvalidParameter);
             }
             Settings.ResetBlockIndex();
             if (type == DataType.None && value != null)
@@ -2629,7 +2643,7 @@ namespace Gurux.DLMS
         {
             if (item == null || index < 1)
             {
-                throw new GXDLMSException("Invalid parameter");
+                throw new GXDLMSException(Properties.Resources.InvalidParameter);
             }
             Object value = (item as IGXDLMSBase).GetValue(Settings, new ValueEventArgs(Settings, item, index, 0, null));
             DataType type = item.GetDataType(index);
@@ -2683,7 +2697,7 @@ namespace Gurux.DLMS
                 type = GXDLMSConverter.GetDLMSDataType(value);
                 if (type == DataType.None)
                 {
-                    throw new ArgumentException("Invalid parameter. Unknown value type.");
+                    throw new ArgumentException(Properties.Resources.InvalidParameterUnknownValueType);
                 }
             }
             GXByteBuffer attributeDescriptor = new GXByteBuffer();
@@ -2750,7 +2764,7 @@ namespace Gurux.DLMS
         {
             if ((attributeOrdinal < 0))
             {
-                throw new ArgumentException("Invalid parameter");
+                throw new ArgumentException(Properties.Resources.InvalidParameter);
             }
             Settings.ResetBlockIndex();
             GXByteBuffer attributeDescriptor = new GXByteBuffer();
@@ -2825,9 +2839,18 @@ namespace Gurux.DLMS
         /// <exception cref="ArgumentException">The selection parameters are null or empty.</exception>
         public byte[][] Read(GXDLMSObject item, int attributeOrdinal, byte selector, byte[] parameters)
         {
-            if (!UseLogicalNameReferencing) throw new NotSupportedException("This selective read overload requires LN referencing.");
-            if (selector == 0) throw new ArgumentOutOfRangeException("selector");
-            if (parameters == null || parameters.Length == 0) throw new ArgumentException("Selection parameters are required.", "parameters");
+            if (!UseLogicalNameReferencing)
+            {
+                throw new NotSupportedException(Properties.Resources.ThisSelectiveReadOverloadRequiresLNReferencing);
+            }
+            if (selector == 0)
+            {
+                throw new ArgumentOutOfRangeException("selector");
+            }
+            if (parameters == null || parameters.Length == 0)
+            {
+                throw new ArgumentException(Properties.Resources.SelectionParametersAreRequired, "parameters");
+            }
             GXByteBuffer selection = new GXByteBuffer();
             selection.SetUInt8(selector);
             selection.Set(parameters);
@@ -2843,11 +2866,11 @@ namespace Gurux.DLMS
         {
             if ((NegotiatedConformance & Conformance.MultipleReferences) == 0)
             {
-                throw new ArgumentOutOfRangeException("Meter doesn't support multiple objects reading with one request.");
+                throw new ArgumentOutOfRangeException(Properties.Resources.MultipleObjectReadUnsupported);
             }
             if (list == null || list.Count == 0)
             {
-                throw new ArgumentOutOfRangeException("Invalid parameter.");
+                throw new ArgumentOutOfRangeException(Properties.Resources.InvalidParameter);
             }
             Settings.ResetBlockIndex();
             List<byte[]> messages = new List<byte[]>();
@@ -2870,7 +2893,7 @@ namespace Gurux.DLMS
                 int pos = 0, count = (Settings.MaxPduSize - 12 - protection) / 10;
                 if (count < 1)
                 {
-                    throw new ArgumentOutOfRangeException(nameof(list), "The PDU size cannot carry a protected read descriptor.");
+                    throw new ArgumentOutOfRangeException(nameof(list), Properties.Resources.ProtectedReadDescriptorExceedsPdu);
                 }
                 if (list.Count < count)
                 {
@@ -2892,7 +2915,7 @@ namespace Gurux.DLMS
                     String[] items = it.Key.LogicalName.Split('.');
                     if (items.Length != 6)
                     {
-                        throw new ArgumentException("Invalid Logical Name.");
+                        throw new ArgumentException(Properties.Resources.InvalidLogicalName);
                     }
                     foreach (String it2 in items)
                     {
@@ -2955,11 +2978,11 @@ namespace Gurux.DLMS
         {
             if ((NegotiatedConformance & Conformance.MultipleReferences) == 0)
             {
-                throw new ArgumentOutOfRangeException("Meter doesn't support multiple objects writing with one request.");
+                throw new ArgumentOutOfRangeException(Properties.Resources.MultipleObjectWriteUnsupported);
             }
             if (list == null || list.Count == 0)
             {
-                throw new ArgumentOutOfRangeException("Invalid parameter.");
+                throw new ArgumentOutOfRangeException(Properties.Resources.InvalidParameter);
             }
             // Combine independent protection requirements for every target.
             int mode = 0;
@@ -3105,7 +3128,7 @@ namespace Gurux.DLMS
             {
                 if (pg.CaptureObjects == null || pg.CaptureObjects.Count == 0)
                 {
-                    throw new Exception("Read capture objects first.");
+                    throw new Exception(Properties.Resources.ReadCaptureObjectsFirst);
                 }
                 columnIndex = pg.CaptureObjects.Count;
                 columnEnd = 1;
@@ -3132,7 +3155,7 @@ namespace Gurux.DLMS
                     }
                     if (!found)
                     {
-                        throw new Exception("Invalid column: " + c.Key.LogicalName);
+                        throw new Exception(string.Format(System.Globalization.CultureInfo.CurrentCulture, Properties.Resources.InvalidColumn, c.Key.LogicalName));
                     }
                 }
             }
@@ -3171,7 +3194,7 @@ namespace Gurux.DLMS
             }
             if (pg.CaptureObjects.Count == 0)
             {
-                throw new Exception("Capture objects not read.");
+                throw new Exception(Properties.Resources.CaptureObjectsNotRead);
             }
             pg.Buffer.Clear();
             Settings.ResetBlockIndex();
@@ -3272,7 +3295,7 @@ namespace Gurux.DLMS
 
             if (pg.CaptureObjects.Count == 0)
             {
-                throw new Exception("Capture objects not read.");
+                throw new Exception(Properties.Resources.CaptureObjectsNotRead);
             }
             pg.Buffer.Clear();
             Settings.ResetBlockIndex();
@@ -3376,7 +3399,7 @@ namespace Gurux.DLMS
         /// <returns>COSEM object.</returns>
         public static GXDLMSObject CreateObject(ObjectType type)
         {
-            return GXDLMS.CreateObject(null, (int)type, 0xFF, AvailableObjectTypes);
+            return GXDLMS.CreateObject(null, (int)type, 0xFF, _availableObjectTypes);
         }
 
         /// <summary>
@@ -3387,7 +3410,36 @@ namespace Gurux.DLMS
         /// <returns>COSEM object.</returns>
         public static GXDLMSObject CreateObject(ObjectType type, byte version)
         {
-            return GXDLMS.CreateObject(null, (int)type, version, AvailableObjectTypes);
+            return GXDLMS.CreateObject(null, (int)type, version, _availableObjectTypes);
+        }
+
+        /// <summary>
+        /// Acknowledge a complete confirmed data notification (Push Setup v2).
+        /// </summary>
+        /// <param name="notify">Received data notification.</param>
+        /// <returns>Confirmation frames for the configured transport.</returns>
+        /// <exception cref="ArgumentNullException">The notification is null.</exception>
+        /// <exception cref="ArgumentException">The reply is not a complete confirmed logical name notification.</exception>
+        /// <exception cref="InvalidOperationException">The notification requires protection but the session has none.</exception>
+        public byte[][] DataNotificationConfirm(GXReplyData notify)
+        {
+            if (notify == null)
+            {
+                throw new ArgumentNullException(nameof(notify));
+            }
+            if (!UseLogicalNameReferencing || !notify.IsComplete || notify.MoreData != RequestTypes.None ||
+                notify.Error != 0 || notify.Command != Command.DataNotification || (notify.InvokeId & 0x40000000) == 0)
+            {
+                throw new ArgumentException(Properties.Resources.ExpectedACompleteConfirmedDataNotification, nameof(notify));
+            }
+            if (notify.CipheredCommand != Command.None && !Settings.IsCiphered(false))
+            {
+                throw new InvalidOperationException(Properties.Resources.ProtectedNotificationRequiresAProtectedConfirmation);
+            }
+            // Echo the service class and 24-bit invoke ID, with normal priority and no date-time.
+            GXDLMSLNParameters p = new(Settings, notify.InvokeId & 0x40FFFFFF,
+                Command.DataNotificationConfirm, 0, null, null, 0xFF, Command.None);
+            return GXDLMS.GetLnMessages(p);
         }
 
         /// <summary>
@@ -3626,7 +3678,7 @@ namespace Gurux.DLMS
             }
             else
             {
-                throw new ArgumentException("Invalid logical or physical address.");
+                throw new ArgumentException(Properties.Resources.InvalidLogicalOrPhysicalAddress);
             }
             return value;
         }
@@ -3783,7 +3835,7 @@ namespace Gurux.DLMS
                 }
                 else
                 {
-                    throw new ArgumentOutOfRangeException("Invalid command.");
+                    throw new ArgumentOutOfRangeException(Properties.Resources.InvalidCommand);
                 }
             }
             GXDLMSLNParameters p = new GXDLMSLNParameters(Settings, 0, Command.AccessRequest, 0xFF, null, bb, 0xff, Command.None);
@@ -3841,7 +3893,7 @@ namespace Gurux.DLMS
             }
             else
             {
-                throw new ArgumentException("Invalid command. " + reply.Command);
+                throw new ArgumentException(string.Format(System.Globalization.CultureInfo.CurrentCulture, Properties.Resources.InvalidCommandValue, reply.Command));
             }
         }
 
@@ -3858,7 +3910,7 @@ namespace Gurux.DLMS
         {
             if (!GXDLMS.UseHdlc(Settings.InterfaceType))
             {
-                throw new Exception("This method can be used only to generate HDLC custom frames");
+                throw new Exception(Properties.Resources.CustomFrameRequiresHdlc);
             }
             return GXDLMS.GetHdlcFrame(Settings, command, data, true);
         }
@@ -3902,7 +3954,7 @@ namespace Gurux.DLMS
                 }
                 return reply;
             }
-            throw new Exception("This method can be used only to generate HDLC or WRAPPER custom frames");
+            throw new Exception(Properties.Resources.CustomFrameRequiresHdlcOrWrapper);
         }
 
         /// <summary>

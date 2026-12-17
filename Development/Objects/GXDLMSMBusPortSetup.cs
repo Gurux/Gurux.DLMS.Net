@@ -35,6 +35,7 @@ using Gurux.DLMS.Objects.Enums;
 
 namespace Gurux.DLMS.Objects
 {
+
     /// <summary>
     /// <para>Configures an M-Bus port through which a device provides its DLMS server. It includes addressing, packet size and listening periods.</para>
     /// </summary>
@@ -46,6 +47,7 @@ namespace Gurux.DLMS.Objects
     /// </remarks>
     public class GXDLMSMBusPortSetup : GXDLMSObject, IGXDLMSBase
     {
+
         /// <summary>
         /// Initializes a new instance of the <see cref="GXDLMSMBusPortSetup" /> class.
         /// </summary>
@@ -205,7 +207,7 @@ namespace Gurux.DLMS.Objects
         public override object[] GetValues()
         {
             return new object[] { LogicalName, ProfileSelection, PortCommunicationStatus, DataHeaderType, PrimaryAddress, IdentificationNumber,
-            ManufacturerId,Version, DeviceType, MaxPduSize, ListeningWindow };
+            ManufacturerId, MBusVersion, DeviceType, MaxPduSize, ListeningWindow };
         }
 
         #region IGXDLMSBase Members
@@ -282,9 +284,9 @@ namespace Gurux.DLMS.Objects
         /// <inheritdoc />
         string[] IGXDLMSBase.GetNames()
         {
-            return new string[] { Internal.GXCommon.GetLogicalNameString(),  "Profile selection", "Port communication status",
-                "Data header type", "Primary address", "Identification number",
-            "Manufacturer Id", "MBus version", "Device type", "Max PDU size", "Listening window"};
+            return new string[] { Internal.GXCommon.GetLogicalNameString(),  Properties.Resources.CosemProfileSelection, Properties.Resources.CosemPortCommunicationStatus,
+                Properties.Resources.CosemDataHeaderType, Properties.Resources.CosemPrimaryAddress, Properties.Resources.CosemIdentificationNumber,
+            Properties.Resources.CosemManufacturerId, Properties.Resources.CosemMBusVersion, Properties.Resources.CosemDeviceType, Properties.Resources.CosemMaxPDUSize, Properties.Resources.CosemListeningWindow};
         }
 
         /// <inheritdoc />
@@ -339,7 +341,7 @@ namespace Gurux.DLMS.Objects
                 case 11:
                     return DataType.Array;
                 default:
-                    throw new ArgumentException("GetDataType failed. Invalid attribute index.");
+                    throw new ArgumentException(Properties.Resources.GetDataTypeFailedInvalidAttributeIndex);
             }
         }
 
@@ -465,7 +467,7 @@ namespace Gurux.DLMS.Objects
             PrimaryAddress = (byte)reader.ReadElementContentAsInt("PrimaryAddress");
             IdentificationNumber = (UInt32)reader.ReadElementContentAsInt("IdentificationNumber");
             ManufacturerId = (UInt16)reader.ReadElementContentAsInt("ManufacturerId");
-            MBusVersion = (byte)reader.ReadElementContentAsInt("Version");
+            MBusVersion = (byte)reader.ReadElementContentAsInt("MBusVersion");
             DeviceType = (MBusDeviceType)reader.ReadElementContentAsInt("DeviceType");
             MaxPduSize = (UInt16)reader.ReadElementContentAsInt("MaxPduSize");
             ListeningWindow.Clear();
@@ -490,7 +492,7 @@ namespace Gurux.DLMS.Objects
             writer.WriteElementString("PrimaryAddress", PrimaryAddress);
             writer.WriteElementString("IdentificationNumber", IdentificationNumber);
             writer.WriteElementString("ManufacturerId", ManufacturerId);
-            writer.WriteElementString("Version", MBusVersion);
+            writer.WriteElementString("MBusVersion", MBusVersion);
             writer.WriteElementString("DeviceType", (int)DeviceType);
             writer.WriteElementString("MaxPduSize", MaxPduSize);
             writer.WriteStartElement("ListeningWindow");
@@ -508,6 +510,7 @@ namespace Gurux.DLMS.Objects
             writer.WriteEndElement();
 
         }
+
         /// <inheritdoc />
         void IGXDLMSBase.PostLoad(GXXmlReader reader)
         {

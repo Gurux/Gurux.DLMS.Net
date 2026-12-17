@@ -54,8 +54,12 @@ namespace Gurux.DLMS.Objects
     /// </remarks>
     public class GXDLMSAssociationLogicalName : GXDLMSObject, IGXDLMSBase
     {
-        private Dictionary<GXDLMSObject, int[]> accessRights = new Dictionary<GXDLMSObject, int[]>();
-        private Dictionary<GXDLMSObject, int[]> methodAccessRights = new Dictionary<GXDLMSObject, int[]>();
+
+        /// <summary>Attribute access modes indexed by associated object.</summary>
+        private Dictionary<GXDLMSObject, int[]> _accessRights = new Dictionary<GXDLMSObject, int[]>();
+
+        /// <summary>Method access modes indexed by associated object.</summary>
+        private Dictionary<GXDLMSObject, int[]> _methodAccessRights = new Dictionary<GXDLMSObject, int[]>();
 
         /// <summary>
         /// Initializes a new instance of the <see cref="GXDLMSAssociationLogicalName" /> class.
@@ -260,11 +264,11 @@ namespace Gurux.DLMS.Objects
         {
             if (AuthenticationMechanismName.MechanismId == Authentication.None)
             {
-                throw new ArgumentException("Invalid authentication level in MechanismId.");
+                throw new ArgumentException(Properties.Resources.InvalidAuthenticationLevelInMechanismId);
             }
             if (AuthenticationMechanismName.MechanismId == Authentication.HighGMAC)
             {
-                throw new ArgumentException("HighGMAC secret is updated using Security setup.");
+                throw new ArgumentException(Properties.Resources.HighGMACSecretIsUpdatedUsingSecuritySetup);
             }
             if (AuthenticationMechanismName.MechanismId == Authentication.Low)
             {
@@ -459,7 +463,7 @@ namespace Gurux.DLMS.Objects
                 }
                 if (key == null)
                 {
-                    throw new ArgumentNullException("Signing key is not set.");
+                    throw new ArgumentNullException(Properties.Resources.SigningKeyIsNotSet);
                 }
                 System.Diagnostics.Debug.WriteLine("Public signed key: " + pub.ToHex());
                 GXEcdsa sig = new GXEcdsa(pub);
@@ -632,7 +636,7 @@ namespace Gurux.DLMS.Objects
                             list[pos] = (int)obj.GetAccess(1 + pos);
                         }
                     }
-                    accessRights[obj] = list;
+                    _accessRights[obj] = list;
                     count = ((IGXDLMSBase)obj).GetMethodCount();
                     list = new int[count];
                     for (int pos = 0; pos != count; ++pos)
@@ -646,7 +650,7 @@ namespace Gurux.DLMS.Objects
                             list[pos] = (int)obj.GetMethodAccess(1 + pos);
                         }
                     }
-                    methodAccessRights[obj] = list;
+                    _methodAccessRights[obj] = list;
                 }
             }
         }
@@ -743,38 +747,38 @@ namespace Gurux.DLMS.Objects
             if (Version == 0)
             {
                 return new string[] {Internal.GXCommon.GetLogicalNameString(),
-                                 "Object List",
-                                 "Associated partners Id",
-                                 "Application Context Name",
-                                 "xDLMS Context Info",
-                                 "Authentication Mechanism Name",
-                                 "Secret",
-                                 "Association Status"
+                                 Properties.Resources.CosemObjectList,
+                                 Properties.Resources.CosemAssociatedPartnersId,
+                                 Properties.Resources.CosemApplicationContextName,
+                                 Properties.Resources.CosemXDLMSContextInfo,
+                                 Properties.Resources.CosemAuthenticationMechanismName,
+                                 Properties.Resources.CosemSecret,
+                                 Properties.Resources.CosemAssociationStatus
                                 };
             }
             if (Version == 1)
             {
                 return new string[] {Internal.GXCommon.GetLogicalNameString(),
-                             "Object List",
-                             "Associated partners Id",
-                             "Application Context Name",
-                             "xDLMS Context Info",
-                             "Authentication Mechanism Name",
-                             "Secret",
-                             "Association Status",
-                             "Security Setup Reference"
+                             Properties.Resources.CosemObjectList,
+                             Properties.Resources.CosemAssociatedPartnersId,
+                             Properties.Resources.CosemApplicationContextName,
+                             Properties.Resources.CosemXDLMSContextInfo,
+                             Properties.Resources.CosemAuthenticationMechanismName,
+                             Properties.Resources.CosemSecret,
+                             Properties.Resources.CosemAssociationStatus,
+                             Properties.Resources.CosemSecuritySetupReference
                             };
             }
             return new string[] {Internal.GXCommon.GetLogicalNameString(),
-                             "Object List",
-                             "Associated partners Id",
-                             "Application Context Name",
-                             "xDLMS Context Info",
-                             "Authentication Mechanism Name",
-                             "Secret",
-                             "Association Status",
-                             "Security Setup Reference",
-                             "UserList", "CurrentUser"
+                             Properties.Resources.CosemObjectList,
+                             Properties.Resources.CosemAssociatedPartnersId,
+                             Properties.Resources.CosemApplicationContextName,
+                             Properties.Resources.CosemXDLMSContextInfo,
+                             Properties.Resources.CosemAuthenticationMechanismName,
+                             Properties.Resources.CosemSecret,
+                             Properties.Resources.CosemAssociationStatus,
+                             Properties.Resources.CosemSecuritySetupReference,
+                             Properties.Resources.CosemUserList, Properties.Resources.CosemCurrentUser
                             };
 
         }
@@ -783,10 +787,12 @@ namespace Gurux.DLMS.Objects
         string[] IGXDLMSBase.GetMethodNames()
         {
             if (Version > 1)
-                return new string[] { "Reply to HLS authentication", "Change HLS secret",
-                "Add object", "Remove object", "Add user", "Remove user"};
-            return new string[] { "Reply to HLS authentication", "Change HLS secret",
-                "Add object", "Remove object"};
+            {
+                return new string[] { Properties.Resources.CosemReplyToHLSAuthentication, Properties.Resources.CosemChangeHLSSecret,
+                Properties.Resources.CosemAddObject, Properties.Resources.CosemRemoveObject, Properties.Resources.CosemAddUser, Properties.Resources.CosemRemoveUser};
+            }
+            return new string[] { Properties.Resources.CosemReplyToHLSAuthentication, Properties.Resources.CosemChangeHLSSecret,
+                Properties.Resources.CosemAddObject, Properties.Resources.CosemRemoveObject};
         }
 
         /// <inheritdoc />
@@ -799,10 +805,14 @@ namespace Gurux.DLMS.Objects
         int IGXDLMSBase.GetAttributeCount()
         {
             if (Version > 1)
+            {
                 return 11;
+            }
             //Security Setup Reference is from version 1.
             if (Version > 0)
+            {
                 return 9;
+            }
             return 8;
         }
 
@@ -810,7 +820,9 @@ namespace Gurux.DLMS.Objects
         int IGXDLMSBase.GetMethodCount()
         {
             if (Version > 1)
+            {
                 return 6;
+            }
             return 4;
         }
 
@@ -819,6 +831,7 @@ namespace Gurux.DLMS.Objects
         /// </summary>
         /// <param name="settings">The DLMS session settings used to encode or decode the values.</param>
         /// <param name="e">The attribute-access arguments, including the value and block-transfer state.</param>
+        /// <returns>Encoded portion of the association view for this transfer.</returns>
         private GXByteBuffer GetObjects(GXDLMSSettings settings, ValueEventArgs e)
         {
             bool found = false;
@@ -832,7 +845,7 @@ namespace Gurux.DLMS.Objects
                 {
                     foreach (GXDLMSObject it in ObjectList)
                     {
-                        if (it != this && it.ObjectType == ObjectType.AssociationLogicalName)
+                        if ((it != this || !settings.IsServer) && it.ObjectType == ObjectType.AssociationLogicalName)
                         {
                             if (it.LogicalName == "0.0.40.0.0.255")
                             {
@@ -947,6 +960,10 @@ namespace Gurux.DLMS.Objects
                 {
                     m = (byte)server.NotifyGetAttributeAccess(e);
                 }
+                else if (_accessRights.TryGetValue(item, out int[] attributeModes) && attributeModes != null)
+                {
+                    m = pos < attributeModes.Length ? (byte)attributeModes[pos] : (byte)0;
+                }
                 else
                 {
                     if (Version < 3)
@@ -998,6 +1015,10 @@ namespace Gurux.DLMS.Objects
                 if (server != null)
                 {
                     m = (byte)server.NotifyGetMethodAccess(e);
+                }
+                else if (_methodAccessRights.TryGetValue(item, out int[] methodModes) && methodModes != null)
+                {
+                    m = pos < methodModes.Length ? (byte)methodModes[pos] : (byte)0;
                 }
                 else
                 {
@@ -1126,6 +1147,7 @@ namespace Gurux.DLMS.Objects
         /// Returns User list.
         /// </summary>
         /// <param name="settings">The DLMS session settings used to encode or decode the values.</param>
+        /// <returns>Encoded user identifiers and names for the association.</returns>
         private GXByteBuffer GetUserList(GXDLMSSettings settings)
         {
             GXByteBuffer data = new GXByteBuffer();
@@ -1205,7 +1227,7 @@ namespace Gurux.DLMS.Objects
                     return DataType.Structure;
                 }
             }
-            throw new ArgumentException("GetDataType failed. Invalid attribute index.");
+            throw new ArgumentException(Properties.Resources.GetDataTypeFailedInvalidAttributeIndex);
         }
 
         /// <inheritdoc />
@@ -1316,6 +1338,7 @@ namespace Gurux.DLMS.Objects
         /// <param name="settings">The DLMS session settings used to encode or decode the values.</param>
         /// <param name="item">Received data.</param>
         /// <param name="add">Is data added to settings object list.</param>
+        /// <returns>The object resolved from the association entry.</returns>
         private GXDLMSObject GetObject(GXDLMSSettings settings, List<object> item, bool add)
         {
             ObjectType type = (ObjectType)Convert.ToInt32(item[0]);
@@ -1759,7 +1782,7 @@ namespace Gurux.DLMS.Objects
                         {
                             str = target.Substring(6);
                             reader.Read();
-                            ObjectType type = (ObjectType)Enum.Parse(typeof(ObjectType), str);
+                            ObjectType type = GXXmlReader.ParseObjectType(str);
                             string ln = reader.ReadElementContentAsString("LN");
                             obj = reader.Objects.FindByLN(type, ln);
                             if (obj == null)
@@ -1769,10 +1792,8 @@ namespace Gurux.DLMS.Objects
                                 obj.LogicalName = ln;
                                 reader.Objects.Add(obj);
                             }
-                            if (obj != this)
-                            {
-                                ObjectList.Add(obj);
-                            }
+                            obj.Version = checked((byte)reader.ReadElementContentAsInt("Version", obj.Version));
+                            ObjectList.Add(obj);
                             // methodAccessRights
                             string access = reader.ReadElementContentAsString("Access");
                             int pos = 0;
@@ -1784,7 +1805,7 @@ namespace Gurux.DLMS.Objects
                                     buff[pos] = (it - 0x30);
                                     ++pos;
                                 }
-                                accessRights[obj] = buff;
+                                _accessRights[obj] = buff;
                                 pos = 0;
                             }
                             access = reader.ReadElementContentAsString("Access3");
@@ -1795,7 +1816,7 @@ namespace Gurux.DLMS.Objects
                                 {
                                     buff[pos] = int.Parse(access.Substring(4 * pos, 4), NumberStyles.HexNumber) & ~0x8000;
                                 }
-                                accessRights[obj] = buff;
+                                _accessRights[obj] = buff;
                                 pos = 0;
                             }
                             access = reader.ReadElementContentAsString("MethodAccess");
@@ -1807,7 +1828,7 @@ namespace Gurux.DLMS.Objects
                                     buff[pos] = (it - 0x30);
                                     ++pos;
                                 }
-                                methodAccessRights[obj] = buff;
+                                _methodAccessRights[obj] = buff;
                             }
                             access = reader.ReadElementContentAsString("MethodAccess3");
                             if (!string.IsNullOrEmpty(access))
@@ -1817,7 +1838,7 @@ namespace Gurux.DLMS.Objects
                                 {
                                     buff[pos] = int.Parse(access.Substring(4 * pos, 4), NumberStyles.HexNumber) & ~0x8000;
                                 }
-                                methodAccessRights[obj] = buff;
+                                _methodAccessRights[obj] = buff;
                             }
                         }
                     }
@@ -1913,7 +1934,14 @@ namespace Gurux.DLMS.Objects
                 StringBuilder sb = new StringBuilder();
                 foreach (GXDLMSObject it in ObjectList)
                 {
-                    // Default association view is not saved.
+                    // Preserve the position of a self reference without nesting its definition.
+                    if (it == this || (it.ObjectType == ObjectType.AssociationLogicalName && it.LogicalName == LogicalName))
+                    {
+                        writer.WriteStartElement("GXDLMSAssociationLogicalName");
+                        writer.WriteElementString("LN", LogicalName);
+                        writer.WriteEndElement();
+                        continue;
+                    }
                     if (!(it.ObjectType == ObjectType.AssociationLogicalName
                             && (it.LogicalName == "0.0.40.0.0.255")))
                     {
@@ -1922,7 +1950,11 @@ namespace Gurux.DLMS.Objects
                             writer.WriteStartElement("GXDLMS" + it.ObjectType.ToString());
                             // Add LN
                             writer.WriteElementString("LN", it.LogicalName);
-                            if (!accessRights.ContainsKey(it))
+                            if (it.Version != 0)
+                            {
+                                writer.WriteElementString("Version", it.Version);
+                            }
+                            if (!_accessRights.ContainsKey(it))
                             {
                                 if (Version < 3)
                                 {
@@ -1940,9 +1972,9 @@ namespace Gurux.DLMS.Objects
                                 }
                             }
                             // Add access rights if set.
-                            if (accessRights.ContainsKey(it))
+                            if (_accessRights.ContainsKey(it))
                             {
-                                int[] buff = accessRights[it];
+                                int[] buff = _accessRights[it];
                                 sb.Length = 0;
                                 for (int pos = 0; pos != buff.Length; ++pos)
                                 {
@@ -1965,7 +1997,7 @@ namespace Gurux.DLMS.Objects
                                     writer.WriteElementString("Access3", sb.ToString());
                                 }
                             }
-                            if (!methodAccessRights.ContainsKey(it))
+                            if (!_methodAccessRights.ContainsKey(it))
                             {
                                 if (Version < 3)
                                 {
@@ -1982,9 +2014,9 @@ namespace Gurux.DLMS.Objects
                                     }
                                 }
                             }
-                            if (methodAccessRights.ContainsKey(it))
+                            if (_methodAccessRights.ContainsKey(it))
                             {
-                                int[] buff = methodAccessRights[it];
+                                int[] buff = _methodAccessRights[it];
                                 sb.Length = 0;
                                 for (int pos = 0; pos != buff.Length; ++pos)
                                 {
@@ -2262,7 +2294,7 @@ namespace Gurux.DLMS.Objects
         /// <returns><see langword="true" /> when the requested condition holds; otherwise, <see langword="false" />.</returns>
         public bool IsAccessRightSet(GXDLMSObject target)
         {
-            return accessRights.ContainsKey(target);
+            return _accessRights.ContainsKey(target);
         }
 
         /// <summary>
@@ -2278,15 +2310,15 @@ namespace Gurux.DLMS.Objects
             {
                 return GetAccess(index);
             }
-            if (accessRights.Count == 0)
+            if (_accessRights.Count == 0)
             {
                 return AccessMode.ReadWrite;
             }
-            if (!accessRights.ContainsKey(target))
+            if (!_accessRights.ContainsKey(target))
             {
                 return AccessMode.NoAccess;
             }
-            int[] tmp = accessRights[target];
+            int[] tmp = _accessRights[target];
             if (tmp == null)
             {
                 return (AccessMode)GetAttributeAccess(target, index);
@@ -2306,15 +2338,15 @@ namespace Gurux.DLMS.Objects
         /// <param name="access">Access mode.</param>
         public void SetAccess(GXDLMSObject target, int index, AccessMode access)
         {
-            if (accessRights.ContainsKey(target))
+            if (_accessRights.ContainsKey(target))
             {
-                accessRights[target][index - 1] = (int)access;
+                _accessRights[target][index - 1] = (int)access;
             }
             else
             {
                 int[] list = new int[((IGXDLMSBase)target).GetAttributeCount()].Fill(3);
                 list[index - 1] = (int)access;
-                accessRights[target] = list;
+                _accessRights[target] = list;
             }
         }
 
@@ -2328,14 +2360,14 @@ namespace Gurux.DLMS.Objects
             int count = ((IGXDLMSBase)target).GetAttributeCount();
             if (count < access.Length)
             {
-                throw new Exception("Invalid access buffer.");
+                throw new Exception(Properties.Resources.InvalidAccessBuffer);
             }
             int[] buff = new int[count].Fill(3);
             for (int pos = 0; pos != access.Length; ++pos)
             {
                 buff[pos] = (int)access[pos];
             }
-            accessRights[target] = buff;
+            _accessRights[target] = buff;
         }
 
         /// <summary>
@@ -2349,7 +2381,7 @@ namespace Gurux.DLMS.Objects
         {
             if (this.Version > 2)
             {
-                throw new ArgumentException("Use SetDefaultMethodAccess3 to set default method access for logical name association version 3.");
+                throw new ArgumentException(Properties.Resources.Version3AssociationMethodAccessRequired);
             }
             foreach (GXDLMSObject obj in ObjectList)
             {
@@ -2359,7 +2391,7 @@ namespace Gurux.DLMS.Objects
                 {
                     list[pos] = (int)mode;
                 }
-                accessRights[obj] = list;
+                _accessRights[obj] = list;
             }
         }
 
@@ -2374,7 +2406,7 @@ namespace Gurux.DLMS.Objects
         {
             if (this.Version < 3)
             {
-                throw new ArgumentException("Use SetDefaultMethodAccess to set default method access for logical name association version 3.");
+                throw new ArgumentException(Properties.Resources.Version3AssociationMethodAccess);
             }
             foreach (GXDLMSObject obj in ObjectList)
             {
@@ -2384,7 +2416,7 @@ namespace Gurux.DLMS.Objects
                 {
                     list[pos] = (int)mode;
                 }
-                accessRights[obj] = list;
+                _accessRights[obj] = list;
             }
         }
 
@@ -2399,7 +2431,7 @@ namespace Gurux.DLMS.Objects
         {
             if (this.Version > 2)
             {
-                throw new ArgumentException("Use SetDefaultMethodAccess3 to set default method access for logical name association version 3.");
+                throw new ArgumentException(Properties.Resources.Version3AssociationMethodAccessRequired);
             }
             foreach (GXDLMSObject obj in ObjectList)
             {
@@ -2409,7 +2441,7 @@ namespace Gurux.DLMS.Objects
                 {
                     list[pos] = (int)mode;
                 }
-                methodAccessRights[obj] = list;
+                _methodAccessRights[obj] = list;
             }
         }
 
@@ -2424,7 +2456,7 @@ namespace Gurux.DLMS.Objects
         {
             if (this.Version < 3)
             {
-                throw new ArgumentException("Use SetDefaultMethodAccess to set default method access for logical name association version 1 or 2.");
+                throw new ArgumentException(Properties.Resources.LegacyAssociationMethodAccess);
             }
             foreach (GXDLMSObject obj in ObjectList)
             {
@@ -2434,7 +2466,7 @@ namespace Gurux.DLMS.Objects
                 {
                     list[pos] = (int)mode;
                 }
-                methodAccessRights[obj] = list;
+                _methodAccessRights[obj] = list;
             }
         }
 
@@ -2446,19 +2478,19 @@ namespace Gurux.DLMS.Objects
         /// <returns>Method access mode.</returns>
         public MethodAccessMode GetMethodAccess(GXDLMSObject target, int index)
         {
-            if (!methodAccessRights.ContainsKey(target))
+            if (!_methodAccessRights.ContainsKey(target))
             {
                 return MethodAccessMode.Access;
             }
             if (target == this ||
                 (target is GXDLMSAssociationLogicalName && target.LogicalName == "0.0.40.0.0.255")
-                || methodAccessRights[target] == null)
+                || _methodAccessRights[target] == null)
             {
                 return this.GetMethodAccess(index);
             }
-            if (index <= methodAccessRights[target].Length)
+            if (index <= _methodAccessRights[target].Length)
             {
-                return (MethodAccessMode)methodAccessRights[target][index - 1];
+                return (MethodAccessMode)_methodAccessRights[target][index - 1];
             }
             return MethodAccessMode.NoAccess;
         }
@@ -2471,15 +2503,15 @@ namespace Gurux.DLMS.Objects
         /// <param name="access">Method access mode.</param>
         public void SetMethodAccess(GXDLMSObject target, int index, MethodAccessMode access)
         {
-            if (methodAccessRights.ContainsKey(target))
+            if (_methodAccessRights.ContainsKey(target))
             {
-                methodAccessRights[target][index - 1] = (int)access;
+                _methodAccessRights[target][index - 1] = (int)access;
             }
             else
             {
                 int[] list = new int[((IGXDLMSBase)target).GetMethodCount()].Fill(1);
                 list[index - 1] = (int)access;
-                methodAccessRights[target] = list;
+                _methodAccessRights[target] = list;
             }
         }
 
@@ -2493,14 +2525,14 @@ namespace Gurux.DLMS.Objects
             int count = ((IGXDLMSBase)target).GetMethodCount();
             if (count < access.Length)
             {
-                throw new Exception("Invalid access buffer.");
+                throw new Exception(Properties.Resources.InvalidAccessBuffer);
             }
             int[] buff = new int[count].Fill(1);
             for (int pos = 0; pos != access.Length; ++pos)
             {
                 buff[pos] = (int)access[pos];
             }
-            methodAccessRights[target] = buff;
+            _methodAccessRights[target] = buff;
         }
 
         /// <summary>
@@ -2527,12 +2559,12 @@ namespace Gurux.DLMS.Objects
             {
                 return GetAccess3(index);
             }
-            if (accessRights.Count == 0)
+            if (_accessRights.Count == 0)
             {
                 return AccessMode3.Read | AccessMode3.Write;
             }
             int[] tmp;
-            if (!accessRights.TryGetValue(target, out tmp))
+            if (!_accessRights.TryGetValue(target, out tmp))
             {
                 return AccessMode3.NoAccess;
             }
@@ -2551,15 +2583,15 @@ namespace Gurux.DLMS.Objects
         /// <param name="access">Access mode.</param>
         public void SetAccess3(GXDLMSObject target, int index, AccessMode3 access)
         {
-            if (accessRights.ContainsKey(target))
+            if (_accessRights.ContainsKey(target))
             {
-                accessRights[target][index - 1] = (int)access;
+                _accessRights[target][index - 1] = (int)access;
             }
             else
             {
                 int[] list = new int[((IGXDLMSBase)target).GetAttributeCount()].Fill(3);
                 list[index - 1] = (int)access;
-                accessRights[target] = list;
+                _accessRights[target] = list;
             }
         }
 
@@ -2573,14 +2605,14 @@ namespace Gurux.DLMS.Objects
             int count = ((IGXDLMSBase)target).GetAttributeCount();
             if (count < access.Length)
             {
-                throw new Exception("Invalid access buffer.");
+                throw new Exception(Properties.Resources.InvalidAccessBuffer);
             }
             int[] buff = new int[count].Fill(3);
             for (int pos = 0; pos != access.Length; ++pos)
             {
                 buff[pos] = (int)access[pos];
             }
-            accessRights[target] = buff;
+            _accessRights[target] = buff;
         }
 
         /// <summary>
@@ -2591,7 +2623,7 @@ namespace Gurux.DLMS.Objects
         /// <returns>Method access mode.</returns>
         public MethodAccessMode3 GetMethodAccess3(GXDLMSObject target, int index)
         {
-            if (methodAccessRights.Count == 0)
+            if (_methodAccessRights.Count == 0)
             {
                 return MethodAccessMode3.Access;
             }
@@ -2600,7 +2632,7 @@ namespace Gurux.DLMS.Objects
             {
                 return (MethodAccessMode3)GetMethodAccess3(index);
             }
-            if (!methodAccessRights.TryGetValue(target, out int[] rights))
+            if (!_methodAccessRights.TryGetValue(target, out int[] rights))
             {
                 return MethodAccessMode3.NoAccess;
             }
@@ -2619,15 +2651,15 @@ namespace Gurux.DLMS.Objects
         /// <param name="access">Method access mode.</param>
         public void SetMethodAccess3(GXDLMSObject target, int index, MethodAccessMode3 access)
         {
-            if (methodAccessRights.ContainsKey(target))
+            if (_methodAccessRights.ContainsKey(target))
             {
-                methodAccessRights[target][index - 1] = (int)access;
+                _methodAccessRights[target][index - 1] = (int)access;
             }
             else
             {
                 int[] list = new int[((IGXDLMSBase)target).GetMethodCount()].Fill(1);
                 list[index - 1] = (int)access;
-                methodAccessRights[target] = list;
+                _methodAccessRights[target] = list;
             }
         }
 
@@ -2641,14 +2673,14 @@ namespace Gurux.DLMS.Objects
             int count = ((IGXDLMSBase)target).GetMethodCount();
             if (count < access.Length)
             {
-                throw new Exception("Invalid access buffer.");
+                throw new Exception(Properties.Resources.InvalidAccessBuffer);
             }
             int[] buff = new int[count].Fill(1);
             for (int pos = 0; pos != access.Length; ++pos)
             {
                 buff[pos] = (int)access[pos];
             }
-            methodAccessRights[target] = buff;
+            _methodAccessRights[target] = buff;
         }
 
     }

@@ -37,22 +37,26 @@ using System.Globalization;
 
 namespace Gurux.DLMS.Objects
 {
+
     /// <summary>
     /// Collection of DLMS objects.
     /// </summary>
     public class GXDLMSObjectCollection : IList<GXDLMSObject>,
                             ICollection<GXDLMSObject>, IEnumerable<GXDLMSObject>
     {
-        private List<GXDLMSObject> Objects;
+
+        /// <summary>Stores the COSEM objects in collection order.</summary>
+        private List<GXDLMSObject> _objects;
 
         #region Protected Properties
+
         /// <summary>
         /// Returns the list of items in the class.
         /// </summary>
         protected List<GXDLMSObject> Items
         {
-            get { return this.Objects; }
-            private set { this.Objects = value; }
+            get { return this._objects; }
+            private set { this._objects = value; }
         }
         #endregion
 
@@ -76,6 +80,7 @@ namespace Gurux.DLMS.Objects
         }
 
         #region IList Methods
+
         /// <summary>
         /// Gets or sets the element at the specified index.
         /// </summary>
@@ -274,7 +279,7 @@ namespace Gurux.DLMS.Objects
         /// <returns>The index of item if found in the list; otherwise, -1.</returns>
         public int IndexOf(GXDLMSObject item)
         {
-            return Objects.IndexOf(item);
+            return _objects.IndexOf(item);
         }
 
         #endregion
@@ -288,7 +293,7 @@ namespace Gurux.DLMS.Objects
         /// <param name="item">The object to locate, add or remove.</param>
         public void Add(GXDLMSObject item)
         {
-            Objects.Add(item);
+            _objects.Add(item);
             if (item.Parent == null)
             {
                 item.Parent = this;
@@ -300,7 +305,7 @@ namespace Gurux.DLMS.Objects
         /// </summary>
         public void Clear()
         {
-            Objects.Clear();
+            _objects.Clear();
         }
 
         /// <summary>
@@ -311,7 +316,7 @@ namespace Gurux.DLMS.Objects
         /// <returns><see langword="true" /> if the object is present; otherwise, <see langword="false" />.</returns>
         public bool Contains(GXDLMSObject item)
         {
-            return Objects.Contains(item);
+            return _objects.Contains(item);
         }
 
         /// <summary>
@@ -322,7 +327,7 @@ namespace Gurux.DLMS.Objects
         /// <param name="arrayIndex">The zero-based destination index in the array.</param>
         public void CopyTo(GXDLMSObject[] array, int arrayIndex)
         {
-            Objects.CopyTo(array, arrayIndex);
+            _objects.CopyTo(array, arrayIndex);
         }
 
         /// <summary>
@@ -332,7 +337,7 @@ namespace Gurux.DLMS.Objects
         {
             get
             {
-                return Objects.Count;
+                return _objects.Count;
             }
         }
 
@@ -359,7 +364,7 @@ namespace Gurux.DLMS.Objects
             {
                 item.Parent = null;
             }
-            return Objects.Remove(item);
+            return _objects.Remove(item);
         }
 
         #endregion
@@ -373,7 +378,7 @@ namespace Gurux.DLMS.Objects
         /// <returns>An enumerator over the COSEM objects in collection order.</returns>
         public IEnumerator<GXDLMSObject> GetEnumerator()
         {
-            return Objects.GetEnumerator();
+            return _objects.GetEnumerator();
         }
 
         #endregion
@@ -383,7 +388,7 @@ namespace Gurux.DLMS.Objects
         /// <inheritdoc />
         IEnumerator IEnumerable.GetEnumerator()
         {
-            return Objects.GetEnumerator();
+            return _objects.GetEnumerator();
         }
 
         #endregion
@@ -394,13 +399,13 @@ namespace Gurux.DLMS.Objects
         /// <inheritdoc />
         void ICollection<GXDLMSObject>.Clear()
         {
-            Objects.Clear();
+            _objects.Clear();
         }
 
         /// <inheritdoc />
         bool ICollection<GXDLMSObject>.Contains(GXDLMSObject item)
         {
-            return Objects.Contains(item);
+            return _objects.Contains(item);
         }
 
         #endregion
@@ -470,7 +475,7 @@ namespace Gurux.DLMS.Objects
                         {
                             string str = target.Substring(6);
                             reader.Read();
-                            type = (ObjectType)Enum.Parse(typeof(ObjectType), str);
+                            type = GXXmlReader.ParseObjectType(str);
                             obj = GXDLMSClient.CreateObject(type);
                             obj.Version = 0;
                         }
@@ -562,6 +567,10 @@ namespace Gurux.DLMS.Objects
                         {
                             (obj as IGXDLMSBase).Load(reader);
                             obj = null;
+                        }
+                        else
+                        {
+                            throw new System.Xml.XmlException(string.Format(System.Globalization.CultureInfo.CurrentCulture, Properties.Resources.UnexpectedCOSEMElement, reader.Name));
                         }
                     }
                     else
@@ -670,7 +679,7 @@ namespace Gurux.DLMS.Objects
                                 writer.WriteElementString("Description", it.Description);
                             }
                             //Add access rights.
-                            if (lnVersion < 3)
+                            if (lnVersion < 3 || it.ObjectType == ObjectType.AssociationShortName)
                             {
                                 StringBuilder sb = new StringBuilder();
                                 for (int pos = 1; pos != (it as IGXDLMSBase).GetAttributeCount() + 1; ++pos)

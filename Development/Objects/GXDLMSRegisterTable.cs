@@ -329,7 +329,11 @@ namespace Gurux.DLMS.Objects
                     };
                     parsed.Validate();
                     TableCellDefinition = parsed;
-                    Reset();
+                    // Reading the definition after the cells must not discard the client's values.
+                    if (settings != null && settings.IsServer)
+                    {
+                        Reset();
+                    }
                     break;
                 case 4:
                     IList scalerUnit = AsList(e.Value);
@@ -517,8 +521,23 @@ namespace Gurux.DLMS.Objects
                 GXDLMSRegisterTableDefinition definition = new GXDLMSRegisterTableDefinition();
                 definition.ClassId = (ObjectType)reader.ReadElementContentAsInt("ClassId");
                 definition.LogicalName = reader.ReadElementContentAsString("LogicalName");
-                object groups = reader.ReadElementContentAsObject("GroupEValues", null, null, 0);
-                IList items = AsList(groups ?? new object[0]);
+                IList items;
+                if (reader.IsStartElement("GroupEValues", false) && !reader.HasTypeAttribute)
+                {
+                    List<byte> groupValues = new List<byte>();
+                    reader.IsStartElement("GroupEValues", true);
+                    while (reader.IsStartElement("Item", false))
+                    {
+                        groupValues.Add(checked((byte)reader.ReadElementContentAsInt("Item")));
+                    }
+                    reader.ReadEndElement("GroupEValues");
+                    items = groupValues;
+                }
+                else
+                {
+                    object groups = reader.ReadElementContentAsObject("GroupEValues", null, null, 0);
+                    items = AsList(groups ?? new object[0]);
+                }
                 definition.GroupEValues = new byte[items.Count];
                 for (int pos = 0; pos != items.Count; ++pos)
                 {

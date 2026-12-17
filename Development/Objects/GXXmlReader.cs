@@ -34,12 +34,33 @@ using System.Xml;
 
 namespace Gurux.DLMS.Objects
 {
+
     /// <summary>
     /// Reads COSEM object values and metadata from an XML file or stream.
     /// </summary>
     public class GXXmlReader : IDisposable
     {
-        XmlReader reader = null;
+
+        /// <summary>Resolves a COSEM type while ignoring differences in case and underscores.</summary>
+        /// <param name="name">Type name without the GXDLMS prefix.</param>
+        /// <returns>Object type represented by the XML name.</returns>
+        /// <exception cref="ArgumentException">The name cannot be parsed as an object type.</exception>
+        internal static ObjectType ParseObjectType(string name)
+        {
+            // Different bindings capitalise acronyms and separate IEC numbers differently.
+            string key = name.Replace("_", "");
+            foreach (string candidate in Enum.GetNames(typeof(ObjectType)))
+            {
+                if (string.Equals(key, candidate.Replace("_", ""), StringComparison.OrdinalIgnoreCase))
+                {
+                    return (ObjectType)Enum.Parse(typeof(ObjectType), candidate);
+                }
+            }
+            return (ObjectType)Enum.Parse(typeof(ObjectType), name);
+        }
+
+        /// <summary>Underlying reader positioned at the current COSEM XML node.</summary>
+        XmlReader _reader = null;
 
         /// <summary>
         /// Collection of read objects.
@@ -56,12 +77,12 @@ namespace Gurux.DLMS.Objects
         /// </summary>
         public void Dispose()
         {
-            if (reader != null)
+            if (_reader != null)
             {
 #if !WINDOWS_UWP
-                reader.Close();
+                _reader.Close();
 #endif
-                reader = null;
+                _reader = null;
             }
         }
 
@@ -71,7 +92,7 @@ namespace Gurux.DLMS.Objects
         /// <param name="stream">The stream containing the serialized COSEM objects.</param>
         internal GXXmlReader(Stream stream)
         {
-            reader = XmlReader.Create(stream);
+            _reader = XmlReader.Create(stream);
             Objects = new GXDLMSObjectCollection();
         }
 
@@ -81,7 +102,7 @@ namespace Gurux.DLMS.Objects
         /// <param name="filename">The path of the XML file containing the serialized COSEM objects.</param>
         internal GXXmlReader(string filename)
         {
-            reader = XmlReader.Create(filename);
+            _reader = XmlReader.Create(filename);
             Objects = new GXDLMSObjectCollection();
         }
 
@@ -92,7 +113,7 @@ namespace Gurux.DLMS.Objects
         {
             get
             {
-                return reader.Name;
+                return _reader.Name;
             }
         }
 
@@ -101,9 +122,9 @@ namespace Gurux.DLMS.Objects
         /// </summary>
         private void GetNext()
         {
-            while (reader.NodeType == XmlNodeType.Comment || reader.NodeType == XmlNodeType.Whitespace)
+            while (_reader.NodeType == XmlNodeType.Comment || _reader.NodeType == XmlNodeType.Whitespace)
             {
-                reader.Read();
+                _reader.Read();
             }
         }
 
@@ -114,7 +135,7 @@ namespace Gurux.DLMS.Objects
         {
             get
             {
-                return reader.EOF;
+                return _reader.EOF;
             }
         }
 
@@ -125,7 +146,7 @@ namespace Gurux.DLMS.Objects
         /// <returns><see langword="true" /> if another XML node was read; otherwise, <see langword="false" />.</returns>
         public bool Read()
         {
-            return reader.Read();
+            return _reader.Read();
         }
 
         /// <summary>
@@ -136,9 +157,9 @@ namespace Gurux.DLMS.Objects
         public void ReadEndElement(string name)
         {
             GetNext();
-            if (reader.NodeType == XmlNodeType.EndElement && string.Compare(name, reader.Name, true) == 0)
+            if (_reader.NodeType == XmlNodeType.EndElement && string.Compare(name, _reader.Name, true) == 0)
             {
-                reader.Read();
+                _reader.Read();
                 GetNext();
             }
         }
@@ -153,18 +174,18 @@ namespace Gurux.DLMS.Objects
         public bool IsStartElement(string name, bool getNext)
         {
             GetNext();
-            bool ret = reader.IsStartElement(name);
-            if (getNext && (ret || (reader.NodeType == XmlNodeType.EndElement && string.Compare(name, reader.Name, true) == 0)))
+            bool ret = _reader.IsStartElement(name);
+            if (getNext && (ret || (_reader.NodeType == XmlNodeType.EndElement && string.Compare(name, _reader.Name, true) == 0)))
             {
-                bool isEmpty = reader.IsEmptyElement;
-                reader.Read();
+                bool isEmpty = _reader.IsEmptyElement;
+                _reader.Read();
                 if (!ret)
                 {
                     ret = IsStartElement(name, getNext);
                 }
                 else if (isEmpty)
                 {
-                    if (reader.NodeType == XmlNodeType.Whitespace)
+                    if (_reader.NodeType == XmlNodeType.Whitespace)
                     {
                         ret = IsStartElement(name, getNext);
                     }
@@ -182,7 +203,7 @@ namespace Gurux.DLMS.Objects
         /// <returns><see langword="true" /> if the current node is a start element; otherwise, <see langword="false" />.</returns>
         public bool IsStartElement()
         {
-            return reader.IsStartElement();
+            return _reader.IsStartElement();
         }
 
         /// <summary>
@@ -193,7 +214,13 @@ namespace Gurux.DLMS.Objects
         /// <returns>The text read from the XML input.</returns>
         public string GetAttribute(int index)
         {
-            return reader.GetAttribute(index);
+            return _reader.GetAttribute(index);
+        }
+
+        /// <summary>Indicates whether the current element declares an explicit DLMS type.</summary>
+        internal bool HasTypeAttribute
+        {
+            get { return _reader.GetAttribute("Type") != null; }
         }
 
         /// <summary>
@@ -219,9 +246,9 @@ namespace Gurux.DLMS.Objects
         public int ReadElementContentAsInt(string name, int defaultValue)
         {
             GetNext();
-            if (string.Compare(name, reader.Name, true) == 0)
+            if (string.Compare(name, _reader.Name, true) == 0)
             {
-                int ret = reader.ReadElementContentAsInt();
+                int ret = _reader.ReadElementContentAsInt();
                 GetNext();
                 return ret;
             }
@@ -251,9 +278,9 @@ namespace Gurux.DLMS.Objects
         public long ReadElementContentAsLong(string name, long defaultValue)
         {
             GetNext();
-            if (string.Compare(name, reader.Name, true) == 0)
+            if (string.Compare(name, _reader.Name, true) == 0)
             {
-                long ret = reader.ReadElementContentAsLong();
+                long ret = _reader.ReadElementContentAsLong();
                 return ret;
             }
             return defaultValue;
@@ -282,9 +309,9 @@ namespace Gurux.DLMS.Objects
         public UInt64 ReadElementContentAsULong(string name, UInt64 defaultValue)
         {
             GetNext();
-            if (string.Compare(name, reader.Name, true) == 0)
+            if (string.Compare(name, _reader.Name, true) == 0)
             {
-                UInt64 ret = Convert.ToUInt64(reader.ReadElementContentAsString());
+                UInt64 ret = Convert.ToUInt64(_reader.ReadElementContentAsString());
                 return ret;
             }
             return defaultValue;
@@ -302,9 +329,9 @@ namespace Gurux.DLMS.Objects
         public double ReadElementContentAsDouble(string name, double defaultValue)
         {
             GetNext();
-            if (string.Compare(name, reader.Name, true) == 0)
+            if (string.Compare(name, _reader.Name, true) == 0)
             {
-                string str = reader.ReadElementContentAsString();
+                string str = _reader.ReadElementContentAsString();
                 double ret = double.Parse(str, CultureInfo.InvariantCulture);
                 return ret;
             }
@@ -338,27 +365,31 @@ namespace Gurux.DLMS.Objects
         public object ReadElementContentAsObject(string name, object defaultValue, GXDLMSObject obj, byte index)
         {
             GetNext();
-            if (string.Compare(name, reader.Name, true) == 0)
+            if (string.Compare(name, _reader.Name, true) == 0)
             {
                 object ret;
                 DataType uiType;
-                if (reader.AttributeCount == 0)
+                if (_reader.AttributeCount == 0)
                 {
                     ret = null;
-                    string str = reader.ReadElementContentAsString();
-                    obj.SetDataType(index, DataType.None);
+                    string str = _reader.ReadElementContentAsString();
+                    if (obj != null)
+                    {
+                        obj.SetDataType(index, DataType.None);
+                    }
                 }
                 else
                 {
-                    string tmp = reader.GetAttribute(0);
+                    string tmp = _reader.GetAttribute("Type") ?? _reader.GetAttribute(0);
                     DataType dt = (DataType)Enum.Parse(typeof(DataType), tmp);
                     if (obj != null)
                     {
                         obj.SetDataType(index, dt);
                     }
-                    if (reader.AttributeCount > 1)
+                    string ui = _reader.GetAttribute("UIType");
+                    if (!string.IsNullOrEmpty(ui))
                     {
-                        uiType = (DataType)Enum.Parse(typeof(DataType), reader.GetAttribute(1));
+                        uiType = (DataType)Enum.Parse(typeof(DataType), ui);
                     }
                     else
                     {
@@ -370,7 +401,7 @@ namespace Gurux.DLMS.Objects
                     }
                     if (dt == DataType.Array || dt == DataType.Structure)
                     {
-                        reader.Read();
+                        _reader.Read();
                         GetNext();
                         ret = ReadArray();
                         ReadEndElement(name);
@@ -378,13 +409,20 @@ namespace Gurux.DLMS.Objects
                     }
                     else
                     {
-                        string str = reader.ReadElementContentAsString();
-                        ret = GXDLMSConverter.ChangeType(str, uiType, CultureInfo.InvariantCulture);
+                        string str = _reader.ReadElementContentAsString();
+                        if (uiType == DataType.Boolean && (str == "0" || str == "1"))
+                        {
+                            ret = str == "1";
+                        }
+                        else
+                        {
+                            ret = GXDLMSConverter.ChangeType(str, uiType, CultureInfo.InvariantCulture);
+                        }
                     }
                 }
-                while (!(reader.NodeType == XmlNodeType.Element || reader.NodeType == XmlNodeType.EndElement))
+                while (!(_reader.NodeType == XmlNodeType.Element || _reader.NodeType == XmlNodeType.EndElement))
                 {
-                    reader.Read();
+                    _reader.Read();
                 }
                 return ret;
             }
@@ -414,9 +452,9 @@ namespace Gurux.DLMS.Objects
         public string ReadElementContentAsString(string name, string defaultValue)
         {
             GetNext();
-            if (string.Compare(name, reader.Name, true) == 0)
+            if (string.Compare(name, _reader.Name, true) == 0)
             {
-                string ret = reader.ReadElementContentAsString();
+                string ret = _reader.ReadElementContentAsString();
                 GetNext();
                 return ret;
             }
@@ -433,9 +471,9 @@ namespace Gurux.DLMS.Objects
         public GXDateTime ReadElementContentAsDateTime(string name)
         {
             GetNext();
-            if (string.Compare(name, reader.Name, true) == 0)
+            if (string.Compare(name, _reader.Name, true) == 0)
             {
-                string ret = reader.ReadElementContentAsString();
+                string ret = _reader.ReadElementContentAsString();
                 GetNext();
                 return new GXDateTime(ret, CultureInfo.InvariantCulture);
             }
@@ -452,9 +490,9 @@ namespace Gurux.DLMS.Objects
         public GXDate ReadElementContentAsDate(string name)
         {
             GetNext();
-            if (string.Compare(name, reader.Name, true) == 0)
+            if (string.Compare(name, _reader.Name, true) == 0)
             {
-                string ret = reader.ReadElementContentAsString();
+                string ret = _reader.ReadElementContentAsString();
                 GetNext();
                 return new GXDate(ret, CultureInfo.InvariantCulture);
             }
@@ -471,9 +509,9 @@ namespace Gurux.DLMS.Objects
         public GXTime ReadElementContentAsTime(string name)
         {
             GetNext();
-            if (string.Compare(name, reader.Name, true) == 0)
+            if (string.Compare(name, _reader.Name, true) == 0)
             {
-                string ret = reader.ReadElementContentAsString();
+                string ret = _reader.ReadElementContentAsString();
                 GetNext();
                 return new GXTime(ret, CultureInfo.InvariantCulture);
             }
@@ -483,9 +521,9 @@ namespace Gurux.DLMS.Objects
         /// <inheritdoc />
         public override string ToString()
         {
-            if (reader != null)
+            if (_reader != null)
             {
-                return reader.NodeType + ", Name=\"" + reader.Name + "\"";
+                return _reader.NodeType + ", Name=\"" + _reader.Name + "\"";
             }
             return base.ToString();
         }

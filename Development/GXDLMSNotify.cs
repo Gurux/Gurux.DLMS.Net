@@ -35,6 +35,7 @@ using System.ComponentModel;
 
 namespace Gurux.DLMS
 {
+
     /// <summary>
     /// Builds DLMS notification and push messages for delivery to clients.
     /// </summary>
@@ -45,6 +46,82 @@ namespace Gurux.DLMS
         /// DLMS settings.
         /// </summary>
         protected GXDLMSSettings Settings;
+
+        /// <summary>Builds a confirmed push or retries the pending payload with its original invoke ID.</summary>
+        /// <param name="settings">Session used to encode the notification.</param>
+        /// <param name="push">Push setup storing the pending state.</param>
+        /// <param name="date">Meter timestamp for a new notification.</param>
+        /// <param name="body">Encoded payload, or null to retry.</param>
+        /// <param name="timeout">Confirmation timeout in seconds.</param>
+        /// <returns>Transport frames, or an empty array if no retry is due.</returns>
+        /// <exception cref="InvalidOperationException">Logical name referencing is disabled, another push is pending, or protection changed before a retry.</exception>
+        internal static byte[][] SendConfirmed(GXDLMSSettings settings, GXDLMSPushSetup push,
+            DateTime date, byte[] body, uint timeout = 0)
+        {
+            if (!settings.UseLogicalNameReferencing)
+            {
+                throw new InvalidOperationException(Properties.Resources.ConfirmedPushRequiresLogicalNameReferencing);
+            }
+            var pending = push.Pending;
+            long now = System.Diagnostics.Stopwatch.GetTimestamp();
+            if (body != null)
+            {
+                if (pending != null)
+                {
+                    throw new InvalidOperationException(Properties.Resources.PushConfirmationPending);
+                }
+                pending = new GXDLMSPushSetup.PendingPush
+                {
+                    Id = 0x40000000u | ((uint)settings.longInvokeID & 0xFFFFFF) |
+                        (settings.Priority == Priority.High ? 0x80000000u : 0),
+                    Body = body, Date = date, Protected = settings.IsCiphered(false)
+                };
+            }
+            else
+            {
+                if (pending == null)
+                {
+                    return new byte[0][];
+                }
+                double elapsed = (now - pending.Started) / (double)System.Diagnostics.Stopwatch.Frequency;
+                if (elapsed < timeout)
+                {
+                    return new byte[0][];
+                }
+                if (pending.Retries >= push.NumberOfRetries)
+                {
+                    push.Pending = null;
+                    return new byte[0][];
+                }
+                var d = push.RepetitionDelay2;
+                double delay = Math.Ceiling(Math.Min(d.Max, d.Min * Math.Pow(d.Exponent / 100.0, pending.Retries)));
+                if (elapsed < timeout + delay)
+                {
+                    return new byte[0][];
+                }
+                if (pending.Protected != settings.IsCiphered(false))
+                {
+                    throw new InvalidOperationException(Properties.Resources.PushProtectionChanged);
+                }
+            }
+            var p = new GXDLMSLNParameters(settings, pending.Id, Command.DataNotification, 0,
+                null, new GXByteBuffer(pending.Body), 0xff, Command.None);
+            p.time = pending.Date;
+            p.time.Skip |= DateTimeSkips.Ms;
+            var frames = GXDLMS.GetLnMessages(p);
+            if (body == null)
+            {
+                ++pending.Retries;
+            }
+            else
+            {
+                settings.longInvokeID = (settings.longInvokeID + 1) & 0xFFFFFF;
+            }
+            pending.Started = now;
+            push.Pending = pending;
+            return frames;
+        }
+
 
         /// <summary>
         /// Initializes a new instance of the <see cref="GXDLMSNotify" /> class with the specified configuration.
@@ -57,6 +134,7 @@ namespace Gurux.DLMS
             int clientAddress, int serverAddress, InterfaceType interfaceType)
         {
             Settings = new GXDLMSSettings(true, interfaceType);
+            Settings.CryptoNotifier = new GXCryptoNotifier();
             Settings.UseLogicalNameReferencing = useLogicalNameReferencing;
             Settings.ServerAddress = serverAddress;
             Settings.ClientAddress = clientAddress;
@@ -283,7 +361,7 @@ namespace Gurux.DLMS
             }
             if ((Settings.NegotiatedConformance & Conformance.GeneralBlockTransfer) == 0 && reply.Length != 1)
             {
-                throw new ArgumentException("Data is not fit to one PDU. Use general block transfer.");
+                throw new ArgumentException(Properties.Resources.DataIsNotFitToOnePDU);
             }
             return reply;
         }
@@ -346,6 +424,16 @@ namespace Gurux.DLMS
             return reply;
         }
 
+        /// <summary>Poll from the transport loop. Send returned frames, if any, on the original connection.</summary>
+        /// <param name="push">Push setup holding the pending notification and retry policy.</param>
+        /// <param name="timeoutSeconds">Seconds to wait for confirmation before applying the repetition delay.</param>
+        /// <returns>Frames to resend on the original connection, or an empty array when no retry is due.</returns>
+        /// <exception cref="InvalidOperationException">Logical name referencing is disabled or the protection mode has changed.</exception>
+        public byte[][] RetryPush(GXDLMSPushSetup push, uint timeoutSeconds)
+        {
+            return GXDLMSNotify.SendConfirmed(Settings, push, default, null, timeoutSeconds);
+        }
+
         /// <summary>
         /// Generates notification messages containing the attribute values selected by the push setup.
         /// </summary>
@@ -378,7 +466,20 @@ namespace Gurux.DLMS
                     AddData(it.Key, it.Value.AttributeIndex, buff);
                 }
             }
-            return GenerateDataNotificationMessages(date, buff);
+            if (push.Version >= 2 && push.PushOperationMethod == Gurux.DLMS.Objects.Enums.PushOperationMethod.Confirmed)
+            {
+                return GXDLMSNotify.SendConfirmed(Settings, push, date, buff.Array());
+            }
+            var previous = Settings.ServiceClass;
+            try
+            {
+                Settings.ServiceClass = ServiceClass.UnConfirmed;
+                return GenerateDataNotificationMessages(date, buff);
+            }
+            finally
+            {
+                Settings.ServiceClass = previous;
+            }
         }
 
         /// <summary>
@@ -452,7 +553,7 @@ namespace Gurux.DLMS
             }
             if (UseLogicalNameReferencing && list.Count != 1)
             {
-                throw new ArgumentException("Only one object can send with Event Notification request.");
+                throw new ArgumentException(Properties.Resources.OnlyOneObjectCanSendWithEvent);
             }
 
             GXByteBuffer buff = new GXByteBuffer();
@@ -514,7 +615,7 @@ namespace Gurux.DLMS
             }
             else
             {
-                throw new Exception("Use GenerateInformationReport when Short Name referencing is used.");
+                throw new Exception(Properties.Resources.UseGenerateInformationReportWhenShortNameReferencingIs);
             }
             return reply;
         }
@@ -535,7 +636,7 @@ namespace Gurux.DLMS
             byte[][] reply;
             if (UseLogicalNameReferencing)
             {
-                throw new Exception("Use GenerateEventNotification when Logical Name referencing is used.");
+                throw new Exception(Properties.Resources.UseGenerateEventNotificationWhenLogicalNameReferencingIs);
             }
             else
             {

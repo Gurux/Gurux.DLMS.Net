@@ -31,11 +31,13 @@ using System.Xml.Serialization;
 
 namespace Gurux.DLMS.Objects.Italy
 {
+
     /// <summary>
     /// Contains the default tariff band, seasonal schedules, weekly activation, and special days of an Italian tariff plan.
     /// </summary>
     public class GXTariffPlan
     {
+
         /// <summary>
         /// Initializes a new instance of the <see cref="GXTariffPlan" /> class.
         /// </summary>
@@ -45,6 +47,9 @@ namespace Gurux.DLMS.Objects.Italy
             SummerSeason = new GXBandDescriptor();
             WeeklyActivation = WeeklyActivation.None;
         }
+
+        /// <summary>Preserves an empty bit string when serializing an inactive weekly schedule.</summary>
+        internal bool EmptyWeeklyActivation { get; set; }
 
         /// <summary>
         /// Default tariff band.

@@ -36,6 +36,7 @@ using System.Globalization;
 
 namespace Gurux.DLMS.Objects.Italy
 {
+
     /// <summary>
     /// <para>A tariff plan holds a tariff-switching program with its activation settings. The plan describes the periods and day rules used by the supported device tariff scheme.</para>
     /// </summary>
@@ -47,6 +48,7 @@ namespace Gurux.DLMS.Objects.Italy
     /// </remarks>
     public class GXDLMSTariffPlan : GXDLMSObject, IGXDLMSBase
     {
+
         /// <summary>
         /// Initializes a new instance of the <see cref="GXDLMSTariffPlan" /> class.
         /// </summary>
@@ -177,7 +179,7 @@ namespace Gurux.DLMS.Objects.Italy
         /// <inheritdoc />
         string[] IGXDLMSBase.GetNames()
         {
-            return new string[] { Internal.GXCommon.GetLogicalNameString(), "CalendarName", "Enabled", "Plan", "ActivationTime" };
+            return new string[] { Internal.GXCommon.GetLogicalNameString(), Properties.Resources.CosemCalendarName, Properties.Resources.CosemEnabled, Properties.Resources.CosemPlan, Properties.Resources.CosemActivationTime };
         }
 
         /// <inheritdoc />
@@ -236,7 +238,7 @@ namespace Gurux.DLMS.Objects.Italy
             {
                 return DataType.Structure;
             }
-            throw new ArgumentException("GetDataType failed. Invalid attribute index.");
+            throw new ArgumentException(Properties.Resources.GetDataTypeFailedInvalidAttributeIndex);
         }
 
         /// <summary>
@@ -307,7 +309,10 @@ namespace Gurux.DLMS.Objects.Italy
                         GetSeason(Plan.WinterSeason, data);
                         GetSeason(Plan.SummerSeason, data);
 
-                        GXCommon.SetData(null, data, DataType.BitString, new GXBitString((uint)Plan.WeeklyActivation, 16));
+                        GXCommon.SetData(null, data, DataType.BitString,
+                            Plan.EmptyWeeklyActivation && (int)Plan.WeeklyActivation == 0
+                                ? new GXBitString(string.Empty)
+                                : new GXBitString((uint)Plan.WeeklyActivation, 16));
                         data.SetUInt8((byte)DataType.Array);
                         if (Plan.SpecialDays == null)
                         {
@@ -428,6 +433,7 @@ namespace Gurux.DLMS.Objects.Italy
                             UpdateSeason(Plan.WinterSeason, (it[1] as List<object>)[0] as List<object>);
                             UpdateSeason(Plan.SummerSeason, (it[1] as List<object>)[1] as List<object>);
                             GXBitString activation = it[2] as GXBitString ?? new GXBitString(Convert.ToString(it[2]));
+                            Plan.EmptyWeeklyActivation = activation.Length == 0;
                             Plan.WeeklyActivation = (WeeklyActivation)activation.ToInteger();
                             List<UInt16> days = new List<ushort>();
                             foreach (UInt16 v in (List<object>)it[3])
@@ -481,10 +487,28 @@ namespace Gurux.DLMS.Objects.Italy
         {
             CalendarName = reader.ReadElementContentAsString("Name");
             Enabled = reader.ReadElementContentAsInt("Enabled") != 0;
-            string tmp = reader.ReadElementContentAsString("ActivationTime");
+            object[] plan = reader.ReadElementContentAsObject("Plan", null, null, 0) as object[];
+            if (plan != null)
             {
-                ActivationTime = new GXDateTime(tmp, CultureInfo.InvariantCulture);
+                ValueEventArgs e = new ValueEventArgs(this, 4, 0, null);
+                e.Value = PlanFields(plan);
+                ((IGXDLMSBase)this).SetValue(null, e);
             }
+            ActivationTime = reader.ReadElementContentAsDateTime("ActivationTime");
+        }
+
+        /// <summary>Recursively converts XML arrays to the lists expected by the tariff decoder.</summary>
+        /// <param name="fields">Decoded XML plan structure.</param>
+        /// <returns>Plan fields in their original order with nested lists.</returns>
+        private static List<object> PlanFields(object[] fields)
+        {
+            List<object> values = new List<object>();
+            foreach (object field in fields)
+            {
+                object[] nested = field as object[];
+                values.Add(nested == null ? field : PlanFields(nested));
+            }
+            return values;
         }
 
         /// <summary>
@@ -495,8 +519,12 @@ namespace Gurux.DLMS.Objects.Italy
         {
             writer.WriteElementString("Name", CalendarName);
             writer.WriteElementString("Enabled", Enabled);
+            ValueEventArgs e = new ValueEventArgs(this, 4, 0, null);
+            byte[] data = (byte[])((IGXDLMSBase)this).GetValue(null, e);
+            writer.WriteElementObject("Plan", GXDLMSClient.GetValue(new GXByteBuffer(data)));
             writer.WriteElementString("ActivationTime", ActivationTime);
         }
+
         /// <summary>
         /// Completes XML loading; this object requires no additional reference resolution.
         /// </summary>

@@ -37,6 +37,7 @@ using System.Runtime;
 
 namespace Gurux.DLMS.Objects
 {
+
     /// <summary>
     /// <para>Push setup defines which object values a device sends automatically, where it sends them and how delivery is retried. It supports event-driven reporting without a separate read request for every value.</para>
     /// </summary>
@@ -51,6 +52,55 @@ namespace Gurux.DLMS.Objects
     /// </remarks>
     public class GXDLMSPushSetup : GXDLMSObject, IGXDLMSBase
     {
+
+        /// <summary>Retains the original notification and retry state until confirmation or expiry.</summary>
+        internal sealed class PendingPush
+        {
+
+            /// <summary>Long invoke ID including priority and service class.</summary>
+            internal uint Id;
+
+            /// <summary>Encoded notification payload reused for retries.</summary>
+            internal byte[] Body;
+
+            /// <summary>Original notification timestamp.</summary>
+            internal DateTime Date;
+
+            /// <summary>Stopwatch timestamp of the most recent send attempt.</summary>
+            internal long Started;
+
+            /// <summary>Number of retries already encoded.</summary>
+            internal int Retries;
+
+            /// <summary>Whether the original notification used message protection.</summary>
+            internal bool Protected;
+        }
+
+        /// <summary>Notification awaiting confirmation, or null when idle.</summary>
+        internal PendingPush Pending;
+
+        /// <summary>Whether this push is awaiting an application confirmation.</summary>
+        [System.Xml.Serialization.XmlIgnore]
+        public bool ConfirmationPending => Pending != null;
+
+        /// <summary>Accept a matching confirmation once, using the local receipt time.</summary>
+        /// <param name="reply">Decoded confirmation to validate against the pending invoke ID and protection.</param>
+        /// <returns>True if the confirmation matched and cleared the pending notification.</returns>
+        public bool HandlePushConfirmation(GXReplyData reply)
+        {
+            var pending = Pending;
+            if (pending == null || reply == null || !reply.IsComplete || reply.Error != 0 ||
+                reply.MoreData != RequestTypes.None || reply.Command != Command.DataNotificationConfirm ||
+                (reply.InvokeId & 0x40FFFFFF) != (pending.Id & 0x40FFFFFF) ||
+                (pending.Protected && reply.CipheredCommand == Command.None))
+            {
+                return false;
+            }
+            LastConfirmationDateTime = new GXDateTime(DateTime.Now);
+            Pending = null;
+            return true;
+        }
+
         /// <summary>
         /// Initializes a new instance of the <see cref="GXDLMSPushSetup" /> class.
         /// </summary>
@@ -337,7 +387,7 @@ namespace Gurux.DLMS.Objects
         {
             if (values.Count != PushObjectList.Count)
             {
-                throw new Exception("Size of the push object list is different than values.");
+                throw new Exception(Properties.Resources.PushValueCountMismatch);
             }
             int pos = 0;
             List<KeyValuePair<GXDLMSObject, GXDLMSCaptureObject>> objects = new List<KeyValuePair<GXDLMSObject, GXDLMSCaptureObject>>();
@@ -505,18 +555,18 @@ namespace Gurux.DLMS.Objects
         string[] IGXDLMSBase.GetNames()
         {
             return new string[] { Internal.GXCommon.GetLogicalNameString(),
-                "Object List",
-                "Send Destination And Method",
-                "Communication Window",
-                "Randomisation Start Interval",
-                "Number Of Retries",
-                "Repetition Delay",
-                "Port reference",
-                "Push client SAP",
-                "Push protection parameters",
-                "Push operation method",
-                "Confirmation parameters",
-                "Last confirmation date time"};
+                Properties.Resources.CosemObjectList,
+                Properties.Resources.CosemSendDestinationAndMethod,
+                Properties.Resources.CosemCommunicationWindow,
+                Properties.Resources.CosemRandomisationStartInterval,
+                Properties.Resources.CosemNumberOfRetries,
+                Properties.Resources.CosemRepetitionDelay,
+                Properties.Resources.CosemPortReference,
+                Properties.Resources.CosemPushClientSAP,
+                Properties.Resources.CosemPushProtectionParameters,
+                Properties.Resources.CosemPushOperationMethod,
+                Properties.Resources.CosemConfirmationParameters,
+                Properties.Resources.CosemLastConfirmationDateTime};
         }
 
         /// <inheritdoc />
@@ -524,9 +574,9 @@ namespace Gurux.DLMS.Objects
         {
             if (Version < 2)
             {
-                return new string[] { "Push" };
+                return new string[] { Properties.Resources.CosemPush };
             }
-            return new string[] { "Push", "Reset" };
+            return new string[] { Properties.Resources.CosemPush, Properties.Resources.ResetLabel };
         }
 
         /// <inheritdoc />
@@ -630,7 +680,7 @@ namespace Gurux.DLMS.Objects
                     }
                 }
             }
-            throw new ArgumentException("GetDataType failed. Invalid attribute index.");
+            throw new ArgumentException(Properties.Resources.GetDataTypeFailedInvalidAttributeIndex);
         }
 
         /// <summary>
@@ -912,7 +962,7 @@ namespace Gurux.DLMS.Objects
                                 co.Restriction.To = restriction[2];
                                 break;
                             default:
-                                throw new ArgumentOutOfRangeException("Invalid restriction type.");
+                                throw new ArgumentOutOfRangeException(Properties.Resources.InvalidRestrictionType);
                         }
                         foreach (GXStructure c in (GXArray)it[5])
                         {
@@ -955,7 +1005,9 @@ namespace Gurux.DLMS.Objects
                     if (p.KeyInfo.DataProtectionKeyType == DataProtectionKeyType.Identified)
                     {
                         if (data != null && data.Count != 1)
-                            throw new ArgumentException("Identified key options must be an enum or a single-field legacy structure.");
+                        {
+                            throw new ArgumentException(Properties.Resources.InvalidIdentifiedKeyOptions);
+                        }
                         p.KeyInfo.IdentifiedKey.KeyType = (DataProtectionIdentifiedKeyType)Convert.ToInt32(data == null ? keyInfo[1] : data[0]);
                     }
                     else if (p.KeyInfo.DataProtectionKeyType == DataProtectionKeyType.Wrapped)
@@ -973,6 +1025,7 @@ namespace Gurux.DLMS.Objects
             }
             PushProtectionParameters = list.ToArray();
         }
+
         /// <inheritdoc />
         void IGXDLMSBase.SetValue(GXDLMSSettings settings, ValueEventArgs e)
         {

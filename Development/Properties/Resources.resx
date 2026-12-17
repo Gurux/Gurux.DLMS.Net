@@ -139,9 +139,6 @@
   <data name="India" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\India.txt;System.String, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089;windows-1252</value>
   </data>
-  <data name="InvalidKeyUsage" xml:space="preserve">
-    <value>Invalid key usage. </value>
-  </data>
   <data name="InvalidLogicalName" xml:space="preserve">
     <value>Invalid Logical name.</value>
   </data>
@@ -360,12 +357,6 @@
   </data>
   <data name="UnmatchedTypeTxt" xml:space="preserve">
     <value>Access Error : Device reports a unmatched type.</value>
-  </data>
-  <data name="UnknownKeyForSystemTitle" xml:space="preserve">
-    <value>Unknown key for system title '{0}'.</value>
-  </data>
-  <data name="UnknownDeviceForSystemTitle" xml:space="preserve">
-    <value>Unknown device for system title {0}.</value>
   </data>
   <data name="InvalidBlockCipherKey" xml:space="preserve">
     <value>Invalid block cipher key. Block cipher key size is 16 or 32 bytes</value>
@@ -1195,7 +1186,574 @@
   <data name="ClientSigningKeyNotFound" xml:space="preserve">
     <value>Cannot find the private signing key for client system title {0}.</value>
   </data>
-  <data name="ServerSigningKeyNotFound" xml:space="preserve">
-    <value>Cannot find the public signing key for server system title {0}.</value>
+  <data name="ExpectedACompleteConfirmedDataNotification" xml:space="preserve">
+    <value>Expected a complete confirmed data notification.</value>
+  </data>
+  <data name="ProtectedNotificationRequiresAProtectedConfirmation" xml:space="preserve">
+    <value>Protected notification requires a protected confirmation.</value>
+  </data>
+  <data name="ConfirmedPushRequiresLogicalNameReferencing" xml:space="preserve">
+    <value>Confirmed push requires logical name referencing.</value>
+  </data>
+  <data name="PushConfirmationPending" xml:space="preserve">
+    <value>Push confirmation pending.</value>
+  </data>
+  <data name="PushProtectionChanged" xml:space="preserve">
+    <value>Push protection changed.</value>
+  </data>
+  <data name="CustomObjectMustDerivedFromGXDLMSObject" xml:space="preserve">
+    <value>Custom object must derive from GXDLMSObject.</value>
+  </data>
+  <data name="CustomObjectMustImplementIGXDLMSBase" xml:space="preserve">
+    <value>Custom object must implement IGXDLMSBase.</value>
+  </data>
+  <data name="InvalidClientAddress" xml:space="preserve">
+    <value>Invalid Client Address</value>
+  </data>
+  <data name="InvalidServerAddress" xml:space="preserve">
+    <value>Invalid Server Address</value>
+  </data>
+  <data name="InvalidGLOCommand" xml:space="preserve">
+    <value>Invalid GLO command.</value>
+  </data>
+  <data name="InvalidDEDCommand" xml:space="preserve">
+    <value>Invalid DED command.</value>
+  </data>
+  <data name="InvalidBroadcastBlockCipherKey" xml:space="preserve">
+    <value>Invalid Broadcast block cipher key.</value>
+  </data>
+  <data name="SigningCredentialsOrSystemTitlesAreInvalid" xml:space="preserve">
+    <value>Signing credentials or system titles are invalid.</value>
+  </data>
+  <data name="InvalidCommand" xml:space="preserve">
+    <value>Invalid command.</value>
+  </data>
+  <data name="InvalidAddress" xml:space="preserve">
+    <value>Invalid address.</value>
+  </data>
+  <data name="InvalidAddressType" xml:space="preserve">
+    <value>Invalid address type.</value>
+  </data>
+  <data name="InvalidCoAPOptionType" xml:space="preserve">
+    <value>Invalid CoAP option type.</value>
+  </data>
+  <data name="CoAPOptionValueIsTooLong" xml:space="preserve">
+    <value>CoAP option value is too long.</value>
+  </data>
+  <data name="DataLengthIsTooHigh" xml:space="preserve">
+    <value>Data length is too high.</value>
+  </data>
+  <data name="InvalidDataFormat" xml:space="preserve">
+    <value>Invalid data format.</value>
+  </data>
+  <data name="InvalidHeaderChecksum" xml:space="preserve">
+    <value>Invalid header checksum.</value>
+  </data>
+  <data name="InvalidDataChecksum" xml:space="preserve">
+    <value>Invalid data checksum.</value>
+  </data>
+  <data name="InvalidControlField" xml:space="preserve">
+    <value>Invalid control field</value>
+  </data>
+  <data name="InvalidFrameState" xml:space="preserve">
+    <value>Invalid frame state</value>
+  </data>
+  <data name="InformationTooLong" xml:space="preserve">
+    <value>Information too long.</value>
+  </data>
+  <data name="InvalidNRExpected" xml:space="preserve">
+    <value>Invalid N(R). Expected: {0}, actual: {1}</value>
+  </data>
+  <data name="VendorSpecificError" xml:space="preserve">
+    <value>Vendor specific error: {0}</value>
+  </data>
+  <data name="LLCBytesAreMissingFromTheMessage" xml:space="preserve">
+    <value>LLC bytes are missing from the message.</value>
+  </data>
+  <data name="InvalidCoapData" xml:space="preserve">
+    <value>Invalid Coap data.</value>
+  </data>
+  <data name="InvalidCoAPBlockNumber" xml:space="preserve">
+    <value>Invalid CoAP block number. It is {0} and it should be {1}.</value>
+  </data>
+  <data name="ParsingMACLLCDataFailedInvalidDataLink" xml:space="preserve">
+    <value>Parsing MAC LLC data failed. Invalid DataLink data request.</value>
+  </data>
+  <data name="InvalidPLCFrameSize" xml:space="preserve">
+    <value>Invalid PLC frame size.</value>
+  </data>
+  <data name="SourceAddressMismatch" xml:space="preserve">
+    <value>Source addresses do not match. It is {0}. It should be {1}.</value>
+  </data>
+  <data name="DestinationAddressMismatch" xml:space="preserve">
+    <value>Destination addresses do not match. It is {0}. It should be {1}.</value>
+  </data>
+  <data name="InvalidBlockLength" xml:space="preserve">
+    <value>Invalid block length.</value>
+  </data>
+  <data name="InvalidBlockNumber" xml:space="preserve">
+    <value>Invalid Block number. It is {0} and it should be {1}.</value>
+  </data>
+  <data name="HandleReadResponseFailedInvalidTag" xml:space="preserve">
+    <value>HandleReadResponse failed. Invalid tag.</value>
+  </data>
+  <data name="HandleActionResponseNormalFailedInvalidTag" xml:space="preserve">
+    <value>HandleActionResponseNormal failed. Invalid tag.</value>
+  </data>
+  <data name="ActionWithListIsNotImplemented" xml:space="preserve">
+    <value>Action with list is not implemented.</value>
+  </data>
+  <data name="InvalidDataType" xml:space="preserve">
+    <value>Invalid data type.</value>
+  </data>
+  <data name="InvalidInvokeIDExpected" xml:space="preserve">
+    <value>Invalid invoke ID. Expected: {0} Actual: {1}</value>
+  </data>
+  <data name="InvalidGetResponse" xml:space="preserve">
+    <value>Invalid Get response.</value>
+  </data>
+  <data name="FailedToDecryptTheData" xml:space="preserve">
+    <value>Failed to decrypt the data.</value>
+  </data>
+  <data name="DecompressionWasNotSuccessful" xml:space="preserve">
+    <value>Decompression was not successful.</value>
+  </data>
+  <data name="MissingDecompressionHandler" xml:space="preserve">
+    <value>Data is compressed but compression handler is not defined.</value>
+  </data>
+  <data name="MissingCompressionHandler" xml:space="preserve">
+    <value>Data compression failed. Compression handler is not defined.</value>
+  </data>
+  <data name="CipheredFailedClientSystemTitleIsUnknown" xml:space="preserve">
+    <value>Ciphered failed. Client system title is unknown.</value>
+  </data>
+  <data name="CipheredFailedServerSystemTitleIsUnknown" xml:space="preserve">
+    <value>Ciphered failed. Server system title is unknown.</value>
+  </data>
+  <data name="InsufficientSignedResponseProtection" xml:space="preserve">
+    <value>The signed response does not satisfy its required GCM protection.</value>
+  </data>
+  <data name="DataIsCipheredUsingDifferentSecurityLevel" xml:space="preserve">
+    <value>Data is ciphered using different security level. Actual: {0}. Expected: {1}</value>
+  </data>
+  <data name="DataIsCipheredUsingInvalidInvocationCounter" xml:space="preserve">
+    <value>Data is ciphered using invalid invocation counter value. Actual: {0}. Expected: {1}</value>
+  </data>
+  <data name="TheResponseRequiresAVerifiedDigitalSignature" xml:space="preserve">
+    <value>The response requires a verified digital signature.</value>
+  </data>
+  <data name="InvalidPDU" xml:space="preserve">
+    <value>Invalid PDU.</value>
+  </data>
+  <data name="ClientClosedConnection" xml:space="preserve">
+    <value>Invalid reply. The client has closed the connection.</value>
+  </data>
+  <data name="InvalidACCESSRequestSpecificationPresenceFlag" xml:space="preserve">
+    <value>Invalid ACCESS request-specification presence flag.</value>
+  </data>
+  <data name="UnsupportedACCESSRequestSpecificationType" xml:space="preserve">
+    <value>Unsupported ACCESS request specification type.</value>
+  </data>
+  <data name="UnexpectedTrailingACCESSResponseBytes" xml:space="preserve">
+    <value>Unexpected trailing ACCESS response bytes.</value>
+  </data>
+  <data name="InvalidInterfaceType" xml:space="preserve">
+    <value>Invalid Interface type.</value>
+  </data>
+  <data name="InvalidException" xml:space="preserve">
+    <value>Invalid Exception.</value>
+  </data>
+  <data name="InvalidUAResponse" xml:space="preserve">
+    <value>Invalid UA response.</value>
+  </data>
+  <data name="InvalidNotificationConfirmation" xml:space="preserve">
+    <value>Invalid notification confirmation.</value>
+  </data>
+  <data name="ManufacturerIDIs3CharsLongString" xml:space="preserve">
+    <value>Manufacturer ID is 3 chars long string</value>
+  </data>
+  <data name="InvalidUserId" xml:space="preserve">
+    <value>Invalid user Id.</value>
+  </data>
+  <data name="InvalidConformance" xml:space="preserve">
+    <value>Invalid conformance.</value>
+  </data>
+  <data name="AssociationResponseIsMissingRequiredFields" xml:space="preserve">
+    <value>Association response is missing required fields.</value>
+  </data>
+  <data name="InvalidDLMSVersionNumber" xml:space="preserve">
+    <value>Invalid DLMS version number.</value>
+  </data>
+  <data name="PasswordIsInvalid" xml:space="preserve">
+    <value>Password is invalid.</value>
+  </data>
+  <data name="SigningKeyPairIsEmpty" xml:space="preserve">
+    <value>SigningKeyPair is empty.</value>
+  </data>
+  <data name="InvalidReleaseResponse" xml:space="preserve">
+    <value>Invalid release response.</value>
+  </data>
+  <data name="InvalidReleaseResponseLength" xml:space="preserve">
+    <value>Invalid release response length.</value>
+  </data>
+  <data name="InvalidReleaseResponseReason" xml:space="preserve">
+    <value>Invalid release response reason.</value>
+  </data>
+  <data name="InvalidReleaseResponseInitiateService" xml:space="preserve">
+    <value>Invalid release response initiate service.</value>
+  </data>
+  <data name="InvalidResponse" xml:space="preserve">
+    <value>Invalid response.</value>
+  </data>
+  <data name="InvalidStructureFormat" xml:space="preserve">
+    <value>Invalid structure format.</value>
+  </data>
+  <data name="ParseObjectsFailedInvalidParameter" xml:space="preserve">
+    <value>ParseObjects failed. Invalid parameter.</value>
+  </data>
+  <data name="ValueCountMismatch" xml:space="preserve">
+    <value>List size and values size do not match.</value>
+  </data>
+  <data name="InvalidParameterUnknownValueType" xml:space="preserve">
+    <value>Invalid parameter. Unknown value type.</value>
+  </data>
+  <data name="ThisSelectiveReadOverloadRequiresLNReferencing" xml:space="preserve">
+    <value>This selective read overload requires LN referencing.</value>
+  </data>
+  <data name="SelectionParametersAreRequired" xml:space="preserve">
+    <value>Selection parameters are required.</value>
+  </data>
+  <data name="MultipleObjectReadUnsupported" xml:space="preserve">
+    <value>Meter doesn't support multiple objects reading with one request.</value>
+  </data>
+  <data name="InvalidParameter" xml:space="preserve">
+    <value>Invalid parameter.</value>
+  </data>
+  <data name="MultipleObjectWriteUnsupported" xml:space="preserve">
+    <value>Meter doesn't support multiple objects writing with one request.</value>
+  </data>
+  <data name="ReadCaptureObjectsFirst" xml:space="preserve">
+    <value>Read capture objects first.</value>
+  </data>
+  <data name="InvalidColumn" xml:space="preserve">
+    <value>Invalid column: {0}</value>
+  </data>
+  <data name="CaptureObjectsNotRead" xml:space="preserve">
+    <value>Capture objects not read.</value>
+  </data>
+  <data name="InvalidLogicalOrPhysicalAddress" xml:space="preserve">
+    <value>Invalid logical or physical address.</value>
+  </data>
+  <data name="CustomFrameRequiresHdlc" xml:space="preserve">
+    <value>This method can be used only to generate HDLC custom frames</value>
+  </data>
+  <data name="CustomFrameRequiresHdlcOrWrapper" xml:space="preserve">
+    <value>This method can be used only to generate HDLC or WRAPPER custom frames</value>
+  </data>
+  <data name="DataIsNotFitToOnePDU" xml:space="preserve">
+    <value>Data is not fit to one PDU. Use general block transfer.</value>
+  </data>
+  <data name="OnlyOneObjectCanSendWithEvent" xml:space="preserve">
+    <value>Only one object can send with Event Notification request.</value>
+  </data>
+  <data name="UseGenerateInformationReportWhenShortNameReferencingIs" xml:space="preserve">
+    <value>Use GenerateInformationReport when Short Name referencing is used.</value>
+  </data>
+  <data name="UseGenerateEventNotificationWhenLogicalNameReferencingIs" xml:space="preserve">
+    <value>Use GenerateEventNotification when Logical Name referencing is used.</value>
+  </data>
+  <data name="InvalidFLAGID" xml:space="preserve">
+    <value>Invalid FLAG ID.</value>
+  </data>
+  <data name="InvalidAssociationType" xml:space="preserve">
+    <value>Invalid association type.</value>
+  </data>
+  <data name="DefaultLocalPortSetupIsNotSet" xml:space="preserve">
+    <value>Default LocalPortSetup is not set.</value>
+  </data>
+  <data name="UnknownInterfaceType" xml:space="preserve">
+    <value>Unknown interface type {0}</value>
+  </data>
+  <data name="ServerNotInitialized" xml:space="preserve">
+    <value>Server not Initialized.</value>
+  </data>
+  <data name="InvalidCommandValue" xml:space="preserve">
+    <value>Invalid command: {0}</value>
+  </data>
+  <data name="TheGBTRequestCouldNotBeVerified" xml:space="preserve">
+    <value>The GBT request could not be verified.</value>
+  </data>
+  <data name="InvalidReleaseRequest" xml:space="preserve">
+    <value>Invalid release request.</value>
+  </data>
+  <data name="InvalidReleaseUserInformation" xml:space="preserve">
+    <value>Invalid release user information.</value>
+  </data>
+  <data name="ReleaseParametersDoNotMatchTheAssociation" xml:space="preserve">
+    <value>Release parameters do not match the association.</value>
+  </data>
+  <data name="ProtectedReleaseUserInformationIsRequired" xml:space="preserve">
+    <value>Protected release user information is required.</value>
+  </data>
+  <data name="InvalidLocalizedDayOfWeek" xml:space="preserve">
+    <value>Invalid localized day of week.</value>
+  </data>
+  <data name="InvalidDateTimeFormat" xml:space="preserve">
+    <value>Invalid date time format.</value>
+  </data>
+  <data name="CosemObjectList" xml:space="preserve">
+    <value>Object List</value>
+  </data>
+  <data name="CosemAssociatedPartnersId" xml:space="preserve">
+    <value>Associated partners Id</value>
+  </data>
+  <data name="CosemApplicationContextName" xml:space="preserve">
+    <value>Application Context Name</value>
+  </data>
+  <data name="CosemXDLMSContextInfo" xml:space="preserve">
+    <value>xDLMS Context Info</value>
+  </data>
+  <data name="CosemAuthenticationMechanismName" xml:space="preserve">
+    <value>Authentication Mechanism Name</value>
+  </data>
+  <data name="CosemSecret" xml:space="preserve">
+    <value>Secret</value>
+  </data>
+  <data name="CosemAssociationStatus" xml:space="preserve">
+    <value>Association Status</value>
+  </data>
+  <data name="CosemSecuritySetupReference" xml:space="preserve">
+    <value>Security Setup Reference</value>
+  </data>
+  <data name="CosemUserList" xml:space="preserve">
+    <value>UserList</value>
+  </data>
+  <data name="CosemCurrentUser" xml:space="preserve">
+    <value>CurrentUser</value>
+  </data>
+  <data name="CosemReplyToHLSAuthentication" xml:space="preserve">
+    <value>Reply to HLS authentication</value>
+  </data>
+  <data name="CosemChangeHLSSecret" xml:space="preserve">
+    <value>Change HLS secret</value>
+  </data>
+  <data name="CosemAddObject" xml:space="preserve">
+    <value>Add object</value>
+  </data>
+  <data name="CosemRemoveObject" xml:space="preserve">
+    <value>Remove object</value>
+  </data>
+  <data name="CosemAddUser" xml:space="preserve">
+    <value>Add user</value>
+  </data>
+  <data name="CosemRemoveUser" xml:space="preserve">
+    <value>Remove user</value>
+  </data>
+  <data name="InvalidAuthenticationLevelInMechanismId" xml:space="preserve">
+    <value>Invalid authentication level in MechanismId.</value>
+  </data>
+  <data name="HighGMACSecretIsUpdatedUsingSecuritySetup" xml:space="preserve">
+    <value>HighGMAC secret is updated using Security setup.</value>
+  </data>
+  <data name="SigningKeyIsNotSet" xml:space="preserve">
+    <value>Signing key is not set.</value>
+  </data>
+  <data name="GetDataTypeFailedInvalidAttributeIndex" xml:space="preserve">
+    <value>GetDataType failed. Invalid attribute index.</value>
+  </data>
+  <data name="InvalidAccessBuffer" xml:space="preserve">
+    <value>Invalid access buffer.</value>
+  </data>
+  <data name="Version3AssociationMethodAccessRequired" xml:space="preserve">
+    <value>Use SetDefaultMethodAccess3 to set default method access for logical name association version 3.</value>
+  </data>
+  <data name="Version3AssociationMethodAccess" xml:space="preserve">
+    <value>Use SetDefaultMethodAccess to set default method access for logical name association version 3.</value>
+  </data>
+  <data name="LegacyAssociationMethodAccess" xml:space="preserve">
+    <value>Use SetDefaultMethodAccess to set default method access for logical name association version 1 or 2.</value>
+  </data>
+  <data name="CosemAccessRightsList" xml:space="preserve">
+    <value>Access Rights List</value>
+  </data>
+  <data name="CosemGetlistByClassid" xml:space="preserve">
+    <value>Getlist by classid</value>
+  </data>
+  <data name="CosemGetobjByLogicalname" xml:space="preserve">
+    <value>Getobj by logicalname</value>
+  </data>
+  <data name="CosemReadByLogicalname" xml:space="preserve">
+    <value>Read by logicalname</value>
+  </data>
+  <data name="CosemGetAttributesServices" xml:space="preserve">
+    <value>Get attributes&amp;services</value>
+  </data>
+  <data name="CosemChangeLLSSecret" xml:space="preserve">
+    <value>Change LLS secret</value>
+  </data>
+  <data name="CosemGetHLSChallenge" xml:space="preserve">
+    <value>Get HLS challenge</value>
+  </data>
+  <data name="CosemReplyToHLSChallenge" xml:space="preserve">
+    <value>Reply to HLS challenge</value>
+  </data>
+  <data name="CosemProfileSelection" xml:space="preserve">
+    <value>Profile selection</value>
+  </data>
+  <data name="CosemPortCommunicationStatus" xml:space="preserve">
+    <value>Port communication status</value>
+  </data>
+  <data name="CosemDataHeaderType" xml:space="preserve">
+    <value>Data header type</value>
+  </data>
+  <data name="CosemPrimaryAddress" xml:space="preserve">
+    <value>Primary address</value>
+  </data>
+  <data name="CosemIdentificationNumber" xml:space="preserve">
+    <value>Identification number</value>
+  </data>
+  <data name="CosemManufacturerId" xml:space="preserve">
+    <value>Manufacturer Id</value>
+  </data>
+  <data name="CosemMBusVersion" xml:space="preserve">
+    <value>MBus version</value>
+  </data>
+  <data name="CosemDeviceType" xml:space="preserve">
+    <value>Device type</value>
+  </data>
+  <data name="CosemMaxPDUSize" xml:space="preserve">
+    <value>Max PDU size</value>
+  </data>
+  <data name="CosemListeningWindow" xml:space="preserve">
+    <value>Listening window</value>
+  </data>
+  <data name="CosemActivated" xml:space="preserve">
+    <value>Activated</value>
+  </data>
+  <data name="CosemPort" xml:space="preserve">
+    <value>Port</value>
+  </data>
+  <data name="CosemAuthentication" xml:space="preserve">
+    <value>Authentication</value>
+  </data>
+  <data name="CosemKeys" xml:space="preserve">
+    <value>Keys</value>
+  </data>
+  <data name="CosemClientKey" xml:space="preserve">
+    <value>ClientKey</value>
+  </data>
+  <data name="CosemSynchronize" xml:space="preserve">
+    <value>Synchronize</value>
+  </data>
+  <data name="CosemAddAuthenticationKey" xml:space="preserve">
+    <value>Add authentication key</value>
+  </data>
+  <data name="CosemDeleteAuthenticationKey" xml:space="preserve">
+    <value>Delete authentication key</value>
+  </data>
+  <data name="UnexpectedCOSEMElement" xml:space="preserve">
+    <value>Unexpected COSEM element {0}</value>
+  </data>
+  <data name="CosemBuffer" xml:space="preserve">
+    <value>Buffer</value>
+  </data>
+  <data name="CosemCaptureObjects" xml:space="preserve">
+    <value>CaptureObjects</value>
+  </data>
+  <data name="CosemCapturePeriod" xml:space="preserve">
+    <value>Capture Period</value>
+  </data>
+  <data name="CosemSortMethod" xml:space="preserve">
+    <value>Sort Method</value>
+  </data>
+  <data name="CosemSortObject" xml:space="preserve">
+    <value>Sort Object</value>
+  </data>
+  <data name="CosemEntriesInUse" xml:space="preserve">
+    <value>Entries In Use</value>
+  </data>
+  <data name="CosemProfileEntries" xml:space="preserve">
+    <value>Profile Entries</value>
+  </data>
+  <data name="InvalidSelector" xml:space="preserve">
+    <value>Invalid selector.</value>
+  </data>
+  <data name="UnknownRestrictingObject" xml:space="preserve">
+    <value>Unknown restricting object.</value>
+  </data>
+  <data name="TheNumberOfColumnsDoesNotMatch" xml:space="preserve">
+    <value>The number of columns does not match.</value>
+  </data>
+  <data name="CosemSendDestinationAndMethod" xml:space="preserve">
+    <value>Send Destination And Method</value>
+  </data>
+  <data name="CosemCommunicationWindow" xml:space="preserve">
+    <value>Communication Window</value>
+  </data>
+  <data name="CosemRandomisationStartInterval" xml:space="preserve">
+    <value>Randomisation Start Interval</value>
+  </data>
+  <data name="CosemNumberOfRetries" xml:space="preserve">
+    <value>Number Of Retries</value>
+  </data>
+  <data name="CosemRepetitionDelay" xml:space="preserve">
+    <value>Repetition Delay</value>
+  </data>
+  <data name="CosemPortReference" xml:space="preserve">
+    <value>Port reference</value>
+  </data>
+  <data name="CosemPushClientSAP" xml:space="preserve">
+    <value>Push client SAP</value>
+  </data>
+  <data name="CosemPushProtectionParameters" xml:space="preserve">
+    <value>Push protection parameters</value>
+  </data>
+  <data name="CosemPushOperationMethod" xml:space="preserve">
+    <value>Push operation method</value>
+  </data>
+  <data name="CosemConfirmationParameters" xml:space="preserve">
+    <value>Confirmation parameters</value>
+  </data>
+  <data name="CosemLastConfirmationDateTime" xml:space="preserve">
+    <value>Last confirmation date time</value>
+  </data>
+  <data name="CosemPush" xml:space="preserve">
+    <value>Push</value>
+  </data>
+  <data name="PushValueCountMismatch" xml:space="preserve">
+    <value>Size of the push object list is different than values.</value>
+  </data>
+  <data name="InvalidRestrictionType" xml:space="preserve">
+    <value>Invalid restriction type.</value>
+  </data>
+  <data name="InvalidIdentifiedKeyOptions" xml:space="preserve">
+    <value>Identified key options must be an enum or a single-field legacy structure.</value>
+  </data>
+  <data name="CosemAddressState" xml:space="preserve">
+    <value>Address State</value>
+  </data>
+  <data name="CosemAddressMask" xml:space="preserve">
+    <value>Address Mask</value>
+  </data>
+  <data name="CosemCalendarName" xml:space="preserve">
+    <value>CalendarName</value>
+  </data>
+  <data name="CosemEnabled" xml:space="preserve">
+    <value>Enabled</value>
+  </data>
+  <data name="CosemPlan" xml:space="preserve">
+    <value>Plan</value>
+  </data>
+  <data name="CosemActivationTime" xml:space="preserve">
+    <value>ActivationTime</value>
+  </data>
+  <data name="GbtBlockExceedsPdu" xml:space="preserve">
+    <value>The PDU size cannot carry a GBT block.</value>
+  </data>
+  <data name="ProtectedReadDescriptorExceedsPdu" xml:space="preserve">
+    <value>The PDU size cannot carry a protected read descriptor.</value>
+  </data>
+  <data name="NoFutureScheduledDate" xml:space="preserve">
+    <value>No future scheduled date can be calculated.</value>
   </data>
 </root>
