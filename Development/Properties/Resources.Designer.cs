@@ -3157,6 +3157,15 @@ namespace Gurux.DLMS.Properties {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to The input must contain complete AES blocks..
+        /// </summary>
+        internal static string ExpectedFullAesBlocks {
+            get {
+                return ResourceManager.GetString("ExpectedFullAesBlocks", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Failed to decrypt the data..
         /// </summary>
         internal static string FailedToDecryptTheData {
@@ -3216,6 +3225,15 @@ namespace Gurux.DLMS.Properties {
         internal static string HighGMACSecretIsUpdatedUsingSecuritySetup {
             get {
                 return ResourceManager.GetString("HighGMACSecretIsUpdatedUsingSecuritySetup", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The AES provider returned an incomplete block..
+        /// </summary>
+        internal static string IncompleteAesBlock {
+            get {
+                return ResourceManager.GetString("IncompleteAesBlock", resourceCulture);
             }
         }
 
@@ -3299,6 +3317,33 @@ namespace Gurux.DLMS.Properties {
         internal static string InvalidAddressType {
             get {
                 return ResourceManager.GetString("InvalidAddressType", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The AES key must contain 16, 24 or 32 bytes..
+        /// </summary>
+        internal static string InvalidAesKeyLength {
+            get {
+                return ResourceManager.GetString("InvalidAesKeyLength", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Error: Invalid association length..
+        /// </summary>
+        internal static string InvalidAssociationLength {
+            get {
+                return ResourceManager.GetString("InvalidAssociationLength", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Invalid tag..
+        /// </summary>
+        internal static string InvalidAssociationTag {
+            get {
+                return ResourceManager.GetString("InvalidAssociationTag", resourceCulture);
             }
         }
 

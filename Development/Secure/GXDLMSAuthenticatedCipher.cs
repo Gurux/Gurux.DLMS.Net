@@ -33,7 +33,7 @@ namespace Gurux.DLMS.Secure
     /// <summary>Bounded DLMS authenticated-encryption content without a command envelope.</summary>
     public static class GXDLMSAuthenticatedCipher
     {
-        /// <summary>Creates a single-block AES encryptor for WebAssembly, where Aes.Create is unavailable.
+        /// <summary>Optional WebAssembly AES encryptor for GCM. Without a factory, the browser uses the managed AES implementation.
         /// The factory takes the key and returns an operation on two 16-byte buffers (input, output).</summary>
         public static Func<byte[], Action<byte[], byte[]>> BrowserAesFactory { get; set; }
 

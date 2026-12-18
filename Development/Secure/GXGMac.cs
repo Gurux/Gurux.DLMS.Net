@@ -37,7 +37,6 @@ namespace Gurux.DLMS.Secure
     {
         private readonly ICryptoTransform _encrypt;
         private readonly ICryptoTransform _authentication = null;
-        private readonly Aes _aes;
         private byte[] _H;
         private readonly byte[] _authenticationKey;
         private readonly byte[] _additionalAuthenticatedData;
@@ -57,24 +56,11 @@ namespace Gurux.DLMS.Secure
         {
             _authenticationKey = authenticationKey;
             _additionalAuthenticatedData = additionalAuthenticatedData;
-#if NET5_0_OR_GREATER
-            if (OperatingSystem.IsBrowser())
-            {
-                if (GXDLMSAuthenticatedCipher.BrowserAesFactory == null)
-                    throw new PlatformNotSupportedException("Configure BrowserAesFactory for WebAssembly.");
-            }
-            else
-#endif
-            {
-                _aes = Aes.Create();
-                _aes.Mode = CipherMode.ECB;
-                _aes.Padding = PaddingMode.None;
-            }
-            _encrypt = new GXGCMCryptoTransform(_aes, cipherKey, nonce, counter, 2);
+            _encrypt = new GXGCMCryptoTransform(cipherKey, nonce, counter, 2);
             if (_authenticationKey != null)
             {
-                _authentication = new GXGCMCryptoTransform(_aes, cipherKey, nonce, counter, 1);
-                using (var tmp = new GXGCMCryptoTransform(_aes, cipherKey, new byte[12], 0, 0))
+                _authentication = new GXGCMCryptoTransform(cipherKey, nonce, counter, 1);
+                using (var tmp = new GXGCMCryptoTransform(cipherKey, new byte[12], 0, 0))
                 {
                     _H = new byte[16];
                     tmp.TransformBlock(new byte[16], 0, 16, _H, 0);

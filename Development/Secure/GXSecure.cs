@@ -57,17 +57,11 @@ namespace Gurux.DLMS.Secure
         /// <returns>The encrypted blocks.</returns>
         public static byte[] AesEncrypt(byte[] data, byte[] secret)
         {
-            using (Aes aes = Aes.Create())
+            byte[] key = new byte[16];
+            Array.Copy(secret, key, secret.Length);
+            using (var aes = new GXAes(key))
             {
-                byte[] key = new byte[16];
-                Array.Copy(secret, key, secret.Length);
-                aes.Mode = CipherMode.ECB;
-                aes.Padding = PaddingMode.None;
-                aes.Key = key;
-                using (ICryptoTransform encryptor = aes.CreateEncryptor())
-                {
-                    return encryptor.TransformFinalBlock(data, 0, data.Length);
-                }
+                return aes.Transform(data, false);
             }
         }
 
@@ -77,17 +71,11 @@ namespace Gurux.DLMS.Secure
         /// <returns>The decrypted blocks.</returns>
         public static byte[] AesDecrypt(byte[] data, byte[] secret)
         {
-            using (Aes aes = Aes.Create())
+            byte[] key = new byte[16];
+            Array.Copy(secret, key, secret.Length);
+            using (var aes = new GXAes(key))
             {
-                byte[] key = new byte[16];
-                Array.Copy(secret, key, secret.Length);
-                aes.Mode = CipherMode.ECB;
-                aes.Padding = PaddingMode.None;
-                aes.Key = key;
-                using (ICryptoTransform encryptor = aes.CreateDecryptor())
-                {
-                    return encryptor.TransformFinalBlock(data, 0, data.Length);
-                }
+                return aes.Transform(data, true);
             }
         }
 
@@ -130,34 +118,15 @@ namespace Gurux.DLMS.Secure
             tmp = challenge.Array();
             if (settings.Authentication == Authentication.HighMD5)
             {
-#if !WINDOWS_UWP
-                using (MD5 md5Hash = MD5.Create())
-                {
-                    tmp = md5Hash.ComputeHash(tmp);
-                    return tmp;
-                }
-#endif
+                return GXLegacyHash.Digest(tmp, false);
             }
             else if (settings.Authentication == Authentication.HighSHA1)
             {
-#if !WINDOWS_UWP
-                using (SHA1 sha = SHA1.Create())
-                {
-                    tmp = sha.ComputeHash(tmp);
-                    return tmp;
-                }
-#endif
+                return GXLegacyHash.Digest(tmp, true);
             }
             else if (settings.Authentication == Authentication.HighSHA256)
             {
-                //Windows UWP, IOS ad Android don't support this.
-#if !WINDOWS_UWP && !__IOS__ && !__ANDROID__
-                using (SHA256 sha = SHA256.Create())
-                {
-                    tmp = sha.ComputeHash(tmp);
-                    return tmp;
-                }
-#endif
+                return GXHash.Sha256(tmp);
             }
             else if (settings.Authentication == Authentication.HighGMAC)
             {
@@ -220,33 +189,28 @@ namespace Gurux.DLMS.Secure
         ///</returns>
         public static byte[] GenerateChallenge(Authentication authentication, byte size)
         {
-            Random r = new Random();
-            int len = size;
-            if (size == 0 ||
-                (size == 16 && authentication == Authentication.HighECDSA))
+            using (var rng = System.Security.Cryptography.RandomNumberGenerator.Create())
             {
-                if (authentication == Authentication.HighECDSA)
+                int len = size;
+                if (size == 0 || (size == 16 && authentication == Authentication.HighECDSA))
                 {
-                    len = r.Next(32) + 32;
+                    byte[] sample = new byte[1];
+                    rng.GetBytes(sample);
+                    len = authentication == Authentication.HighECDSA ? 32 + sample[0] % 32 : 8 + sample[0] % 57;
                 }
-                else
-                {
-                    len = r.Next(57) + 8;
-                }
+                byte[] result = new byte[len];
+                rng.GetBytes(result);
+                return result;
             }
-            byte[] result = new byte[len];
-            for (int pos = 0; pos != len; ++pos)
-            {
-                result[pos] = (byte)r.Next(0x7A);
-            }
-            return result;
         }
+
+#if !WINDOWS_UWP
 
         /// <summary>
         /// Derives key material from a shared secret and context information using the suite-specific hash.
         /// </summary>
         /// <remarks>
-        /// GB: Table 18 � Cryptographic algorithm ID-s
+        /// Green Book, Table 18, cryptographic algorithm identifiers.
         /// </remarks>
         /// <param name="securitySuite">Used security suite.</param>
         /// <param name="z">Shared Secret.</param>
@@ -256,7 +220,6 @@ namespace Gurux.DLMS.Secure
         /// <param name="suppPubInfo">Not used in DLMS.</param>
         /// <param name="suppPrivInfo">Not used in DLMS.</param>
         /// <returns>The derived key material.</returns>
-#if !WINDOWS_UWP
         public static byte[] GenerateKDF(
                 SecuritySuite securitySuite,
                 byte[] z,
@@ -296,17 +259,11 @@ namespace Gurux.DLMS.Secure
             bb.Set(otherInfo);
             if (securitySuite == SecuritySuite.Suite1)
             {
-                using (SHA256 sha = SHA256.Create())
-                {
-                    return sha.ComputeHash(bb.Array());
-                }
+                return GXHash.Sha256(bb.Array());
             }
             else if (securitySuite == SecuritySuite.Suite2)
             {
-                using (SHA384 sha = SHA384.Create())
-                {
-                    return sha.ComputeHash(bb.Array());
-                }
+                return GXHash.Sha384(bb.Array());
             }
             else
             {
@@ -332,6 +289,8 @@ namespace Gurux.DLMS.Secure
             return epk.Array();
         }
 
+#if !WINDOWS_UWP
+
         /// <summary>
         /// Get Ephemeral Public Key Signature.
         /// </summary>
@@ -339,7 +298,6 @@ namespace Gurux.DLMS.Secure
         /// <param name="ephemeralKey">Ephemeral key.</param>
         /// <param name="signKey">Private Key.</param>
         /// <returns>Ephemeral Public Key Signature.</returns>
-#if !WINDOWS_UWP
         public static byte[] GetEphemeralPublicKeySignature(
             int keyId,
                 GXPublicKey ephemeralKey,
@@ -351,14 +309,15 @@ namespace Gurux.DLMS.Secure
             byte[] sign = c.Sign(epk);
             return sign;
         }
+#endif
 
         /// <summary>
-        /// Validate ephemeral public key signature.
+        /// Verifies the ephemeral key data using the public signing key of the peer.
         /// </summary>
         /// <param name="data">Data to validate.</param>
-        /// <param name="sign">Sign</param>
+        /// <param name="sign">The fixed-width ECDSA signature.</param>
         /// <param name="publicSigningKey">Public Signing key from other party.</param>
-        /// <returns>Is verify succeeded.</returns>
+        /// <returns>True when the signature matches the data and public key.</returns>
         public static bool ValidateEphemeralPublicKeySignature(
             byte[] data,
             byte[] sign,
@@ -373,7 +332,6 @@ namespace Gurux.DLMS.Secure
             }
             return ret;
         }
-#endif //!WINDOWS_UWP
 
         /// <summary>Encrypts or authenticates plaintext and constructs the requested DLMS ciphering output.</summary>
         /// <param name="param">The security level, keys, nonce fields, and output selection.</param>

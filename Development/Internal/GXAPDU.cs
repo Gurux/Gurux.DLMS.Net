@@ -37,6 +37,7 @@ using Gurux.DLMS.Secure;
 
 namespace Gurux.DLMS.Internal
 {
+
     ///<summary>
     ///The services to access the attributes and methods of COSEM objects are
     ///determined on DLMS/COSEM Application layer. The services are carried by
@@ -46,6 +47,7 @@ namespace Gurux.DLMS.Internal
     ///</summary>
     class GXAPDU
     {
+
         ///<summary>
         ///Retrieves the string that indicates the level of authentication, if any.
         ///</summary>
@@ -1151,13 +1153,21 @@ namespace Gurux.DLMS.Internal
         }
 
         ///<summary>
-        ///Parse APDU.
+        /// Decodes an association request or response and updates the negotiated settings.
         ///</summary>
         /// <param name="settings">The DLMS communication settings.</param>
         /// <param name="cipher">The ciphering provider used for association security.</param>
         /// <param name="buff">The buffer containing the encoded association fields.</param>
         /// <param name="xml">The optional XML translation output.</param>
-        /// <param name="manufacturerId">The manufacturer ID.</param>
+        /// <param name="manufacturerId">The meter identifier used to handle manufacturer-specific encoding errors.</param>
+        /// <remarks>
+        /// For LGZ responses that understate the association length by one byte,
+        /// the parser also corrects the two nested lengths of a 14-byte plain
+        /// initiate response in a copy of the input.
+        /// </remarks>
+        /// <exception cref="GXDLMSInsufficientDataException">The declared association length does not match the available data for a non-LGZ meter outside XML translation.</exception>
+        /// <exception cref="ArgumentException">An association field has an invalid BER length.</exception>
+        /// <exception cref="Exception">The association tag does not match the expected request or response.</exception>
         /// <returns>The association result or diagnostic obtained from the decoded fields.</returns>
         static internal object ParsePDU(GXDLMSSettings settings, GXICipher cipher,
                 GXByteBuffer buff, GXDLMSTranslatorStructure xml, string manufacturerId)
@@ -1169,17 +1179,18 @@ namespace Gurux.DLMS.Internal
             {
                 if (tag != ((byte)BerType.Application | (byte)BerType.Constructed))
                 {
-                    throw new Exception("Invalid tag.");
+                    throw new Exception(Properties.Resources.InvalidAssociationTag);
                 }
             }
             else
             {
                 if (tag != ((byte)BerType.Application | (byte)BerType.Constructed | (byte)PduType.ApplicationContextName))
                 {
-                    throw new Exception("Invalid tag.");
+                    throw new Exception(Properties.Resources.InvalidAssociationTag);
                 }
             }
             int len = GetAssociationLength(buff);
+            bool shortLgzAare = false;
             if (len != buff.Available)
             {
                 if (xml == null)
@@ -1189,10 +1200,15 @@ namespace Gurux.DLMS.Internal
                         //Some Landis+Gyr meters send wrong length. So we will ignore this error for LGZ meters.
                         throw new GXDLMSInsufficientDataException(len, buff.Available);
                     }
+                    else if (1 + len == buff.Available)
+                    {
+                        shortLgzAare = !settings.IsServer;
+                        ++len;
+                    }
                 }
                 else
                 {
-                    xml.AppendComment("Error: Invalid association length.");
+                    xml.AppendComment(Properties.Resources.InvalidAssociationLength);
                 }
             }
             //Opening tags
@@ -1210,6 +1226,17 @@ namespace Gurux.DLMS.Internal
             // Deciphering user-information can replace its input buffer.
             int count = xml == null ? len : buff.Available;
             GXByteBuffer fields = new GXByteBuffer(buff.SubArray(buff.Position, count));
+            // Some LGZ meters omit one byte from all three lengths of a
+            // plain AARE. Correct the copied user-information before validation.
+            int offset = count - 18;
+            if (shortLgzAare && offset >= 0 &&
+                fields.GetUInt8(offset) == 0xBE && fields.GetUInt8(offset + 1) == 15 &&
+                fields.GetUInt8(offset + 2) == 0x04 && fields.GetUInt8(offset + 3) == 13 &&
+                fields.GetUInt8(offset + 4) == (byte)Command.InitiateResponse)
+            {
+                fields.SetUInt8(offset + 1, 16);
+                fields.SetUInt8(offset + 3, 14);
+            }
             buff.Position += count;
             object ret = ParsePDU2(settings, cipher, fields, xml);
             //Closing tags

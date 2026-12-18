@@ -177,6 +177,15 @@ namespace Gurux.DLMS.Ecdsa
             GXEccPoint point, 
             GXBigInteger scalar)
         {
+            var last = new GXBigInteger(curve.N);
+            last.Sub(new GXBigInteger(1));
+            if (scalar.Compare(last) == 0)
+            {
+                ret.x = new GXBigInteger(point.x);
+                ret.y = new GXBigInteger(curve.P);
+                ret.y.Sub(point.y);
+                return;
+            }
             if (scalar.Compare(new GXBigInteger(1)) == 0)
             {
                 ret.x = new GXBigInteger(point.x);

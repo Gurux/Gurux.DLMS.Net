@@ -1756,4 +1756,19 @@
   <data name="NoFutureScheduledDate" xml:space="preserve">
     <value>No future scheduled date can be calculated.</value>
   </data>
+  <data name="InvalidAssociationTag" xml:space="preserve">
+    <value>Invalid tag.</value>
+  </data>
+  <data name="InvalidAssociationLength" xml:space="preserve">
+    <value>Error: Invalid association length.</value>
+  </data>
+  <data name="InvalidAesKeyLength" xml:space="preserve">
+    <value>The AES key must contain 16, 24 or 32 bytes.</value>
+  </data>
+  <data name="IncompleteAesBlock" xml:space="preserve">
+    <value>The AES provider returned an incomplete block.</value>
+  </data>
+  <data name="ExpectedFullAesBlocks" xml:space="preserve">
+    <value>The input must contain complete AES blocks.</value>
+  </data>
 </root>

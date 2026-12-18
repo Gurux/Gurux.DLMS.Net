@@ -1058,15 +1058,12 @@ namespace Gurux.DLMS
                     }
                     break;
             }
-            AlgorithmId algorithmID;
             switch (c.SecuritySuite)
             {
                 case SecuritySuite.Suite1:
-                    algorithmID = AlgorithmId.AesGcm128;
                     sc |= 1;
                     break;
                 case SecuritySuite.Suite2:
-                    algorithmID = AlgorithmId.AesGcm256;
                     sc |= 2;
                     break;
                 default:
@@ -1172,7 +1169,8 @@ namespace Gurux.DLMS
             {
 #if !WINDOWS_UWP
                 GXByteBuffer kdf = new();
-                kdf.Set(GXSecure.GenerateKDF(c.SecuritySuite, z, algorithmID, c.SystemTitle, tmp2.Array(), null, null));
+                AlgorithmId algorithmId = c.SecuritySuite == SecuritySuite.Suite1 ? AlgorithmId.AesGcm128 : AlgorithmId.AesGcm256;
+                kdf.Set(GXSecure.GenerateKDF(c.SecuritySuite, z, algorithmId, c.SystemTitle, tmp2.Array(), null, null));
                 System.Diagnostics.Debug.WriteLine("kdf: " + kdf.ToString());
                 s = new AesGcmParameter(sc,
                 p.settings,

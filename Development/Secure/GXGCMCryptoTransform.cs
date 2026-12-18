@@ -43,8 +43,8 @@ namespace Gurux.DLMS.Secure
     internal class GXGCMCryptoTransform : ICryptoTransform
     {
         internal readonly byte[] _nonceAndCounter;
-        private readonly ICryptoTransform _counterEncryptor;
-        private readonly Action<byte[], byte[]> _browserEncrypt;
+        private readonly GXAes _counterEncryptor;
+        private readonly Action<byte[], byte[]> _browserEncrypt = null;
 
         /// <summary>
         /// Tracks the counter incremented for each encrypted keystream block.
@@ -54,13 +54,11 @@ namespace Gurux.DLMS.Secure
         /// <summary>
         /// Initializes the counter-mode transform with the cipher key, system title, and counters.
         /// </summary>
-        /// <param name="symmetricAlgorithm">symmetric algorithm</param>
         /// <param name="cipherKey">Block cipher key.</param>
         /// <param name="nonce">The originator system title used as the nonce prefix.</param>
         /// <param name="counter">Block counter value.</param>
         /// <param name="algorithmInitialblockCounter">Initial symmetric algorithm block counter value.</param>
         public GXGCMCryptoTransform(
-            SymmetricAlgorithm symmetricAlgorithm,
             byte[] cipherKey, byte[] nonce,
             UInt32 counter,
             UInt32 algorithmInitialblockCounter)
@@ -86,10 +84,12 @@ namespace Gurux.DLMS.Secure
             bb.SetUInt32(counter);
             bb.SetUInt32(_algorithmInitialblockCounter);
             bb.Get(_nonceAndCounter);
-            if (symmetricAlgorithm == null)
+#if NET5_0_OR_GREATER
+            if (OperatingSystem.IsBrowser() && GXDLMSAuthenticatedCipher.BrowserAesFactory != null)
                 _browserEncrypt = GXDLMSAuthenticatedCipher.BrowserAesFactory(cipherKey);
             else
-                _counterEncryptor = symmetricAlgorithm.CreateEncryptor(cipherKey, new byte[16]);
+#endif
+                _counterEncryptor = new GXAes(cipherKey);
         }
 
         /// <inheritdoc/>
@@ -110,7 +110,7 @@ namespace Gurux.DLMS.Secure
                 if (_browserEncrypt != null)
                     _browserEncrypt(_nonceAndCounter, counterModeBlock);
                 else
-                    _counterEncryptor.TransformBlock(_nonceAndCounter, 0, _nonceAndCounter.Length, counterModeBlock, 0);
+                    _counterEncryptor.Block(_nonceAndCounter, 0, counterModeBlock, 0, false);
                 IncreaseBlockCounter();
                 for (int pos2 = 0; pos2 != Math.Min(16, inputCount - pos); ++pos2)
                 {

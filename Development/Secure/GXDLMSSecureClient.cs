@@ -186,19 +186,15 @@ namespace Gurux.DLMS.Secure
             Array.Copy(IV, 0, block, 0, IV.Length);
             Array.Copy(data, 0, block, IV.Length, data.Length);
             byte[] buf = new byte[8 + IV.Length];
-            using (Aes aes1 = Aes.Create())
+            using (var aes = new GXAes(kek))
             {
-                aes1.Mode = CipherMode.ECB;
-                aes1.Padding = PaddingMode.None;
-                aes1.Key = kek;
-                ICryptoTransform encryptor = aes1.CreateEncryptor();
                 for (int j = 0; j != 6; j++)
                 {
                     for (int i = 1; i <= n; i++)
                     {
                         Array.Copy(block, 0, buf, 0, IV.Length);
                         Array.Copy(block, 8 * i, buf, IV.Length, 8);
-                        encryptor.TransformBlock(buf, 0, buf.Length, buf, 0);
+                        aes.Block(buf, 0, buf, 0, false);
                         int t = n * j + i;
                         for (int k = 1; t != 0; k++)
                         {
@@ -245,12 +241,8 @@ namespace Gurux.DLMS.Secure
             {
                 n = 1;
             }
-            using (Aes aes1 = Aes.Create())
+            using (var aes = new GXAes(kek))
             {
-                aes1.Mode = CipherMode.ECB;
-                aes1.Padding = PaddingMode.None;
-                aes1.Key = kek;
-                ICryptoTransform decryptor = aes1.CreateDecryptor();
                 for (int j = 5; j >= 0; j--)
                 {
                     for (int i = n; i >= 1; i--)
@@ -264,7 +256,7 @@ namespace Gurux.DLMS.Secure
                             buf[IV.Length - k] ^= v;
                             t = t >> 8;
                         }
-                        decryptor.TransformBlock(buf, 0, buf.Length, buf, 0);
+                        aes.Block(buf, 0, buf, 0, true);
                         Array.Copy(buf, 0, a, 0, 8);
                         Array.Copy(buf, 8, block, 8 * (i - 1), 8);
                     }

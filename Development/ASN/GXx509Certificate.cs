@@ -34,10 +34,6 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Numerics;
-#if NET9_0_OR_GREATER
-using System.Formats.Asn1;
-using Crypto = System.Security.Cryptography;
-#endif
 #if !WINDOWS_UWP
 using System.Security.Cryptography.X509Certificates;
 #endif //!WINDOWS_UWP
@@ -464,113 +460,11 @@ namespace Gurux.DLMS.ASN
             }
         }
 
-#if NET9_0_OR_GREATER
-        private static byte[] ReadSignedBody(byte[] data, out byte[] signature, out HashAlgorithm algorithm)
-        {
-            byte[] body = GXAsn1Converter.ReadSignedData(data, out signature, out algorithm);
-            var fields = new AsnReader(body, AsnEncodingRules.DER).ReadSequence();
-            if (fields.PeekTag().TagClass == TagClass.ContextSpecific)
-            {
-                fields.ReadEncodedValue();
-            }
-            fields.ReadInteger();
-            var inner = fields.ReadSequence();
-            if (inner.ReadObjectIdentifier() != HashAlgorithmConverter.GetString(algorithm))
-            {
-                throw new GXDLMSCertificateException("Invalid certificate signature algorithm.");
-            }
-            inner.ThrowIfNotEmpty();
-            return body;
-        }
-
-        private void LoadCertificate(byte[] data)
-        {
-            using var cert = X509CertificateLoader.LoadCertificate(data);
-            ReadSignedBody(data, out byte[] signature, out HashAlgorithm algorithm);
-            RawData = data;
-            Signature = signature;
-            SignatureAlgorithm = PublicKeyAlgorithm = algorithm;
-            Version = (CertificateVersion)(cert.Version - 1);
-            SerialNumber = new BigInteger(cert.GetSerialNumber(), isUnsigned: true);
-            IssuerRaw = cert.IssuerName.RawData;
-            Issuer = GXAsn1Converter.GetSubject((GXAsn1Sequence)GXAsn1Converter.FromByteArray(IssuerRaw));
-            var subjectName = (GXAsn1Sequence)GXAsn1Converter.FromByteArray(cert.SubjectName.RawData);
-            Subject = GXAsn1Converter.GetSubject(subjectName);
-            ValidFrom = cert.NotBefore.ToUniversalTime();
-            ValidTo = cert.NotAfter.ToUniversalTime();
-            using var key = cert.PublicKey.GetECDsaPublicKey();
-            if (key == null || (key.KeySize != 256 && key.KeySize != 384))
-            {
-                throw new GXDLMSCertificateException("Expected a DLMS EC public key.");
-            }
-            PublicKey = GXPublicKey.FromRawBytes(cert.PublicKey.EncodedKeyValue.RawData);
-            bool constraints = false;
-            KeyUsage = KeyUsage.None;
-            foreach (var extension in cert.Extensions)
-            {
-                switch (extension)
-                {
-                    case X509BasicConstraintsExtension basic:
-                        constraints = true;
-                        BasicConstraints = basic.CertificateAuthority;
-                        break;
-                    case X509KeyUsageExtension usage:
-                        int flags = (int)usage.KeyUsages;
-                        KeyUsage = (KeyUsage)(GXCommon.SwapBits((byte)flags) |
-                            (GXCommon.SwapBits((byte)(flags >> 8)) << 8));
-                        break;
-                    case X509EnhancedKeyUsageExtension enhanced:
-                        foreach (var oid in enhanced.EnhancedKeyUsages)
-                        {
-                            ExtendedKeyUsage |= oid.Value switch
-                            {
-                                "1.3.6.1.5.5.7.3.1" => ExtendedKeyUsage.ServerAuth,
-                                "1.3.6.1.5.5.7.3.2" => ExtendedKeyUsage.ClientAuth,
-                                _ => throw new GXDLMSCertificateException("Invalid extended key usage.")
-                            };
-                        }
-                        break;
-                    case X509SubjectKeyIdentifierExtension subjectId:
-                        SubjectKeyIdentifier = subjectId.SubjectKeyIdentifierBytes.ToArray();
-                        break;
-                    case X509AuthorityKeyIdentifierExtension authority:
-                        AuthorityKeyIdentifier = authority.KeyIdentifier?.ToArray();
-                        if (authority.SerialNumber.HasValue)
-                        {
-                            AuthorityCertificationSerialNumber = new BigInteger(
-                                authority.SerialNumber.Value.Span, isUnsigned: true, isBigEndian: true);
-                        }
-                        if (authority.NamedIssuer != null)
-                        {
-                            AuthorityCertIssuer = GXAsn1Converter.GetSubject((GXAsn1Sequence)
-                                GXAsn1Converter.FromByteArray(authority.NamedIssuer.RawData));
-                        }
-                        break;
-                    case X509SubjectAlternativeNameExtension names:
-                        var dns = new List<string>();
-                        foreach (string name in names.EnumerateDnsNames())
-                        {
-                            dns.Add("DNS:" + name);
-                        }
-                        SubjectAlternativeName = string.Join(", ", dns);
-                        break;
-                }
-            }
-            ValidateProfile(constraints, subjectName);
-        }
-#endif
 
         //  https://tools.ietf.org/html/rfc5280#section-4.1
         /// <summary>Parses the DER certificate and validates the certificate fields required by DLMS.</summary>
         private void Init(byte[] data)
         {
-#if NET9_0_OR_GREATER
-            if (!OperatingSystem.IsBrowser())
-            {
-                LoadCertificate(data);
-                return;
-            }
-#endif
             RawData = data;
             GXAsn1Sequence seq = (GXAsn1Sequence)GXAsn1Converter.FromByteArray(data);
             if (seq.Count != 3)
@@ -1166,25 +1060,8 @@ namespace Gurux.DLMS.ASN
                 throw new ArgumentNullException(nameof(certifier));
             }
             //Get raw data
-#if NET9_0_OR_GREATER
-            if (!OperatingSystem.IsBrowser())
-            {
-                byte[] body = ReadSignedBody(Encoded, out byte[] signature, out HashAlgorithm algorithm);
-                if (!GXAsn1Converter.IsEcdsaSignature(signature, certifier.Scheme == Ecc.P256 ? 32 : 48))
-                {
-                    return false;
-                }
-                using var key = Crypto.ECDsa.Create(new Crypto.ECParameters
-                {
-                    Curve = certifier.Scheme == Ecc.P256 ? Crypto.ECCurve.NamedCurves.nistP256 :
-                        Crypto.ECCurve.NamedCurves.nistP384,
-                    Q = new Crypto.ECPoint { X = certifier.X, Y = certifier.Y }
-                });
-                return key.VerifyData(body, signature, algorithm == HashAlgorithm.Sha256WithEcdsa ?
-                    Crypto.HashAlgorithmName.SHA256 : Crypto.HashAlgorithmName.SHA384,
-                    Crypto.DSASignatureFormat.Rfc3279DerSequence);
-            }
-#endif
+            if (SignatureAlgorithm != (certifier.Scheme == Ecc.P256 ?
+                HashAlgorithm.Sha256WithEcdsa : HashAlgorithm.Sha384WithEcdsa)) return false;
             GXByteBuffer tmp2 = new GXByteBuffer();
             tmp2.Set(Encoded);
             GXAsn1Converter.GetNext(tmp2);

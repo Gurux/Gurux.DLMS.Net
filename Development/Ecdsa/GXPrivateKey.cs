@@ -240,37 +240,43 @@ namespace Gurux.DLMS.Ecdsa
         {
             if (publicKey == null)
             {
+#if NET8_0_OR_GREATER && !WINDOWS_UWP
+                if (!OperatingSystem.IsBrowser())
+                {
+                    var parameters = new System.Security.Cryptography.ECParameters
+                    {
+                        Curve = GXEcdsa.NamedCurve(Scheme),
+                        D = RawValue
+                    };
+                    using (var keyPair = System.Security.Cryptography.ECDsa.Create(parameters))
+                    {
+                        var point = keyPair.ExportParameters(false).Q;
+                        var raw = new GXByteBuffer();
+                        raw.SetUInt8(4);
+                        raw.Set(point.X);
+                        raw.Set(point.Y);
+                        return publicKey = GXPublicKey.FromRawBytes(raw.Array());
+                    }
+                }
+#endif
                 //Public key = private key multiple by curve.G.
                 GXCurve curve = new GXCurve(Scheme);
                 GXBigInteger pk = GetScalar(curve);
                 GXEccPoint ret = new GXEccPoint(null, null);
-                var lastScalar = new GXBigInteger(curve.N);
-                lastScalar.Sub(new GXBigInteger(1));
-                if (pk.Compare(new GXBigInteger(1)) == 0)
-                {
-                    ret.x = curve.G.x; ret.y = curve.G.y;
-                }
-                else if (pk.Compare(lastScalar) == 0)
-                {
-                    ret.x = curve.G.x;
-                    ret.y = new GXBigInteger(curve.P); ret.y.Sub(curve.G.y);
-                }
-                else GXShamirs.PointMulti(curve, ret, curve.G, pk);
+                GXShamirs.PointMulti(curve, ret, curve.G, pk);
                 int size = Scheme == Ecc.P256 ? 32 : 48;
                 GXByteBuffer key = new GXByteBuffer(65);
                 //Public key is un-compressed format.
                 key.SetUInt8(4);
-                byte[] tmp = ret.x.ToArray(false);
-                key.Set(tmp, tmp.Length % size, size);
-                tmp = ret.y.ToArray(false);
-                key.Set(tmp, tmp.Length % size, size);
+                key.Set(GXEcdsa.FixedWidth(ret.x, size));
+                key.Set(GXEcdsa.FixedWidth(ret.y, size));
                 publicKey = GXPublicKey.FromRawBytes(key.Array());
             }
             return publicKey;
         }
 
         /// <summary>Reads the private scalar and validates that it lies in the range from one to the subgroup order minus one.</summary>
-        private GXBigInteger GetScalar(GXCurve curve)
+        internal GXBigInteger GetScalar(GXCurve curve)
         {
             bool nonZero = false;
             foreach (byte value in RawValue) nonZero |= value != 0;
