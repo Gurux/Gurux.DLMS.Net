@@ -59,6 +59,15 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
+        /// Initializes a short-name association identified by its logical name only.
+        /// </summary>
+        /// <param name="ln">The six-part OBIS logical name. The short address defaults to zero.</param>
+        public GXDLMSAssociationShortName(string ln)
+            : this(ln, 0xFA00)
+        {
+        }
+
+        /// <summary>
         /// Initializes a new instance of the <see cref="GXDLMSAssociationShortName" /> class.
         /// </summary>
         /// <param name="ln">The six-part OBIS logical name identifying this object instance.</param>
