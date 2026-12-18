@@ -43,9 +43,15 @@ namespace Gurux.DLMS
     public class GXDLMSConverter
     {
         /// <summary>
+        /// Standard OBIS codes, shared by all converters that use the same standard.
+        /// </summary>
+        private static readonly Dictionary<Standard, GXStandardObisCodeCollection> SharedCodes =
+            new Dictionary<Standard, GXStandardObisCodeCollection>();
+
+        /// <summary>
         /// Collection of standard OBIS codes.
         /// </summary>
-        private GXStandardObisCodeCollection codes = new GXStandardObisCodeCollection();
+        private readonly GXStandardObisCodeCollection codes;
         Standard Standard;
 
         /// <summary>
@@ -65,6 +71,29 @@ namespace Gurux.DLMS
         public GXDLMSConverter(Standard standard)
         {
             Standard = standard;
+            lock (SharedCodes)
+            {
+                if (!SharedCodes.TryGetValue(standard, out codes))
+                {
+                    codes = new GXStandardObisCodeCollection();
+                    SharedCodes[standard] = codes;
+                }
+            }
+        }
+
+        /// <summary>
+        /// Loads the standard OBIS codes once. The collection is filled inside the lock
+        /// and never changed after that, so it can be read without the lock.
+        /// </summary>
+        private void EnsureLoaded()
+        {
+            lock (codes)
+            {
+                if (codes.Count == 0)
+                {
+                    ReadStandardObisInfo(Standard, codes);
+                }
+            }
         }
 
         /// <summary>
@@ -111,13 +140,7 @@ namespace Gurux.DLMS
         public String[] GetDescription(String logicalName,
                 ObjectType type, String description)
         {
-            lock (codes)
-            {
-                if (codes.Count == 0)
-                {
-                    ReadStandardObisInfo(Standard, codes);
-                }
-            }
+            EnsureLoaded();
             List<String> list = new List<String>();
             bool all = string.IsNullOrEmpty(logicalName);
             foreach (GXStandardObisCode it in codes.Find(logicalName, type, Standard))
@@ -160,13 +183,7 @@ namespace Gurux.DLMS
         /// <returns>Array of data types that match given OBIS code.</returns>
         public DataType[] GetAllowedDataTypes(String logicalName, ObjectType type)
         {
-            lock (codes)
-            {
-                if (codes.Count == 0)
-                {
-                    ReadStandardObisInfo(Standard, codes);
-                }
-            }
+            EnsureLoaded();
             if (string.IsNullOrEmpty(logicalName))
             {
                 throw new Exception("Invalid logical name.");
@@ -205,13 +222,7 @@ namespace Gurux.DLMS
         /// <returns>Array of OBIS codes and descriptions that match given type.</returns>
         public KeyValuePair<string, string>[] GetObisCodesByType(ObjectType type)
         {
-            lock (codes)
-            {
-                if (codes.Count == 0)
-                {
-                    ReadStandardObisInfo(Standard, codes);
-                }
-            }
+            EnsureLoaded();
             List<KeyValuePair<string, string>> list = new List<KeyValuePair<string, string>>();
             foreach (GXStandardObisCode it in codes.Find(null, type, Standard))
             {
@@ -231,14 +242,8 @@ namespace Gurux.DLMS
         /// <param name="target"> COSEM object.</param>
         public void UpdateOBISCodeInformation(GXDLMSObject target)
         {
-            lock (codes)
-            {
-                if (codes.Count == 0)
-                {
-                    ReadStandardObisInfo(Standard, codes);
-                }
-                UpdateOBISCodeInfo(codes, target, Standard);
-            }
+            EnsureLoaded();
+            UpdateOBISCodeInfo(codes, target, Standard);
         }
 
         /// <summary>
@@ -247,26 +252,21 @@ namespace Gurux.DLMS
         /// <param name="targets">Collection of COSEM objects to update.</param>
         public void UpdateOBISCodeInformation(GXDLMSObjectCollection targets)
         {
-            lock (codes)
+            EnsureLoaded();
+            foreach (GXDLMSObject it in targets)
             {
-                if (codes.Count == 0)
-                {
-                    ReadStandardObisInfo(Standard, codes);
-                }
-                foreach (GXDLMSObject it in targets)
-                {
-                    UpdateOBISCodeInfo(codes, it, Standard);
-                }
+                UpdateOBISCodeInfo(codes, it, Standard);
             }
         }
 
         /// <summary>
         /// Read standard OBIS code information from the file.
         /// </summary>
-        /// <param name="codes">Collection of standard OBIS codes.</param>
+        /// <param name="target">Collection where the standard OBIS codes are added after they are read and parsed.</param>
         /// <param name="standard">DLMS standard defining the OBIS codes.</param>
-        private static void ReadStandardObisInfo(Standard standard, GXStandardObisCodeCollection codes)
+        private static void ReadStandardObisInfo(Standard standard, GXStandardObisCodeCollection target)
         {
+            GXStandardObisCodeCollection codes = new GXStandardObisCodeCollection();
 #if !WINDOWS_UWP
             if (standard != Standard.DLMS)
             {
@@ -299,6 +299,11 @@ namespace Gurux.DLMS
 #else
             //TODO:
 #endif
+            foreach (GXStandardObisCode it in codes)
+            {
+                GXStandardObisCodeCollection.Prepare(it);
+            }
+            target.AddRange(codes);
         }
 
         /// <summary>
