@@ -41,7 +41,7 @@ namespace Gurux.DLMS.Objects
     /// <para><b>When to use it</b></para>
     /// <para>Use it to check whether supply is disconnected and whether reconnection requires a local action.</para>
     /// <para><b>Versions</b></para>
-    /// <para>Versions 0 and 1 have the same attribute indexes. Version 1 extends the available control modes; interpret the mode value according to the object version.</para>
+    /// <para>Versions 0 and 1 have the same attribute indexes. Version 2 adds manual disconnect and reconnect. Version 1 extends the available control modes; interpret the mode value according to the object version.</para>
     /// <para>Online help: <see href="https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSDisconnectControl" />.</para>
     /// <para>COSEM interface class 70.</para>
     /// </remarks>
@@ -145,6 +145,20 @@ namespace Gurux.DLMS.Objects
             return client.Method(this, 2, (sbyte)0);
         }
 
+        /// <summary>Builds a version 2 manual disconnect request.</summary>
+        public byte[][] ManualDisconnect(GXDLMSClient client)
+        {
+            if (Version < 2) throw new InvalidOperationException();
+            return client.Method(this, 3, (sbyte)0);
+        }
+
+        /// <summary>Builds a version 2 manual reconnect request.</summary>
+        public byte[][] ManualReconnect(GXDLMSClient client)
+        {
+            if (Version < 2) throw new InvalidOperationException();
+            return client.Method(this, 4, (sbyte)0);
+        }
+
         /// <inheritdoc />
         public override object[] GetValues()
         {
@@ -156,7 +170,28 @@ namespace Gurux.DLMS.Objects
         /// <inheritdoc />
         byte[] IGXDLMSBase.Invoke(GXDLMSSettings settings, ValueEventArgs e)
         {
-            e.Error = ErrorCode.ReadWriteDenied;
+            int action = e.Index;
+            if (Version < 2 || action < 1 || action > 4)
+            {
+                e.Error = ErrorCode.ReadWriteDenied;
+                return null;
+            }
+            int mode = (int)ControlMode;
+            int next = (int)ControlState;
+            if (mode == 0)
+                next = 1;
+            else if (action == 1)
+                next = 0;
+            else if (action == 2 && next == 0)
+                next = (mode == 2 || mode == 4 || mode == 7) ? 1 : 2;
+            else if (action == 2 && next == 2 && mode == 7)
+                next = 1;
+            else if (action == 3 && next == 1 && (mode == 1 || mode == 2 || mode == 5))
+                next = 2;
+            else if (action == 4 && next == 2)
+                next = 1;
+            ControlState = (ControlState)next;
+            OutputState = next == 1;
             return null;
         }
 
@@ -200,13 +235,16 @@ namespace Gurux.DLMS.Objects
         /// <inheritdoc />
         string[] IGXDLMSBase.GetMethodNames()
         {
-            return new string[] { "Remote disconnect", "Remote reconnect" };
+            if (Version >= 2) {
+            return new string[] { "Remote disconnect", "Remote reconnect", "Manual disconnect", "Manual reconnect" };
+        }
+        return new string[] { "Remote disconnect", "Remote reconnect" };
         }
 
         /// <inheritdoc />
         int IGXDLMSBase.GetMaxSupportedVersion()
         {
-            return 1;
+            return 2;
         }
 
         /// <inheritdoc />
@@ -218,7 +256,7 @@ namespace Gurux.DLMS.Objects
         /// <inheritdoc />
         int IGXDLMSBase.GetMethodCount()
         {
-            return 2;
+            return Version >= 2 ? 4 : 2;
         }
 
         /// <inheritdoc />

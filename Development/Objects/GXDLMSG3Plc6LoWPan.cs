@@ -48,6 +48,57 @@ namespace Gurux.DLMS.Objects
     /// </remarks>
     public class GXDLMSG3Plc6LoWPan : GXDLMSObject, IGXDLMSBase
     {
+        /// <summary>COSEM attribute 24, version 4 and later.</summary>
+        public ushort DelayLowLqi { get; set; } = 0;
+
+        /// <summary>COSEM attribute 25, version 4 and later.</summary>
+        public ushort DelayHighLqi { get; set; } = 0;
+
+        /// <summary>COSEM attribute 26, version 4 and later.</summary>
+        public byte RreqJitterLowLqi { get; set; } = 52;
+
+        /// <summary>COSEM attribute 27, version 4 and later.</summary>
+        public byte RreqJitterHighLqi { get; set; } = 120;
+
+        /// <summary>COSEM attribute 28, version 4 and later.</summary>
+        public bool TrickleDataEnabled { get; set; } = false;
+
+        /// <summary>COSEM attribute 29, version 4 and later.</summary>
+        public byte TrickleLqiThresholdLow { get; set; } = 80;
+
+        /// <summary>COSEM attribute 30, version 4 and later.</summary>
+        public byte TrickleStep { get; set; } = 1;
+
+        /// <summary>COSEM attribute 31, version 4 and later.</summary>
+        public ushort TrickleImin { get; set; } = 1200;
+
+        /// <summary>COSEM attribute 32, version 4 and later.</summary>
+        public byte TrickleMaxKi { get; set; } = 3;
+
+        /// <summary>COSEM attribute 33, version 4 and later.</summary>
+        public bool TrickleAdaptiveImin { get; set; } = true;
+
+        /// <summary>COSEM attribute 34, version 4 and later.</summary>
+        public bool TrickleAdaptiveKi { get; set; } = false;
+
+        /// <summary>COSEM attribute 35, version 4 and later.</summary>
+        public bool ClusterTrickleEnabled { get; set; } = false;
+
+        /// <summary>COSEM attribute 36, version 4 and later.</summary>
+        public byte ClusterMinLqi { get; set; } = 90;
+
+        /// <summary>COSEM attribute 37, version 4 and later.</summary>
+        public byte ClusterTrickleK { get; set; } = 3;
+
+        /// <summary>COSEM attribute 38, version 4 and later.</summary>
+        public byte ClusterRreqRouteCostDeviation { get; set; } = 4;
+
+        /// <summary>COSEM attribute 39, version 4 and later.</summary>
+        public ushort ClusterTrickleI { get; set; } = 0;
+
+        /// <summary>COSEM attribute 40, version 4 and later.</summary>
+        public byte TrickleLqiThresholdHigh { get; set; } = 90;
+
         /// <summary>
         /// Initializes a new instance of the <see cref="GXDLMSG3Plc6LoWPan" /> class.
         /// </summary>
@@ -400,10 +451,31 @@ namespace Gurux.DLMS.Objects
         /// <inheritdoc />
         public override object[] GetValues()
         {
-            return new object[] { LogicalName, MaxHops, WeakLqiValue , SecurityLevel, PrefixTable , RoutingConfiguration , BroadcastLogTableEntryTtl ,
+            object[] result = new object[] { LogicalName, MaxHops, WeakLqiValue , SecurityLevel, PrefixTable , RoutingConfiguration , BroadcastLogTableEntryTtl ,
             RoutingTable,ContextInformationTable, BlacklistTable, BroadcastLogTable, GroupTable,MaxJoinWaitTime,  PathDiscoveryTime,
             ActiveKeyIndex, MetricType,CoordShortAddress, DisableDefaultRouting, DeviceType,
             DefaultCoordRouteEnabled, DestinationAddress, LowLQI, HighLQI };
+            if (Version >= 4) {
+                System.Array.Resize(ref result, 40);
+                result[23] = DelayLowLqi;
+                result[24] = DelayHighLqi;
+                result[25] = RreqJitterLowLqi;
+                result[26] = RreqJitterHighLqi;
+                result[27] = TrickleDataEnabled;
+                result[28] = TrickleLqiThresholdLow;
+                result[29] = TrickleStep;
+                result[30] = TrickleImin;
+                result[31] = TrickleMaxKi;
+                result[32] = TrickleAdaptiveImin;
+                result[33] = TrickleAdaptiveKi;
+                result[34] = ClusterTrickleEnabled;
+                result[35] = ClusterMinLqi;
+                result[36] = ClusterTrickleK;
+                result[37] = ClusterRreqRouteCostDeviation;
+                result[38] = ClusterTrickleI;
+                result[39] = TrickleLqiThresholdHigh;
+            }
+            return result;
         }
 
         #region IGXDLMSBase Members
@@ -543,19 +615,45 @@ namespace Gurux.DLMS.Objects
                     }
                 }
             }
+            if (Version >= 4) {
+                for (int i = 24; i <= 40; ++i) {
+                    if (all || CanRead(i)) { attributes.Add(i); }
+                }
+            }
             return attributes.ToArray();
         }
 
         /// <inheritdoc />
         string[] IGXDLMSBase.GetNames()
         {
-            return new string[] { Internal.GXCommon.GetLogicalNameString(), "MaxHops", "WeakLqiValue",
+            string[] result = new string[] { Internal.GXCommon.GetLogicalNameString(), "MaxHops", "WeakLqiValue",
                 "SecurityLevel", "PrefixTable", "RoutingConfiguration", "BroadcastLogTableEntryTtl",
                 "RoutingTable", "ContextInformationTable", "BlacklistTable", "BroadcastLogTable",
                 "GroupTable", "MaxJoinWaitTime", " PathDiscoveryTime", "ActiveKeyIndex",
                 "MetricType", "CoordShortAddress", "DisableDefaultRouting", "DeviceType",
                 "Default coord route enabled", "Destination address",
                 "Low LQI", "High LQI"};
+            if (Version >= 4) {
+                System.Array.Resize(ref result, 40);
+                result[23] = "Delay low lqi";
+                result[24] = "Delay high lqi";
+                result[25] = "Rreq jitter low lqi";
+                result[26] = "Rreq jitter high lqi";
+                result[27] = "Trickle data enabled";
+                result[28] = "Trickle lqi threshold low";
+                result[29] = "Trickle step";
+                result[30] = "Trickle imin";
+                result[31] = "Trickle max ki";
+                result[32] = "Trickle adaptive imin";
+                result[33] = "Trickle adaptive ki";
+                result[34] = "Cluster trickle enabled";
+                result[35] = "Cluster min lqi";
+                result[36] = "Cluster trickle k";
+                result[37] = "Cluster rreq route cost deviation";
+                result[38] = "Cluster trickle i";
+                result[39] = "Trickle lqi threshold high";
+            }
+            return result;
         }
 
         /// <inheritdoc />
@@ -567,12 +665,13 @@ namespace Gurux.DLMS.Objects
         /// <inheritdoc />
         int IGXDLMSBase.GetMaxSupportedVersion()
         {
-            return 3;
+            return 4;
         }
 
         /// <inheritdoc />
         int IGXDLMSBase.GetAttributeCount()
         {
+            if (Version >= 4) { return 40; }
             if (Version == 0)
             {
                 return 16;
@@ -598,6 +697,28 @@ namespace Gurux.DLMS.Objects
         /// <inheritdoc />
         public override DataType GetDataType(int index)
         {
+            if (Version >= 4) {
+                switch (index) {
+                case 24: return DataType.UInt16;
+                case 25: return DataType.UInt16;
+                case 26: return DataType.UInt8;
+                case 27: return DataType.UInt8;
+                case 28: return DataType.Boolean;
+                case 29: return DataType.UInt8;
+                case 30: return DataType.UInt8;
+                case 31: return DataType.UInt16;
+                case 32: return DataType.UInt8;
+                case 33: return DataType.Boolean;
+                case 34: return DataType.Boolean;
+                case 35: return DataType.Boolean;
+                case 36: return DataType.UInt8;
+                case 37: return DataType.UInt8;
+                case 38: return DataType.UInt8;
+                case 39: return DataType.UInt16;
+                case 40: return DataType.UInt8;
+                default: break;
+                }
+            }
             //LN.
             if (index == 1)
             {
@@ -726,6 +847,28 @@ namespace Gurux.DLMS.Objects
         /// <inheritdoc />
         object IGXDLMSBase.GetValue(GXDLMSSettings settings, ValueEventArgs e)
         {
+            if (Version >= 4) {
+                switch (e.Index) {
+                case 24: return DelayLowLqi;
+                case 25: return DelayHighLqi;
+                case 26: return RreqJitterLowLqi;
+                case 27: return RreqJitterHighLqi;
+                case 28: return TrickleDataEnabled;
+                case 29: return TrickleLqiThresholdLow;
+                case 30: return TrickleStep;
+                case 31: return TrickleImin;
+                case 32: return TrickleMaxKi;
+                case 33: return TrickleAdaptiveImin;
+                case 34: return TrickleAdaptiveKi;
+                case 35: return ClusterTrickleEnabled;
+                case 36: return ClusterMinLqi;
+                case 37: return ClusterTrickleK;
+                case 38: return ClusterRreqRouteCostDeviation;
+                case 39: return ClusterTrickleI;
+                case 40: return TrickleLqiThresholdHigh;
+                default: break;
+                }
+            }
             if (e.Index == 1)
             {
                 return GXCommon.LogicalNameToBytes(LogicalName);
@@ -979,6 +1122,28 @@ namespace Gurux.DLMS.Objects
         /// <inheritdoc />
         void IGXDLMSBase.SetValue(GXDLMSSettings settings, ValueEventArgs e)
         {
+            if (Version >= 4) {
+                switch (e.Index) {
+                case 24: DelayLowLqi = Convert.ToUInt16(e.Value); return;
+                case 25: DelayHighLqi = Convert.ToUInt16(e.Value); return;
+                case 26: RreqJitterLowLqi = Convert.ToByte(e.Value); return;
+                case 27: RreqJitterHighLqi = Convert.ToByte(e.Value); return;
+                case 28: TrickleDataEnabled = Convert.ToBoolean(e.Value); return;
+                case 29: TrickleLqiThresholdLow = Convert.ToByte(e.Value); return;
+                case 30: TrickleStep = Convert.ToByte(e.Value); return;
+                case 31: TrickleImin = Convert.ToUInt16(e.Value); return;
+                case 32: TrickleMaxKi = Convert.ToByte(e.Value); return;
+                case 33: TrickleAdaptiveImin = Convert.ToBoolean(e.Value); return;
+                case 34: TrickleAdaptiveKi = Convert.ToBoolean(e.Value); return;
+                case 35: ClusterTrickleEnabled = Convert.ToBoolean(e.Value); return;
+                case 36: ClusterMinLqi = Convert.ToByte(e.Value); return;
+                case 37: ClusterTrickleK = Convert.ToByte(e.Value); return;
+                case 38: ClusterRreqRouteCostDeviation = Convert.ToByte(e.Value); return;
+                case 39: ClusterTrickleI = Convert.ToUInt16(e.Value); return;
+                case 40: TrickleLqiThresholdHigh = Convert.ToByte(e.Value); return;
+                default: break;
+                }
+            }
             switch (e.Index)
             {
                 case 1:

@@ -313,7 +313,7 @@ namespace Gurux.DLMS.Objects
             {
                 data.SetUInt8((byte)DataType.Structure);
                 //Count
-                data.SetUInt8(4);
+                data.SetUInt8((byte)(Version == 0 ? 4 : 5));
                 //ClassID
                 GXCommon.SetData(settings, data, DataType.UInt16, it.Key.ObjectType);
                 //LN
@@ -322,6 +322,25 @@ namespace Gurux.DLMS.Objects
                 GXCommon.SetData(settings, data, DataType.Int8, it.Value.AttributeIndex);
                 //Selected Data Index
                 GXCommon.SetData(settings, data, DataType.UInt16, it.Value.DataIndex);
+                if (Version >= 1)
+                {
+                    GXDLMSRestriction r = it.Value.Restriction ?? new GXDLMSRestriction();
+                    data.SetUInt8(DataType.Structure);
+                    data.SetUInt8(2);
+                    GXCommon.SetData(settings, data, DataType.Enum, r.Type);
+                    if (r.Type == RestrictionType.None)
+                    {
+                        data.SetUInt8(DataType.None);
+                    }
+                    else
+                    {
+                        DataType bound = r.Type == RestrictionType.Date ? DataType.OctetString : DataType.UInt32;
+                        data.SetUInt8(DataType.Structure);
+                        data.SetUInt8(2);
+                        GXCommon.SetData(settings, data, bound, r.From);
+                        GXCommon.SetData(settings, data, bound, r.To);
+                    }
+                }
             }
             return data.Array();
         }
@@ -404,8 +423,20 @@ namespace Gurux.DLMS.Objects
                             GXStructure s = (GXStructure)it[4];
                             restriction = new GXDLMSRestriction();
                             restriction.Type = (RestrictionType)Convert.ToInt32(s[0]);
-                            restriction.From = s[1];
-                            restriction.To = s[2];
+                            if (s.Count != 2 || (restriction.Type == RestrictionType.None && s[1] != null))
+                            {
+                                throw new GXDLMSException("Invalid structure format.");
+                            }
+                            if (restriction.Type != RestrictionType.None)
+                            {
+                                var bounds = (IList<object>)s[1];
+                                if (bounds.Count != 2 || (restriction.Type != RestrictionType.Date && restriction.Type != RestrictionType.Entry))
+                                {
+                                    throw new GXDLMSException("Invalid structure format.");
+                                }
+                                restriction.From = bounds[0];
+                                restriction.To = bounds[1];
+                            }
                         }
                         GXDLMSObject obj = null;
                         if (settings != null && settings.Objects != null)

@@ -48,6 +48,12 @@ namespace Gurux.DLMS.Objects
     /// </remarks>
     public class GXDLMSMBusClient : GXDLMSObject, IGXDLMSBase
     {
+        /// <summary>COSEM attribute 15, version 2 and later.</summary>
+        public byte ConfigurationExtension { get; set; } = 0;
+
+        /// <summary>COSEM attribute 16, version 2 and later.</summary>
+        public GXArray InvocationStatus { get; set; } = new GXArray();
+
         /// <summary>
         /// Initializes a new instance of the <see cref="GXDLMSMBusClient" /> class.
         /// </summary>
@@ -412,6 +418,22 @@ namespace Gurux.DLMS.Objects
             return client.Method(this, 8, bb.Array(), DataType.Array);
         }
 
+        /// <summary>Builds a version 2 SITP transfer request for the attached M-Bus device.</summary>
+        public byte[][] TransferSecurityInformation(GXDLMSClient client, byte[] command)
+        {
+            if (Version < 2) throw new InvalidOperationException();
+            if (command == null) throw new ArgumentNullException(nameof(command));
+            return client.Method(this, 9, command, DataType.OctetString);
+        }
+
+        /// <summary>Resets all (0), successful (1), failed (2) or pending (3) invocations.</summary>
+        public byte[][] InvocationsReset(GXDLMSClient client, sbyte selection)
+        {
+            if (Version < 2) throw new InvalidOperationException();
+            if (selection < 0 || selection > 3) throw new ArgumentOutOfRangeException(nameof(selection));
+            return client.Method(this, 10, selection, DataType.Int8);
+        }
+
         /// <inheritdoc />
         public override object[] GetValues()
         {
@@ -422,10 +444,16 @@ namespace Gurux.DLMS.Objects
                               Status, Alarm
                             };
             }
-            return new object[] { LogicalName, MBusPortReference, CaptureDefinition, CapturePeriod,
+            object[] result = new object[] { LogicalName, MBusPortReference, CaptureDefinition, CapturePeriod,
                               PrimaryAddress, IdentificationNumber, ManufacturerID, DataHeaderVersion, DeviceType, AccessNumber,
                               Status, Alarm, Configuration, EncryptionKeyStatus
                             };
+            if (Version >= 2) {
+                System.Array.Resize(ref result, 16);
+                result[14] = ConfigurationExtension;
+                result[15] = InvocationStatus;
+            }
+            return result;
         }
 
         #region IGXDLMSBase Members
@@ -514,6 +542,11 @@ namespace Gurux.DLMS.Objects
                     attributes.Add(14);
                 }
             }
+            if (Version >= 2) {
+                for (int i = 15; i <= 16; ++i) {
+                    if (all || CanRead(i)) { attributes.Add(i); }
+                }
+            }
             return attributes.ToArray();
         }
 
@@ -527,16 +560,24 @@ namespace Gurux.DLMS.Objects
                                  "Manufacturer ID", "Version", "Device Type", "Access Number", "Status", "Alarm"
                                 };
             }
-            return new string[] {Internal.GXCommon.GetLogicalNameString(), "MBus Port Reference",
+            string[] result = new string[] {Internal.GXCommon.GetLogicalNameString(), "MBus Port Reference",
                              "Capture Definition", "Capture Period", "Primary Address", "Identification Number",
                              "Manufacturer ID", "Version", "Device Type", "Access Number", "Status", "Alarm",
                              "Configuration", "Encryption Key Status"
                             };
+            if (Version >= 2) {
+                System.Array.Resize(ref result, 16);
+                result[14] = "Configuration extension";
+                result[15] = "Invocation status";
+            }
+            return result;
         }
 
         /// <inheritdoc />
         string[] IGXDLMSBase.GetMethodNames()
         {
+            if (Version >= 2) { return new string[] { "Slave install", "Slave deinstall", "Capture",
+                            "Reset alarm", "Synchronize clock", "Data send", "Set encryption key", "Transfer key", "Transfer security information", "Invocations reset" }; }
             return new string[] { "Slave install", "Slave deinstall", "Capture",
                 "Reset alarm", "Synchronize clock", "Data send", "Set encryption key", "Transfer key"};
         }
@@ -544,12 +585,13 @@ namespace Gurux.DLMS.Objects
         /// <inheritdoc />
         int IGXDLMSBase.GetMaxSupportedVersion()
         {
-            return 1;
+            return 2;
         }
 
         /// <inheritdoc />
         int IGXDLMSBase.GetAttributeCount()
         {
+            if (Version >= 2) { return 16; }
             if (Version == 0)
             {
                 return 12;
@@ -561,12 +603,20 @@ namespace Gurux.DLMS.Objects
         /// <inheritdoc />
         int IGXDLMSBase.GetMethodCount()
         {
+            if (Version >= 2) { return 10; }
             return 8;
         }
 
         /// <inheritdoc />
         public override DataType GetDataType(int index)
         {
+            if (Version >= 2) {
+                switch (index) {
+                case 15: return DataType.UInt8;
+                case 16: return DataType.Array;
+                default: break;
+                }
+            }
             if (index == 1)
             {
                 return DataType.OctetString;
@@ -632,6 +682,13 @@ namespace Gurux.DLMS.Objects
         /// <inheritdoc />
         object IGXDLMSBase.GetValue(GXDLMSSettings settings, ValueEventArgs e)
         {
+            if (Version >= 2) {
+                switch (e.Index) {
+                case 15: return ConfigurationExtension;
+                case 16: return InvocationStatus;
+                default: break;
+                }
+            }
             if (e.Index == 1)
             {
                 return GXCommon.LogicalNameToBytes(LogicalName);
@@ -708,6 +765,13 @@ namespace Gurux.DLMS.Objects
         /// <inheritdoc />
         void IGXDLMSBase.SetValue(GXDLMSSettings settings, ValueEventArgs e)
         {
+            if (Version >= 2) {
+                switch (e.Index) {
+                case 15: ConfigurationExtension = Convert.ToByte(e.Value); return;
+                case 16: InvocationStatus = (GXArray)e.Value; return;
+                default: break;
+                }
+            }
             if (e.Index == 1)
             {
                 LogicalName = GXCommon.ToLogicalName(e.Value);

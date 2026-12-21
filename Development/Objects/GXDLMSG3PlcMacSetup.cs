@@ -48,6 +48,15 @@ namespace Gurux.DLMS.Objects
     /// </remarks>
     public class GXDLMSG3PlcMacSetup : GXDLMSObject, IGXDLMSBase
     {
+        /// <summary>COSEM attribute 27, version 4 and later.</summary>
+        public byte MacPosRecentEntryThreshold { get; set; } = 120;
+
+        /// <summary>COSEM attribute 28, version 4 and later.</summary>
+        public ushort MacPosRecentEntries { get; set; } = 1;
+
+        /// <summary>COSEM attribute 29, version 4 and later.</summary>
+        public byte MacPreambleLength { get; set; } = 8;
+
         /// <summary>
         /// Initializes a new instance of the <see cref="GXDLMSG3PlcMacSetup" /> class.
         /// </summary>
@@ -448,11 +457,18 @@ namespace Gurux.DLMS.Objects
         /// <inheritdoc />
         public override object[] GetValues()
         {
-            return new object[] { LogicalName, ShortAddress, RcCoord, PANId, KeyTable , FrameCounter ,
+            object[] result = new object[] { LogicalName, ShortAddress, RcCoord, PANId, KeyTable , FrameCounter ,
                 ToneMask , TmrTtl , MaxFrameRetries , NeighbourTableEntryTtl , NeighbourTable , HighPriorityWindowSize,
             CscmFairnessLimit, BeaconRandomizationWindowLength, A, K, MinCwAttempts, CenelecLegacyMode,
                 FccLegacyMode, MaxBe,MaxCsmaBackoffs, MinBe,
             MacBroadcastMaxCwEnabled, MacTransmitAtten, MacPosTable, MacDuplicateDetectionTtl};
+            if (Version >= 4) {
+                System.Array.Resize(ref result, 29);
+                result[26] = MacPosRecentEntryThreshold;
+                result[27] = MacPosRecentEntries;
+                result[28] = MacPreambleLength;
+            }
+            return result;
         }
 
         /// <summary>
@@ -692,6 +708,11 @@ namespace Gurux.DLMS.Objects
                     attributes.Add(26);
                 }
             }
+            if (Version >= 4) {
+                for (int i = 27; i <= 29; ++i) {
+                    if (all || CanRead(i)) { attributes.Add(i); }
+                }
+            }
             return attributes.ToArray();
         }
 
@@ -824,11 +845,18 @@ namespace Gurux.DLMS.Objects
         /// <inheritdoc />
         string[] IGXDLMSBase.GetNames()
         {
-            return new string[] { Internal.GXCommon.GetLogicalNameString(), "MacShortAddress", "MacRcCoord", "MacPANId", "MacKeyTable ", "MacFrameCounter",
+            string[] result = new string[] { Internal.GXCommon.GetLogicalNameString(), "MacShortAddress", "MacRcCoord", "MacPANId", "MacKeyTable ", "MacFrameCounter",
                 "MacToneMask", "MacTmrTtl", "MacMaxFrameRetries", "MacNeighbourTableEntryTtl", "MacNeighbourTable", "MacHighPriorityWindowSize",
                 "MacCscmFairnessLimit", "MacBeaconRandomizationWindowLength", "MacA", "MacK", "MacMinCwAttempts", "MacCenelecLegacyMode",
                 "MacFCCLegacyMode", "MacMaxBe", "MacMaxCsmaBackoffs", "MacMinBe",
             "MacBroadcastMaxCwEnabled", "MacTransmitAtten", "MacPosTable", "MacDuplicateDetectionTtl"};
+            if (Version >= 4) {
+                System.Array.Resize(ref result, 29);
+                result[26] = "Mac pos recent entry threshold";
+                result[27] = "Mac pos recent entries";
+                result[28] = "Mac preamble length";
+            }
+            return result;
         }
 
         /// <inheritdoc />
@@ -840,13 +868,14 @@ namespace Gurux.DLMS.Objects
         /// <inheritdoc />
         int IGXDLMSBase.GetMaxSupportedVersion()
         {
-            return 3;
+            return 4;
         }
 
         /// <inheritdoc />
         int IGXDLMSBase.GetAttributeCount()
         {
-            if (Version == 3)
+            if (Version >= 4) { return 29; }
+            if (Version >= 3)
             {
                 return 26;
             }
@@ -860,7 +889,7 @@ namespace Gurux.DLMS.Objects
         /// <inheritdoc />
         int IGXDLMSBase.GetMethodCount()
         {
-            if (Version == 3)
+            if (Version >= 3)
             {
                 return 2;
             }
@@ -870,6 +899,14 @@ namespace Gurux.DLMS.Objects
         /// <inheritdoc />
         public override DataType GetDataType(int index)
         {
+            if (Version >= 4) {
+                switch (index) {
+                case 27: return DataType.UInt8;
+                case 28: return DataType.UInt16;
+                case 29: return DataType.UInt8;
+                default: break;
+                }
+            }
             switch (index)
             {
                 case 1:
@@ -956,6 +993,14 @@ namespace Gurux.DLMS.Objects
         /// <inheritdoc />
         object IGXDLMSBase.GetValue(GXDLMSSettings settings, ValueEventArgs e)
         {
+            if (Version >= 4) {
+                switch (e.Index) {
+                case 27: return MacPosRecentEntryThreshold;
+                case 28: return MacPosRecentEntries;
+                case 29: return MacPreambleLength;
+                default: break;
+                }
+            }
             object ret;
             switch (e.Index)
             {
@@ -1067,6 +1112,14 @@ namespace Gurux.DLMS.Objects
         /// <inheritdoc />
         void IGXDLMSBase.SetValue(GXDLMSSettings settings, ValueEventArgs e)
         {
+            if (Version >= 4) {
+                switch (e.Index) {
+                case 27: MacPosRecentEntryThreshold = Convert.ToByte(e.Value); return;
+                case 28: MacPosRecentEntries = Convert.ToUInt16(e.Value); return;
+                case 29: MacPreambleLength = Convert.ToByte(e.Value); return;
+                default: break;
+                }
+            }
             switch (e.Index)
             {
                 case 1:

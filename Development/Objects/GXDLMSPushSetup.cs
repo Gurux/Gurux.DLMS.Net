@@ -582,7 +582,7 @@ namespace Gurux.DLMS.Objects
         /// <inheritdoc />
         int IGXDLMSBase.GetMaxSupportedVersion()
         {
-            return 2;
+            return 3;
         }
 
         /// <inheritdoc />
@@ -729,8 +729,8 @@ namespace Gurux.DLMS.Objects
                         case RestrictionType.Entry:
                             buff.SetUInt8(DataType.Structure);
                             buff.SetUInt8(2);
-                            GXCommon.SetData(settings, buff, DataType.UInt16, it.Value.Restriction.From);
-                            GXCommon.SetData(settings, buff, DataType.UInt16, it.Value.Restriction.To);
+                            GXCommon.SetData(settings, buff, Version >= 3 ? DataType.UInt32 : DataType.UInt16, it.Value.Restriction.From);
+                            GXCommon.SetData(settings, buff, Version >= 3 ? DataType.UInt32 : DataType.UInt16, it.Value.Restriction.To);
                             break;
                     }
                     if (Version > 1)
@@ -948,7 +948,7 @@ namespace Gurux.DLMS.Objects
                     }
                     GXDLMSCaptureObject co = new GXDLMSCaptureObject(Convert.ToInt32(it[2]), Convert.ToInt32(it[3]));
                     PushObjectList.Add(new GXKeyValuePair<GXDLMSObject, GXDLMSCaptureObject>(obj, co));
-                    if (Version > 1)
+                    if (Version >= 1)
                     {
                         GXStructure restriction = (GXStructure)it[4];
                         co.Restriction.Type = (RestrictionType)Convert.ToInt32(restriction[0]);
@@ -958,12 +958,16 @@ namespace Gurux.DLMS.Objects
                                 break;
                             case RestrictionType.Date:
                             case RestrictionType.Entry:
-                                co.Restriction.From = restriction[1];
-                                co.Restriction.To = restriction[2];
+                                var bounds = (IList<object>)restriction[1];
+                                co.Restriction.From = bounds[0];
+                                co.Restriction.To = bounds[1];
                                 break;
                             default:
                                 throw new ArgumentOutOfRangeException(Properties.Resources.InvalidRestrictionType);
                         }
+                    }
+                    if (Version >= 2)
+                    {
                         foreach (GXStructure c in (GXArray)it[5])
                         {
                             type = (ObjectType)Convert.ToUInt16(c[0]);
@@ -974,7 +978,8 @@ namespace Gurux.DLMS.Objects
                                 obj = GXDLMSClient.CreateObject(type);
                                 obj.LogicalName = ln;
                             }
-                            co.Columns.Add(new GXKeyValuePair<GXDLMSObject, GXDLMSCaptureObject>(obj, co));
+                            co.Columns.Add(new GXKeyValuePair<GXDLMSObject, GXDLMSCaptureObject>(obj,
+                                new GXDLMSCaptureObject(Convert.ToInt32(c[2]), Convert.ToInt32(c[3]))));
                         }
                     }
                 }

@@ -45,6 +45,18 @@ namespace Gurux.DLMS.Objects
     /// </remarks>
     public class GXDLMSParameterMonitor : GXDLMSObject, IGXDLMSBase
     {
+        /// <summary>COSEM attribute 5, version 1 and later.</summary>
+        public byte[] ParameterListName { get; set; } = new byte[0];
+
+        /// <summary>COSEM attribute 6, version 1 and later.</summary>
+        public byte HashAlgorithmId { get; set; } = 0;
+
+        /// <summary>COSEM attribute 7, version 1 and later.</summary>
+        public byte[] ParameterValueDigest { get; set; } = new byte[0];
+
+        /// <summary>COSEM attribute 8, version 1 and later.</summary>
+        public GXStructure ParameterValues { get; set; } = new GXStructure();
+
         /// <summary>
         /// Initializes a new instance of the <see cref="GXDLMSParameterMonitor" /> class.
         /// </summary>
@@ -116,7 +128,15 @@ namespace Gurux.DLMS.Objects
         /// <inheritdoc />
         public override object[] GetValues()
         {
-            return new object[] { LogicalName, ChangedParameter, CaptureTime, Parameters };
+            object[] result = new object[] { LogicalName, ChangedParameter, CaptureTime, Parameters };
+            if (Version >= 1) {
+                System.Array.Resize(ref result, 8);
+                result[4] = ParameterListName;
+                result[5] = HashAlgorithmId;
+                result[6] = ParameterValueDigest;
+                result[7] = ParameterValues;
+            }
+            return result;
         }
 
         /// <summary>
@@ -237,13 +257,26 @@ namespace Gurux.DLMS.Objects
             {
                 attributes.Add(4);
             }
+            if (Version >= 1) {
+                for (int i = 5; i <= 8; ++i) {
+                    if (all || CanRead(i)) { attributes.Add(i); }
+                }
+            }
             return attributes.ToArray();
         }
 
         /// <inheritdoc />
         string[] IGXDLMSBase.GetNames()
         {
-            return new string[] { Internal.GXCommon.GetLogicalNameString(), "ChangedParameter", "CaptureTime", "Parameters" };
+            string[] result = new string[] { Internal.GXCommon.GetLogicalNameString(), "ChangedParameter", "CaptureTime", "Parameters" };
+            if (Version >= 1) {
+                System.Array.Resize(ref result, 8);
+                result[4] = "Parameter list name";
+                result[5] = "Hash algorithm id";
+                result[6] = "Parameter value digest";
+                result[7] = "Parameter values";
+            }
+            return result;
         }
 
         /// <inheritdoc />
@@ -255,12 +288,13 @@ namespace Gurux.DLMS.Objects
         /// <inheritdoc />
         int IGXDLMSBase.GetMaxSupportedVersion()
         {
-            return 0;
+            return 1;
         }
 
         /// <inheritdoc />
         int IGXDLMSBase.GetAttributeCount()
         {
+            if (Version >= 1) { return 8; }
             return 4;
         }
 
@@ -273,6 +307,15 @@ namespace Gurux.DLMS.Objects
         /// <inheritdoc />
         public override DataType GetDataType(int index)
         {
+            if (Version >= 1) {
+                switch (index) {
+                case 5: return DataType.OctetString;
+                case 6: return DataType.Enum;
+                case 7: return DataType.OctetString;
+                case 8: return DataType.Structure;
+                default: break;
+                }
+            }
             switch (index)
             {
                 case 1:
@@ -291,6 +334,15 @@ namespace Gurux.DLMS.Objects
         /// <inheritdoc />
         object IGXDLMSBase.GetValue(GXDLMSSettings settings, ValueEventArgs e)
         {
+            if (Version >= 1) {
+                switch (e.Index) {
+                case 5: return ParameterListName;
+                case 6: return HashAlgorithmId;
+                case 7: return ParameterValueDigest;
+                case 8: return ParameterValues;
+                default: break;
+                }
+            }
             switch (e.Index)
             {
                 case 1:
@@ -350,6 +402,15 @@ namespace Gurux.DLMS.Objects
         /// <inheritdoc />
         void IGXDLMSBase.SetValue(GXDLMSSettings settings, ValueEventArgs e)
         {
+            if (Version >= 1) {
+                switch (e.Index) {
+                case 5: ParameterListName = (byte[])e.Value; return;
+                case 6: HashAlgorithmId = Convert.ToByte(e.Value); return;
+                case 7: ParameterValueDigest = (byte[])e.Value; return;
+                case 8: ParameterValues = (GXStructure)e.Value; return;
+                default: break;
+                }
+            }
             switch (e.Index)
             {
                 case 1:
