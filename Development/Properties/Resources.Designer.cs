@@ -10,8 +10,8 @@
 
 namespace Gurux.DLMS.Properties {
     using System;
-
-
+    
+    
     /// <summary>
     ///   A strongly-typed resource class, for looking up localized strings, etc.
     /// </summary>
@@ -19,19 +19,19 @@ namespace Gurux.DLMS.Properties {
     // class via a tool like ResGen or Visual Studio.
     // To add or remove a member, edit your .ResX file then rerun ResGen
     // with the /str option, or rebuild your VS project.
-    [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Resources.Tools.StronglyTypedResourceBuilder", "4.0.0.0")]
+    [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Resources.Tools.StronglyTypedResourceBuilder", "18.0.0.0")]
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
     [global::System.Runtime.CompilerServices.CompilerGeneratedAttribute()]
     internal class Resources {
-
+        
         private static global::System.Resources.ResourceManager resourceMan;
-
+        
         private static global::System.Globalization.CultureInfo resourceCulture;
-
+        
         [global::System.Diagnostics.CodeAnalysis.SuppressMessageAttribute("Microsoft.Performance", "CA1811:AvoidUncalledPrivateCode")]
         internal Resources() {
         }
-
+        
         /// <summary>
         ///   Returns the cached ResourceManager instance used by this class.
         /// </summary>
@@ -45,7 +45,7 @@ namespace Gurux.DLMS.Properties {
                 return resourceMan;
             }
         }
-
+        
         /// <summary>
         ///   Overrides the current thread's CurrentUICulture property for all
         ///   resource lookups using this strongly typed resource class.
@@ -59,7 +59,7 @@ namespace Gurux.DLMS.Properties {
                 resourceCulture = value;
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Access Error : Device reports scope of access violated..
         /// </summary>
@@ -68,7 +68,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("AccessViolatedTxt", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Action with list is not implemented..
         /// </summary>
@@ -77,7 +77,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("ActionWithListIsNotImplemented", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Association response is missing required fields..
         /// </summary>
@@ -86,7 +86,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("AssociationResponseIsMissingRequiredFields", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Capture.
         /// </summary>
@@ -95,7 +95,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CaptureLabel", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Capture objects not read..
         /// </summary>
@@ -104,7 +104,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CaptureObjectsNotRead", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Ciphered failed. Client system title is unknown..
         /// </summary>
@@ -113,7 +113,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CipheredFailedClientSystemTitleIsUnknown", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Ciphered failed. Server system title is unknown..
         /// </summary>
@@ -122,7 +122,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CipheredFailedServerSystemTitleIsUnknown", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Invalid reply. The client has closed the connection..
         /// </summary>
@@ -131,7 +131,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("ClientClosedConnection", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Cannot find the private signing key for client system title {0}..
         /// </summary>
@@ -140,7 +140,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("ClientSigningKeyNotFound", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to CoAP option value is too long..
         /// </summary>
@@ -149,7 +149,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CoAPOptionValueIsTooLong", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Confirmed push requires logical name referencing..
         /// </summary>
@@ -158,7 +158,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("ConfirmedPushRequiresLogicalNameReferencing", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Access Rights List.
         /// </summary>
@@ -167,7 +167,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemAccessRightsList", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Ack Rx Counter.
         /// </summary>
@@ -176,7 +176,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemAckRxCounter", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Ack Tx Counter.
         /// </summary>
@@ -185,7 +185,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemAckTxCounter", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Activated.
         /// </summary>
@@ -194,7 +194,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemActivated", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to ActivationTime.
         /// </summary>
@@ -203,7 +203,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemActivationTime", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to ActiveDevices.
         /// </summary>
@@ -212,7 +212,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemActiveDevices", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Adaptive Data Rate Mode.
         /// </summary>
@@ -221,7 +221,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemAdaptiveDataRateMode", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Add authentication key.
         /// </summary>
@@ -230,7 +230,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemAddAuthenticationKey", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Add object.
         /// </summary>
@@ -239,7 +239,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemAddObject", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Address Mask.
         /// </summary>
@@ -248,7 +248,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemAddressMask", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Address State.
         /// </summary>
@@ -257,7 +257,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemAddressState", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Add user.
         /// </summary>
@@ -266,7 +266,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemAddUser", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to AdjustmentMethod.
         /// </summary>
@@ -275,7 +275,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemAdjustmentMethod", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Application Context Name.
         /// </summary>
@@ -284,7 +284,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemApplicationContextName", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to ApsInterframeDelay.
         /// </summary>
@@ -293,7 +293,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemApsInterframeDelay", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to ApsMaxWindowSize.
         /// </summary>
@@ -302,7 +302,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemApsMaxWindowSize", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Associated partners Id.
         /// </summary>
@@ -311,7 +311,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemAssociatedPartnersId", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Association Status.
         /// </summary>
@@ -320,7 +320,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemAssociationStatus", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to AttestationToken.
         /// </summary>
@@ -329,7 +329,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemAttestationToken", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Authentication.
         /// </summary>
@@ -338,7 +338,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemAuthentication", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Authentication Mechanism Name.
         /// </summary>
@@ -347,7 +347,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemAuthenticationMechanismName", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to BackupPan.
         /// </summary>
@@ -356,7 +356,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemBackupPan", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Buffer.
         /// </summary>
@@ -365,7 +365,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemBuffer", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to CalendarName.
         /// </summary>
@@ -374,7 +374,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemCalendarName", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to CaptureObjects.
         /// </summary>
@@ -383,7 +383,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemCaptureObjects", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Capture Period.
         /// </summary>
@@ -392,7 +392,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemCapturePeriod", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to CaptureTime.
         /// </summary>
@@ -401,7 +401,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemCaptureTime", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Certificates.
         /// </summary>
@@ -410,7 +410,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemCertificates", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Change Class.
         /// </summary>
@@ -419,7 +419,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemChangeClass", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Change HLS secret.
         /// </summary>
@@ -428,7 +428,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemChangeHLSSecret", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Change LLS secret.
         /// </summary>
@@ -437,7 +437,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemChangeLLSSecret", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Change Region.
         /// </summary>
@@ -446,7 +446,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemChangeRegion", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Channel Function.
         /// </summary>
@@ -455,7 +455,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemChannelFunction", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to ChannelMask.
         /// </summary>
@@ -464,7 +464,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemChannelMask", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Channel Plan.
         /// </summary>
@@ -473,7 +473,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemChannelPlan", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Class.
         /// </summary>
@@ -482,7 +482,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemClass", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to ClientKey.
         /// </summary>
@@ -491,7 +491,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemClientKey", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to CloseTunnelTimeout.
         /// </summary>
@@ -500,7 +500,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemCloseTunnelTimeout", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Communication Window.
         /// </summary>
@@ -509,7 +509,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemCommunicationWindow", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Compression Decompression Rules.
         /// </summary>
@@ -518,7 +518,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemCompressionDecompressionRules", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Confirmation parameters.
         /// </summary>
@@ -527,7 +527,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemConfirmationParameters", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Control Message K.
         /// </summary>
@@ -536,7 +536,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemControlMessageK", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Control Message Maximum Interval.
         /// </summary>
@@ -545,7 +545,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemControlMessageMaximumInterval", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Control Message Minimum Interval.
         /// </summary>
@@ -554,7 +554,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemControlMessageMinimumInterval", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Control Message Timer Expirations.
         /// </summary>
@@ -563,7 +563,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemControlMessageTimerExpirations", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to CreatePan.
         /// </summary>
@@ -572,7 +572,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemCreatePan", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to CurrentUser.
         /// </summary>
@@ -581,7 +581,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemCurrentUser", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Data header type.
         /// </summary>
@@ -590,7 +590,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemDataHeaderType", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Data Message K.
         /// </summary>
@@ -599,7 +599,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemDataMessageK", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Data Message Maximum Interval.
         /// </summary>
@@ -608,7 +608,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemDataMessageMaximumInterval", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Data Message Minimum Interval.
         /// </summary>
@@ -617,7 +617,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemDataMessageMinimumInterval", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Data Message Timer Expirations.
         /// </summary>
@@ -626,7 +626,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemDataMessageTimerExpirations", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Default Dio Interval Doublings.
         /// </summary>
@@ -635,7 +635,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemDefaultDioIntervalDoublings", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Default Dio Interval Minimum.
         /// </summary>
@@ -644,7 +644,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemDefaultDioIntervalMinimum", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Delete authentication key.
         /// </summary>
@@ -653,7 +653,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemDeleteAuthenticationKey", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Device Address.
         /// </summary>
@@ -662,7 +662,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemDeviceAddress", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Device Operation.
         /// </summary>
@@ -671,7 +671,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemDeviceOperation", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Device type.
         /// </summary>
@@ -680,7 +680,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemDeviceType", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Disconnect From Network.
         /// </summary>
@@ -689,7 +689,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemDisconnectFromNetwork", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Discovery Maximum Interval.
         /// </summary>
@@ -698,7 +698,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemDiscoveryMaximumInterval", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Discovery Minimum Interval.
         /// </summary>
@@ -707,7 +707,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemDiscoveryMinimumInterval", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Dodag Destination Advertisement Trigger Sequence Number.
         /// </summary>
@@ -716,7 +716,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemDodagDestinationAdvertisementTriggerSequenceNumber", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Dodag Id.
         /// </summary>
@@ -725,7 +725,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemDodagId", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Dodag Preference.
         /// </summary>
@@ -734,7 +734,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemDodagPreference", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Dodag Rank.
         /// </summary>
@@ -743,7 +743,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemDodagRank", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Dodag Version Number.
         /// </summary>
@@ -752,7 +752,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemDodagVersionNumber", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Enabled.
         /// </summary>
@@ -761,7 +761,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemEnabled", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to EnableDisableJoining.
         /// </summary>
@@ -770,7 +770,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemEnableDisableJoining", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Entries In Use.
         /// </summary>
@@ -779,7 +779,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemEntriesInUse", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Excluded Channels.
         /// </summary>
@@ -788,7 +788,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemExcludedChannels", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to ExtendedPanId.
         /// </summary>
@@ -797,7 +797,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemExtendedPanId", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Fragmentation Reassembly Parameters.
         /// </summary>
@@ -806,7 +806,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemFragmentationReassemblyParameters", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Fragments Rx Counter.
         /// </summary>
@@ -815,7 +815,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemFragmentsRxCounter", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Fragments Tx Counter.
         /// </summary>
@@ -824,7 +824,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemFragmentsTxCounter", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to GenerateAttestationToken.
         /// </summary>
@@ -833,7 +833,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemGenerateAttestationToken", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Get attributes&amp;services.
         /// </summary>
@@ -842,7 +842,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemGetAttributesServices", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Get HLS challenge.
         /// </summary>
@@ -851,7 +851,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemGetHLSChallenge", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Getlist by classid.
         /// </summary>
@@ -860,7 +860,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemGetlistByClassid", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Getobj by logicalname.
         /// </summary>
@@ -869,7 +869,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemGetobjByLogicalname", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Grounded.
         /// </summary>
@@ -878,7 +878,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemGrounded", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Identification number.
         /// </summary>
@@ -887,7 +887,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemIdentificationNumber", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to IdentifyDevice.
         /// </summary>
@@ -896,7 +896,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemIdentifyDevice", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to In Frames Confirmed Counter.
         /// </summary>
@@ -905,7 +905,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemInFramesConfirmedCounter", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to In Frames Unconfirmed Counter.
         /// </summary>
@@ -914,7 +914,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemInFramesUnconfirmedCounter", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to In Mac Answer Error Counter.
         /// </summary>
@@ -923,7 +923,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemInMacAnswerErrorCounter", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to In Mac Command Counter.
         /// </summary>
@@ -932,7 +932,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemInMacCommandCounter", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to In Mac Ignored Counter.
         /// </summary>
@@ -941,7 +941,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemInMacIgnoredCounter", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Interface Number.
         /// </summary>
@@ -950,7 +950,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemInterfaceNumber", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Interface Table.
         /// </summary>
@@ -959,7 +959,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemInterfaceTable", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Internal Error Code.
         /// </summary>
@@ -968,7 +968,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemInternalErrorCode", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to The COSEM attribute index is invalid..
         /// </summary>
@@ -977,7 +977,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemInvalidAttributeIndex", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Join State.
         /// </summary>
@@ -986,7 +986,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemJoinState", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Join Strategy.
         /// </summary>
@@ -995,7 +995,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemJoinStrategy", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to JoinTimeout.
         /// </summary>
@@ -1004,7 +1004,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemJoinTimeout", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Keys.
         /// </summary>
@@ -1013,7 +1013,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemKeys", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Last confirmation date time.
         /// </summary>
@@ -1022,7 +1022,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemLastConfirmationDateTime", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to LinkKey.
         /// </summary>
@@ -1031,7 +1031,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemLinkKey", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Listening window.
         /// </summary>
@@ -1040,7 +1040,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemListeningWindow", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to LoginPassword.
         /// </summary>
@@ -1049,7 +1049,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemLoginPassword", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Channel exclusions must use either a mask or channel ranges..
         /// </summary>
@@ -1058,7 +1058,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemLpwanExclusiveChannels", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to The COSEM structure has an invalid number or type of fields..
         /// </summary>
@@ -1067,7 +1067,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemLpwanInvalidStructure", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Lpwan Reference.
         /// </summary>
@@ -1076,7 +1076,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemLpwanReference", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to The number of channel ranges must fit in an integer value..
         /// </summary>
@@ -1085,7 +1085,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemLpwanTooManyRanges", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Manufacturer Id.
         /// </summary>
@@ -1094,7 +1094,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemManufacturerId", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to MaximumIncomingTransferSize.
         /// </summary>
@@ -1103,7 +1103,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemMaximumIncomingTransferSize", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to MaximumOutgoingTransferSize.
         /// </summary>
@@ -1112,7 +1112,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemMaximumOutgoingTransferSize", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Maximum Transmit Eirp Setting.
         /// </summary>
@@ -1121,7 +1121,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemMaximumTransmitEirpSetting", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Max PDU size.
         /// </summary>
@@ -1130,7 +1130,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemMaxPDUSize", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to MBus version.
         /// </summary>
@@ -1139,7 +1139,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemMBusVersion", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Mean Rssi Rx1.
         /// </summary>
@@ -1148,7 +1148,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemMeanRssiRx1", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Mean Rssi Rx2.
         /// </summary>
@@ -1157,7 +1157,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemMeanRssiRx2", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Mean Snr Rx1.
         /// </summary>
@@ -1166,7 +1166,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemMeanSnrRx1", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Mean Snr Rx2.
         /// </summary>
@@ -1175,7 +1175,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemMeanSnrRx2", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Waveform samples must have one supported numeric type..
         /// </summary>
@@ -1184,7 +1184,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemMeasurementInvalidSamples", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to The waveform sample type must be a supported integer or floating-point type..
         /// </summary>
@@ -1193,7 +1193,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemMeasurementInvalidSampleType", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to The waveform scaler must be a power of ten with an Int8 exponent..
         /// </summary>
@@ -1202,7 +1202,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemMeasurementInvalidScaler", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to The trigger source must contain a supported origin and a valid event cause..
         /// </summary>
@@ -1211,7 +1211,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemMeasurementInvalidSource", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Number of samples after trigger.
         /// </summary>
@@ -1220,7 +1220,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemMeasurementSamplesAfter", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Number of samples before trigger.
         /// </summary>
@@ -1229,7 +1229,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemMeasurementSamplesBefore", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Sampling rate.
         /// </summary>
@@ -1238,7 +1238,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemMeasurementSamplingRate", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Status.
         /// </summary>
@@ -1247,7 +1247,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemMeasurementStatus", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Trigger.
         /// </summary>
@@ -1256,7 +1256,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemMeasurementTrigger", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Trigger source.
         /// </summary>
@@ -1265,7 +1265,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemMeasurementTriggerSource", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Trigger time.
         /// </summary>
@@ -1274,7 +1274,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemMeasurementTriggerTime", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Waveform data.
         /// </summary>
@@ -1283,7 +1283,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemMeasurementWaveformData", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to MetrologicalIdentification.
         /// </summary>
@@ -1292,7 +1292,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemMetrologicalIdentification", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Modem Versions.
         /// </summary>
@@ -1301,7 +1301,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemModemVersions", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Mode Of Operation.
         /// </summary>
@@ -1310,7 +1310,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemModeOfOperation", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Multicast Parameters.
         /// </summary>
@@ -1319,7 +1319,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemMulticastParameters", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Neighbour Table Information.
         /// </summary>
@@ -1328,7 +1328,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemNeighbourTableInformation", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to NetworkKey.
         /// </summary>
@@ -1337,7 +1337,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemNetworkKey", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Network Name.
         /// </summary>
@@ -1346,7 +1346,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemNetworkName", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Number Of Retries.
         /// </summary>
@@ -1355,7 +1355,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemNumberOfRetries", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Object List.
         /// </summary>
@@ -1364,7 +1364,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemObjectList", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Out Frames Confirmed Counter.
         /// </summary>
@@ -1373,7 +1373,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemOutFramesConfirmedCounter", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Out Frames Unconfirmed Counter.
         /// </summary>
@@ -1382,7 +1382,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemOutFramesUnconfirmedCounter", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to OutputType.
         /// </summary>
@@ -1391,7 +1391,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemOutputType", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Packet Error Rate.
         /// </summary>
@@ -1400,7 +1400,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemPacketErrorRate", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Packets Rx Counter.
         /// </summary>
@@ -1409,7 +1409,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemPacketsRxCounter", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Packets Tx Counter.
         /// </summary>
@@ -1418,7 +1418,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemPacketsTxCounter", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Pan Id.
         /// </summary>
@@ -1427,7 +1427,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemPanId", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Plan.
         /// </summary>
@@ -1436,7 +1436,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemPlan", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Adp Blacklist Table.
         /// </summary>
@@ -1445,7 +1445,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemPlcAdpBlacklistTable", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Adp Cluster Min Lqi Rf.
         /// </summary>
@@ -1454,7 +1454,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemPlcAdpClusterMinLqiRf", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Adp Cluster Trickle IRf.
         /// </summary>
@@ -1463,7 +1463,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemPlcAdpClusterTrickleIRf", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Adp Cluster Trickle KRf.
         /// </summary>
@@ -1472,7 +1472,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemPlcAdpClusterTrickleKRf", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Adp Delay High Lqi Rf.
         /// </summary>
@@ -1481,7 +1481,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemPlcAdpDelayHighLqiRf", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Adp Delay Low Lqi Rf.
         /// </summary>
@@ -1490,7 +1490,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemPlcAdpDelayLowLqiRf", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Adp High Lqi Value Rf.
         /// </summary>
@@ -1499,7 +1499,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemPlcAdpHighLqiValueRf", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Adp Last Gasp.
         /// </summary>
@@ -1508,7 +1508,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemPlcAdpLastGasp", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Adp Low Lqi Value Rf.
         /// </summary>
@@ -1517,7 +1517,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemPlcAdpLowLqiValueRf", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Adp Probing Interval.
         /// </summary>
@@ -1526,7 +1526,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemPlcAdpProbingInterval", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Adp Routing Configuration Rf.
         /// </summary>
@@ -1535,7 +1535,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemPlcAdpRoutingConfigurationRf", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Adp Routing Table.
         /// </summary>
@@ -1544,7 +1544,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemPlcAdpRoutingTable", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Adp Rreq Jitter High Lqi Rf.
         /// </summary>
@@ -1553,7 +1553,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemPlcAdpRreqJitterHighLqiRf", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Adp Rreq Jitter Low Lqi Rf.
         /// </summary>
@@ -1562,7 +1562,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemPlcAdpRreqJitterLowLqiRf", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Adp Trickle Lqi Threshold High Rf.
         /// </summary>
@@ -1571,7 +1571,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemPlcAdpTrickleLqiThresholdHighRf", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Adp Trickle Lqi Threshold Low Rf.
         /// </summary>
@@ -1580,7 +1580,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemPlcAdpTrickleLqiThresholdLowRf", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Adp Use Backup Media.
         /// </summary>
@@ -1589,7 +1589,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemPlcAdpUseBackupMedia", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Adp Weak Lqi Value Rf.
         /// </summary>
@@ -1598,7 +1598,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemPlcAdpWeakLqiValueRf", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Backlog Overflows.
         /// </summary>
@@ -1607,7 +1607,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemPlcBacklogOverflows", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Com Module State.
         /// </summary>
@@ -1616,7 +1616,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemPlcComModuleState", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Cpas Address.
         /// </summary>
@@ -1625,7 +1625,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemPlcCpasAddress", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Cpas Ether Type.
         /// </summary>
@@ -1634,7 +1634,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemPlcCpasEtherType", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Domain Id.
         /// </summary>
@@ -1643,7 +1643,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemPlcDomainId", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Encryption Mode.
         /// </summary>
@@ -1652,7 +1652,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemPlcEncryptionMode", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Frequency Invalid.
         /// </summary>
@@ -1661,7 +1661,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemPlcFrequencyInvalid", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Get Pos Table Entry.
         /// </summary>
@@ -1670,7 +1670,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemPlcGetPosTableEntry", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Group Id.
         /// </summary>
@@ -1679,7 +1679,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemPlcGroupId", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Inactivity Timeout.
         /// </summary>
@@ -1688,7 +1688,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemPlcInactivityTimeout", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Initial Encryption Key.
         /// </summary>
@@ -1697,7 +1697,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemPlcInitialEncryptionKey", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Invalid Attribute Index.
         /// </summary>
@@ -1706,7 +1706,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemPlcInvalidAttributeIndex", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Ip Alive Time.
         /// </summary>
@@ -1715,7 +1715,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemPlcIpAliveTime", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Ip Header Comp Type.
         /// </summary>
@@ -1724,7 +1724,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemPlcIpHeaderCompType", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Late Ack.
         /// </summary>
@@ -1733,7 +1733,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemPlcLateAck", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Layer2Received.
         /// </summary>
@@ -1742,7 +1742,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemPlcLayer2Received", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Layer3Received.
         /// </summary>
@@ -1751,7 +1751,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemPlcLayer3Received", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Lost Messages.
         /// </summary>
@@ -1760,7 +1760,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemPlcLostMessages", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Mac Adaptive Power High Bound Rf.
         /// </summary>
@@ -1769,7 +1769,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemPlcMacAdaptivePowerHighBoundRf", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Mac Adaptive Power Low Bound Rf.
         /// </summary>
@@ -1778,7 +1778,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemPlcMacAdaptivePowerLowBoundRf", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Mac Adaptive Power Step Rf.
         /// </summary>
@@ -1787,7 +1787,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemPlcMacAdaptivePowerStepRf", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Mac Additional Channel Scan Time Rf.
         /// </summary>
@@ -1796,7 +1796,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemPlcMacAdditionalChannelScanTimeRf", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Mac Beacon Randomization Window Length Rf.
         /// </summary>
@@ -1805,7 +1805,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemPlcMacBeaconRandomizationWindowLengthRf", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Mac Broadcast Interval Duration Rf.
         /// </summary>
@@ -1814,7 +1814,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemPlcMacBroadcastIntervalDurationRf", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Mac Broadcast Slot Duration Rf.
         /// </summary>
@@ -1823,7 +1823,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemPlcMacBroadcastSlotDurationRf", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Mac Channel Number Rf.
         /// </summary>
@@ -1832,7 +1832,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemPlcMacChannelNumberRf", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Mac Disable Phy Rf.
         /// </summary>
@@ -1841,7 +1841,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemPlcMacDisablePhyRf", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Mac Duplicate Detection Ttl Rf.
         /// </summary>
@@ -1850,7 +1850,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemPlcMacDuplicateDetectionTtlRf", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Mac Duplicate Frame Count Rf.
         /// </summary>
@@ -1859,7 +1859,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemPlcMacDuplicateFrameCountRf", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Mac Duty Cycle Limit Rf.
         /// </summary>
@@ -1868,7 +1868,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemPlcMacDutyCycleLimitRf", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Mac Duty Cycle Period Rf.
         /// </summary>
@@ -1877,7 +1877,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemPlcMacDutyCyclePeriodRf", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Mac Duty Cycle Threshold Rf.
         /// </summary>
@@ -1886,7 +1886,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemPlcMacDutyCycleThresholdRf", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Mac Duty Cycle Usage Rf.
         /// </summary>
@@ -1895,7 +1895,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemPlcMacDutyCycleUsageRf", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Mac Extended Bitmap Rf.
         /// </summary>
@@ -1904,7 +1904,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemPlcMacExtendedBitmapRf", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Mac Fcs Error Count Rf.
         /// </summary>
@@ -1913,7 +1913,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemPlcMacFcsErrorCountRf", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Mac Fh Unicast Offset Rf.
         /// </summary>
@@ -1922,7 +1922,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemPlcMacFhUnicastOffsetRf", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Mac Fh Unicast Schedule Address Rf.
         /// </summary>
@@ -1931,7 +1931,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemPlcMacFhUnicastScheduleAddressRf", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Mac Fh Unicast Slot Number Rf.
         /// </summary>
@@ -1940,7 +1940,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemPlcMacFhUnicastSlotNumberRf", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Mac Frame Counter Rf.
         /// </summary>
@@ -1949,7 +1949,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemPlcMacFrameCounterRf", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Mac Frequency Band Rf.
         /// </summary>
@@ -1958,7 +1958,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemPlcMacFrequencyBandRf", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Mac Hopping Enabled Rf.
         /// </summary>
@@ -1967,7 +1967,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemPlcMacHoppingEnabledRf", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Mac Initial Retry Time Rf.
         /// </summary>
@@ -1976,7 +1976,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemPlcMacInitialRetryTimeRf", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Mac Max Bcast Resync Wait Unit Rf.
         /// </summary>
@@ -1985,7 +1985,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemPlcMacMaxBcastResyncWaitUnitRf", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Mac Max Be Rf.
         /// </summary>
@@ -1994,7 +1994,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemPlcMacMaxBeRf", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Mac Max Cca Attempts Retries Rf.
         /// </summary>
@@ -2003,7 +2003,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemPlcMacMaxCcaAttemptsRetriesRf", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Mac Max Clock Drift Rf.
         /// </summary>
@@ -2012,7 +2012,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemPlcMacMaxClockDriftRf", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Mac Max Csma Backoffs Rf.
         /// </summary>
@@ -2021,7 +2021,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemPlcMacMaxCsmaBackoffsRf", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Mac Max Frame Retries Rf.
         /// </summary>
@@ -2030,7 +2030,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemPlcMacMaxFrameRetriesRf", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Mac Maximum Retry Time Rf.
         /// </summary>
@@ -2039,7 +2039,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemPlcMacMaximumRetryTimeRf", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Mac Min Be Rf.
         /// </summary>
@@ -2048,7 +2048,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemPlcMacMinBeRf", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Mac Min Guard Time Rf.
         /// </summary>
@@ -2057,7 +2057,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemPlcMacMinGuardTimeRf", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Mac Min Inter Tx Interval Rf.
         /// </summary>
@@ -2066,7 +2066,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemPlcMacMinInterTxIntervalRf", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Mac Multiple Retry Count Rf.
         /// </summary>
@@ -2075,7 +2075,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemPlcMacMultipleRetryCountRf", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Mac Operating Mode Rf.
         /// </summary>
@@ -2084,7 +2084,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemPlcMacOperatingModeRf", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Mac Pos Recent Entries Rf.
         /// </summary>
@@ -2093,7 +2093,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemPlcMacPosRecentEntriesRf", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Mac Pos Table Rf.
         /// </summary>
@@ -2102,7 +2102,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemPlcMacPosTableRf", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Mac Retry Count Rf.
         /// </summary>
@@ -2111,7 +2111,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemPlcMacRetryCountRf", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Mac Rx Success Count Rf.
         /// </summary>
@@ -2120,7 +2120,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemPlcMacRxSuccessCountRf", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Mac Security Failure Count Rf.
         /// </summary>
@@ -2129,7 +2129,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemPlcMacSecurityFailureCountRf", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Mac Transmit Atten Rf.
         /// </summary>
@@ -2138,7 +2138,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemPlcMacTransmitAttenRf", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Mac Tx Fail Count Rf.
         /// </summary>
@@ -2147,7 +2147,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemPlcMacTxFailCountRf", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Mac Tx Success Count Rf.
         /// </summary>
@@ -2156,7 +2156,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemPlcMacTxSuccessCountRf", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Mac Unicast Slot Duration Rf.
         /// </summary>
@@ -2165,7 +2165,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemPlcMacUnicastSlotDurationRf", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Master Station Cpas Address.
         /// </summary>
@@ -2174,7 +2174,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemPlcMasterStationCpasAddress", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Master Station Id.
         /// </summary>
@@ -2183,7 +2183,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemPlcMasterStationId", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Max Frame Length.
         /// </summary>
@@ -2192,7 +2192,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemPlcMaxFrameLength", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Messages Received.
         /// </summary>
@@ -2201,7 +2201,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemPlcMessagesReceived", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Messages Validated.
         /// </summary>
@@ -2210,7 +2210,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemPlcMessagesValidated", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Missed Messages.
         /// </summary>
@@ -2219,7 +2219,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemPlcMissedMessages", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Node Id.
         /// </summary>
@@ -2228,7 +2228,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemPlcNodeId", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to No Receive Buffer.
         /// </summary>
@@ -2237,7 +2237,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemPlcNoReceiveBuffer", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Parent Station Id.
         /// </summary>
@@ -2246,7 +2246,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemPlcParentStationId", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Plc Signal Quality Status.
         /// </summary>
@@ -2255,7 +2255,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemPlcPlcSignalQualityStatus", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Program Id.
         /// </summary>
@@ -2264,7 +2264,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemPlcProgramId", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Received Message Status.
         /// </summary>
@@ -2273,7 +2273,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemPlcReceivedMessageStatus", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Receive Tx Full.
         /// </summary>
@@ -2282,7 +2282,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemPlcReceiveTxFull", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Repeater Status.
         /// </summary>
@@ -2291,7 +2291,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemPlcRepeaterStatus", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Reply Status List.
         /// </summary>
@@ -2300,7 +2300,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemPlcReplyStatusList", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Rts Cts.
         /// </summary>
@@ -2309,7 +2309,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemPlcRtsCts", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Secondary Group Id.
         /// </summary>
@@ -2318,7 +2318,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemPlcSecondaryGroupId", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Station Id.
         /// </summary>
@@ -2327,7 +2327,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemPlcStationId", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Subnet Id.
         /// </summary>
@@ -2336,7 +2336,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemPlcSubnetId", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Transmission Errors.
         /// </summary>
@@ -2345,7 +2345,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemPlcTransmissionErrors", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Transmit No Data.
         /// </summary>
@@ -2354,7 +2354,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemPlcTransmitNoData", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Transmit Tx Failure.
         /// </summary>
@@ -2363,7 +2363,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemPlcTransmitTxFailure", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Transmit Tx Retries.
         /// </summary>
@@ -2372,7 +2372,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemPlcTransmitTxRetries", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Unique Node Id.
         /// </summary>
@@ -2381,7 +2381,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemPlcUniqueNodeId", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Port.
         /// </summary>
@@ -2390,7 +2390,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemPort", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Port communication status.
         /// </summary>
@@ -2399,7 +2399,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemPortCommunicationStatus", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Port reference.
         /// </summary>
@@ -2408,7 +2408,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemPortReference", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Primary address.
         /// </summary>
@@ -2417,7 +2417,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemPrimaryAddress", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Proactive Forwarding.
         /// </summary>
@@ -2426,7 +2426,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemProactiveForwarding", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to ProcessedValue.
         /// </summary>
@@ -2435,7 +2435,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemProcessedValue", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to ProcessedValueActions.
         /// </summary>
@@ -2444,7 +2444,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemProcessedValueActions", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to ProcessedValueThresholds.
         /// </summary>
@@ -2453,7 +2453,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemProcessedValueThresholds", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Profile Entries.
         /// </summary>
@@ -2462,7 +2462,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemProfileEntries", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Profile selection.
         /// </summary>
@@ -2471,7 +2471,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemProfileSelection", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to ProtocolAddress.
         /// </summary>
@@ -2480,7 +2480,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemProtocolAddress", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to ProtocolVersion.
         /// </summary>
@@ -2489,7 +2489,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemProtocolVersion", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Push.
         /// </summary>
@@ -2498,7 +2498,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemPush", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Push client SAP.
         /// </summary>
@@ -2507,7 +2507,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemPushClientSAP", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Push operation method.
         /// </summary>
@@ -2516,7 +2516,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemPushOperationMethod", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Push protection parameters.
         /// </summary>
@@ -2525,7 +2525,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemPushProtectionParameters", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to QualificationDeclaration.
         /// </summary>
@@ -2534,7 +2534,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemQualificationDeclaration", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Randomisation Start Interval.
         /// </summary>
@@ -2543,7 +2543,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemRandomisationStartInterval", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to RawValue.
         /// </summary>
@@ -2552,7 +2552,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemRawValue", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to RawValueActions.
         /// </summary>
@@ -2561,7 +2561,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemRawValueActions", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to RawValueThresholds.
         /// </summary>
@@ -2570,7 +2570,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemRawValueThresholds", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Read by logicalname.
         /// </summary>
@@ -2579,7 +2579,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemReadByLogicalname", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Regional Parameters.
         /// </summary>
@@ -2588,7 +2588,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemRegionalParameters", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to RegisterDevice.
         /// </summary>
@@ -2597,7 +2597,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemRegisterDevice", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Regulatory Channel Exclusions.
         /// </summary>
@@ -2606,7 +2606,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemRegulatoryChannelExclusions", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to RejoinInterval.
         /// </summary>
@@ -2615,7 +2615,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemRejoinInterval", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to RejoinRetryInterval.
         /// </summary>
@@ -2624,7 +2624,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemRejoinRetryInterval", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to RemoveMirror.
         /// </summary>
@@ -2633,7 +2633,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemRemoveMirror", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Remove object.
         /// </summary>
@@ -2642,7 +2642,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemRemoveObject", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to RemovePan.
         /// </summary>
@@ -2651,7 +2651,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemRemovePan", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Remove user.
         /// </summary>
@@ -2660,7 +2660,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemRemoveUser", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Repetition Delay.
         /// </summary>
@@ -2669,7 +2669,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemRepetitionDelay", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Reply to HLS authentication.
         /// </summary>
@@ -2678,7 +2678,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemReplyToHLSAuthentication", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Reply to HLS challenge.
         /// </summary>
@@ -2687,7 +2687,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemReplyToHLSChallenge", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Reset Join State.
         /// </summary>
@@ -2696,7 +2696,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemResetJoinState", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to RestorePan.
         /// </summary>
@@ -2705,7 +2705,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemRestorePan", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Routing Method.
         /// </summary>
@@ -2714,7 +2714,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemRoutingMethod", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Rpl Instance Id.
         /// </summary>
@@ -2723,7 +2723,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemRplInstanceId", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to ScalerUnit.
         /// </summary>
@@ -2732,7 +2732,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemScalerUnit", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to ScanAttempts.
         /// </summary>
@@ -2741,7 +2741,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemScanAttempts", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to SealingMethod.
         /// </summary>
@@ -2750,7 +2750,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemSealingMethod", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Secret.
         /// </summary>
@@ -2759,7 +2759,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemSecret", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Security Setup Reference.
         /// </summary>
@@ -2768,7 +2768,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemSecuritySetupReference", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Seed Entry Lifetime.
         /// </summary>
@@ -2777,7 +2777,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemSeedEntryLifetime", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Send Destination And Method.
         /// </summary>
@@ -2786,7 +2786,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemSendDestinationAndMethod", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to SenderAddress.
         /// </summary>
@@ -2795,7 +2795,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemSenderAddress", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to SerialNumber.
         /// </summary>
@@ -2804,7 +2804,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemSerialNumber", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to ServerAddress.
         /// </summary>
@@ -2813,7 +2813,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemServerAddress", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to ServerPort.
         /// </summary>
@@ -2822,7 +2822,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemServerPort", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to ShortAddress.
         /// </summary>
@@ -2831,7 +2831,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemShortAddress", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Sort Method.
         /// </summary>
@@ -2840,7 +2840,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemSortMethod", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Sort Object.
         /// </summary>
@@ -2849,7 +2849,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemSortObject", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to StackProfile.
         /// </summary>
@@ -2858,7 +2858,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemStackProfile", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to StartUpControl.
         /// </summary>
@@ -2867,7 +2867,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemStartUpControl", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to State.
         /// </summary>
@@ -2876,7 +2876,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemState", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Synchronize.
         /// </summary>
@@ -2885,7 +2885,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemSynchronize", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to System Description.
         /// </summary>
@@ -2894,7 +2894,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemSystemDescription", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to TimeBetweenScans.
         /// </summary>
@@ -2903,7 +2903,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemTimeBetweenScans", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Time Unit.
         /// </summary>
@@ -2912,7 +2912,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemTimeUnit", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Transmission Information.
         /// </summary>
@@ -2921,7 +2921,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemTransmissionInformation", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to TrustCenterAddress.
         /// </summary>
@@ -2930,7 +2930,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemTrustCenterAddress", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to UnregisterAllDevices.
         /// </summary>
@@ -2939,7 +2939,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemUnregisterAllDevices", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to UnregisterDevice.
         /// </summary>
@@ -2948,7 +2948,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemUnregisterDevice", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to UpdateLinkKey.
         /// </summary>
@@ -2957,7 +2957,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemUpdateLinkKey", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to UpdateNetworkKey.
         /// </summary>
@@ -2966,7 +2966,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemUpdateNetworkKey", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to UseInsecureJoin.
         /// </summary>
@@ -2975,7 +2975,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemUseInsecureJoin", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to UserList.
         /// </summary>
@@ -2984,7 +2984,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemUserList", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to UserName.
         /// </summary>
@@ -2993,7 +2993,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemUserName", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to xDLMS Context Info.
         /// </summary>
@@ -3002,7 +3002,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemXDLMSContextInfo", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Z.
         /// </summary>
@@ -3011,7 +3011,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CosemZ", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to This method can be used only to generate HDLC custom frames.
         /// </summary>
@@ -3020,7 +3020,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CustomFrameRequiresHdlc", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to This method can be used only to generate HDLC or WRAPPER custom frames.
         /// </summary>
@@ -3029,7 +3029,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CustomFrameRequiresHdlcOrWrapper", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Custom object must derive from GXDLMSObject..
         /// </summary>
@@ -3038,7 +3038,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CustomObjectMustDerivedFromGXDLMSObject", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Custom object must implement IGXDLMSBase..
         /// </summary>
@@ -3047,7 +3047,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("CustomObjectMustImplementIGXDLMSBase", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Access Error : Data Block Number Invalid..
         /// </summary>
@@ -3056,7 +3056,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("DataBlockNumberInvalidTxt", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Access Error : Data Block Unavailable..
         /// </summary>
@@ -3065,7 +3065,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("DataBlockUnavailableTxt", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Data is ciphered using different security level. Actual: {0}. Expected: {1}.
         /// </summary>
@@ -3074,7 +3074,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("DataIsCipheredUsingDifferentSecurityLevel", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Data is ciphered using invalid invocation counter value. Actual: {0}. Expected: {1}.
         /// </summary>
@@ -3083,7 +3083,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("DataIsCipheredUsingInvalidInvocationCounter", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Data is not fit to one PDU. Use general block transfer..
         /// </summary>
@@ -3092,7 +3092,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("DataIsNotFitToOnePDU", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Data length is too high..
         /// </summary>
@@ -3101,7 +3101,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("DataLengthIsTooHigh", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Decompression was not successful..
         /// </summary>
@@ -3110,7 +3110,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("DecompressionWasNotSuccessful", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Decrypt failed. Invalid authentication tag..
         /// </summary>
@@ -3119,7 +3119,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("DecryptFailedInvalidAuthenticationTag", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Default LocalPortSetup is not set..
         /// </summary>
@@ -3128,7 +3128,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("DefaultLocalPortSetupIsNotSet", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Destination addresses do not match. It is {0}. It should be {1}..
         /// </summary>
@@ -3137,7 +3137,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("DestinationAddressMismatch", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Disconnect mode..
         /// </summary>
@@ -3146,7 +3146,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("DisconnectMode", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Expected a complete confirmed data notification..
         /// </summary>
@@ -3155,7 +3155,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("ExpectedACompleteConfirmedDataNotification", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to The input must contain complete AES blocks..
         /// </summary>
@@ -3164,7 +3164,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("ExpectedFullAesBlocks", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Failed to decrypt the data..
         /// </summary>
@@ -3173,7 +3173,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("FailedToDecryptTheData", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to The PDU size cannot carry a GBT block..
         /// </summary>
@@ -3182,7 +3182,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("GbtBlockExceedsPdu", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to GetDataType failed. Invalid attribute index..
         /// </summary>
@@ -3191,7 +3191,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("GetDataTypeFailedInvalidAttributeIndex", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to HandleActionResponseNormal failed. Invalid tag..
         /// </summary>
@@ -3200,7 +3200,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("HandleActionResponseNormalFailedInvalidTag", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to HandleReadResponse failed. Invalid tag..
         /// </summary>
@@ -3209,7 +3209,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("HandleReadResponseFailedInvalidTag", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Access Error : Device reports a hardware fault..
         /// </summary>
@@ -3218,7 +3218,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("HardwareFaultTxt", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to HighGMAC secret is updated using Security setup..
         /// </summary>
@@ -3227,7 +3227,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("HighGMACSecretIsUpdatedUsingSecuritySetup", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to The AES provider returned an incomplete block..
         /// </summary>
@@ -3236,7 +3236,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("IncompleteAesBlock", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Access Error : Device reports a inconsistent Class or object..
         /// </summary>
@@ -3245,7 +3245,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("InconsistentClassTxt", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to # IC | OBIS | VERSION | DESCRIPTION | UI Type
         ///1;0.0.0.1.0.255;0;Cum. Billing Count
@@ -3265,7 +3265,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("India", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Information too long..
         /// </summary>
@@ -3274,7 +3274,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("InformationTooLong", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to The signed response does not satisfy its required GCM protection..
         /// </summary>
@@ -3283,7 +3283,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("InsufficientSignedResponseProtection", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Invalid access buffer..
         /// </summary>
@@ -3292,7 +3292,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("InvalidAccessBuffer", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Invalid ACCESS request-specification presence flag..
         /// </summary>
@@ -3301,7 +3301,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("InvalidACCESSRequestSpecificationPresenceFlag", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Invalid address..
         /// </summary>
@@ -3310,7 +3310,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("InvalidAddress", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Invalid address type..
         /// </summary>
@@ -3319,7 +3319,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("InvalidAddressType", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to The AES key must contain 16, 24 or 32 bytes..
         /// </summary>
@@ -3328,7 +3328,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("InvalidAesKeyLength", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Error: Invalid association length..
         /// </summary>
@@ -3337,7 +3337,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("InvalidAssociationLength", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Invalid tag..
         /// </summary>
@@ -3346,7 +3346,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("InvalidAssociationTag", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Invalid association type..
         /// </summary>
@@ -3355,7 +3355,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("InvalidAssociationType", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Invalid authentication key. Authentication key size is 16 or 32 bytes..
         /// </summary>
@@ -3364,7 +3364,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("InvalidAuthenticationKey", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Invalid authentication level in MechanismId..
         /// </summary>
@@ -3373,7 +3373,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("InvalidAuthenticationLevelInMechanismId", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Invalid block cipher key. Block cipher key size is 16 or 32 bytes.
         /// </summary>
@@ -3382,7 +3382,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("InvalidBlockCipherKey", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Invalid block length..
         /// </summary>
@@ -3391,7 +3391,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("InvalidBlockLength", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Invalid Block number. It is {0} and it should be {1}..
         /// </summary>
@@ -3400,7 +3400,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("InvalidBlockNumber", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Invalid Broadcast block cipher key..
         /// </summary>
@@ -3409,7 +3409,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("InvalidBroadcastBlockCipherKey", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Invalid key-id..
         /// </summary>
@@ -3418,7 +3418,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("InvalidCipheringKeyId", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Invalid security..
         /// </summary>
@@ -3427,7 +3427,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("InvalidCipheringSecurity", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Invalid security suite..
         /// </summary>
@@ -3436,7 +3436,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("InvalidCipheringSecuritySuite", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Invalid System Title..
         /// </summary>
@@ -3445,7 +3445,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("InvalidCipheringSystemTitle", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Invalid general-ciphering transaction ID or exhausted invocation counter..
         /// </summary>
@@ -3454,7 +3454,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("InvalidCipheringTransactionOrInvocationCounter", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Invalid Client Address.
         /// </summary>
@@ -3463,7 +3463,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("InvalidClientAddress", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Invalid CoAP block number. It is {0} and it should be {1}..
         /// </summary>
@@ -3472,7 +3472,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("InvalidCoAPBlockNumber", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Invalid Coap data..
         /// </summary>
@@ -3481,7 +3481,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("InvalidCoapData", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Invalid CoAP option type..
         /// </summary>
@@ -3490,7 +3490,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("InvalidCoAPOptionType", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Invalid column: {0}.
         /// </summary>
@@ -3499,7 +3499,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("InvalidColumn", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Invalid command..
         /// </summary>
@@ -3508,7 +3508,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("InvalidCommand", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Invalid command: {0}.
         /// </summary>
@@ -3517,7 +3517,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("InvalidCommandValue", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Invalid conformance..
         /// </summary>
@@ -3526,7 +3526,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("InvalidConformance", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Invalid control field.
         /// </summary>
@@ -3535,7 +3535,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("InvalidControlField", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Invalid data checksum..
         /// </summary>
@@ -3544,7 +3544,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("InvalidDataChecksum", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Invalid data format..
         /// </summary>
@@ -3553,7 +3553,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("InvalidDataFormat", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Invalid data type..
         /// </summary>
@@ -3562,7 +3562,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("InvalidDataType", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Invalid date time format..
         /// </summary>
@@ -3571,7 +3571,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("InvalidDateTimeFormat", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Invalid DED command..
         /// </summary>
@@ -3580,7 +3580,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("InvalidDEDCommand", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Invalid DLMS version number..
         /// </summary>
@@ -3589,7 +3589,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("InvalidDLMSVersionNumber", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Invalid Exception..
         /// </summary>
@@ -3598,7 +3598,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("InvalidException", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Invalid FLAG ID..
         /// </summary>
@@ -3607,7 +3607,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("InvalidFLAGID", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Invalid frame state.
         /// </summary>
@@ -3616,7 +3616,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("InvalidFrameState", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Invalid Get response..
         /// </summary>
@@ -3625,7 +3625,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("InvalidGetResponse", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Invalid GLO command..
         /// </summary>
@@ -3634,7 +3634,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("InvalidGLOCommand", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Invalid header checksum..
         /// </summary>
@@ -3643,7 +3643,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("InvalidHeaderChecksum", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Identified key options must be an enum or a single-field legacy structure..
         /// </summary>
@@ -3652,7 +3652,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("InvalidIdentifiedKeyOptions", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Invalid Interface type..
         /// </summary>
@@ -3661,7 +3661,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("InvalidInterfaceType", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Invalid invoke ID. Expected: {0} Actual: {1}.
         /// </summary>
@@ -3670,7 +3670,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("InvalidInvokeIDExpected", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Invalid localized day of week..
         /// </summary>
@@ -3679,7 +3679,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("InvalidLocalizedDayOfWeek", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Invalid Logical name..
         /// </summary>
@@ -3688,7 +3688,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("InvalidLogicalName", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Invalid logical or physical address..
         /// </summary>
@@ -3697,7 +3697,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("InvalidLogicalOrPhysicalAddress", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to The message interface type is not supported..
         /// </summary>
@@ -3706,7 +3706,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("InvalidMessageInterfaceType", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Invalid notification confirmation..
         /// </summary>
@@ -3715,7 +3715,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("InvalidNotificationConfirmation", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Invalid N(R). Expected: {0}, actual: {1}.
         /// </summary>
@@ -3724,7 +3724,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("InvalidNRExpected", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Invalid parameter..
         /// </summary>
@@ -3733,7 +3733,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("InvalidParameter", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Invalid parameter. Unknown value type..
         /// </summary>
@@ -3742,7 +3742,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("InvalidParameterUnknownValueType", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Invalid PDU..
         /// </summary>
@@ -3751,7 +3751,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("InvalidPDU", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Invalid PLC frame size..
         /// </summary>
@@ -3760,7 +3760,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("InvalidPLCFrameSize", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Invalid Recipient System Title..
         /// </summary>
@@ -3769,7 +3769,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("InvalidRecipientSystemTitle", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Invalid release request..
         /// </summary>
@@ -3778,7 +3778,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("InvalidReleaseRequest", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Invalid release response..
         /// </summary>
@@ -3787,7 +3787,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("InvalidReleaseResponse", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Invalid release response initiate service..
         /// </summary>
@@ -3796,7 +3796,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("InvalidReleaseResponseInitiateService", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Invalid release response length..
         /// </summary>
@@ -3805,7 +3805,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("InvalidReleaseResponseLength", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Invalid release response reason..
         /// </summary>
@@ -3814,7 +3814,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("InvalidReleaseResponseReason", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Invalid release user information..
         /// </summary>
@@ -3823,7 +3823,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("InvalidReleaseUserInformation", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Invalid response..
         /// </summary>
@@ -3832,7 +3832,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("InvalidResponse", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Invalid restriction type..
         /// </summary>
@@ -3841,7 +3841,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("InvalidRestrictionType", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Invalid security suite version..
         /// </summary>
@@ -3850,7 +3850,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("InvalidSecuritySuiteVersion", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Invalid selector..
         /// </summary>
@@ -3859,7 +3859,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("InvalidSelector", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Invalid Server Address.
         /// </summary>
@@ -3868,7 +3868,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("InvalidServerAddress", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Invalid structure format..
         /// </summary>
@@ -3877,7 +3877,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("InvalidStructureFormat", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Invalid UA response..
         /// </summary>
@@ -3886,7 +3886,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("InvalidUAResponse", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Invalid user Id..
         /// </summary>
@@ -3895,7 +3895,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("InvalidUserId", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to 1;0.0.96.1.0.255;0;Manufacturing number
         ///1;0.0.96.1.10.255;0;Metering Point Identifier
@@ -3915,7 +3915,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("Italy", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Use SetDefaultMethodAccess to set default method access for logical name association version 1 or 2..
         /// </summary>
@@ -3924,7 +3924,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("LegacyAssociationMethodAccess", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to LLC bytes are missing from the message..
         /// </summary>
@@ -3933,7 +3933,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("LLCBytesAreMissingFromTheMessage", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Logical Name.
         /// </summary>
@@ -3942,7 +3942,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("LogicalNameTxt", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Access Error : Long Get Or Read Aborted..
         /// </summary>
@@ -3951,7 +3951,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("LongGetOrReadAbortedTxt", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Access Error : Long Set Or Write Aborted..
         /// </summary>
@@ -3960,7 +3960,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("LongSetOrWriteAbortedTxt", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Manufacturer ID is 3 chars long string.
         /// </summary>
@@ -3969,7 +3969,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("ManufacturerIDIs3CharsLongString", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Data compression failed. Compression handler is not defined..
         /// </summary>
@@ -3978,7 +3978,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("MissingCompressionHandler", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Data is compressed but compression handler is not defined..
         /// </summary>
@@ -3987,7 +3987,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("MissingDecompressionHandler", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Meter doesn&apos;t support multiple objects reading with one request..
         /// </summary>
@@ -3996,7 +3996,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("MultipleObjectReadUnsupported", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Meter doesn&apos;t support multiple objects writing with one request..
         /// </summary>
@@ -4005,7 +4005,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("MultipleObjectWriteUnsupported", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to No future scheduled date can be calculated..
         /// </summary>
@@ -4014,7 +4014,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("NoFutureScheduledDate", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Access Error : No Long Get Or Read In Progress..
         /// </summary>
@@ -4023,7 +4023,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("NoLongGetOrReadInProgressTxt", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Access Error : No Long Set Or Write In Progress..
         /// </summary>
@@ -4032,7 +4032,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("NoLongSetOrWriteInProgressTxt", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to 0.0-64.0.1.0.0-99,255;1,3,4;6,17,18;Ch. $B;Billing period counter (1);;;#$F
         ///0.0-64.0.1.1.255;1,3,4;6,17,18;Ch. $B;No. of available billing periods (1);;;
@@ -4047,7 +4047,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("OBISCodes", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Only one object can send with Event Notification request..
         /// </summary>
@@ -4056,7 +4056,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("OnlyOneObjectCanSendWithEvent", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Access Error : Other Reason..
         /// </summary>
@@ -4065,7 +4065,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("OtherReasonTxt", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to ParseObjects failed. Invalid parameter..
         /// </summary>
@@ -4074,7 +4074,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("ParseObjectsFailedInvalidParameter", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Parsing MAC LLC data failed. Invalid DataLink data request..
         /// </summary>
@@ -4083,7 +4083,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("ParsingMACLLCDataFailedInvalidDataLink", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Password is invalid..
         /// </summary>
@@ -4092,7 +4092,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("PasswordIsInvalid", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Protected notification requires a protected confirmation..
         /// </summary>
@@ -4101,7 +4101,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("ProtectedNotificationRequiresAProtectedConfirmation", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to The PDU size cannot carry a protected read descriptor..
         /// </summary>
@@ -4110,7 +4110,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("ProtectedReadDescriptorExceedsPdu", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Protected release user information is required..
         /// </summary>
@@ -4119,7 +4119,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("ProtectedReleaseUserInformationIsRequired", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Push confirmation pending..
         /// </summary>
@@ -4128,7 +4128,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("PushConfirmationPending", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Push protection changed..
         /// </summary>
@@ -4137,7 +4137,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("PushProtectionChanged", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Size of the push object list is different than values..
         /// </summary>
@@ -4146,7 +4146,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("PushValueCountMismatch", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Read capture objects first..
         /// </summary>
@@ -4155,7 +4155,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("ReadCaptureObjectsFirst", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Access Error : Device reports Read-Write denied..
         /// </summary>
@@ -4164,7 +4164,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("ReadWriteDeniedTxt", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Table cell definition.
         /// </summary>
@@ -4173,7 +4173,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("RegisterTableCellDefinitionLabel", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Table cell values.
         /// </summary>
@@ -4182,7 +4182,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("RegisterTableCellValuesLabel", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to A cell definition must have four fields..
         /// </summary>
@@ -4191,7 +4191,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("RegisterTableDefinitionFieldCount", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Expected a DLMS array or structure..
         /// </summary>
@@ -4200,7 +4200,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("RegisterTableExpectedCollection", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Invalid Register table attribute index..
         /// </summary>
@@ -4209,7 +4209,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("RegisterTableInvalidAttributeIndex", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Invalid Register table cell definition..
         /// </summary>
@@ -4218,7 +4218,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("RegisterTableInvalidDefinition", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Invalid saved Register table values..
         /// </summary>
@@ -4227,7 +4227,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("RegisterTableInvalidSavedValues", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Scaler must be a power of ten with an Int8 exponent..
         /// </summary>
@@ -4236,7 +4236,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("RegisterTableInvalidScaler", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Scaler/unit must have two fields..
         /// </summary>
@@ -4245,7 +4245,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("RegisterTableScalerUnitFieldCount", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to HDLC message rejected..
         /// </summary>
@@ -4254,7 +4254,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("Rejected", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Release parameters do not match the association..
         /// </summary>
@@ -4263,7 +4263,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("ReleaseParametersDoNotMatchTheAssociation", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Reset.
         /// </summary>
@@ -4272,7 +4272,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("ResetLabel", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to 1;0.1.94.96.2.255;0;Storage Device Failure Date/Time
         ///1;0.1.94.96.22.255;0;LCD time-to-return to default screen
@@ -4289,7 +4289,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("SaudiArabia", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Scaler and unit.
         /// </summary>
@@ -4298,7 +4298,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("ScalerAndUnitLabel", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Selection parameters are required..
         /// </summary>
@@ -4307,7 +4307,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("SelectionParametersAreRequired", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Server not Initialized..
         /// </summary>
@@ -4316,7 +4316,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("ServerNotInitialized", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Signing credentials or system titles are invalid..
         /// </summary>
@@ -4325,7 +4325,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("SigningCredentialsOrSystemTitlesAreInvalid", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Signing key is not set..
         /// </summary>
@@ -4334,7 +4334,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("SigningKeyIsNotSet", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to SigningKeyPair is empty..
         /// </summary>
@@ -4343,7 +4343,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("SigningKeyPairIsEmpty", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Source addresses do not match. It is {0}. It should be {1}..
         /// </summary>
@@ -4352,7 +4352,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("SourceAddressMismatch", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to # IC | OBIS | VERSION | DESCRIPTION | UI Type
         ///3;1.1.94.34.1.255;0;Clock Time Shift Invalid Limit
@@ -4368,7 +4368,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("Spain", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Access Error : Device reports a temporary failure..
         /// </summary>
@@ -4377,7 +4377,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("TemporaryFailureTxt", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to The GBT request could not be verified..
         /// </summary>
@@ -4386,7 +4386,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("TheGBTRequestCouldNotBeVerified", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to The number of columns does not match..
         /// </summary>
@@ -4395,7 +4395,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("TheNumberOfColumnsDoesNotMatch", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to The response requires a verified digital signature..
         /// </summary>
@@ -4404,7 +4404,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("TheResponseRequiresAVerifiedDigitalSignature", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to This selective read overload requires LN referencing..
         /// </summary>
@@ -4413,7 +4413,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("ThisSelectiveReadOverloadRequiresLNReferencing", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Unacceptable frame..
         /// </summary>
@@ -4422,7 +4422,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("UnacceptableFrame", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Access Error : Device reports a unavailable object..
         /// </summary>
@@ -4431,7 +4431,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("UnavailableObjectTxt", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Access Error : Device reports a undefined object..
         /// </summary>
@@ -4440,7 +4440,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("UndefinedObjectTxt", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Unexpected COSEM element {0}.
         /// </summary>
@@ -4449,7 +4449,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("UnexpectedCOSEMElement", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Unexpected trailing ACCESS response bytes..
         /// </summary>
@@ -4458,7 +4458,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("UnexpectedTrailingACCESSResponseBytes", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to A260*60s.
         /// </summary>
@@ -4467,7 +4467,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("UnitA260Txt", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Active energy W*60*60s.
         /// </summary>
@@ -4476,7 +4476,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("UnitActiveEnergyTxt", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Active power P watt W = J/s.
         /// </summary>
@@ -4485,7 +4485,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("UnitActivePowerTxt", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Active energy meter constant 1/Wh.
         /// </summary>
@@ -4494,7 +4494,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("UnitActiveTxt", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Apparent energy VA*60*60s.
         /// </summary>
@@ -4503,7 +4503,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("UnitApparentEnergyTxt", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Apparent power S.
         /// </summary>
@@ -4512,7 +4512,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("UnitApparentPowerTxt", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Apparent energy meter constant.
         /// </summary>
@@ -4521,7 +4521,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("UnitApparentTxt", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Capacity C farad C/V = As/V.
         /// </summary>
@@ -4530,7 +4530,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("UnitCapacityTxt", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Conductance siemens 1/ohm.
         /// </summary>
@@ -4539,7 +4539,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("UnitConductanceTxt", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Corrected volume flux m3/60*60s.
         /// </summary>
@@ -4548,7 +4548,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("UnitCorrectedVolumeFluxHourTxt", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Corrected volume m3.
         /// </summary>
@@ -4557,7 +4557,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("UnitCorrectedVolumeTxt", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Corrected volume flux m3/24*60*60s.
         /// </summary>
@@ -4566,7 +4566,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("UnitCorrecteVolumeFluxDayTxt", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Current I ampere A.
         /// </summary>
@@ -4575,7 +4575,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("UnitCurrentTxt", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Day.
         /// </summary>
@@ -4584,7 +4584,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("UnitDayTxt", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Electrical charge Q coulomb C = As.
         /// </summary>
@@ -4593,7 +4593,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("UnitElectricalChargeTxt", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Electrical field strength E V/m.
         /// </summary>
@@ -4602,7 +4602,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("UnitElectricalFieldStrengthTxt", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Energy joule J = Nm = Ws.
         /// </summary>
@@ -4611,7 +4611,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("UnitEnergyJouleTxt", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Energy newtonmeter J = Nm = Ws.
         /// </summary>
@@ -4620,7 +4620,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("UnitEnergyTxt", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Force F newton N.
         /// </summary>
@@ -4629,7 +4629,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("UnitForceTxt", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Frequency f.
         /// </summary>
@@ -4638,7 +4638,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("UnitFrequencyTxt", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Hour.
         /// </summary>
@@ -4647,7 +4647,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("UnitHourTxt", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Induction T tesla Wb/m2.
         /// </summary>
@@ -4656,7 +4656,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("UnitInductionTxt", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Inductivity L henry H = Wb/A.
         /// </summary>
@@ -4665,7 +4665,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("UnitInductivityTxt", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Length l meter m.
         /// </summary>
@@ -4674,7 +4674,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("UnitLengthTxt", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Local currency.
         /// </summary>
@@ -4683,7 +4683,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("UnitLocalCurrencyTxt", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Magnetic flux F weber Wb = Vs.
         /// </summary>
@@ -4692,7 +4692,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("UnitMagneticFluxTxt", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Magnetic field strength H A/m.
         /// </summary>
@@ -4701,7 +4701,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("UnitMagneticTxt", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Mass flux kg/s.
         /// </summary>
@@ -4710,7 +4710,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("UnitMassKgPerSecondTxt", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Mass m kilogram kg.
         /// </summary>
@@ -4719,7 +4719,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("UnitMassKgTxt", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Minute.
         /// </summary>
@@ -4728,7 +4728,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("UnitMinuteTxt", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Month.
         /// </summary>
@@ -4737,7 +4737,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("UnitMonthTxt", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to No Unit.
         /// </summary>
@@ -4746,7 +4746,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("UnitNoneTxt", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Other Unit.
         /// </summary>
@@ -4755,7 +4755,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("UnitOtherTxt", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Phase angle degree rad*180/p.
         /// </summary>
@@ -4764,7 +4764,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("UnitPhasAngleDegreeTxt", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Pressure p bar 10-5 N/m2.
         /// </summary>
@@ -4773,7 +4773,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("UnitPressureBarTxt", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Pressure p pascal N/m2.
         /// </summary>
@@ -4782,7 +4782,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("UnitPressurePascalTxt", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Reactive energy var*60*60s.
         /// </summary>
@@ -4791,7 +4791,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("UnitReactiveEnergyTxt", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Reactive power Q.
         /// </summary>
@@ -4800,7 +4800,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("UnitReactivePowerTxt", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Reactive energy meter constant.
         /// </summary>
@@ -4809,7 +4809,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("UnitReactiveTxt", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Resistance R ohm = V/A.
         /// </summary>
@@ -4818,7 +4818,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("UnitResistanceTxt", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Resistivity.
         /// </summary>
@@ -4827,7 +4827,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("UnitResistivityTxt", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Second.
         /// </summary>
@@ -4836,7 +4836,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("UnitSecondTxt", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Speed v m/s.
         /// </summary>
@@ -4845,7 +4845,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("UnitSpeedTxt", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Temperature T degree centigrade.
         /// </summary>
@@ -4854,7 +4854,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("UnitTemperatureTxt", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Thermal power J/60*60s.
         /// </summary>
@@ -4863,7 +4863,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("UnitThermalPowerTxt", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to V260*60s.
         /// </summary>
@@ -4872,7 +4872,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("UnitV260Txt", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Voltage.
         /// </summary>
@@ -4881,7 +4881,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("UnitVoltageTxt", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Volume V m3.
         /// </summary>
@@ -4890,7 +4890,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("UnitVolumeCubicMeterTxt", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Volume flux m3/24*60*60s.
         /// </summary>
@@ -4899,7 +4899,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("UnitVolumeFluxDayTxt", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Volume flux m3/60*60s.
         /// </summary>
@@ -4908,7 +4908,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("UnitVolumeFluxHourTxt", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Volume 10-3 m3.
         /// </summary>
@@ -4917,7 +4917,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("UnitVolumeLiterTxt", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Week.
         /// </summary>
@@ -4926,7 +4926,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("UnitWeekTxt", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Year.
         /// </summary>
@@ -4935,7 +4935,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("UnitYearTxt", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Unknown Error..
         /// </summary>
@@ -4944,7 +4944,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("UnknownErrorTxt", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Unknown interface type {0}.
         /// </summary>
@@ -4953,7 +4953,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("UnknownInterfaceType", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Unknown restricting object..
         /// </summary>
@@ -4962,7 +4962,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("UnknownRestrictingObject", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Access Error : Device reports a unmatched type..
         /// </summary>
@@ -4971,7 +4971,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("UnmatchedTypeTxt", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Unsupported ACCESS request specification type..
         /// </summary>
@@ -4980,7 +4980,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("UnsupportedACCESSRequestSpecificationType", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Unsupported compression algorithm..
         /// </summary>
@@ -4989,7 +4989,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("UnsupportedCompressionAlgorithm", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Use GenerateEventNotification when Logical Name referencing is used..
         /// </summary>
@@ -4998,7 +4998,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("UseGenerateEventNotificationWhenLogicalNameReferencingIs", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Use GenerateInformationReport when Short Name referencing is used..
         /// </summary>
@@ -5007,7 +5007,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("UseGenerateInformationReportWhenShortNameReferencingIs", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to The codeword size must be between 6 and 120..
         /// </summary>
@@ -5016,7 +5016,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("V44CodewordSizeOutOfRange", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to The ordinal size must be 7 or 8..
         /// </summary>
@@ -5025,7 +5025,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("V44OrdinalSizeOutOfRange", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to List size and values size do not match..
         /// </summary>
@@ -5034,7 +5034,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("ValueCountMismatch", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Vendor specific error: {0}.
         /// </summary>
@@ -5043,7 +5043,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("VendorSpecificError", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Use SetDefaultMethodAccess to set default method access for logical name association version 3..
         /// </summary>
@@ -5052,7 +5052,7 @@ namespace Gurux.DLMS.Properties {
                 return ResourceManager.GetString("Version3AssociationMethodAccess", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Use SetDefaultMethodAccess3 to set default method access for logical name association version 3..
         /// </summary>

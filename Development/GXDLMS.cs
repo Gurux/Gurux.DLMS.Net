@@ -745,6 +745,18 @@ namespace Gurux.DLMS
                 }
             }
             len += GetSigningSize(p);
+            // GET includes a result choice. Block responses also encode the A-XDR data length.
+            if (p.command == Command.GetResponse && p.status == 0 &&
+                (p.settings.NegotiatedConformance & Conformance.GeneralBlockTransfer) == 0)
+            {
+                p.multipleBlocks |= reply.Size + 3 + len > p.settings.MaxPduSize;
+                if (p.multipleBlocks)
+                {
+                    p.lastBlock = p.settings.Index == p.settings.Count &&
+                        reply.Size + 8 + len + GXCommon.GetObjectCountSizeInBytes(len) <= p.settings.MaxPduSize;
+                }
+                return;
+            }
             if (!p.multipleBlocks)
             {
                 //Add command type and invoke and priority.
@@ -1564,6 +1576,10 @@ namespace Gurux.DLMS
                         len = 0;
                     }
                     int totalLength = len + reply.Available;
+                    if (p.command == Command.GetResponse && p.status == 0)
+                    {
+                        totalLength += GXCommon.GetObjectCountSizeInBytes(len);
+                    }
                     if (ciphering)
                     {
                         totalLength += CipheringHeaderSize;

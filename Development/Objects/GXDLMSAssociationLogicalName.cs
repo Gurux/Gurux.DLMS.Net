@@ -841,40 +841,33 @@ namespace Gurux.DLMS.Objects
             {
                 UInt16 count = (UInt16)ObjectList.Count;
                 // Find current association and add it if's not found.
-                if (AssociationStatus == AssociationStatus.Associated)
+                found = AssociationStatus != AssociationStatus.Associated;
+                foreach (GXDLMSObject it in ObjectList)
                 {
-                    foreach (GXDLMSObject it in ObjectList)
+                    if ((it != this || !settings.IsServer) && it.ObjectType == ObjectType.AssociationLogicalName)
                     {
-                        if ((it != this || !settings.IsServer) && it.ObjectType == ObjectType.AssociationLogicalName)
+                        if (it.LogicalName == "0.0.40.0.0.255")
                         {
-                            if (it.LogicalName == "0.0.40.0.0.255")
-                            {
-                                found = true;
-                            }
-                            else if (!MultipleAssociationViews)
-                            {
-                                // Remove extra association view.
-                                --count;
-                            }
+                            found = true;
+                        }
+                        else if (it != this && !MultipleAssociationViews)
+                        {
+                            // Remove extra association view.
+                            --count;
                         }
                     }
-                    if (!found)
-                    {
-                        ++count;
-                    }
                 }
-                else
+                if (!found)
                 {
-                    found = true;
+                    ++count;
                 }
-                settings.Count = count;
+                // Index tracks the source list, including hidden associations.
+                settings.Count = (UInt16)ObjectList.Count;
                 data.SetUInt8((byte)DataType.Array);
                 GXCommon.SetObjectCount(count, data);
                 // If default association view is not found.
                 if (!found)
                 {
-                    //Remove added association view from total count.
-                    --settings.Count;
                     data.SetUInt8(DataType.Structure);
                     // Count
                     data.SetUInt8(4);

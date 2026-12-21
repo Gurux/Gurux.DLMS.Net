@@ -21,7 +21,6 @@
         <PackageIcon>Gurux.DLMS.png</PackageIcon>
         <PackageReadmeFile>README.md</PackageReadmeFile>
         <PackageLicenseExpression>GPL-2.0-only</PackageLicenseExpression>
-        <ApplicationIcon>Gurux.DLMS.ico</ApplicationIcon>
     </PropertyGroup>
     <PropertyGroup>
         <IncludeSymbols>true</IncludeSymbols>

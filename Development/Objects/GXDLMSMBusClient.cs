@@ -34,7 +34,7 @@ using Gurux.DLMS.Enums;
 using Gurux.DLMS.Objects.Enums;
 
 namespace Gurux.DLMS.Objects
-{  
+{
     /// <summary>
     /// <para>Represents an M-Bus device read by a DLMS meter or gateway. It links the communication port, selected data records and identity of the attached device.</para>
     /// </summary>
@@ -439,16 +439,17 @@ namespace Gurux.DLMS.Objects
         {
             if (Version == 0)
             {
-                return new object[] { LogicalName, MBusPortReference, CaptureDefinition, CapturePeriod,
+                return [ LogicalName, MBusPortReference, CaptureDefinition, CapturePeriod,
                               PrimaryAddress, IdentificationNumber, ManufacturerID, DataHeaderVersion, DeviceType, AccessNumber,
                               Status, Alarm
-                            };
+                            ];
             }
-            object[] result = new object[] { LogicalName, MBusPortReference, CaptureDefinition, CapturePeriod,
+            object[] result = [ LogicalName, MBusPortReference, CaptureDefinition, CapturePeriod,
                               PrimaryAddress, IdentificationNumber, ManufacturerID, DataHeaderVersion, DeviceType, AccessNumber,
                               Status, Alarm, Configuration, EncryptionKeyStatus
-                            };
-            if (Version >= 2) {
+                            ];
+            if (Version >= 2)
+            {
                 System.Array.Resize(ref result, 16);
                 result[14] = ConfigurationExtension;
                 result[15] = InvocationStatus;
@@ -542,8 +543,10 @@ namespace Gurux.DLMS.Objects
                     attributes.Add(14);
                 }
             }
-            if (Version >= 2) {
-                for (int i = 15; i <= 16; ++i) {
+            if (Version >= 2)
+            {
+                for (int i = 15; i <= 16; ++i)
+                {
                     if (all || CanRead(i)) { attributes.Add(i); }
                 }
             }
@@ -565,7 +568,8 @@ namespace Gurux.DLMS.Objects
                              "Manufacturer ID", "Version", "Device Type", "Access Number", "Status", "Alarm",
                              "Configuration", "Encryption Key Status"
                             };
-            if (Version >= 2) {
+            if (Version >= 2)
+            {
                 System.Array.Resize(ref result, 16);
                 result[14] = "Configuration extension";
                 result[15] = "Invocation status";
@@ -576,8 +580,11 @@ namespace Gurux.DLMS.Objects
         /// <inheritdoc />
         string[] IGXDLMSBase.GetMethodNames()
         {
-            if (Version >= 2) { return new string[] { "Slave install", "Slave deinstall", "Capture",
-                            "Reset alarm", "Synchronize clock", "Data send", "Set encryption key", "Transfer key", "Transfer security information", "Invocations reset" }; }
+            if (Version >= 2)
+            {
+                return new string[] { "Slave install", "Slave deinstall", "Capture",
+                            "Reset alarm", "Synchronize clock", "Data send", "Set encryption key", "Transfer key", "Transfer security information", "Invocations reset" };
+            }
             return new string[] { "Slave install", "Slave deinstall", "Capture",
                 "Reset alarm", "Synchronize clock", "Data send", "Set encryption key", "Transfer key"};
         }
@@ -610,11 +617,13 @@ namespace Gurux.DLMS.Objects
         /// <inheritdoc />
         public override DataType GetDataType(int index)
         {
-            if (Version >= 2) {
-                switch (index) {
-                case 15: return DataType.UInt8;
-                case 16: return DataType.Array;
-                default: break;
+            if (Version >= 2)
+            {
+                switch (index)
+                {
+                    case 15: return DataType.UInt8;
+                    case 16: return DataType.Array;
+                    default: break;
                 }
             }
             if (index == 1)
@@ -682,11 +691,13 @@ namespace Gurux.DLMS.Objects
         /// <inheritdoc />
         object IGXDLMSBase.GetValue(GXDLMSSettings settings, ValueEventArgs e)
         {
-            if (Version >= 2) {
-                switch (e.Index) {
-                case 15: return ConfigurationExtension;
-                case 16: return InvocationStatus;
-                default: break;
+            if (Version >= 2)
+            {
+                switch (e.Index)
+                {
+                    case 15: return ConfigurationExtension;
+                    case 16: return InvocationStatus;
+                    default: break;
                 }
             }
             if (e.Index == 1)
@@ -706,8 +717,8 @@ namespace Gurux.DLMS.Objects
                 {
                     buff.SetUInt8((byte)DataType.Structure);
                     buff.SetUInt8(2);
-                    GXCommon.SetData(settings, buff, DataType.UInt8, it.Key);
-                    GXCommon.SetData(settings, buff, DataType.OctetString, ASCIIEncoding.ASCII.GetBytes(it.Value));
+                    GXCommon.SetData(settings, buff, DataType.OctetString, GXCommon.HexToBytes(it.Key ?? string.Empty));
+                    GXCommon.SetData(settings, buff, DataType.OctetString, GXCommon.HexToBytes(it.Value ?? string.Empty));
                 }
                 return buff.Array();
             }
@@ -765,11 +776,13 @@ namespace Gurux.DLMS.Objects
         /// <inheritdoc />
         void IGXDLMSBase.SetValue(GXDLMSSettings settings, ValueEventArgs e)
         {
-            if (Version >= 2) {
-                switch (e.Index) {
-                case 15: ConfigurationExtension = Convert.ToByte(e.Value); return;
-                case 16: InvocationStatus = (GXArray)e.Value; return;
-                default: break;
+            if (Version >= 2)
+            {
+                switch (e.Index)
+                {
+                    case 15: ConfigurationExtension = Convert.ToByte(e.Value); return;
+                    case 16: InvocationStatus = (GXArray)e.Value; return;
+                    default: break;
                 }
             }
             if (e.Index == 1)
@@ -787,17 +800,15 @@ namespace Gurux.DLMS.Objects
                 {
                     foreach (object tmp in (IEnumerable<object>)e.Value)
                     {
-                        List<object> it;
-                        if (tmp is List<object>)
+                        IList<object> it = tmp as IList<object>;
+                        if (it == null || it.Count != 2 || !(it[0] is byte[]) || !(it[1] is byte[]))
                         {
-                            it = (List<object>)tmp;
+                            CaptureDefinition.Clear();
+                            e.Error = ErrorCode.UnmatchedType;
+                            return;
                         }
-                        else
-                        {
-                            it = new List<object>((object[])tmp);
-                        }
-                        CaptureDefinition.Add(new KeyValuePair<string, string>(GXDLMSClient.ChangeType((byte[])it[0], DataType.OctetString, settings.UseUtc2NormalTime).ToString(),
-                                              GXDLMSClient.ChangeType((byte[])it[1], DataType.OctetString, settings.UseUtc2NormalTime).ToString()));
+                        CaptureDefinition.Add(new KeyValuePair<string, string>(
+                            GXCommon.ToHex((byte[])it[0], true), GXCommon.ToHex((byte[])it[1], true)));
                     }
                 }
             }
