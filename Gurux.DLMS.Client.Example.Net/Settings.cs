@@ -51,7 +51,7 @@ namespace Gurux.DLMS.Client.Example.Net
         /// <summary>Trace verbosity used by the reader; defaults to informational messages.</summary>
         public TraceLevel trace = TraceLevel.Info;
         /// <summary>DLMS client populated with the requested addressing and security options.</summary>
-        public GXDLMSSecureClient client = new(true) { Ciphering = { InvocationCounter = 1 } };
+        public GXDLMSSecureClient client = new(true);
         /// <summary>Logical name used for public invocation-counter discovery, or null to disable discovery.</summary>
         public string invocationCounter;
         /// <summary>Logical names and attribute indices selected for explicit reads.</summary>
