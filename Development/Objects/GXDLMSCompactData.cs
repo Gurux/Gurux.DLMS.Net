@@ -250,7 +250,7 @@ namespace Gurux.DLMS.Objects
                 return new List<object>();
             }
             GXDataInfo info = new GXDataInfo();
-            object ret = GXCommon.GetCompactArray(null, new GXByteBuffer(value), info, true);
+            object ret = GXCommon.GetCompactArray(new GXByteBuffer(value), info, true);
             return ((List<object>)ret);
         }
 
@@ -272,7 +272,7 @@ namespace Gurux.DLMS.Objects
             bb.Set(columns);
             GXCommon.SetObjectCount(value.Length, bb);
             bb.Set(value);
-            List<object> tmp = (List<object>)GXCommon.GetCompactArray(null, bb, info, false);
+            List<object> tmp = (List<object>)GXCommon.GetCompactArray(bb, info, false);
             return tmp;
         }
 

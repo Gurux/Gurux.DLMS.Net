@@ -6012,6 +6012,10 @@ namespace Gurux.DLMS
             GXDLMSSettings settings,
             GXReplyData data)
         {
+            if (settings.PduParsingDepth >= GXCommon.MaxNestingDepth)
+            {
+                throw new ArgumentException("PDU nesting is too deep.");
+            }
             bool outermost = settings.PduParsingDepth++ == 0;
             try
             {

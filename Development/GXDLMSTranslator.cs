@@ -4303,7 +4303,7 @@ namespace Gurux.DLMS
         {
             s.data.Position = 2;
             GXDataInfo info = new GXDataInfo();
-            List<object> types = (List<object>)GXCommon.GetCompactArray(null, s.data, info, true);
+            List<object> types = (List<object>)GXCommon.GetCompactArray(s.data, info, true);
             object dt;
             s.data.Position = 0;
             GXByteBuffer tmp2 = new GXByteBuffer();
