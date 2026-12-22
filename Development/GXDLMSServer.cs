@@ -1675,7 +1675,20 @@ namespace Gurux.DLMS
                 case Command.AccessRequest:
                     if (data.Size != 0)
                     {
-                        GXDLMSLNCommandHandler.HandleAccessRequest(Settings, this, data, _replyData, null, cipheredCommand);
+                        try
+                        {
+                            GXDLMSLNCommandHandler.HandleAccessRequest(Settings, this, data, _replyData, null, cipheredCommand);
+                        }
+                        catch (ArgumentException)
+                        {
+                            return ReportExceptionResponse(new GXDLMSExceptionResponse(ExceptionStateError.ServiceNotAllowed, ExceptionServiceError.ServiceNotSupported, 0));
+                        }
+                        if (_replyData.Size == 0)
+                        {
+                            if (GXDLMS.UseHdlc(Settings.InterfaceType))
+                                Settings.ReceiverReady();
+                            return null;
+                        }
                     }
                     break;
                 case Command.SetRequest:
@@ -1996,10 +2009,7 @@ namespace Gurux.DLMS
         protected byte[] ReportExceptionResponse(GXDLMSExceptionResponse ex)
         {
             GXByteBuffer bb = new GXByteBuffer();
-            if (GXDLMS.UseHdlc(Settings.InterfaceType))
-            {
-                bb.Set(GXCommon.LLCReplyBytes);
-            }
+            // GetLNPdu and GetSNPdu add the LLC header when framing the response.
             bb.SetUInt8(ExceptionStateError.ServiceNotAllowed);
             bb.SetUInt8(ex.ExceptionServiceError);
             if (ex.ExceptionServiceError == ExceptionServiceError.InvocationCounterError)

@@ -1895,7 +1895,7 @@ namespace Gurux.DLMS
                                                GXByteBuffer reply, GXDLMSTranslatorStructure xml, Command cipheredCommand)
         {
             //Return error if connection is not established.
-            if (xml == null && (settings.Connected & ConnectionState.Dlms) == 0 && (cipheredCommand == Command.None || settings.AssignedAssociation is GXDLMSAssociationLogicalName pending && pending.AssociationStatus != Objects.Enums.AssociationStatus.Associated))
+            if (xml == null && ((settings.NegotiatedConformance & Conformance.Access) == 0 || (settings.Connected & ConnectionState.Dlms) == 0 && (cipheredCommand == Command.None || settings.AssignedAssociation is GXDLMSAssociationLogicalName pending && pending.AssociationStatus != Objects.Enums.AssociationStatus.Associated)))
             {
                 reply.Set(GXDLMSServer.GenerateConfirmedServiceError(ConfirmedServiceError.InitiateError,
                           ServiceError.Service, (byte)Service.Unsupported));
@@ -1939,6 +1939,9 @@ namespace Gurux.DLMS
                 xml.AppendStartTag(TranslatorTags.ListOfAccessRequestSpecification, "Qty",
                                    xml.IntegerToHex(cnt, 2));
             }
+            if (xml == null && (cnt < 1 || cnt > 16 || (len != 0 && len != 4 && len != 5 && len != 12)))
+                throw new ArgumentException("Invalid ACCESS request.");
+            int descriptors = data.Position;
             List<GXDLMSAccessItem> list = new List<GXDLMSAccessItem>();
             AccessServiceCommandType type;
             for (int pos = 0; pos != cnt; ++pos)
@@ -1985,13 +1988,37 @@ namespace Gurux.DLMS
             }
             // Get data count.
             cnt = GXCommon.GetObjectCount(data);
-            int minimumResponse = checked(7 + 2 * GXCommon.GetObjectCountSizeInBytes(cnt) + 3 * cnt);
+            // Decode the entire list before running any operation.
+            object[] inputs = null;
+            if (xml == null)
+            {
+                if (cnt != list.Count)
+                    throw new ArgumentException("ACCESS list sizes differ.");
+                inputs = new object[cnt];
+                for (int i = 0; i < cnt; ++i)
+                {
+                    GXDataInfo info = new GXDataInfo();
+                    inputs[i] = GXCommon.GetData(settings, data, info);
+                    if (!info.Complete)
+                        throw new ArgumentException("Incomplete ACCESS data.");
+                }
+                if (data.Available != 0)
+                    throw new ArgumentException("Unexpected ACCESS data.");
+            }
+            int minimumResponse = checked(7 + ((invokeId & 0x10000000) != 0 ? 1 + 10 * cnt : 0) + 2 * GXCommon.GetObjectCountSizeInBytes(cnt) + 3 * cnt);
             GXByteBuffer bb = new GXByteBuffer();
             // access-request-specification.
-            bb.SetUInt8(0);
+            bool describe = (invokeId & 0x10000000) != 0;
+            bb.SetUInt8((byte)(describe ? 1 : 0));
+            if (describe)
+            {
+                GXCommon.SetObjectCount(cnt, bb);
+                bb.Set(data.Data, descriptors, 10 * cnt);
+            }
             GXCommon.SetObjectCount(cnt, bb);
             GXByteBuffer results = new GXByteBuffer();
             GXCommon.SetObjectCount(cnt, results);
+            bool stopped = false;
             int signingAccess = 0;
             for (int pos = 0; pos != cnt; ++pos)
             {
@@ -2001,20 +2028,20 @@ namespace Gurux.DLMS
                 {
                     xml.AppendStartTag(Command.WriteRequest, SingleReadResponse.Data);
                 }
-                object value = GXCommon.GetData(settings, data, di);
-                if (!di.Complete)
-                {
-                    value = GXCommon.ToHex(data.Data, false, data.Position, data.Size - data.Position);
-                }
-                else if (value is byte[])
-                {
-                    value = GXCommon.ToHex((byte[])value, false);
-                }
+                object value = xml == null ? inputs[pos] : GXCommon.GetData(settings, data, di);
                 if (xml == null)
                 {
                     GXDLMSAccessItem it = list[pos];
                     results.SetUInt8(it.Command);
-                    if (it.Target == null)
+                    IGXDLMSBase target = it.Target as IGXDLMSBase;
+                    if (stopped)
+                    {
+                        bb.SetUInt8(0);
+                        results.SetUInt8(ErrorCode.ReadWriteDenied);
+                        continue;
+                    }
+                    stopped = (invokeId & 0x20000000) != 0;
+                    if (target == null)
                     {
                         //If target is unknown.
                         bb.SetUInt8(0);
@@ -2022,9 +2049,44 @@ namespace Gurux.DLMS
                     }
                     else
                     {
-                        ValueEventArgs e = new ValueEventArgs(server, it.Target, it.Index, 0, value);
+                        bool all = it.Index == 0 && it.Command == AccessServiceCommandType.Get && it.Target.ObjectType == ObjectType.Data;
+                        int index = all ? 2 : it.Index;
+                        ValueEventArgs e = new ValueEventArgs(server, it.Target, index, 0, value);
                         bool method = it.Command == AccessServiceCommandType.Action;
-                        int access = method ? server.NotifyGetMethodAccess(e) : server.NotifyGetAttributeAccess(e);
+                        if (index < 1 || (it.Index == 1 && it.Command == AccessServiceCommandType.Set) || it.Index > (method ? target.GetMethodCount() : target.GetAttributeCount()))
+                        {
+                            bb.SetUInt8(0);
+                            results.SetUInt8(ErrorCode.ReadWriteDenied);
+                            continue;
+                        }
+                        Command previous = settings.Command;
+                        Conformance negotiated = settings.NegotiatedConformance;
+                        int access;
+                        try
+                        {
+                            settings.Command = Command.AccessRequest;
+                            // ACCESS authorizes the nested service only for this permission check.
+                            if (method || it.Command == AccessServiceCommandType.Set)
+                                settings.NegotiatedConformance = negotiated | (method ? Conformance.Action : Conformance.Set);
+                            if (all)
+                            {
+                                var ln = new ValueEventArgs(server, it.Target, 1, 0, null);
+                                int rights = server.NotifyGetAttributeAccess(ln);
+                                if (!server.HasReadAccess(rights) || !server.CheckSignedAccess(ln, rights, false, cipheredCommand, minimumResponse))
+                                {
+                                    bb.SetUInt8(0);
+                                    results.SetUInt8(ErrorCode.ReadWriteDenied);
+                                    continue;
+                                }
+                                signingAccess |= ln.SigningAccess;
+                            }
+                            access = method ? server.NotifyGetMethodAccess(e) : server.NotifyGetAttributeAccess(e);
+                        }
+                        finally
+                        {
+                            settings.NegotiatedConformance = negotiated;
+                            settings.Command = previous;
+                        }
                         bool allowed = it.Command == AccessServiceCommandType.Get
                             ? server.HasReadAccess(access)
                             : (access & (method ? (int)MethodAccessMode.Access : (int)AccessMode.Write)) != 0;
@@ -2033,44 +2095,76 @@ namespace Gurux.DLMS
                             bb.SetUInt8(0);
                             results.SetUInt8(ErrorCode.ReadWriteDenied);
                         }
-                        else if (it.Command == AccessServiceCommandType.Get)
-                        {
-                            signingAccess |= e.SigningAccess;
-                            server.NotifyRead(new ValueEventArgs[] { e });
-                            if (e.Handled)
-                            {
-                                value = e.Value;
-                            }
-                            else
-                            {
-                                value = (it.Target as IGXDLMSBase).GetValue(settings, e);
-                            }
-                            //If all data is not fit to PDU and GBT is not used.
-                            if (settings.Index != settings.Count)
-                            {
-                                settings.Count = settings.Index = 0;
-                                bb.SetUInt8(0);
-                                results.SetUInt8(ErrorCode.ReadWriteDenied);
-                            }
-                            else
-                            {
-                                if (e.ByteArray)
-                                {
-                                    bb.Set((byte[])value);
-                                }
-                                else
-                                {
-                                    GXDLMS.AppendData(settings, it.Target, it.Index, bb, value);
-                                }
-                                server.NotifyPostRead(new ValueEventArgs[] { e });
-                                results.SetUInt8(ErrorCode.Ok);
-                            }
-                        }
                         else
                         {
                             signingAccess |= e.SigningAccess;
-                            bb.SetUInt8(DataType.None);
-                            results.SetUInt8(ErrorCode.Ok);
+                            ValueEventArgs[] args = { e };
+                            GXByteBuffer output = new GXByteBuffer();
+                            try
+                            {
+                                if (it.Command == AccessServiceCommandType.Get)
+                                {
+                                    if (all)
+                                    {
+                                        output.SetUInt8(DataType.Structure);
+                                        output.SetUInt8(2);
+                                        GXCommon.SetData(settings, output, DataType.OctetString, GXCommon.LogicalNameToBytes(it.Target.LogicalName));
+                                    }
+                                    server.NotifyRead(args);
+                                    if (e.Error == ErrorCode.Ok)
+                                    {
+                                        value = e.Handled ? e.Value : target.GetValue(settings, e);
+                                        if (settings.Index != settings.Count)
+                                        {
+                                            settings.Count = settings.Index = 0;
+                                            e.Error = ErrorCode.ReadWriteDenied;
+                                        }
+                                        else if (e.Error == ErrorCode.Ok)
+                                        {
+                                            if (e.ByteArray)
+                                                output.Set((byte[])value);
+                                            else
+                                                GXDLMS.AppendData(settings, it.Target, index, output, value);
+                                        }
+                                    }
+                                    server.NotifyPostRead(args);
+                                }
+                                else if (method)
+                                {
+                                    server.NotifyPreAction(args);
+                                    if (e.Error == ErrorCode.Ok)
+                                    {
+                                        byte[] answer = e.Handled ? e.Value as byte[] : target.Invoke(settings, e);
+                                        if (answer != null)
+                                        {
+                                            if (e.ByteArray) output.Set(answer);
+                                            else GXCommon.SetData(settings, output, GXDLMSConverter.GetDLMSDataType(answer), answer);
+                                        }
+                                    }
+                                    server.NotifyPostAction(args);
+                                }
+                                else
+                                {
+                                    DataType dt = target.GetDataType(it.Index);
+                                    if (value is byte[] bytes && dt != DataType.None && dt != DataType.OctetString && dt != DataType.Structure)
+                                        value = GXDLMSClient.ChangeType(bytes, dt, settings.UseUtc2NormalTime);
+                                    e.Value = value;
+                                    server.NotifyWrite(args);
+                                    if (!e.Handled && e.Error == ErrorCode.Ok)
+                                        target.SetValue(settings, e);
+                                    server.NotifyPostWrite(args);
+                                }
+                            }
+                            catch (Exception)
+                            {
+                                e.Error = ErrorCode.HardwareFault;
+                            }
+                            if (output.Size == 0 || e.Error != ErrorCode.Ok)
+                                bb.SetUInt8(0);
+                            else
+                                bb.Set(output);
+                            results.SetUInt8(e.Error);
+                            stopped &= e.Error != ErrorCode.Ok;
                         }
                     }
                 }
@@ -2088,6 +2182,7 @@ namespace Gurux.DLMS
             }
             else
             {
+                if ((invokeId & 0x40000000) == 0) return;
                 // Append status codes.
                 bb.Set(results);
                 GXDLMS.GetLNPdu(new GXDLMSLNParameters(settings, invokeId,
