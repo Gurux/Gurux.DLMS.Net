@@ -35,25 +35,40 @@
 namespace Gurux.DLMS.Objects.Enums
 {
     /// <summary>
-    /// Certificate entity.
+    /// Identifies the role of the entity to which a Security setup certificate belongs.
     /// </summary>
+    /// <remarks>
+    /// Select one named value. Numeric values are protocol identifiers, not an ordering or a permission hierarchy.
+    /// </remarks>
     public enum CertificateEntity
     {
         /// <summary>
-        /// Certificate entity is server.
+        /// The certificate belongs to a DLMS/COSEM server.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 0 (0x00).
+        /// </remarks>
         Server = 0,
         /// <summary>
-        /// Certificate entity is client.
+        /// The certificate belongs to a DLMS/COSEM client.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 1 (0x01).
+        /// </remarks>
         Client,
         /// <summary>
-        /// Certificate entity is certification authority.
+        /// The certificate belongs to a certification authority.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 2 (0x02).
+        /// </remarks>
         CertificationAuthority,
         /// <summary>
-        /// Certificate entity is other.
+        /// The certificate belongs to an entity outside the listed roles.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 3 (0x03).
+        /// </remarks>
         Other
     }
 }

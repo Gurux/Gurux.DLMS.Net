@@ -35,21 +35,33 @@
 namespace Gurux.DLMS.Objects.Enums
 {
     /// <summary>
-    /// Defines NTP authentication methods.
+    /// Selects how NTP time-synchronization messages are authenticated.
     /// </summary>
+    /// <remarks>
+    /// Select one named value. Numeric values are protocol identifiers, not an ordering or a permission hierarchy.
+    /// </remarks>
     public enum NtpAuthenticationMethod
     {
         /// <summary>
-        /// No security is used.
+        /// Does not authenticate NTP messages.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 0 (0x00).
+        /// </remarks>
         NoSecurity = 0,
         /// <summary>
-        /// Shared secrets are used.
+        /// Authenticates NTP messages using configured shared secrets.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 1 (0x01).
+        /// </remarks>
         SharedSecrets,
         /// <summary>
-        /// IFF auto key is used.
+        /// Uses the NTP Autokey IFF identity scheme.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 2 (0x02).
+        /// </remarks>
         AutoKeyIff
     }
 }

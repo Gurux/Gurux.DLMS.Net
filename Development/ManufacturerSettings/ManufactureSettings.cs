@@ -38,7 +38,7 @@ using System.Xml.Serialization;
 namespace Gurux.DLMS.ManufacturerSettings
 {
     /// <summary>
-    /// Enumarate device manufacturer custom settings.
+    /// Specifies manufacturer-specific behavior options. Combine independent options using bitwise OR.
     /// </summary>
     [Flags]
     public enum ManufactureSettings
@@ -49,7 +49,7 @@ namespace Gurux.DLMS.ManufacturerSettings
         [XmlEnum("0")]
         None = 0,
         /// <summary>
-        /// Image is sign with ECDSA
+        /// Signs the firmware image using ECDSA.
         /// </summary>
         [XmlEnum("1")]
         SignImageWithEcdsa = 1

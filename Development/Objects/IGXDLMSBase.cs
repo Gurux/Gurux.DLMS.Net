@@ -1,110 +1,108 @@
-//
 // --------------------------------------------------------------------------
-//  Gurux Ltd
+// Gurux Ltd
 //
+// Copyright (c) Gurux Ltd.
 //
+// This file is part of Gurux Device Framework.
 //
-// Filename:        $HeadURL$
+// Commit: $Format:%H$
+// Date:   $Format:%cI$
 //
-// Version:         $Revision$,
-//                  $Date$
-//                  $Author$
+// This software is available under either of the following licenses:
 //
-// Copyright (c) Gurux Ltd
+// 1. GNU General Public License, version 2 only (GPL-2.0-only).
+//    See the LICENSE file included with this distribution.
 //
-//---------------------------------------------------------------------------
+// 2. A commercial license granted by Gurux Ltd under a separate written
+//    agreement. Use under this option requires a valid commercial license
+//    and is governed by the terms of that agreement.
 //
-//  DESCRIPTION
+// If you have not obtained a commercial license from Gurux Ltd,
+// use of this software is governed by GPL-2.0-only.
 //
-// This file is a part of Gurux Device Framework.
+// Commercial licensing: https://www.gurux.fi/
 //
-// Gurux Device Framework is Open Source software; you can redistribute it
-// and/or modify it under the terms of the GNU General Public License
-// as published by the Free Software Foundation; version 2 of the License.
-// Gurux Device Framework is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
-// See the GNU General Public License for more details.
-//
-// More information of Gurux products: https://www.gurux.org
-//
-// This code is licensed under the GNU General Public License v2.
-// Full text may be retrieved at http://www.gnu.org/licenses/gpl-2.0.txt
-//---------------------------------------------------------------------------
+// SPDX-License-Identifier: GPL-2.0-only OR LicenseRef-Gurux-Commercial
+// --------------------------------------------------------------------------
 
 using System;
 using Gurux.DLMS.Enums;
 
 namespace Gurux.DLMS.Objects
 {
+    /// <summary>
+    /// Defines attribute access, method invocation and XML persistence for COSEM objects.
+    /// </summary>
     public interface IGXDLMSBase
     {
         /// <summary>
-        /// Returns collection of attributes to read.
+        /// Returns the one-based indices of the attributes that should be read.
         /// </summary>
         /// <remarks>
-        /// If attribute is static and already read or device is returned HW error it is not returned.
+        /// Implementations can omit attributes that are already read or unavailable when all is false.
         /// </remarks>
-        /// <param name="all">All items are returned even if they are read already.</param>
+        /// <param name="all">Whether to include attributes that have already been read.</param>
         /// <returns>Collection of attributes to read.</returns>
         int[] GetAttributeIndexToRead(bool all);
 
         /// <summary>
-        /// Returns amount of attributes.
+        /// Returns the number of attributes supported by this object version.
         /// </summary>
         /// <returns>Count of attributes.</returns>
         int GetAttributeCount();
 
         /// <summary>
-        /// Returns amount of methods.
+        /// Returns the number of methods supported by this object version.
         /// </summary>
-        /// <returns></returns>
+        /// <returns>The number of COSEM methods.</returns>
         int GetMethodCount();
 
         /// <summary>
-        /// Returns data type of selected attribute index.
+        /// Returns the DLMS data type of the selected attribute.
         /// </summary>
-        /// <param name="index"></param>
-        /// <returns></returns>
+        /// <param name="index">The one-based attribute index.</param>
+        /// <returns>The DLMS data type of the attribute.</returns>
         DataType GetDataType(int index);
 
         /// <summary>
-        /// Returns names of attribute indexes.
+        /// Returns attribute names in attribute-index order.
         /// </summary>
-        /// <returns></returns>
+        /// <returns>Attribute names in attribute-index order.</returns>
         string[] GetNames();
 
         /// <summary>
-        /// Returns names of method indexes.
+        /// Returns method names in method-index order.
         /// </summary>
+        /// <returns>Method names in method-index order.</returns>
         string[] GetMethodNames();
 
         /// <summary>
-        /// Returns value of given attribute.
+        /// Returns the protocol representation of the attribute selected by the event arguments.
         /// </summary>
         /// <remarks>
-        /// When raw parameter us not used example register multiplies value by scalar.
+        /// Implementations can convert between the local representation and the protocol representation, such as applying a register scaler.
         /// </remarks>
         /// <param name="settings">DLMS settings.</param>
-        /// <param name="e">Get parameters.</param>
-        /// <returns>Value of the attribute index.</returns>
+        /// <param name="e">The read arguments, including the one-based attribute index and any selective-access parameters; Error receives the access result.</param>
+        /// <returns>The attribute value, or null when the attribute cannot be read or has no value.</returns>
         Object GetValue(GXDLMSSettings settings, ValueEventArgs e);
 
         /// <summary>
-        /// Set value of given attribute.
+        /// Updates the attribute selected by the event arguments from its protocol representation.
         /// </summary>
         /// <remarks>
-        /// When raw parameter us not used example register multiplies value by scalar.
+        /// Implementations can convert between the local representation and the protocol representation, such as applying a register scaler.
         /// </remarks>
         /// <param name="settings">DLMS settings.</param>
-        /// <param name="e">Set parameters.</param>
+        /// <param name="e">The write arguments, including the one-based attribute index and decoded Value; Error receives the access result.</param>
         void SetValue(GXDLMSSettings settings, ValueEventArgs e);
 
         /// <summary>
-        /// Invokes method.
+        /// Invokes the COSEM method identified by the event arguments.
         /// </summary>
         /// <param name="settings">DLMS settings.</param>
-        /// <param name="e">Invoke parameters.</param>
+        /// <param name="e">The action arguments: Index selects the one-based COSEM action, Parameters contains its decoded arguments, and Error receives the invocation result.</param>
+        /// <returns>The encoded method response, or null when no response data is returned.</returns>
         byte[] Invoke(GXDLMSSettings settings, ValueEventArgs e);
 
         /// <summary>
@@ -120,15 +118,15 @@ namespace Gurux.DLMS.Objects
         void Save(GXXmlWriter writer);
 
         /// <summary>
-        /// Handle actions after Load.
+        /// Resolves object references and performs other initialization after XML loading.
         /// </summary>
         /// <param name="reader">XML reader.</param>
         void PostLoad(GXXmlReader reader);
 
         /// <summary>
-        /// Returns maximum supported version.
+        /// Returns the highest COSEM interface-class version supported by this implementation.
         /// </summary>
-        /// <returns></returns>
+        /// <returns>The highest supported interface-class version.</returns>
         int GetMaxSupportedVersion();
     }
 }

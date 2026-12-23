@@ -51,7 +51,7 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Context.
+        /// Gets or sets the context bytes used to reconstruct compressed addresses for this context identifier.
         /// </summary>
         public byte[] Context
         {

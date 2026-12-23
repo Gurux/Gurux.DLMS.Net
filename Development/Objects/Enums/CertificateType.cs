@@ -35,28 +35,40 @@
 namespace Gurux.DLMS.Objects.Enums
 {
     /// <summary>
-    /// Certificate type.
+    /// Identifies the cryptographic purpose of a certificate in Security setup.
     /// </summary>
+    /// <remarks>
+    /// Select one named value. Numeric values are protocol identifiers, not an ordering or a permission hierarchy.
+    /// </remarks>
     public enum CertificateType
     {
         /// <summary>
-        /// Certificate type is digital signature.
+        /// The certificate is used to verify digital signatures, including ECDSA-based high-level authentication.
         /// </summary>
-        /// <Remarks>
-        /// Certificate is used with High ECDSA authentication.
-        /// </Remarks>
+        /// <remarks>
+        /// COSEM enumeration code: 0 (0x00).
+        /// </remarks>
         DigitalSignature = 0,
         /// <summary>
-        /// Certificate type is key agreement.
+        /// The certificate is used for key agreement.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 1 (0x01).
+        /// </remarks>
         KeyAgreement = 1,
         /// <summary>
-        /// Certificate type is TLS.
+        /// The certificate is used for Transport Layer Security.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 2 (0x02).
+        /// </remarks>
         TLS = 2,
         /// <summary>
-        /// Certificate type is other.
+        /// The certificate has a purpose outside the listed categories.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 3 (0x03).
+        /// </remarks>
         Other = 3
     }
 }

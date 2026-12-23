@@ -38,29 +38,27 @@ using System.Security.Cryptography;
 namespace Gurux.DLMS.Secure
 {
     /// <summary>
-    /// This class implements Galois/Counter Mode (GCM) crypto transform.
+    /// Applies the counter-mode encryption transform used by AES-GCM.
     /// </summary>
     internal class GXGCMCryptoTransform : ICryptoTransform
     {
         internal readonly byte[] _nonceAndCounter;
-        private readonly ICryptoTransform _counterEncryptor;
-        private readonly SymmetricAlgorithm _symmetricAlgorithm;
+        private readonly GXAes _counterEncryptor;
+        private readonly Action<byte[], byte[]> _browserEncrypt = null;
 
         /// <summary>
-        /// Block counter is used when data is not fit to one symmetric algorithm block.
+        /// Tracks the counter incremented for each encrypted keystream block.
         /// </summary>
         private UInt32 _algorithmInitialblockCounter;
 
         /// <summary>
-        /// Constructor.
+        /// Initializes the counter-mode transform with the cipher key, system title, and counters.
         /// </summary>
-        /// <param name="symmetricAlgorithm">symmetric algorithm</param>
         /// <param name="cipherKey">Block cipher key.</param>
-        /// <param name="nonce">Nonse</param>
+        /// <param name="nonce">The originator system title used as the nonce prefix.</param>
         /// <param name="counter">Block counter value.</param>
         /// <param name="algorithmInitialblockCounter">Initial symmetric algorithm block counter value.</param>
         public GXGCMCryptoTransform(
-            SymmetricAlgorithm symmetricAlgorithm,
             byte[] cipherKey, byte[] nonce,
             UInt32 counter,
             UInt32 algorithmInitialblockCounter)
@@ -69,12 +67,7 @@ namespace Gurux.DLMS.Secure
             {
                 throw new ArgumentNullException(nameof(cipherKey));
             }
-            if (symmetricAlgorithm == null)
-            {
-                throw new ArgumentNullException(nameof(symmetricAlgorithm));
-            }
             _algorithmInitialblockCounter = algorithmInitialblockCounter;
-            _symmetricAlgorithm = symmetricAlgorithm;
             _nonceAndCounter = new byte[16];
             GXByteBuffer bb = new GXByteBuffer();
             bb.Set(nonce);
@@ -91,10 +84,15 @@ namespace Gurux.DLMS.Secure
             bb.SetUInt32(counter);
             bb.SetUInt32(_algorithmInitialblockCounter);
             bb.Get(_nonceAndCounter);
-            var zeroIv = new byte[_symmetricAlgorithm.BlockSize / 8];
-            _counterEncryptor = symmetricAlgorithm.CreateEncryptor(cipherKey, zeroIv);
+#if NET5_0_OR_GREATER
+            if (OperatingSystem.IsBrowser() && GXDLMSAuthenticatedCipher.BrowserAesFactory != null)
+                _browserEncrypt = GXDLMSAuthenticatedCipher.BrowserAesFactory(cipherKey);
+            else
+#endif
+                _counterEncryptor = new GXAes(cipherKey);
         }
 
+        /// <inheritdoc/>
         public byte[] TransformFinalBlock(byte[] inputBuffer, int inputOffset, int inputCount)
         {
             var output = new byte[inputCount];
@@ -102,13 +100,17 @@ namespace Gurux.DLMS.Secure
             return output;
         }
 
+        /// <inheritdoc/>
         public int TransformBlock(byte[] inputBuffer, int inputOffset, int inputCount, byte[] outputBuffer,
             int outputOffset)
         {
-            byte[] counterModeBlock = new byte[_symmetricAlgorithm.BlockSize / 8];
+            byte[] counterModeBlock = new byte[16];
             for (int pos = 0; pos < inputCount; pos += 16)
             {
-                _counterEncryptor.TransformBlock(_nonceAndCounter, 0, _nonceAndCounter.Length, counterModeBlock, 0);
+                if (_browserEncrypt != null)
+                    _browserEncrypt(_nonceAndCounter, counterModeBlock);
+                else
+                    _counterEncryptor.Block(_nonceAndCounter, 0, counterModeBlock, 0, false);
                 IncreaseBlockCounter();
                 for (int pos2 = 0; pos2 != Math.Min(16, inputCount - pos); ++pos2)
                 {
@@ -137,7 +139,7 @@ namespace Gurux.DLMS.Secure
         {
             get
             {
-                return _symmetricAlgorithm.BlockSize / 8;
+                return 16;
             }
         }
 
@@ -146,7 +148,7 @@ namespace Gurux.DLMS.Secure
         {
             get
             {
-                return _symmetricAlgorithm.BlockSize / 8;
+                return 16;
             }
         }
         /// <inheritdoc/>
@@ -154,6 +156,7 @@ namespace Gurux.DLMS.Secure
         /// <inheritdoc/>
         public bool CanReuseTransform => false;
 
+        /// <summary>Releases the underlying counter-block encryptor.</summary>
         public void Dispose()
         {
             if (_counterEncryptor != null)

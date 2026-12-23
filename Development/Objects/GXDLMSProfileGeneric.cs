@@ -1,36 +1,29 @@
+﻿// --------------------------------------------------------------------------
+// Gurux Ltd
 //
+// Copyright (c) Gurux Ltd.
+//
+// This file is part of Gurux Device Framework.
+//
+// Commit: $Format:%H$
+// Date:   $Format:%cI$
+//
+// This software is available under either of the following licenses:
+//
+// 1. GNU General Public License, version 2 only (GPL-2.0-only).
+//    See the LICENSE file included with this distribution.
+//
+// 2. A commercial license granted by Gurux Ltd under a separate written
+//    agreement. Use under this option requires a valid commercial license
+//    and is governed by the terms of that agreement.
+//
+// If you have not obtained a commercial license from Gurux Ltd,
+// use of this software is governed by GPL-2.0-only.
+//
+// Commercial licensing: https://www.gurux.fi/
+//
+// SPDX-License-Identifier: GPL-2.0-only OR LicenseRef-Gurux-Commercial
 // --------------------------------------------------------------------------
-//  Gurux Ltd
-//
-//
-//
-// Filename:        $HeadURL$
-//
-// Version:         $Revision$,
-//                  $Date$
-//                  $Author$
-//
-// Copyright (c) Gurux Ltd
-//
-//---------------------------------------------------------------------------
-//
-//  DESCRIPTION
-//
-// This file is a part of Gurux Device Framework.
-//
-// Gurux Device Framework is Open Source software; you can redistribute it
-// and/or modify it under the terms of the GNU General Public License
-// as published by the Free Software Foundation; version 2 of the License.
-// Gurux Device Framework is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
-// See the GNU General Public License for more details.
-//
-// More information of Gurux products: https://www.gurux.org
-//
-// This code is licensed under the GNU General Public License v2.
-// Full text may be retrieved at http://www.gnu.org/licenses/gpl-2.0.txt
-//---------------------------------------------------------------------------
 
 using System;
 using System.Collections.Generic;
@@ -43,14 +36,29 @@ using System.Linq;
 
 namespace Gurux.DLMS.Objects
 {
+
     /// <summary>
-    /// Online help:
-    /// https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSProfileGeneric
+    /// <para>A profile stores rows of captured object values. Its capture list defines the columns, while capture and sorting settings control how rows are collected and retained.</para>
     /// </summary>
+    /// <remarks>
+    /// <para><b>When to use it</b></para>
+    /// <para>Use it to read a load profile containing timestamps, energy readings and status values.</para>
+    /// <para><b>Versions</b></para>
+    /// <para>Versions 0 and 1 use the same attribute indexes and names. Use the object version and the device-supported access selections when retrieving profile rows.</para>
+    /// <para><b>**Reading data**</b></para>
+    /// <para>Data can be read in three different ways from profile generic objects.</para>
+    /// <para>- Read all data - Read by range (between start and end time) - Read by entry (using index and count)</para>
+    /// <para>Note!   You need to read or update Capture objects before reading the buffer.</para>
+    /// <para>Read by range might cause problems with some meters. Some meters expect that start and end time are rounded to the nearest hour and they can't handle the seconds or minutes if they are not equal to zero.   Some meters are sending rows where the timestamp is higher than start time and some meters are sending rows where the timestamp is equal to start time.</para>
+    /// <para>Read by range is problematic, because data must loop throught to find where data starts and where it ends. Also amount of rows is not known before data is filtered.</para>
+    /// <para>Online help: <see href="https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSProfileGeneric" />.</para>
+    /// <para>COSEM interface class 7.</para>
+    /// </remarks>
     public class GXDLMSProfileGeneric : GXDLMSObject, IGXDLMSBase
     {
+
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSProfileGeneric" /> class.
         /// </summary>
         public GXDLMSProfileGeneric()
         : this(null, 0)
@@ -58,19 +66,19 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSProfileGeneric" /> class.
         /// </summary>
-        /// <param name="ln">Logical Name of the object.</param>
+        /// <param name="ln">The six-part OBIS logical name identifying this object instance.</param>
         public GXDLMSProfileGeneric(string ln)
         : this(ln, 0)
         {
         }
 
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSProfileGeneric" /> class.
         /// </summary>
-        /// <param name="ln">Logical Name of the object.</param>
-        /// <param name="sn">Short Name of the object.</param>
+        /// <param name="ln">The six-part OBIS logical name identifying this object instance.</param>
+        /// <param name="sn">The base address for short-name referencing, or zero when using logical-name referencing.</param>
         public GXDLMSProfileGeneric(string ln, ushort sn)
         : base(ObjectType.ProfileGeneric, ln, sn)
         {
@@ -84,7 +92,7 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Client uses this to save how values are access.
+        /// Gets or sets the client's saved selection mode for retrieving profile rows.
         /// </summary>
 #if !WINDOWS_UWP
         [Browsable(false)]
@@ -97,7 +105,7 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Client uses this to save from which date values are retrieved.
+        /// Gets or sets the client's saved lower bound for retrieving profile rows, interpreted according to AccessSelector.
         /// </summary>
         [XmlIgnore()]
 #if !WINDOWS_UWP
@@ -110,7 +118,7 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Client uses this to save to which date values are retrieved.
+        /// Gets or sets the client's saved upper bound for retrieving profile rows, interpreted according to AccessSelector.
         /// </summary>
         [XmlIgnore()]
 #if !WINDOWS_UWP
@@ -123,8 +131,12 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Data of profile generic.
+        /// <para>Contains the stored rows of captured values.</para>
+        /// <para>Read Capture objects before decoding the buffer so the column definitions are available.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 2 (Buffer).</para>
+        /// </remarks>
         [XmlIgnore()]
 #if !WINDOWS_UWP
         [Browsable(false)]
@@ -135,6 +147,12 @@ namespace Gurux.DLMS.Objects
             set;
         }
 
+        /// <summary>
+        /// <para>Defines the columns by listing each source object class, logical name, attribute index and data index. The data index can select an element of a structured attribute; zero selects the complete attribute.</para>
+        /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 3 (Capture objects).</para>
+        /// </remarks>
         [XmlArray("CaptureObjects")]
         public List<GXKeyValuePair<GXDLMSObject, GXDLMSCaptureObject>> CaptureObjects
         {
@@ -143,8 +161,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// How often values are captured.
+        /// <para>Sets the automatic capture interval in seconds. A value of zero disables periodic capture.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 4 (Capture period).</para>
+        /// </remarks>
         [XmlIgnore()]
         public UInt32 CapturePeriod
         {
@@ -153,8 +174,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// How columns are sorted.
+        /// <para>Selects the ordering and retention rule, such as first-in first-out or sorting by a captured value.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 5 (Sort method).</para>
+        /// </remarks>
         [XmlIgnore()]
         [DefaultValue(SortMethod.FiFo)]
         public SortMethod SortMethod
@@ -164,8 +188,12 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Column that is used for sorting.
+        /// <para>Identifies the sorting key by object class, logical name, attribute index and data index.</para>
+        /// <para>A captured Clock value can provide the time-based sorting key when the profile is configured that way.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 6 (Sort object).</para>
+        /// </remarks>
         [XmlIgnore()]
         [DefaultValue(null)]
         public GXDLMSObject SortObject
@@ -175,8 +203,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Sort object's attribute index.
+        /// Selects the one-based attribute index of <see cref="SortObject" /> used to sort the profile buffer.
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 6 (Sort object).</para>
+        /// </remarks>
         [XmlIgnore()]
         [DefaultValue(0)]
         public int SortAttributeIndex
@@ -186,8 +217,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Sort object's data index.
+        /// Selects a component of the sort attribute when it is structured; zero selects the complete attribute value.
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 6 (Sort object).</para>
+        /// </remarks>
         [XmlIgnore()]
         [DefaultValue(0)]
         public int SortDataIndex
@@ -197,8 +231,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Entries (rows) in Use.
+        /// <para>Shows the number of rows currently stored.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 7 (Entries in use).</para>
+        /// </remarks>
         [XmlIgnore()]
         public UInt32 EntriesInUse
         {
@@ -207,8 +244,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Maximum Entries (rows) count.
+        /// <para>Defines the maximum number of rows the profile can hold.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 8 (Profile entries).</para>
+        /// </remarks>
         [XmlIgnore()]
         public UInt32 ProfileEntries
         {
@@ -216,7 +256,7 @@ namespace Gurux.DLMS.Objects
             set;
         }
 
-        /// <inheritdoc>
+        /// <inheritdoc />
         public override object[] GetValues()
         {
             return new object[] { LogicalName, Buffer.ToArray(), CaptureObjects,
@@ -226,9 +266,9 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Get captured objects.
+        /// Returns the objects referenced by the capture definitions, in capture order.
         /// </summary>
-        /// <returns></returns>
+        /// <returns>The objects referenced by the capture definitions, in capture order.</returns>
         public GXDLMSObject[] GetCaptureObject()
         {
             List<GXDLMSObject> list = new List<GXDLMSObject>();
@@ -240,20 +280,28 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Clears the buffer.
+        /// Builds the request to invoke the reset action.
+        /// <para>Clears the buffer.</para>
         /// </summary>
-        /// <param name="client">DLMS client.</param>
-        /// <returns>Action bytes.</returns>
+        /// <remarks>
+        /// <para>COSEM action 1. The returned frames must be sent to the device to execute the action.</para>
+        /// </remarks>
+        /// <param name="client">The DLMS client used to encode the action request.</param>
+        /// <returns>The encoded DLMS request frames to send to the device.</returns>
         public byte[][] Reset(GXDLMSClient client)
         {
             return client.Method(this, 1, (sbyte)0);
         }
 
         /// <summary>
-        /// Copies the values of the objects to capture into the buffer by reading each capture object.
+        /// Builds the request to invoke the capture action.
+        /// <para>Captures values from the capture object list to the buffer.</para>
         /// </summary>
-        /// <param name="client">DLMS client.</param>
-        /// <returns>Action bytes.</returns>
+        /// <remarks>
+        /// <para>COSEM action 2. The returned frames must be sent to the device to execute the action.</para>
+        /// </remarks>
+        /// <param name="client">The DLMS client used to encode the action request.</param>
+        /// <returns>The encoded DLMS request frames to send to the device.</returns>
         public byte[][] Capture(GXDLMSClient client)
         {
             return client.Method(this, 2, (sbyte)0);
@@ -270,18 +318,23 @@ namespace Gurux.DLMS.Objects
                 EntriesInUse = 0;
             }
         }
+
         /// <summary>
         /// Copies the values of the objects to capture
         /// into the buffer by reading capture objects.
         /// </summary>
+        /// <param name="server">The server providing object values and capture callbacks.</param>
         public void Capture(GXDLMSServer server)
         {
             Capture(server, false);
         }
+
         /// <summary>
         /// Copies the values of the objects to capture
         /// into the buffer by reading capture objects.
         /// </summary>
+        /// <param name="server">The server providing object values and capture callbacks.</param>
+        /// <param name="isInvoke">Whether capture was initiated by a COSEM action invocation.</param>
         private void Capture(GXDLMSServer server, bool isInvoke)
         {
             lock (this)
@@ -289,7 +342,7 @@ namespace Gurux.DLMS.Objects
                 object[] values = new object[CaptureObjects.Count];
                 int pos = 0;
                 ValueEventArgs[] args = new ValueEventArgs[] { new ValueEventArgs(server, this, 2, 0, null) };
-                server.PreGet(args);
+                server.NotifyRead(args);
                 if (!isInvoke)
                 {
                     server.NotifyPreAction(args);
@@ -327,12 +380,13 @@ namespace Gurux.DLMS.Objects
                 {
                     server.NotifyPostAction(args);
                 }
-                server.PostGet(args);
+                server.NotifyPostRead(args);
             }
         }
 
         #region IGXDLMSBase Members
 
+        /// <inheritdoc />
         byte[] IGXDLMSBase.Invoke(GXDLMSSettings settings, ValueEventArgs e)
         {
             if (e.Index == 1)
@@ -352,6 +406,7 @@ namespace Gurux.DLMS.Objects
             return null;
         }
 
+        /// <inheritdoc />
         int[] IGXDLMSBase.GetAttributeIndexToRead(bool all)
         {
             List<int> attributes = new List<int>();
@@ -395,26 +450,29 @@ namespace Gurux.DLMS.Objects
         /// <inheritdoc />
         string[] IGXDLMSBase.GetNames()
         {
-            return new string[] {Internal.GXCommon.GetLogicalNameString(), "Buffer", "CaptureObjects",
-                             "Capture Period", "Sort Method", "Sort Object", "Entries In Use", "Profile Entries"};
+            return new string[] {Internal.GXCommon.GetLogicalNameString(), Properties.Resources.CosemBuffer, Properties.Resources.CosemCaptureObjects,
+                             Properties.Resources.CosemCapturePeriod, Properties.Resources.CosemSortMethod, Properties.Resources.CosemSortObject, Properties.Resources.CosemEntriesInUse, Properties.Resources.CosemProfileEntries};
         }
 
         /// <inheritdoc />
         string[] IGXDLMSBase.GetMethodNames()
         {
-            return new string[] { "Reset", "Capture" };
+            return new string[] { Properties.Resources.ResetLabel, Properties.Resources.CaptureLabel };
         }
 
+        /// <inheritdoc />
         int IGXDLMSBase.GetMaxSupportedVersion()
         {
             return 1;
         }
 
+        /// <inheritdoc />
         int IGXDLMSBase.GetAttributeCount()
         {
             return 8;
         }
 
+        /// <inheritdoc />
         int IGXDLMSBase.GetMethodCount()
         {
             return 2;
@@ -423,11 +481,11 @@ namespace Gurux.DLMS.Objects
         /// <summary>
         /// Returns buffer data.
         /// </summary>
-        /// <param name="settings">DLMS settings.</param>
-        /// <param name="e"></param>
-        /// <param name="table"></param>
+        /// <param name="settings">The DLMS session settings used to encode or decode the values.</param>
+        /// <param name="e">The attribute read arguments, including selective access and block-transfer state.</param>
+        /// <param name="table">The captured profile rows to encode.</param>
         /// <param name="columns">Columns to get. NULL if not used.</param>
-        /// <returns></returns>
+        /// <returns>The encoded profile buffer or the next block when the response is split into blocks.</returns>
         byte[] GetData(GXDLMSSettings settings, ValueEventArgs e, List<object[]> table,
             List<GXKeyValuePair<GXDLMSObject, GXDLMSCaptureObject>> columns)
         {
@@ -437,8 +495,8 @@ namespace Gurux.DLMS.Objects
             {
                 cols = CaptureObjects;
             }
-            DataType[] types = new DataType[cols.Count];
-            foreach (GXKeyValuePair<GXDLMSObject, GXDLMSCaptureObject> it in cols)
+            DataType[] types = new DataType[CaptureObjects.Count];
+            foreach (GXKeyValuePair<GXDLMSObject, GXDLMSCaptureObject> it in CaptureObjects)
             {
                 if (it.Value.AttributeIndex == 0)
                 {
@@ -449,35 +507,6 @@ namespace Gurux.DLMS.Objects
                     types[pos] = it.Key.GetDataType(it.Value.AttributeIndex);
                 }
                 ++pos;
-            }
-            UInt16 columnStart = 1, columnEnd = 0;
-            if (e.Selector == 2)
-            {
-                List<object> arr = null;
-                if (e.Parameters is List<object>)
-                {
-                    arr = (List<object>)e.Parameters;
-                }
-                else if (e.Parameters != null)
-                {
-                    arr = new List<object>((object[])e.Parameters);
-                }
-                columnStart = (UInt16)arr[2];
-                columnEnd = (UInt16)arr[3];
-            }
-
-            if (columnStart > 1 || columnEnd != 0)
-            {
-                pos = 1;
-                cols = new List<GXKeyValuePair<GXDLMSObject, GXDLMSCaptureObject>>();
-                foreach (GXKeyValuePair<GXDLMSObject, GXDLMSCaptureObject> it in CaptureObjects)
-                {
-                    if (!(pos < columnStart || pos > columnEnd))
-                    {
-                        cols.Add(it);
-                    }
-                    ++pos;
-                }
             }
             GXByteBuffer data = new GXByteBuffer();
             if (settings.Index == 0)
@@ -504,6 +533,14 @@ namespace Gurux.DLMS.Objects
                     if (cols == null || cols.Contains(CaptureObjects[pos]))
                     {
                         tp = types[pos];
+                        // Historical samples can have a different integer width from
+                        // the current register. Keep the decoded cell type on clients.
+                        if (settings != null && !settings.IsServer &&
+                            (tp == DataType.Int64 || tp == DataType.UInt64 || tp == DataType.Int32 || tp == DataType.UInt32) &&
+                            (value is int || value is uint || value is long || value is ulong))
+                        {
+                            tp = GXDLMSConverter.GetDLMSDataType(value);
+                        }
                         if (tp == DataType.None)
                         {
                             tp = GXDLMSConverter.GetDLMSDataType(value);
@@ -614,7 +651,7 @@ namespace Gurux.DLMS.Objects
             }
             else
             {
-                throw new ArgumentOutOfRangeException("Invalid selector.");
+                throw new ArgumentOutOfRangeException(Properties.Resources.InvalidSelector);
             }
         }
 
@@ -661,6 +698,12 @@ namespace Gurux.DLMS.Objects
             return columns;
         }
 
+        /// <summary>
+        /// Encodes the selected profile rows, applying selective access and block-transfer limits.
+        /// </summary>
+        /// <param name="settings">The session settings used for object resolution and protocol value conversion.</param>
+        /// <param name="e">The action or attribute event arguments containing decoded input values and receiving the error result.</param>
+        /// <returns>The encoded rows that fit in the current response.</returns>
         byte[] GetProfileGenericData(GXDLMSSettings settings, ValueEventArgs e)
         {
             List<GXKeyValuePair<GXDLMSObject, GXDLMSCaptureObject>> columns = null;
@@ -683,6 +726,7 @@ namespace Gurux.DLMS.Objects
             {
                 if (e.Selector == 1) //Read by range
                 {
+                    var arrOriginal = arr;
                     GXDataInfo info = new GXDataInfo();
                     info.Type = DataType.DateTime;
                     DateTime start = ((GXDateTime)GXCommon.GetData(settings, new GXByteBuffer((byte[])arr[1]), info)).Value.LocalDateTime;
@@ -701,9 +745,17 @@ namespace Gurux.DLMS.Objects
                         }
                         columns = GetColumns(arr);
                     }
+                    var restricting = (List<object>)arrOriginal[0];
+                    int restrictingColumn = CaptureObjects.FindIndex(c => (int)c.Key.ObjectType == Convert.ToInt32(restricting[0]) &&
+                        c.Key.LogicalName == GXCommon.ToLogicalName(restricting[1]) && c.Value.AttributeIndex == Convert.ToInt32(restricting[2]) &&
+                        c.Value.DataIndex == Convert.ToInt32(restricting[3]));
+                    if (restrictingColumn < 0)
+                    {
+                        throw new ArgumentException(Properties.Resources.UnknownRestrictingObject);
+                    }
                     foreach (object[] row in Buffer)
                     {
-                        DateTime tm = Convert.ToDateTime(row[0]);
+                        DateTime tm = row[restrictingColumn] is GXDateTime captured ? captured.Value.LocalDateTime : Convert.ToDateTime(row[restrictingColumn]);
                         if (tm >= start && tm <= end)
                         {
                             table.Add(row);
@@ -717,38 +769,28 @@ namespace Gurux.DLMS.Objects
                     {
                         start = 1;
                     }
-                    int count = Convert.ToInt32(arr[1]);
-                    if (count == 0)
+                    int end = Convert.ToInt32(arr[1]);
+                    if (end == 0)
                     {
-                        count = Buffer.Count;
+                        end = Buffer.Count;
                     }
-                    if (start + count > Buffer.Count + 1)
+                    end = Math.Min(end, Buffer.Count);
+                    int count = Math.Max(0, end - start + 1);
+                    int firstColumn = arr.Count > 2 ? Convert.ToUInt16(arr[2]) : 1;
+                    int lastColumn = arr.Count > 3 ? Convert.ToUInt16(arr[3]) : 0;
+                    if (firstColumn == 0)
                     {
-                        count = Buffer.Count;
+                        firstColumn = 1;
                     }
-
-                    int colStart = 1;
-                    int colCount = 0;
-                    if (arr.Count > 2)
+                    if (lastColumn == 0)
                     {
-                        colStart = Convert.ToUInt16(arr[2]);
+                        lastColumn = CaptureObjects.Count;
                     }
-                    if (arr.Count > 3)
+                    if (firstColumn > lastColumn || lastColumn > CaptureObjects.Count)
                     {
-                        colCount = Convert.ToUInt16(arr[3]);
+                        throw new ArgumentOutOfRangeException("columns");
                     }
-                    else if (colStart != 1)
-                    {
-                        colCount = CaptureObjects.Count;
-                    }
-                    if (colStart != 1 || colCount != 0)
-                    {
-                        columns = new List<GXKeyValuePair<GXDLMSObject, GXDLMSCaptureObject>>();
-                        for (int pos = 0; pos != colCount; ++pos)
-                        {
-                            columns.Add(CaptureObjects[colStart + pos - 1]);
-                        }
-                    }
+                    columns = CaptureObjects.GetRange(firstColumn - 1, lastColumn - firstColumn + 1);
 
                     //Get rows.
                     // Starting index is 1.
@@ -763,7 +805,7 @@ namespace Gurux.DLMS.Objects
                 }
                 else
                 {
-                    throw new Exception("Invalid selector.");
+                    throw new Exception(Properties.Resources.InvalidSelector);
                 }
             }
             return GetData(settings, e, table, columns);
@@ -772,8 +814,8 @@ namespace Gurux.DLMS.Objects
         /// <summary>
         /// Returns captured objects.
         /// </summary>
-        /// <param name="settings">DLMS settings.</param>
-        /// <returns></returns>
+        /// <param name="settings">The DLMS session settings used to encode or decode the values.</param>
+        /// <returns>The DLMS-encoded array describing the capture objects.</returns>
         byte[] GetColumns(GXDLMSSettings settings)
         {
             GXByteBuffer data = new GXByteBuffer();
@@ -823,11 +865,12 @@ namespace Gurux.DLMS.Objects
                     ret = DataType.UInt32;
                     break;
                 default:
-                    throw new ArgumentException("GetDataType failed. Invalid attribute index.");
+                    throw new ArgumentException(Properties.Resources.GetDataTypeFailedInvalidAttributeIndex);
             }
             return ret;
         }
 
+        /// <inheritdoc />
         object IGXDLMSBase.GetValue(GXDLMSSettings settings, ValueEventArgs e)
         {
             if (e.Index == 1)
@@ -883,6 +926,11 @@ namespace Gurux.DLMS.Objects
             return null;
         }
 
+        /// <summary>
+        /// Adds decoded profile rows while converting columns to their configured local representations.
+        /// </summary>
+        /// <param name="settings">The session settings used for object resolution and protocol value conversion.</param>
+        /// <param name="e">The action or attribute event arguments containing decoded input values and receiving the error result.</param>
         private void SetBuffer(GXDLMSSettings settings, ValueEventArgs e)
         {
             List<GXKeyValuePair<GXDLMSObject, GXDLMSCaptureObject>> cols = null;
@@ -898,6 +946,7 @@ namespace Gurux.DLMS.Objects
             {
                 int index2;
                 Nullable<DateTimeOffset> lastDate = null;
+                List<object> lastRow = null;
                 foreach (object tmp in (IEnumerable<object>)e.Value)
                 {
                     List<object> row = new List<object>();
@@ -906,7 +955,7 @@ namespace Gurux.DLMS.Objects
                     {
                         if (row.Count != cols.Count)
                         {
-                            throw new Exception("The number of columns does not match.");
+                            throw new Exception(Properties.Resources.TheNumberOfColumnsDoesNotMatch);
                         }
                         for (int pos = 0; pos != row.Count; ++pos)
                         {
@@ -928,11 +977,11 @@ namespace Gurux.DLMS.Objects
                             {
                                 type = DataType.None;
                             }
-                            if (row[pos] is byte[])
+                            if (row[pos] is byte[] value)
                             {
-                                if (type != DataType.None && row[pos] is byte[])
+                                if (type != DataType.None)
                                 {
-                                    row[pos] = GXDLMSClient.ChangeType(row[pos] as byte[], type, settings.UseUtc2NormalTime);
+                                    row[pos] = GXDLMSClient.ChangeType(value, type, settings.UseUtc2NormalTime);
                                     if (row[pos] is GXDateTime)
                                     {
                                         GXDateTime dt = (GXDateTime)row[pos];
@@ -973,52 +1022,75 @@ namespace Gurux.DLMS.Objects
 
                             if (cols[pos].Key is GXDLMSRegister && index2 == 2)
                             {
-                                double scaler = (cols[pos].Key as GXDLMSRegister).Scaler;
-                                if (scaler != 1)
+                                if (row[pos] != null)
                                 {
-                                    try
+                                    double scaler = (cols[pos].Key as GXDLMSRegister).Scaler;
+                                    if (scaler != 1)
                                     {
-                                        row[pos] = Convert.ToDouble(row[pos]) * scaler;
-                                    }
-                                    catch
-                                    {
-                                        //Skip error
+                                        try
+                                        {
+                                            row[pos] = Convert.ToDouble(row[pos]) * scaler;
+                                        }
+                                        catch
+                                        {
+                                            //Skip error
+                                        }
                                     }
                                 }
-                            }
-                            else if (cols[pos].Key is GXDLMSDemandRegister && (index2 == 2 || index2 == 3))
-                            {
-                                double scaler = (cols[pos].Key as GXDLMSDemandRegister).Scaler;
-                                if (scaler != 1)
+                                else if (lastRow != null)
                                 {
-                                    try
+                                    row[pos] = lastRow[pos];
+                                }
+                            }
+                            else if (cols[pos].Key is GXDLMSDemandRegister &&
+                                (index2 == 2 || index2 == 3))
+                            {
+                                if (row[pos] != null)
+                                {
+                                    double scaler = (cols[pos].Key as GXDLMSDemandRegister).Scaler;
+                                    if (scaler != 1)
                                     {
-                                        row[pos] = Convert.ToDouble(row[pos]) * scaler;
+                                        try
+                                        {
+                                            row[pos] = Convert.ToDouble(row[pos]) * scaler;
+                                        }
+                                        catch
+                                        {
+                                            //Skip error
+                                        }
                                     }
-                                    catch
-                                    {
-                                        //Skip error
-                                    }
+                                }
+                                else if (lastRow != null)
+                                {
+                                    row[pos] = lastRow[pos];
                                 }
                             }
                             else if (cols[pos].Key is GXDLMSRegister && index2 == 3)
                             {
-                                try
+                                if (row[pos] != null)
                                 {
-                                    GXDLMSRegister r = new GXDLMSRegister();
-                                    ValueEventArgs v = new ValueEventArgs(r, 3, 0, null);
-                                    v.Value = row[pos];
-                                    (r as IGXDLMSBase).SetValue(null, v);
-                                    row[pos] = new object[] { r.Scaler, r.Unit };
+                                    try
+                                    {
+                                        GXDLMSRegister r = new GXDLMSRegister();
+                                        ValueEventArgs v = new ValueEventArgs(r, 3, 0, null);
+                                        v.Value = row[pos];
+                                        (r as IGXDLMSBase).SetValue(null, v);
+                                        row[pos] = new object[] { r.Scaler, r.Unit };
+                                    }
+                                    catch
+                                    {
+                                        //Skip error
+                                    }
                                 }
-                                catch
+                                else if (lastRow != null)
                                 {
-                                    //Skip error
+                                    row[pos] = lastRow[pos];
                                 }
                             }
                         }
                     }
                     Buffer.Add(row.ToArray());
+                    lastRow = row;
                 }
                 if (settings.IsServer)
                 {
@@ -1028,9 +1100,10 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Get capture objects.
+        /// Decodes capture definitions into their target objects and attribute selectors.
         /// </summary>
         /// <param name="array">Received data.</param>
+        /// <returns>The target objects paired with their attribute and data indexes.</returns>
         public static List<GXKeyValuePair<GXDLMSObject, GXDLMSCaptureObject>> GetCaptureObjects(object[] array)
         {
             List<GXKeyValuePair<GXDLMSObject, GXDLMSCaptureObject>> list = new List<GXKeyValuePair<GXDLMSObject, GXDLMSCaptureObject>>();
@@ -1041,9 +1114,10 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Get capture objects.
+        /// Decodes capture definitions into their target objects and attribute selectors.
         /// </summary>
         /// <param name="array">Received data.</param>
+        /// <returns>The target objects paired with their attribute and data indexes.</returns>
         public static List<GXKeyValuePair<GXDLMSObject, GXDLMSCaptureObject>> GetCaptureObjects(List<object> array)
         {
             List<GXKeyValuePair<GXDLMSObject, GXDLMSCaptureObject>> list = new List<GXKeyValuePair<GXDLMSObject, GXDLMSCaptureObject>>();
@@ -1051,7 +1125,17 @@ namespace Gurux.DLMS.Objects
             return list;
         }
 
-        private static void SetCaptureObjects(GXDLMSProfileGeneric parent, GXDLMSSettings settings, List<GXKeyValuePair<GXDLMSObject, GXDLMSCaptureObject>> list, IEnumerable<object> array)
+        /// <summary>
+        /// Resolves decoded capture-object descriptors and updates the destination capture list.
+        /// </summary>
+        /// <param name="parent">The profile owning the capture-object list.</param>
+        /// <param name="settings">The session settings used for object resolution and protocol value conversion.</param>
+        /// <param name="list">The collection of entries to populate or serialize.</param>
+        /// <param name="array">The decoded capture-object descriptors.</param>
+        private static void SetCaptureObjects(GXDLMSProfileGeneric parent,
+            GXDLMSSettings settings,
+            List<GXKeyValuePair<GXDLMSObject, GXDLMSCaptureObject>> list,
+            IEnumerable<object> array)
         {
             GXDLMSConverter c = null;
             try
@@ -1069,7 +1153,7 @@ namespace Gurux.DLMS.Objects
                     }
                     if (tmp.Count != 4)
                     {
-                        throw new GXDLMSException("Invalid structure format.");
+                        throw new GXDLMSException(Properties.Resources.InvalidStructureFormat);
                     }
                     int v = Convert.ToInt16(tmp[0]);
                     if (Enum.GetName(typeof(ObjectType), v) == null)
@@ -1105,6 +1189,7 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.SetValue(GXDLMSSettings settings, ValueEventArgs e)
         {
             if (e.Index == 1)
@@ -1176,7 +1261,7 @@ namespace Gurux.DLMS.Objects
                 {
                     if (tmp.Count != 4)
                     {
-                        throw new GXDLMSException("Invalid structure format.");
+                        throw new GXDLMSException(Properties.Resources.InvalidStructureFormat);
                     }
                     ObjectType type = (ObjectType)Convert.ToInt16(tmp[0]);
                     if (type != ObjectType.None)
@@ -1217,13 +1302,18 @@ namespace Gurux.DLMS.Objects
             }
             else if (e.Index == 8)
             {
-                //Any write access to one of the attributes will automatically call a reset
-                //and this call will propagate to all other profiles capturing this profile.
-                if (settings != null && settings.IsServer)
-                {
-                    Reset();
-                }
                 ProfileEntries = Convert.ToUInt32(e.Value);
+                lock (Buffer) {
+                    while (ProfileEntries != 0 && Buffer.Count > ProfileEntries)
+                    {
+                        Buffer.RemoveAt(0);
+                    }
+                    // A client may have read only a range of the remote buffer.
+                    if (settings != null && settings.IsServer)
+                    {
+                        EntriesInUse = (uint)Buffer.Count;
+                    }
+                }
             }
             else
             {
@@ -1231,6 +1321,7 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.Load(GXXmlReader reader)
         {
             Buffer.Clear();
@@ -1280,9 +1371,10 @@ namespace Gurux.DLMS.Objects
             ProfileEntries = (UInt32)reader.ReadElementContentAsLong("ProfileEntries");
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.Save(GXXmlWriter writer)
         {
-            writer.WriteStartElement("Buffer", 2);
+            writer.WriteStartElement("Buffer");
             if (Buffer != null)
             {
                 GXDateTime lastdt = null;
@@ -1310,7 +1402,7 @@ namespace Gurux.DLMS.Objects
                 }
                 foreach (object[] row in Buffer)
                 {
-                    writer.WriteStartElement("Row", 2);
+                    writer.WriteStartElement("Row");
                     int pos = 0;
                     foreach (object it in row)
                     {
@@ -1328,48 +1420,49 @@ namespace Gurux.DLMS.Objects
                                 else if (lastdt != null)
                                 {
                                     lastdt = new GXDateTime(lastdt.Value.AddMinutes(add));
-                                    writer.WriteElementObject("Cell", lastdt, 2);
+                                    writer.WriteElementObject("Cell", lastdt);
                                     continue;
                                 }
                                 else
                                 {
-                                    writer.WriteElementObject("Cell", DateTime.MinValue, 2);
+                                    writer.WriteElementObject("Cell", DateTime.MinValue);
                                 }
                             }
                         }
-                        writer.WriteElementObject("Cell", it, 2);
+                        writer.WriteElementObject("Cell", it);
                     }
                     writer.WriteEndElement();
                 }
             }
             writer.WriteEndElement();
-            writer.WriteStartElement("CaptureObjects", 3);
+            writer.WriteStartElement("CaptureObjects");
             if (CaptureObjects != null)
             {
                 foreach (GXKeyValuePair<GXDLMSObject, GXDLMSCaptureObject> it in CaptureObjects)
                 {
-                    writer.WriteStartElement("Item", 3);
-                    writer.WriteElementString("ObjectType", (int)it.Key.ObjectType, 3);
-                    writer.WriteElementString("LN", it.Key.LogicalName, 3);
-                    writer.WriteElementString("Attribute", it.Value.AttributeIndex, 3);
-                    writer.WriteElementString("Data", it.Value.DataIndex, 3);
+                    writer.WriteStartElement("Item");
+                    writer.WriteElementString("ObjectType", (int)it.Key.ObjectType);
+                    writer.WriteElementString("LN", it.Key.LogicalName);
+                    writer.WriteElementString("Attribute", it.Value.AttributeIndex);
+                    writer.WriteElementString("Data", it.Value.DataIndex);
                     writer.WriteEndElement();
                 }
             }
             writer.WriteEndElement();
-            writer.WriteElementString("CapturePeriod", CapturePeriod, 4);
-            writer.WriteElementString("SortMethod", (int)SortMethod, 5);
-            writer.WriteStartElement("SortObject", 6);
+            writer.WriteElementString("CapturePeriod", CapturePeriod);
+            writer.WriteElementString("SortMethod", (int)SortMethod);
+            writer.WriteStartElement("SortObject");
             if (SortObject != null)
             {
-                writer.WriteElementString("ObjectType", (int)SortObject.ObjectType, 6);
-                writer.WriteElementString("LN", SortObject.LogicalName, 6);
+                writer.WriteElementString("ObjectType", (int)SortObject.ObjectType);
+                writer.WriteElementString("LN", SortObject.LogicalName);
             }
             writer.WriteEndElement();//SortObject
-            writer.WriteElementString("EntriesInUse", EntriesInUse, 7);
-            writer.WriteElementString("ProfileEntries", ProfileEntries, 8);
+            writer.WriteElementString("EntriesInUse", EntriesInUse);
+            writer.WriteElementString("ProfileEntries", ProfileEntries);
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.PostLoad(GXXmlReader reader)
         {
             //Upload capture objects after load.
@@ -1393,3 +1486,4 @@ namespace Gurux.DLMS.Objects
         #endregion
     }
 }
+

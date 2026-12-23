@@ -35,21 +35,33 @@
 namespace Gurux.DLMS.Objects.Enums
 {
     /// <summary>
-    /// The internal states of the disconnect control object.
+    /// Reports the disconnect controller state. ReadyForReconnection still has an open output and must not be interpreted as connected supply.
     /// </summary>
+    /// <remarks>
+    /// Select one named value. Numeric values are protocol identifiers, not an ordering or a permission hierarchy.
+    /// </remarks>
     public enum ControlState
     {
         /// <summary>
-        /// The output_state is set to false and the consumer is disconnected.
+        /// The supply is disconnected and the physical output state is false.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 0 (0x00).
+        /// </remarks>
         Disconnected,
         /// <summary>
-        /// The output_state is set to true and the consumer is connected.
+        /// The supply is connected and the physical output state is true.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 1 (0x01).
+        /// </remarks>
         Connected,
         /// <summary>
-        /// The output_state is set to false and the consumer is disconnected.
+        /// The output remains disconnected, but the controller permits a reconnection transition allowed by the control mode.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 2 (0x02).
+        /// </remarks>
         ReadyForReconnection
     }
 }

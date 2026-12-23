@@ -1,36 +1,29 @@
-//
 // --------------------------------------------------------------------------
-//  Gurux Ltd
+// Gurux Ltd
 //
+// Copyright (c) Gurux Ltd.
 //
+// This file is part of Gurux Device Framework.
 //
-// Filename:    $HeadURL$
+// Commit: $Format:%H$
+// Date:   $Format:%cI$
 //
-// Version:     $Revision$,
-//      $Date$
-//      $Author$
+// This software is available under either of the following licenses:
 //
-// Copyright (c) Gurux Ltd
+// 1. GNU General Public License, version 2 only (GPL-2.0-only).
+//    See the LICENSE file included with this distribution.
 //
-//---------------------------------------------------------------------------
+// 2. A commercial license granted by Gurux Ltd under a separate written
+//    agreement. Use under this option requires a valid commercial license
+//    and is governed by the terms of that agreement.
 //
-//  DESCRIPTION
+// If you have not obtained a commercial license from Gurux Ltd,
+// use of this software is governed by GPL-2.0-only.
 //
-// This file is a part of Gurux Device Framework.
+// Commercial licensing: https://www.gurux.fi/
 //
-// Gurux Device Framework is Open Source software; you can redistribute it
-// and/or modify it under the terms of the GNU General Public License
-// as published by the Free Software Foundation; version 2 of the License.
-// Gurux Device Framework is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
-// See the GNU General Public License for more details.
-//
-// More information of Gurux products: https://www.gurux.org
-//
-// This code is licensed under the GNU General Public License v2.
-// Full text may be retrieved at http://www.gnu.org/licenses/gpl-2.0.txt
-//---------------------------------------------------------------------------
+// SPDX-License-Identifier: GPL-2.0-only OR LicenseRef-Gurux-Commercial
+// --------------------------------------------------------------------------
 
 using Gurux.DLMS.ASN.Enums;
 using Gurux.DLMS.Ecdsa;
@@ -49,7 +42,7 @@ using System.Text;
 namespace Gurux.DLMS.ASN
 {
     /// <summary>
-    /// x509 Certificate.
+    /// Represents an X.509 certificate and the extensions used by DLMS security.
     /// </summary>
     /// <remarks>
     /// https://tools.ietf.org/html/rfc5280
@@ -59,7 +52,8 @@ namespace Gurux.DLMS.ASN
         /// <summary>
         /// Returns default file path.
         /// </summary>
-        /// <returns></returns>
+        /// <returns>The relative path for the key or certificate.</returns>
+        /// <param name="cert">The cert.</param>
         public static string GetFilePath(GXx509Certificate cert)
         {
             string path;
@@ -90,7 +84,7 @@ namespace Gurux.DLMS.ASN
         }
 
         /// <summary>
-        /// Description is extra metadata that is saved to PEM file. 
+        /// Description is extra metadata that is saved to PEM file.
         /// </summary>
         public string Description
         {
@@ -99,7 +93,7 @@ namespace Gurux.DLMS.ASN
         }
 
         /// <summary>
-        /// Loaded x509Certificate as raw data.
+        /// Gets the original DER bytes supplied when the certificate was loaded.
         /// </summary>
         public byte[] RawData
         {
@@ -127,7 +121,7 @@ namespace Gurux.DLMS.ASN
         }
 
         /// <summary>
-        /// Authority certification serial number.
+        /// Gets or sets the serial number of the authority certificate identifying the issuer key.
         /// </summary>
         public BigInteger AuthorityCertificationSerialNumber
         {
@@ -146,7 +140,7 @@ namespace Gurux.DLMS.ASN
         }
 
         /// <summary>
-        /// Indicates that a certificate can be used as an TLS server or client certificate.
+        /// Gets or sets the extended key purposes, including TLS server and client authentication.
         /// </summary>
         public ExtendedKeyUsage ExtendedKeyUsage
         {
@@ -155,7 +149,7 @@ namespace Gurux.DLMS.ASN
         }
 
         /// <summary>
-        /// Signature algorithm.
+        /// Gets or sets the algorithm used to sign the certificate.
         /// </summary>
         public HashAlgorithm SignatureAlgorithm
         {
@@ -164,7 +158,7 @@ namespace Gurux.DLMS.ASN
         }
 
         /// <summary>
-        /// Signature Parameters.
+        /// Gets or sets the ASN.1 parameters of the certificate signature algorithm.
         /// </summary>
         public object SignatureParameters
         {
@@ -173,7 +167,7 @@ namespace Gurux.DLMS.ASN
         }
 
         /// <summary>
-        /// Public key.
+        /// Gets or sets the subject public key certified by this certificate.
         /// </summary>
         public GXPublicKey PublicKey
         {
@@ -182,7 +176,7 @@ namespace Gurux.DLMS.ASN
         }
 
         /// <summary>
-        /// Public Key algorithm.
+        /// Gets or sets the algorithm identifier of the subject public key.
         /// </summary>
         public HashAlgorithm PublicKeyAlgorithm
         {
@@ -191,7 +185,7 @@ namespace Gurux.DLMS.ASN
         }
 
         /// <summary>
-        /// Parameters.
+        /// Gets or sets the ASN.1 parameters of the subject public-key algorithm.
         /// </summary>
         public object PublicKeyParameters
         {
@@ -200,7 +194,7 @@ namespace Gurux.DLMS.ASN
         }
 
         /// <summary>
-        /// Signature.
+        /// Gets or sets the encoded signature over the certificate body.
         /// </summary>
         public byte[] Signature
         {
@@ -218,7 +212,7 @@ namespace Gurux.DLMS.ASN
         }
 
         /// <summary>
-        /// Subject Alternative Name.
+        /// Gets or sets the subject alternative name extension value.
         /// </summary>
         public string SubjectAlternativeName
         {
@@ -236,7 +230,7 @@ namespace Gurux.DLMS.ASN
         }
 
         /// <summary>
-        /// Raw Issuer in ASN1 format.
+        /// Gets or sets the issuer distinguished name in its ASN.1 representation.
         /// </summary>
         public byte[] IssuerRaw
         {
@@ -254,7 +248,7 @@ namespace Gurux.DLMS.ASN
         }
 
         /// <summary>
-        /// Serial number.
+        /// Gets or sets the certificate serial number assigned by the issuer.
         /// </summary>
         public BigInteger SerialNumber
         {
@@ -275,7 +269,7 @@ namespace Gurux.DLMS.ASN
         }
 
         /// <summary>
-        /// Validity from.
+        /// Gets or sets the beginning of the certificate validity period.
         /// </summary>
         public DateTime ValidFrom
         {
@@ -284,7 +278,7 @@ namespace Gurux.DLMS.ASN
         }
 
         /// <summary>
-        /// Validity to.
+        /// Gets or sets the end of the certificate validity period.
         /// </summary>
         public DateTime ValidTo
         {
@@ -302,7 +296,7 @@ namespace Gurux.DLMS.ASN
         }
 
         /// <summary>
-        /// Constructor.
+        /// Initializes an unsigned X.509 version 3 certificate.
         /// </summary>
         public GXx509Certificate()
         {
@@ -312,7 +306,7 @@ namespace Gurux.DLMS.ASN
         }
 
         /// <summary>
-        /// Constructor.
+        /// Loads an X.509 certificate from PEM text.
         /// </summary>
         /// <param name="data">PEM string.</param>
         [Obsolete("Use FromPem instead.")]
@@ -348,6 +342,11 @@ namespace Gurux.DLMS.ASN
             return cert;
         }
 
+        /// <summary>
+        /// Converts a platform X.509 certificate to a Gurux certificate.
+        /// </summary>
+        /// <param name="cert">The certificate to convert.</param>
+        /// <returns>The resulting value.</returns>
 #if !WINDOWS_UWP
         public static GXx509Certificate FromCertificate(X509Certificate2 cert)
         {
@@ -417,7 +416,53 @@ namespace Gurux.DLMS.ASN
             return cert;
         }
 
+        private void ValidateProfile(bool basicConstraintsExists, GXAsn1Sequence subjectName)
+        {
+            string CN = X509NameConverter.GetString(X509Name.CN);
+            if (!basicConstraintsExists)
+            {
+                // Verify that subject Common Name includes system title.
+                bool commonNameFound = false;
+                foreach (KeyValuePair<object, object> it in subjectName)
+                {
+                    if (CN == it.Key.ToString())
+                    {
+                        if (Convert.ToString(it.Value).Length != 16)
+                        {
+                            throw new GXDLMSCertificateException("System title is not included in Common Name.");
+                        }
+                        commonNameFound = true;
+                        break;
+                    }
+                }
+                if (!commonNameFound)
+                {
+                    throw new GXDLMSCertificateException("Common name doesn't exist.");
+                }
+            }
+
+            if (KeyUsage == KeyUsage.None)
+            {
+                throw new Exception("Key usage not present. It's mandatory.");
+            }
+            if ((KeyUsage & (KeyUsage.KeyCertSign | KeyUsage.CrlSign)) != 0 && !basicConstraintsExists)
+            {
+                throw new Exception("Basic Constraints value not present. It's mandatory.");
+            }
+            if (KeyUsage == (KeyUsage.DigitalSignature | KeyUsage.KeyAgreement) && ExtendedKeyUsage == ExtendedKeyUsage.None)
+            {
+                throw new Exception("Extended key usage not present. It's mandotory for TLS.");
+            }
+            if (ExtendedKeyUsage != ExtendedKeyUsage.None &&
+                KeyUsage != (KeyUsage.DigitalSignature | KeyUsage.KeyAgreement))
+            {
+                throw new Exception("Extended key usage present. It's used only for TLS.");
+            }
+        }
+
+
         //  https://tools.ietf.org/html/rfc5280#section-4.1
+        /// <summary>Parses the DER certificate and validates the certificate fields required by DLMS.</summary>
         private void Init(byte[] data)
         {
             RawData = data;
@@ -497,7 +542,6 @@ namespace Gurux.DLMS.ASN
                 throw new ArgumentException(nameof(ValidTo));
             }
             Subject = GXAsn1Converter.GetSubject((GXAsn1Sequence)reqInfo[5]);
-            string CN = X509NameConverter.GetString(X509Name.CN);
             // Subject public key Info
             GXAsn1Sequence subjectPKInfo = (GXAsn1Sequence)reqInfo[6];
             PublicKey = GXPublicKey.FromRawBytes(((GXBitString)subjectPKInfo[1]).Value);
@@ -508,7 +552,8 @@ namespace Gurux.DLMS.ASN
                 foreach (GXAsn1Sequence s in (GXAsn1Sequence)((GXAsn1Context)reqInfo[7])[0])
                 {
                     GXAsn1ObjectIdentifier id = (GXAsn1ObjectIdentifier)s[0];
-                    object value = s[1];
+                    // Extension value follows the optional critical BOOLEAN.
+                    object value = s[s.Count - 1];
                     X509CertificateType t = X509CertificateTypeConverter.FromString(id.ToString());
                     switch (t)
                     {
@@ -638,45 +683,7 @@ namespace Gurux.DLMS.ASN
                     }
                 }
             }
-            if (!basicConstraintsExists)
-            {
-                // Verify that subject Common Name includes system title.
-                bool commonNameFound = false;
-                foreach (KeyValuePair<object, object> it in (GXAsn1Sequence)reqInfo[5])
-                {
-                    if (CN == it.Key.ToString())
-                    {
-                        if (Convert.ToString(it.Value).Length != 16)
-                        {
-                            throw new GXDLMSCertificateException("System title is not included in Common Name.");
-                        }
-                        commonNameFound = true;
-                        break;
-                    }
-                }
-                if (!commonNameFound)
-                {
-                    throw new GXDLMSCertificateException("Common name doesn't exist.");
-                }
-            }
-
-            if (KeyUsage == KeyUsage.None)
-            {
-                throw new Exception("Key usage not present. It's mandotory.");
-            }
-            if ((KeyUsage & (KeyUsage.KeyCertSign | KeyUsage.CrlSign)) != 0 && !basicConstraintsExists)
-            {
-                throw new Exception("Basic Constraints value not present. It's mandotory.");
-            }
-            if (KeyUsage == (KeyUsage.DigitalSignature | KeyUsage.KeyAgreement) && ExtendedKeyUsage == ExtendedKeyUsage.None)
-            {
-                throw new Exception("Extended key usage not present. It's mandotory for TLS.");
-            }
-            if (ExtendedKeyUsage != ExtendedKeyUsage.None &&
-                KeyUsage != (KeyUsage.DigitalSignature | KeyUsage.KeyAgreement))
-            {
-                throw new Exception("Extended key usage present. It's used only for TLS.");
-            }
+            ValidateProfile(basicConstraintsExists, (GXAsn1Sequence)reqInfo[5]);
             PublicKeyAlgorithm = HashAlgorithmConverter.FromString(((GXAsn1Sequence)seq[1])[0].ToString());
             if (PublicKeyAlgorithm != HashAlgorithm.Sha256WithEcdsa &&
                PublicKeyAlgorithm != HashAlgorithm.Sha384WithEcdsa)
@@ -688,13 +695,15 @@ namespace Gurux.DLMS.ASN
             {
                 PublicKeyParameters = ((GXAsn1Sequence)seq[1])[1];
             }
+
             /////////////////////////////
             //Get signature.
             Signature = ((GXBitString)seq[2]).Value;
         }
 
         ///
-        /// <summary>Constructor.
+        /// <summary>
+        /// Loads and validates the DLMS fields of a DER-encoded X.509 certificate.
         /// </summary>
         /// <param name="data">
         /// Encoded bytes.
@@ -704,6 +713,7 @@ namespace Gurux.DLMS.ASN
             Init(data);
         }
 
+        /// <summary>Builds the ASN.1 fields of the certificate body before the signature is appended.</summary>
         private object[] GetDataList()
         {
             if (string.IsNullOrEmpty(Issuer))
@@ -731,7 +741,7 @@ namespace Gurux.DLMS.ASN
                 s1.Add(bb.Array());
                 s.Add(s1);
             }
-            if (AuthorityKeyIdentifier != null || AuthorityCertIssuer != null || AuthorityCertificationSerialNumber != null)
+            if (AuthorityKeyIdentifier != null || AuthorityCertIssuer != null || !AuthorityCertificationSerialNumber.IsZero)
             {
                 s1 = new GXAsn1Sequence();
                 s1.Add(new GXAsn1ObjectIdentifier(X509CertificateTypeConverter.GetString(Enums.X509CertificateType.AuthorityKeyIdentifier)));
@@ -755,7 +765,7 @@ namespace Gurux.DLMS.ASN
                     c3.Add(GXAsn1Converter.EncodeSubject(AuthorityCertIssuer));
                     s2.Add(c1);
                 }
-                if (AuthorityCertificationSerialNumber != null)
+                if (!AuthorityCertificationSerialNumber.IsZero)
                 {
                     GXAsn1Context c4 = new GXAsn1Context() { Constructed = false, Index = 2 };
                     byte[] tmp5 = AuthorityCertificationSerialNumber.ToByteArray();
@@ -771,8 +781,9 @@ namespace Gurux.DLMS.ASN
             seq = new GXAsn1Sequence();
             if (BasicConstraints)
             {
-                //BasicConstraints is critical if it exists.
-                s1.Add(BasicConstraints);
+                // The critical flag belongs to Extension, cA to its encoded sequence.
+                s1.Add(true);
+                seq.Add(true);
             }
             else if (KeyUsage == KeyUsage.None)
             {
@@ -856,6 +867,9 @@ namespace Gurux.DLMS.ASN
             return list;
         }
 
+        /// <summary>
+        /// Gets the DER-encoded value as a byte array.
+        /// </summary>
         public byte[] Encoded
         {
             get
@@ -874,12 +888,16 @@ namespace Gurux.DLMS.ASN
         /// <summary>
         /// Get data as byte array.
         /// </summary>
-        /// <returns></returns>
+        /// <returns>The DER-encoded certificate bytes.</returns>
         public byte[] GetData()
         {
             return GXAsn1Converter.ToByteArray(GetDataList());
         }
 
+        /// <summary>
+        /// Returns a textual representation of this value.
+        /// </summary>
+        /// <returns>The formatted value.</returns>
         public override sealed string ToString()
         {
             StringBuilder bb = new StringBuilder();
@@ -1002,6 +1020,11 @@ namespace Gurux.DLMS.ASN
             return GXCommon.ToBase64(Encoded);
         }
 
+        /// <summary>
+        /// Determines whether the supplied object represents the same value.
+        /// </summary>
+        /// <param name="obj">The object to compare.</param>
+        /// <returns>True if the values are equal; otherwise, false.</returns>
         public override bool Equals(object obj)
         {
             if (obj is GXx509Certificate o)
@@ -1014,6 +1037,10 @@ namespace Gurux.DLMS.ASN
             return false;
         }
 
+        /// <summary>
+        /// Returns a hash code for this value.
+        /// </summary>
+        /// <returns>The hash code.</returns>
         public override int GetHashCode()
         {
             return SerialNumber.GetHashCode();
@@ -1033,6 +1060,8 @@ namespace Gurux.DLMS.ASN
                 throw new ArgumentNullException(nameof(certifier));
             }
             //Get raw data
+            if (SignatureAlgorithm != (certifier.Scheme == Ecc.P256 ?
+                HashAlgorithm.Sha256WithEcdsa : HashAlgorithm.Sha384WithEcdsa)) return false;
             GXByteBuffer tmp2 = new GXByteBuffer();
             tmp2.Set(Encoded);
             GXAsn1Converter.GetNext(tmp2);
@@ -1040,20 +1069,17 @@ namespace Gurux.DLMS.ASN
             tmp2.Position = 1;
             GXCommon.GetObjectCount(tmp2);
             GXEcdsa e = new GXEcdsa(certifier);
-            GXAsn1Sequence tmp3 = (GXAsn1Sequence)GXAsn1Converter.FromByteArray(Signature);
-            GXByteBuffer bb = new GXByteBuffer();
             int size = SignatureAlgorithm == HashAlgorithm.Sha256WithEcdsa ? 32 : 48;
-            //Some implementations might add extra byte. It must removed.
-            bb.Set(((GXAsn1Integer)tmp3[0]).Value, ((GXAsn1Integer)tmp3[0]).Value.Length == size ? 0 : 1, size);
-            bb.Set(((GXAsn1Integer)tmp3[1]).Value, ((GXAsn1Integer)tmp3[1]).Value.Length == size ? 0 : 1, size);
-            return e.Verify(bb.Array(), tmp2.SubArray(tmp2.Position, tmp2.Available));
+            byte[] rawSignature = GXAsn1Converter.DecodeEcdsaSignature(Signature, size);
+            return e.Verify(rawSignature, tmp2.SubArray(tmp2.Position, tmp2.Available));
         }
 #endif //!WINDOWS_UWP
 
-        /// <summary>Search x509 Certificate from the PEM file in given folder.
+        /// <summary>Searches PEM and CER files for a certificate matching the system title.
         /// </summary>
-        /// <param name="folder">Folder to search. </param>
-        /// <returns> Created GXPkcs8 object.</returns>
+        /// <returns>The matching certificate, or null if none is found.</returns>
+        /// <param name="path">The directory containing PEM or CER certificate files.</param>
+        /// <param name="systemtitle">The system title identifying the certificate subject.</param>
         [Obsolete]
         public static GXx509Certificate Search(string path, byte[] systemtitle)
         {
@@ -1085,6 +1111,7 @@ namespace Gurux.DLMS.ASN
         /// <param name="folder">Folder to search.</param>
         /// <param name="type">Certificate type.</param>
         /// <returns> Created GXPkcs8 object.</returns>
+        /// <param name="systemtitle">The system title identifying the certificate subject.</param>
         public static GXx509Certificate[] Search(string folder, CertificateType type, byte[] systemtitle)
         {
             KeyUsage usage;
@@ -1131,6 +1158,7 @@ namespace Gurux.DLMS.ASN
         /// <summary>
         /// Returns system title from the certificate.
         /// </summary>
+        /// <returns>The eight-byte system title decoded from the certificate subject.</returns>
         public byte[] GetSystemTitle()
         {
             if (Subject == null)

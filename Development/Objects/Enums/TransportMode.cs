@@ -35,21 +35,33 @@
 namespace Gurux.DLMS.Objects.Enums
 {
     /// <summary>
-    /// CoAP transport modes.
+    /// Selects which reliable or unreliable CoAP transport modes the object supports.
     /// </summary>
+    /// <remarks>
+    /// Select one named value. Numeric values are protocol identifiers, not an ordering or a permission hierarchy.
+    /// </remarks>
     public enum TransportMode : byte
     {
         /// <summary>
-        /// Reliable operation supported only.
+        /// Supports reliable CoAP transport only.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 1 (0x01).
+        /// </remarks>
         Reliable = 1,
         /// <summary>
-        /// Unreliable operation supported only,
+        /// Supports unreliable CoAP transport only.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 2 (0x02).
+        /// </remarks>
         Unreliable = 2,
         /// <summary>
-        /// Reliable and Unreliable operation supported.
+        /// Supports both reliable and unreliable CoAP transport.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 3 (0x03).
+        /// </remarks>
         ReliableUnreliable = 3
     }
 }

@@ -35,21 +35,33 @@
 namespace Gurux.DLMS.Objects.Enums
 {
     /// <summary>
-    /// Enumerates compact data and push object restriction types.
+    /// Selects how a Push setup capture-object entry restricts the data selected for pushing.
     /// </summary>
+    /// <remarks>
+    /// Select one named value. Numeric values are protocol identifiers, not an ordering or a permission hierarchy.
+    /// </remarks>
     public enum RestrictionType
     {
         /// <summary>
-        /// None.
+        /// Applies no additional date or entry restriction.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 0 (0x00).
+        /// </remarks>
         None,
         /// <summary>
-        /// Restriction by date.
+        /// Restricts the selected data by a date-time range.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 1 (0x01).
+        /// </remarks>
         Date,
         /// <summary>
-        /// Restriction by entry.
+        /// Restricts the selected data by entry numbers.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 2 (0x02).
+        /// </remarks>
         Entry
     }
 }

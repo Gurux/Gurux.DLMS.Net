@@ -1,35 +1,29 @@
-//
 // --------------------------------------------------------------------------
-//  Gurux Ltd
+// Gurux Ltd
 //
+// Copyright (c) Gurux Ltd.
 //
+// This file is part of Gurux Device Framework.
 //
+// Commit: $Format:%H$
+// Date:   $Format:%cI$
 //
-// Version:         $Revision: 9442 $,
-//                  $Date: 2017-05-23 15:21:03 +0300 (ti, 23 touko 2017) $
-//                  $Author: gurux01 $
+// This software is available under either of the following licenses:
 //
-// Copyright (c) Gurux Ltd
+// 1. GNU General Public License, version 2 only (GPL-2.0-only).
+//    See the LICENSE file included with this distribution.
 //
-//---------------------------------------------------------------------------
+// 2. A commercial license granted by Gurux Ltd under a separate written
+//    agreement. Use under this option requires a valid commercial license
+//    and is governed by the terms of that agreement.
 //
-//  DESCRIPTION
+// If you have not obtained a commercial license from Gurux Ltd,
+// use of this software is governed by GPL-2.0-only.
 //
-// This file is a part of Gurux Device Framework.
+// Commercial licensing: https://www.gurux.fi/
 //
-// Gurux Device Framework is Open Source software; you can redistribute it
-// and/or modify it under the terms of the GNU General Public License
-// as published by the Free Software Foundation; version 2 of the License.
-// Gurux Device Framework is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
-// See the GNU General Public License for more details.
-//
-// More information of Gurux DLMS/COSEM Director: https://www.gurux.org/GXDLMSDirector
-//
-// This code is licensed under the GNU General Public License v2.
-// Full text may be retrieved at http://www.gnu.org/licenses/gpl-2.0.txt
-//---------------------------------------------------------------------------
+// SPDX-License-Identifier: GPL-2.0-only OR LicenseRef-Gurux-Commercial
+// --------------------------------------------------------------------------
 using Gurux.DLMS.Objects;
 using System;
 using System.Drawing.Design;
@@ -43,9 +37,12 @@ namespace Gurux.DLMS.ManufacturerSettings
     public class GXVersionUIEditor : UITypeEditor
     {
         System.Windows.Forms.Design.IWindowsFormsEditorService m_EdSvc = null;
+
         /// <summary>
         /// Shows editor dlg.
         /// </summary>
+        /// <param name="context">The context.</param>
+        /// <returns>The drop-down editor style.</returns>
         public override UITypeEditorEditStyle GetEditStyle(System.ComponentModel.ITypeDescriptorContext context)
         {
             return UITypeEditorEditStyle.DropDown;
@@ -100,6 +97,11 @@ namespace Gurux.DLMS.ManufacturerSettings
             }
             return lb.SelectedItem;
         }
+        /// <summary>
+        /// Closes the version selection drop-down when the selection changes.
+        /// </summary>
+        /// <param name="sender">The control that raised the event.</param>
+        /// <param name="e">The event arguments.</param>
         private void OnListBoxSelectedValueChanged(object sender, EventArgs e)
         {
             // close the drop down as soon as something is clicked

@@ -1,36 +1,29 @@
-//
 // --------------------------------------------------------------------------
-//  Gurux Ltd
+// Gurux Ltd
 //
+// Copyright (c) Gurux Ltd.
 //
+// This file is part of Gurux Device Framework.
 //
-// Filename:        $HeadURL$
+// Commit: $Format:%H$
+// Date:   $Format:%cI$
 //
-// Version:         $Revision$,
-//                  $Date$
-//                  $Author$
+// This software is available under either of the following licenses:
 //
-// Copyright (c) Gurux Ltd
+// 1. GNU General Public License, version 2 only (GPL-2.0-only).
+//    See the LICENSE file included with this distribution.
 //
-//---------------------------------------------------------------------------
+// 2. A commercial license granted by Gurux Ltd under a separate written
+//    agreement. Use under this option requires a valid commercial license
+//    and is governed by the terms of that agreement.
 //
-//  DESCRIPTION
+// If you have not obtained a commercial license from Gurux Ltd,
+// use of this software is governed by GPL-2.0-only.
 //
-// This file is a part of Gurux Device Framework.
+// Commercial licensing: https://www.gurux.fi/
 //
-// Gurux Device Framework is Open Source software; you can redistribute it
-// and/or modify it under the terms of the GNU General Public License
-// as published by the Free Software Foundation; version 2 of the License.
-// Gurux Device Framework is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
-// See the GNU General Public License for more details.
-//
-// More information of Gurux products: https://www.gurux.org
-//
-// This code is licensed under the GNU General Public License v2.
-// Full text may be retrieved at http://www.gnu.org/licenses/gpl-2.0.txt
-//---------------------------------------------------------------------------
+// SPDX-License-Identifier: GPL-2.0-only OR LicenseRef-Gurux-Commercial
+// --------------------------------------------------------------------------
 
 using System;
 using System.Collections;
@@ -43,20 +36,95 @@ using System.Globalization;
 using Gurux.DLMS.Objects.Enums;
 using Gurux.DLMS.Ecdsa.Enums;
 using System.IO;
+#if NET9_0_OR_GREATER
+using System.Formats.Asn1;
+using Gurux.DLMS.Ecdsa;
+#endif
 
 namespace Gurux.DLMS.ASN
 {
     /// <summary>
-    /// ASN1 converter. This class is used to convert public and private keys to byte array and vice verse.
+    /// Converts ASN.1 objects, encoded keys, certificate structures, and XML representations.
     /// </summary>
     public sealed class GXAsn1Converter
     {
         /// <summary>
-        /// Constructor.
+        /// Prevents instantiation of the ASN.1 conversion utility.
         /// </summary>
         private GXAsn1Converter()
         {
 
+        }
+
+#if NET9_0_OR_GREATER
+        internal static byte[] ReadSignedData(byte[] data, out byte[] signature, out HashAlgorithm algorithm)
+        {
+            var reader = new AsnReader(data, AsnEncodingRules.DER);
+            var signed = reader.ReadSequence();
+            reader.ThrowIfNotEmpty();
+            byte[] body = signed.ReadEncodedValue().ToArray();
+            var identifier = signed.ReadSequence();
+            algorithm = HashAlgorithmConverter.FromString(identifier.ReadObjectIdentifier());
+            identifier.ThrowIfNotEmpty();
+            if (algorithm != HashAlgorithm.Sha256WithEcdsa && algorithm != HashAlgorithm.Sha384WithEcdsa)
+            {
+                throw new GXDLMSCertificateException("DLMS requires ECDSA with SHA256 or SHA384.");
+            }
+            signature = signed.ReadBitString(out int unused);
+            signed.ThrowIfNotEmpty();
+            if (unused != 0)
+            {
+                throw new GXDLMSCertificateException("Invalid ECDSA signature bit string.");
+            }
+            return body;
+        }
+
+        // Some platform providers interpret negative INTEGERs as unsigned.
+        internal static bool IsEcdsaSignature(byte[] signature, int width)
+        {
+            try
+            {
+                var reader = new System.Formats.Asn1.AsnReader(signature, System.Formats.Asn1.AsnEncodingRules.DER);
+                var pair = reader.ReadSequence();
+                reader.ThrowIfNotEmpty();
+                for (int i = 0; i != 2; ++i)
+                {
+                    var value = pair.ReadInteger();
+                    if (value.Sign <= 0 || value.GetByteCount(isUnsigned: true) > width)
+                    {
+                        return false;
+                    }
+                }
+                return !pair.HasData;
+            }
+            catch (System.Formats.Asn1.AsnContentException)
+            {
+                return false;
+            }
+        }
+#endif
+
+        // Both X.509 and PKCS#10 encode (r, s) as two DER INTEGERs. The
+        // DLMS verifier expects fixed-width unsigned coordinates instead.
+        internal static byte[] DecodeEcdsaSignature(byte[] signature, int size)
+        {
+            GXAsn1Sequence pair = (GXAsn1Sequence)FromByteArray(signature);
+            if (pair.Count != 2) throw new ArgumentException("Invalid ECDSA signature.");
+            byte[] result = new byte[2 * size];
+            for (int i = 0; i < 2; ++i)
+            {
+                byte[] bytes = ((GXAsn1Integer)pair[i]).Value;
+                if (bytes.Length == 0 || bytes[0] >= 0x80 ||
+                    (bytes[0] == 0 && (bytes.Length == 1 || bytes[1] < 0x80)))
+                {
+                    throw new ArgumentException("Invalid ECDSA component.");
+                }
+                int offset = bytes[0] == 0 ? 1 : 0;
+                int length = bytes.Length - offset;
+                if (length == 0 || length > size) throw new ArgumentException("Invalid ECDSA component.");
+                Buffer.BlockCopy(bytes, offset, result, (i + 1) * size - length, length);
+            }
+            return result;
         }
 
         /// <summary>
@@ -96,6 +164,11 @@ namespace Gurux.DLMS.ASN
             return path;
         }
 
+        /// <summary>
+        /// Encodes an X.509 distinguished name as ASN.1 relative distinguished names.
+        /// </summary>
+        /// <param name="value">The input value.</param>
+        /// <returns>The resulting value.</returns>
         public static List<KeyValuePair<object, object>> EncodeSubject(string value)
         {
             X509Name name;
@@ -129,6 +202,7 @@ namespace Gurux.DLMS.ASN
             return list;
         }
 
+        /// <summary>Formats the relative distinguished names of an ASN.1 subject as a comma-separated string.</summary>
         internal static string GetSubject(GXAsn1Sequence values)
         {
             object value;
@@ -149,17 +223,18 @@ namespace Gurux.DLMS.ASN
             return sb.ToString();
         }
 
+        /// <summary>Decodes the next ASN.1 element and appends its value to the object list, optionally producing XML.</summary>
         private static void GetValue(GXByteBuffer bb, IList<object> objects, GXAsn1Settings s, bool getNext)
         {
-            int len;
+            int len1;
             short type;
             IList<object> tmp;
             byte[] tmp2;
             type = bb.GetUInt8();
-            len = GXCommon.GetObjectCount(bb);
-            if (len > bb.Available)
+            len1 = GXCommon.GetObjectCount(bb);
+            if (len1 > bb.Available)
             {
-                throw new OutOfMemoryException("GXAsn1Converter.GetValue");
+                throw new GXDLMSInsufficientDataException(len1, bb.Available);
             }
             int connectPos = 0;
             if (s != null)
@@ -173,9 +248,9 @@ namespace Gurux.DLMS.ASN
                 s.AppendSpaces();
                 if (type == (byte)BerType.Integer)
                 {
-                    if (len == 1 || len == 2 || len == 4 || len == 8)
+                    if (len1 == 1 || len1 == 2 || len1 == 4 || len1 == 8)
                     {
-                        tagString = s.GetTag((short)-len);
+                        tagString = s.GetTag((short)-len1);
                     }
                     else
                     {
@@ -203,7 +278,7 @@ namespace Gurux.DLMS.ASN
                     }
                     tmp = new GXAsn1Context() { Index = type & 0xF };
                     objects.Add(tmp);
-                    while (bb.Position < start + len)
+                    while (bb.Position < start + len1)
                     {
                         GetValue(bb, tmp, s, false);
                     }
@@ -220,7 +295,7 @@ namespace Gurux.DLMS.ASN
                     tmp = new GXAsn1Sequence();
                     objects.Add(tmp);
                     int cnt = 0;
-                    while (bb.Position < start + len)
+                    while (bb.Position < start + len1)
                     {
                         ++cnt;
                         GetValue(bb, tmp, s, false);
@@ -259,7 +334,7 @@ namespace Gurux.DLMS.ASN
                     }
                     break;
                 case (byte)BerType.ObjectIdentifier:
-                    GXAsn1ObjectIdentifier oi = new GXAsn1ObjectIdentifier(bb, len);
+                    GXAsn1ObjectIdentifier oi = new GXAsn1ObjectIdentifier(bb, len1);
                     objects.Add(oi);
                     if (s != null)
                     {
@@ -274,7 +349,7 @@ namespace Gurux.DLMS.ASN
                     break;
                 case (byte)BerType.PrintableString:
                     {
-                        string str = bb.GetString(len);
+                        string str = bb.GetString(len1);
                         objects.Add(str);
                         if (s != null)
                         {
@@ -284,7 +359,7 @@ namespace Gurux.DLMS.ASN
                     break;
                 case (byte)BerType.BmpString:
                     {
-                        string str = bb.GetStringUnicode(len);
+                        string str = bb.GetStringUnicode(len1);
                         objects.Add(str);
                         if (s != null)
                         {
@@ -293,8 +368,8 @@ namespace Gurux.DLMS.ASN
                     }
                     break;
                 case (byte)BerType.Utf8StringTag:
-                    objects.Add(new GXAsn1Utf8String(bb.GetString(bb.Position, len)));
-                    bb.Position = bb.Position + len;
+                    objects.Add(new GXAsn1Utf8String(bb.GetString(bb.Position, len1)));
+                    bb.Position = bb.Position + len1;
                     if (s != null)
                     {
                         s.Append(Convert.ToString(objects[objects.Count - 1]));
@@ -302,28 +377,28 @@ namespace Gurux.DLMS.ASN
 
                     break;
                 case (byte)BerType.Ia5String:
-                    objects.Add(new GXAsn1Ia5String(bb.GetString(len)));
+                    objects.Add(new GXAsn1Ia5String(bb.GetString(len1)));
                     if (s != null)
                     {
                         s.Append(Convert.ToString(objects[objects.Count - 1]));
                     }
                     break;
                 case (byte)BerType.Integer:
-                    if (len == 1)
+                    if (len1 == 1)
                     {
                         objects.Add(bb.GetInt8());
                     }
-                    else if (len == 2)
+                    else if (len1 == 2)
                     {
                         objects.Add(bb.GetInt16());
                     }
-                    else if (len == 4)
+                    else if (len1 == 4)
                     {
                         objects.Add(bb.GetInt32());
                     }
                     else
                     {
-                        tmp2 = new byte[len];
+                        tmp2 = new byte[len1];
                         bb.Get(tmp2);
                         objects.Add(new GXAsn1Integer(tmp2));
                     }
@@ -336,9 +411,9 @@ namespace Gurux.DLMS.ASN
                     objects.Add(null);
                     break;
                 case (byte)BerType.BitString:
-                    GXBitString tmp3 = new GXBitString(bb.SubArray(bb.Position, len));
+                    GXBitString tmp3 = new GXBitString(bb.SubArray(bb.Position, len1));
                     objects.Add(tmp3);
-                    bb.Position = bb.Position + len;
+                    bb.Position = bb.Position + len1;
                     if (s != null)
                     {
                         // Append comment.
@@ -347,7 +422,7 @@ namespace Gurux.DLMS.ASN
                     }
                     break;
                 case (byte)BerType.UtcTime:
-                    tmp2 = new byte[len];
+                    tmp2 = new byte[len1];
                     bb.Get(tmp2);
                     objects.Add(GetUtcTime(ASCIIEncoding.ASCII.GetString(tmp2)));
                     if (s != null)
@@ -356,7 +431,7 @@ namespace Gurux.DLMS.ASN
                     }
                     break;
                 case (byte)BerType.GeneralizedTime:
-                    tmp2 = new byte[len];
+                    tmp2 = new byte[len1];
                     bb.Get(tmp2);
                     objects.Add(GXCommon.GetGeneralizedTime(ASCIIEncoding.ASCII.GetString(tmp2)));
                     if (s != null)
@@ -372,7 +447,7 @@ namespace Gurux.DLMS.ASN
                 case (byte)BerType.Context | 5:
                 case (byte)BerType.Context | 6:
                     tmp = new GXAsn1Context() { Constructed = false, Index = type & 0xF };
-                    tmp2 = new byte[len];
+                    tmp2 = new byte[len1];
                     bb.Get(tmp2);
                     tmp.Add(tmp2);
                     objects.Add(tmp);
@@ -398,7 +473,7 @@ namespace Gurux.DLMS.ASN
                             }
                             break;
                         default:
-                            tmp2 = new byte[len];
+                            tmp2 = new byte[len1];
                             bb.Get(tmp2);
                             objects.Add(tmp2);
                             if (s != null)
@@ -425,6 +500,7 @@ namespace Gurux.DLMS.ASN
             }
         }
 
+        /// <summary>Parses an ASN.1 time into a UTC DateTime using a two-digit year relative to 2000.</summary>
         private static DateTime GetUtcTime(string dateString)
         {
             int year, month, day, hour, minute, second = 0;
@@ -450,6 +526,7 @@ namespace Gurux.DLMS.ASN
             return new DateTimeOffset(new DateTime(year, month, day, hour, minute, second), new TimeSpan(0, 0, 0)).UtcDateTime;
         }
 
+        /// <summary>Formats the supplied date components as a two-digit-year ASN.1 time ending in Z.</summary>
         private static string DateToString(DateTime date)
         {
             StringBuilder sb = new StringBuilder();
@@ -486,8 +563,8 @@ namespace Gurux.DLMS.ASN
         /// <summary>
         /// Get next ASN1 value from the byte buffer.
         /// </summary>
-        /// <param name="data"></param>
-        /// <returns></returns>
+        /// <param name="data">The encoded data buffer.</param>
+        /// <returns>The next decoded ASN.1 value.</returns>
         public static object GetNext(GXByteBuffer data)
         {
             IList<object> objects = new List<object>();
@@ -795,6 +872,7 @@ namespace Gurux.DLMS.ASN
             return s.ToString();
         }
 
+        /// <summary>Reads an XML node into the corresponding ASN.1 object representation.</summary>
         private static int ReadNode(XmlElement node, GXAsn1Settings s, IList<object> list)
         {
             IList<object> tmp;
@@ -1053,7 +1131,7 @@ namespace Gurux.DLMS.ASN
         /// Get certificate type from DER string.
         /// </summary>
         /// <param name="der">DER string</param>
-        /// <returns></returns>
+        /// <returns>The detected PKCS or X.509 container type.</returns>
         public static PkcsType GetCertificateType(string der)
         {
             return GetCertificateType(Convert.FromBase64String(der));

@@ -35,17 +35,26 @@
 namespace Gurux.DLMS.Objects.Enums
 {
     /// <summary>
-    /// The purpose of the call.
+    /// Identifies whether an allowed incoming caller requests a data call or a wake-up.
     /// </summary>
+    /// <remarks>
+    /// Select one named value. Numeric values are protocol identifiers, not an ordering or a permission hierarchy.
+    /// </remarks>
     public enum CallType
     {
         /// <summary>
-        /// Normal CSD call.
+        /// Requests a normal circuit-switched data call.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 0 (0x00).
+        /// </remarks>
         Normal = 0,
         /// <summary>
-        /// Wake-up request.
+        /// Requests wake-up handling rather than a normal data call.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 1 (0x01).
+        /// </remarks>
         WakeUp
     }
 }

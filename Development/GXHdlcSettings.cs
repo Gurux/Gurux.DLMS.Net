@@ -1,36 +1,29 @@
-//
 // --------------------------------------------------------------------------
-//  Gurux Ltd
+// Gurux Ltd
 //
+// Copyright (c) Gurux Ltd.
 //
+// This file is part of Gurux Device Framework.
 //
-// Filename:        $HeadURL$
+// Commit: $Format:%H$
+// Date:   $Format:%cI$
 //
-// Version:         $Revision$,
-//                  $Date$
-//                  $Author$
+// This software is available under either of the following licenses:
 //
-// Copyright (c) Gurux Ltd
+// 1. GNU General Public License, version 2 only (GPL-2.0-only).
+//    See the LICENSE file included with this distribution.
 //
-//---------------------------------------------------------------------------
+// 2. A commercial license granted by Gurux Ltd under a separate written
+//    agreement. Use under this option requires a valid commercial license
+//    and is governed by the terms of that agreement.
 //
-//  DESCRIPTION
+// If you have not obtained a commercial license from Gurux Ltd,
+// use of this software is governed by GPL-2.0-only.
 //
-// This file is a part of Gurux Device Framework.
+// Commercial licensing: https://www.gurux.fi/
 //
-// Gurux Device Framework is Open Source software; you can redistribute it
-// and/or modify it under the terms of the GNU General Public License
-// as published by the Free Software Foundation; version 2 of the License.
-// Gurux Device Framework is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
-// See the GNU General Public License for more details.
-//
-// More information of Gurux products: https://www.gurux.org
-//
-// This code is licensed under the GNU General Public License v2.
-// Full text may be retrieved at http://www.gnu.org/licenses/gpl-2.0.txt
-//---------------------------------------------------------------------------
+// SPDX-License-Identifier: GPL-2.0-only OR LicenseRef-Gurux-Commercial
+// --------------------------------------------------------------------------
 
 using System;
 using Gurux.DLMS.Internal;
@@ -39,26 +32,29 @@ using Gurux.DLMS.Objects;
 namespace Gurux.DLMS
 {
     /// <summary>
-    /// HDLC settings contains commands for retrieving and setting the limits of
-    /// field length and window size, when communicating with the server.
+    /// Configures HDLC information field lengths, window sizes and frame sequencing.
     /// </summary>
     public class GXHdlcSettings
     {
         private GXDLMSSettings settings;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="GXHdlcSettings" /> class with the specified value.
+        /// </summary>
+        /// <param name="s">The protocol settings whose HDLC state is configured.</param>
         internal GXHdlcSettings(GXDLMSSettings s)
         {
             settings = s;
-            MaxInfoRX = GXDLMSLimitsDefault.DefaultMaxInfoRX;
-            MaxInfoTX = GXDLMSLimitsDefault.DefaultMaxInfoTX;
-            WindowSizeRX = GXDLMSLimitsDefault.DefaultWindowSizeRX;
-            WindowSizeTX = GXDLMSLimitsDefault.DefaultWindowSizeTX;
+            MaxInfoRX = GXHdlcSettingsDefault.DefaultMaxInfoRX;
+            MaxInfoTX = GXHdlcSettingsDefault.DefaultMaxInfoTX;
+            WindowSizeRX = GXHdlcSettingsDefault.DefaultWindowSizeRX;
+            WindowSizeTX = GXHdlcSettingsDefault.DefaultWindowSizeTX;
         }
 
         /// <summary>
-        /// Update HDLC settings from HdlcSetup COSEM object.
+        /// Copies the information field lengths and window sizes from an HDLC setup object.
         /// </summary>
-        /// <param name="hdlc">HdlcSetup COSEM object.</param>
+        /// <param name="hdlc">The HDLC setup to apply, or null to leave the settings unchanged.</param>
         internal void Update(GXDLMSHdlcSetup hdlc)
         {
             if (hdlc != null)
@@ -71,7 +67,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Is Max Info TX and RX count for frame size or PDU size.
+        /// Gets or sets whether the transmit and receive length limits include the complete HDLC frame rather than only its information field.
         /// </summary>
         public bool UseFrameSize
         {
@@ -82,7 +78,7 @@ namespace Gurux.DLMS
         private UInt16 maxInfoTX = 128, maxInfoRX = 128;
 
         /// <summary>
-        /// The maximum information field length in transmit.
+        /// Gets or sets the maximum transmitted HDLC information field length in bytes.
         /// </summary>
         /// <remarks>
         /// DefaultValue is 128. Minimum value is 32 and max value is 2030.
@@ -104,7 +100,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// The maximum information field length in receive.
+        /// Gets or sets the maximum received HDLC information field length in bytes.
         /// </summary>
         /// <remarks>
         /// DefaultValue is 128. Minimum value is 32 and max value is 2030.
@@ -128,7 +124,7 @@ namespace Gurux.DLMS
         private byte windowSizeTX = 1, windowSizeRX = 1;
 
         /// <summary>
-        /// The window size in transmit.
+        /// Gets or sets the maximum number of transmitted HDLC frames that may remain unacknowledged.
         /// </summary>
         /// <remarks>
         /// DefaultValue is 1. Minimum value is 1 and max value is 7.
@@ -150,7 +146,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// The window size in receive.
+        /// Gets or sets the maximum number of received HDLC frames before acknowledgement.
         /// </summary>
         /// <remarks>
         /// DefaultValue is 1. Minimum value is 1 and max value is 7.
@@ -172,7 +168,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        ///  HDLC sender frame sequence number.
+        /// Gets or sets the encoded HDLC sender control field, including sequence state.
         /// </summary>
         public byte SenderFrame
         {
@@ -187,7 +183,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// HDLC receiver frame sequence number.
+        /// Gets or sets the encoded HDLC receiver control field, including sequence state.
         /// </summary>
         public byte ReceiverFrame
         {

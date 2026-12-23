@@ -35,26 +35,40 @@
 namespace Gurux.DLMS.Objects.Enums
 {
     /// <summary>
-    /// The value of the Auth-Prot (Authentication Protocol) element indicates
-    /// the authentication protocol used on the given PPP link.
+    /// Identifies the authentication protocol number carried in the PPP LCP authentication-protocol option.
     /// </summary>
+    /// <remarks>
+    /// Select one named value. Numeric values are protocol identifiers, not an ordering or a permission hierarchy.
+    /// </remarks>
     public enum PppSetupAuthenticationProtocol
     {
         /// <summary>
-        /// No authentication protocol is used.
+        /// No PPP authentication protocol is selected.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 0 (0x00).
+        /// </remarks>
         None = 0,
         /// <summary>
-        /// The PAP protocol is used.
+        /// Uses the Password Authentication Protocol (protocol number 0xC023).
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 49187 (0xC023).
+        /// </remarks>
         PAP = 0xc023,
         /// <summary>
-        /// The CHAP protocol is used.
+        /// Uses the Challenge Handshake Authentication Protocol (protocol number 0xC223).
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 49699 (0xC223).
+        /// </remarks>
         CHAP = 0xc223,
         /// <summary>
-        /// The EAP protocol is used.
+        /// Uses the Extensible Authentication Protocol (protocol number 0xC227).
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 49703 (0xC227).
+        /// </remarks>
         EAP = 0xc227
     }
 }

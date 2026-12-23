@@ -1,36 +1,29 @@
-//
 // --------------------------------------------------------------------------
-//  Gurux Ltd
+// Gurux Ltd
 //
+// Copyright (c) Gurux Ltd.
 //
+// This file is part of Gurux Device Framework.
 //
-// Filename:        $HeadURL$
+// Commit: $Format:%H$
+// Date:   $Format:%cI$
 //
-// Version:         $Revision$,
-//                  $Date$
-//                  $Author$
+// This software is available under either of the following licenses:
 //
-// Copyright (c) Gurux Ltd
+// 1. GNU General Public License, version 2 only (GPL-2.0-only).
+//    See the LICENSE file included with this distribution.
 //
-//---------------------------------------------------------------------------
+// 2. A commercial license granted by Gurux Ltd under a separate written
+//    agreement. Use under this option requires a valid commercial license
+//    and is governed by the terms of that agreement.
 //
-//  DESCRIPTION
+// If you have not obtained a commercial license from Gurux Ltd,
+// use of this software is governed by GPL-2.0-only.
 //
-// This file is a part of Gurux Device Framework.
+// Commercial licensing: https://www.gurux.fi/
 //
-// Gurux Device Framework is Open Source software; you can redistribute it
-// and/or modify it under the terms of the GNU General Public License
-// as published by the Free Software Foundation; version 2 of the License.
-// Gurux Device Framework is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
-// See the GNU General Public License for more details.
-//
-// More information of Gurux products: https://www.gurux.org
-//
-// This code is licensed under the GNU General Public License v2.
-// Full text may be retrieved at http://www.gnu.org/licenses/gpl-2.0.txt
-//---------------------------------------------------------------------------
+// SPDX-License-Identifier: GPL-2.0-only OR LicenseRef-Gurux-Commercial
+// --------------------------------------------------------------------------
 using System;
 using System.Text;
 using Gurux.DLMS.Internal;
@@ -59,7 +52,9 @@ namespace Gurux.DLMS
         byte[] systemTitle, blockCipherKey, authenticationKey, dedicatedKey, serverSystemTitle;
         GXCryptoNotifier cryptoNotifier = new GXCryptoNotifier();
         UInt16 SAck = 0, RAck = 0;
-        bool sending = false;
+        private static readonly string[] SupervisoryFrameNames = { "RR", "RNR", "REJ", "SREJ" };
+        int senderAddress = -1;
+        byte? lastSenderFrame, lastReceiverFrame;
         byte SSendSequence = 0;
         byte SReceiveSequence = 0;
         byte RSendSequence = 0;
@@ -72,6 +67,7 @@ namespace Gurux.DLMS
         /// Sending data in multiple frames.
         /// </summary>
         private bool multipleFrames = false;
+
         /// <summary>
         /// If only PDUs are shown and PDU is received on parts.
         /// </summary>
@@ -83,7 +79,7 @@ namespace Gurux.DLMS
         /// <remarks>
         /// Keys are not saved and they are asked when needed to improve the security.
         /// </remarks>
-        public event KeyEventHandler OnKeys
+        public event Action<object, GXCryptoKeyParameter> OnKeys
         {
             add
             {
@@ -101,7 +97,7 @@ namespace Gurux.DLMS
         /// <remarks>
         /// Hardware Security Module can be used to improve the security.
         /// </remarks>
-        public event CryptoEventHandler OnCrypto
+        public event Action<object, GXCryptoKeyParameter> OnCrypto
         {
             add
             {
@@ -125,7 +121,7 @@ namespace Gurux.DLMS
         /// <summary>
         /// Is only PDU shown when data is parsed with MessageToXml
         /// </summary>
-        /// <seealso cref="MessageToXml"/>
+        /// <seealso cref="MessageToXml(byte[])"/>
         /// <seealso cref="CompletePdu"/>
         [DefaultValue(false)]
         public bool PduOnly
@@ -190,7 +186,7 @@ namespace Gurux.DLMS
         /// <summary>
         /// Is only complete PDU parsed and shown.
         /// </summary>
-        /// <seealso cref="MessageToXml"/>
+        /// <seealso cref="MessageToXml(byte[])"/>
         /// <seealso cref="PduOnly"/>
         [DefaultValue(false)]
         public bool CompletePdu
@@ -215,7 +211,7 @@ namespace Gurux.DLMS
         /// <summary>
         /// Is string serialized as hex.
         /// </summary>
-        /// <seealso cref="MessageToXml"/>
+        /// <seealso cref="MessageToXml(byte[])"/>
         /// <seealso cref="PduOnly"/>
         [DefaultValue(false)]
         public bool ShowStringAsHex
@@ -224,6 +220,9 @@ namespace Gurux.DLMS
             set;
         }
 
+        /// <summary>
+        /// Gets or sets the XML dialect used by the translator.
+        /// </summary>
         public TranslatorOutputType OutputType
         {
             get;
@@ -479,7 +478,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of <see cref="GXDLMSTranslator"/> with default values.
         /// </summary>
         public GXDLMSTranslator() :
             this(TranslatorOutputType.SimpleXml)
@@ -487,7 +486,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of <see cref="GXDLMSTranslator"/> using the supplied values.
         /// </summary>
         /// <param name="type">Translator output type.</param>
         public GXDLMSTranslator(TranslatorOutputType type)
@@ -595,6 +594,13 @@ namespace Gurux.DLMS
             }
         }
 
+        /// <summary>
+        /// Extracts client and server addresses from a transport frame.
+        /// </summary>
+        /// <param name="type">Interface or translation type to use.</param>
+        /// <param name="reply">Buffer containing the transport frame.</param>
+        /// <param name="target">Receives the destination address.</param>
+        /// <param name="source">Receives the source address.</param>
         public static void GetAddressInfo(InterfaceType type, GXByteBuffer reply, out int target, out int source)
         {
             target = source = 0;
@@ -620,6 +626,7 @@ namespace Gurux.DLMS
         /// <param name="data">Data where frame is search.</param>
         /// <param name="pdu">Pdu of received frame is set here.</param>
         /// <returns>Is new frame found.</returns>
+        /// <param name="type">Interface or translation type to use.</param>
         public bool FindNextFrame(GXByteBuffer data, GXByteBuffer pdu, InterfaceType type)
         {
             GXDLMSTranslatorMessage msg = new GXDLMSTranslatorMessage() { Message = data };
@@ -875,6 +882,12 @@ namespace Gurux.DLMS
             return data.Position != data.Size;
         }
 
+        /// <summary>
+        /// Adds an enum identifier and its XML element name to the translator tag table.
+        /// </summary>
+        /// <param name="list">The destination collection to populate.</param>
+        /// <param name="value">The value to convert or append.</param>
+        /// <param name="text">The XML element name associated with the identifier.</param>
         internal static void AddTag(SortedList<int, string> list, Enum value, string text)
         {
             list.Add(Convert.ToInt32(value), text);
@@ -979,7 +992,8 @@ namespace Gurux.DLMS
         {
             multipleFrames = false;
             pduFrames.Clear();
-            sending = false;
+            senderAddress = -1;
+            lastSenderFrame = lastReceiverFrame = null;
             SSendSequence = SReceiveSequence = RSendSequence = RReceiveSequence = 0;
             SAck = RAck = 0;
         }
@@ -996,6 +1010,11 @@ namespace Gurux.DLMS
             return MessageToXml(new GXByteBuffer(value));
         }
 
+        /// <summary>
+        /// Copies the translator security configuration into the session settings.
+        /// </summary>
+        /// <param name="settings">The session settings used for protocol addressing, negotiation and data conversion.</param>
+        /// <param name="force">Whether to create ciphering settings even when no security mode is selected.</param>
         private void GetCiphering(GXDLMSSettings settings, bool force)
         {
             settings.CryptoNotifier = cryptoNotifier;
@@ -1037,46 +1056,52 @@ namespace Gurux.DLMS
                 settings.Cipher = null;
             }
         }
-        private void CheckFrame(byte frame, GXDLMSTranslatorStructure xml)
+        /// <summary>
+        /// Tracks HDLC sequence numbers and adds frame-control diagnostics to the XML output.
+        /// </summary>
+        /// <param name="source">Source address from the HDLC header.</param>
+        /// <param name="frame">The HDLC frame-control byte to inspect.</param>
+        /// <param name="xml">The destination for translated XML and diagnostic comments.</param>
+        private void CheckFrame(int source, byte frame, GXDLMSTranslatorStructure xml)
         {
-            ///Skip notification frames.
+            //Skip notification frames.
             if (frame == 0x13)
             {
                 xml.AppendComment("Notification frame.");
                 return;
             }
-            sending = !sending;
+            if (senderAddress == -1 || frame == (byte)Command.Snrm)
+            {
+                senderAddress = source;
+            }
+            bool sending = source == senderAddress;
             if (frame == (byte)Command.Snrm)
             {
-                sending = true;
+                lastSenderFrame = lastReceiverFrame = null;
                 xml.AppendComment("SNRM frame.");
                 SSendSequence = SReceiveSequence = RSendSequence = RReceiveSequence = 0;
                 SAck = RAck = 0;
             }
             else if (frame == (byte)Command.Ua)
             {
-                sending = false;
+                lastSenderFrame = lastReceiverFrame = null;
                 SSendSequence = SReceiveSequence = RSendSequence = RReceiveSequence = 0;
                 SAck = RAck = 0;
                 xml.AppendComment("UA frame.");
             }
             else if (frame == (byte)Command.DisconnectRequest)
             {
-                sending = false;
                 xml.AppendComment("Disconnect Request frame.");
             }
             else if (frame == (byte)Command.DisconnectMode)
             {
-                sending = false;
                 xml.AppendComment("Disconnect mode.");
             }
             //If S -frame.
-            else if ((frame & (byte)HdlcFrameType.Sframe) == (byte)HdlcFrameType.Sframe)
+            else if ((frame & 3) == (byte)HdlcFrameType.Sframe)
             {
-                xml.AppendComment("S frame.");
                 byte receiveSequence = (byte)((frame >> 5) & 7);
-                byte sendSequence = (byte)((frame >> 1) & 7);
-                if (!sending && SSendSequence + 1 == receiveSequence)
+                if (!sending && (SSendSequence + 1) % 8 == receiveSequence)
                 {
                     ++RAck;
                 }
@@ -1086,18 +1111,25 @@ namespace Gurux.DLMS
                 }
                 else if (SSendSequence != 0 && RSendSequence != 0)
                 {
-                    byte expected = 0;
-                    xml.AppendComment("Invalid I Frame: " + frame.ToString("X") + ". Expected: " + expected.ToString("X"));
+                    int expected = ((sending ? RSendSequence : SSendSequence) + 1) % 8;
+                    xml.AppendComment("Invalid S frame. Expected N(R): " + expected);
                 }
+                xml.AppendComment(SupervisoryFrameNames[(frame >> 2) & 3] + " N(R): " + receiveSequence);
             }
             //Handle U-frame.
-            else if ((frame & 1) == (byte)HdlcFrameType.Uframe)
+            else if ((frame & 3) == (byte)HdlcFrameType.Uframe)
             {
                 xml.AppendComment("U frame.");
             }
             else //I-frame.
             {
-                if (frame == 0x10 && SReceiveSequence == 0 && SSendSequence == 0)
+                byte sendSequence = (byte)((frame >> 1) & 7);
+                byte receiveSequence = (byte)((frame >> 5) & 7);
+                if (frame == (sending ? lastSenderFrame : lastReceiverFrame))
+                {
+                    xml.AppendComment("Repeated I frame.");
+                }
+                else if (frame == 0x10 && SReceiveSequence == 0 && SSendSequence == 0)
                 {
                     xml.AppendComment("AARQ frame.");
                 }
@@ -1108,8 +1140,6 @@ namespace Gurux.DLMS
                 }
                 else
                 {
-                    byte sendSequence = (byte)((frame >> 1) & 7);
-                    byte receiveSequence = (byte)((frame >> 5) & 7);
                     if (sending)
                     {
                         //If send.
@@ -1177,24 +1207,24 @@ namespace Gurux.DLMS
                         }
                     }
                 }
+                if (sending)
+                {
+                    lastSenderFrame = frame;
+                }
+                else
+                {
+                    lastReceiverFrame = frame;
+                }
+                xml.AppendComment("N(S): " + sendSequence + " N(R): " + receiveSequence);
             }
         }
 
 
         /// <summary>
-        /// Convert message to xml.
+        /// Converts a framed DLMS message to XML.
         /// </summary>
-        /// <param name="value">Message to convert.</param>
-        /// <returns>Converted xml.</returns>
-        /// <seealso cref="PduOnly"/>
-        /// <seealso cref="CompletePdu"/>
-        /// /// <summary>
-        /// Convert message to xml.
-        /// </summary>
-        /// <param name="value">Bytes to convert.</param>
-        /// <returns>Converted xml.</returns>
-        /// <seealso cref="PduOnly"/>
-        /// <seealso cref="CompletePdu"/>
+        /// <param name="value">Message bytes to convert.</param>
+        /// <returns>XML representation of the message.</returns>
         public string MessageToXml(GXByteBuffer value)
         {
             GXDLMSTranslatorMessage msg = new GXDLMSTranslatorMessage() { Message = value };
@@ -1222,6 +1252,11 @@ namespace Gurux.DLMS
             }
         }
 
+        /// <summary>
+        /// Copies the decoded client and server addresses into the translated-message metadata.
+        /// </summary>
+        /// <param name="settings">The session settings used for protocol addressing, negotiation and data conversion.</param>
+        /// <param name="msg">The translated-message metadata to update.</param>
         private static void UpdateAddress(GXDLMSSettings settings, GXDLMSTranslatorMessage msg)
         {
             bool reply = false;
@@ -1317,7 +1352,6 @@ namespace Gurux.DLMS
         /// Convert message to xml.
         /// </summary>
         /// <param name="msg">Translator message data.</param>
-        /// <returns>Converted xml.</returns>
         /// <seealso cref="PduOnly"/>
         /// <seealso cref="CompletePdu"/>
         /// /// <summary>
@@ -1365,93 +1399,143 @@ namespace Gurux.DLMS
                                 xml.AppendComment("Logical address:" + logical.ToString() + ", Physical address:" + physical.ToString());
                             }
                             xml.AppendLine("<SourceAddress Value=\"" + settings.ClientAddress.ToString("X") + "\" />");
-                            //Check frame.
-                            CheckFrame(data.FrameId, xml);
+                            if (Comments)
+                            {
+                                // Use the wire address because the translator can swap client and server addresses.
+                                int position = msg.Message.Position;
+                                msg.Message.Position = offset;
+                                int source;
+                                try
+                                {
+                                    GXDLMS.GetHdlcAddressInfo(msg.Message, out _, out source, out _);
+                                }
+                                finally
+                                {
+                                    msg.Message.Position = position;
+                                }
+                                CheckFrame(source, data.FrameId, xml);
+                            }
                             xml.AppendLine("<FrameType Value=\"" + data.FrameId.ToString("X") + "\" />");
-
-                        }
-                        if (data.Data.Size == 0)
-                        {
-                            if ((data.FrameId & 1) != 0 && data.Command == Command.None)
+                            if (data.FrameId == 0x97 && data.Data.Size > 2)
                             {
-                                if (!CompletePdu)
+                                //Control field copy
+                                byte cfc = data.Data.GetUInt8();
+                                //N(S) / N(R)
+                                byte sequenceNumber = data.Data.GetUInt8();
+                                //FRMR reject reason.
+                                FrmrRejectReason rejectReason = (FrmrRejectReason)data.Data.GetUInt8();
+                                xml.AppendComment("Control field copy: " + cfc.ToString("X2"));
+                                xml.AppendComment("Sequence number: " + sequenceNumber.ToString("X2"));
+                                if ((rejectReason & FrmrRejectReason.InvalidControlField) != 0)
                                 {
-                                    xml.AppendLine("<Command Value=\"NextFrame\" />");
+                                    xml.AppendComment("Invalid control field");
                                 }
-                                multipleFrames = true;
-                            }
-                            else
-                            {
-                                msg.Command = data.Command;
-                                xml.AppendStartTag(data.Command);
-                                xml.AppendEndTag(data.Command);
+                                if ((rejectReason & FrmrRejectReason.InvalidFrameState) != 0)
+                                {
+                                    xml.AppendComment("Invalid frame state");
+                                }
+                                if ((rejectReason & FrmrRejectReason.InformationTooLong) != 0)
+                                {
+                                    xml.AppendComment("Information too long.");
+                                }
+                                if ((rejectReason & FrmrRejectReason.InvalidNr) != 0)
+                                {
+                                    xml.AppendComment(string.Format("Invalid N(R). Expected: {0}, actual: {1}",
+                                            sequenceNumber.ToString("X2"), cfc.ToString("X2")));
+                                }
+                                int extra = (int)rejectReason;
+                                extra &= ~0xF;
+                                if (extra != 0)
+                                {
+                                    xml.AppendComment("Vendor specific error: " + extra.ToString("X2"));
+                                }
                             }
                         }
-                        else
+                        // The HDLC envelope and its information field are both needed.
+                        // FRMR diagnostics have already been rendered above with the envelope.
+                        if (PduOnly || data.FrameId != 0x97)
                         {
-                            if (multipleFrames || (data.MoreData & Enums.RequestTypes.Frame) != 0)
+                            if (data.Data.Size == 0)
                             {
-                                if (CompletePdu)
+                                if ((data.FrameId & 1) != 0 && data.Command == Command.None)
                                 {
-                                    pduFrames.Set(data.Data.Data);
-                                    if (data.MoreData == RequestTypes.None)
+                                    if (!CompletePdu)
                                     {
-                                        xml.AppendLine(PduToXml(pduFrames, true, true, msg));
-                                        pduFrames.Clear();
+                                        xml.AppendLine("<Command Value=\"NextFrame\" />");
                                     }
+                                    multipleFrames = true;
                                 }
                                 else
                                 {
-                                    xml.AppendLine("<NextFrame Value=\"" + GXCommon.ToHex(data.Data.Data, false, data.Data.Position, data.Data.Size - data.Data.Position) + "\" />");
-                                }
-                                if (data.MoreData != RequestTypes.DataBlock)
-                                {
-                                    multipleFrames = false;
+                                    msg.Command = data.Command;
+                                    xml.AppendStartTag(data.Command);
+                                    xml.AppendEndTag(data.Command);
                                 }
                             }
                             else
                             {
-                                if (!PduOnly)
+                                if (multipleFrames || (data.MoreData & Enums.RequestTypes.Frame) != 0)
                                 {
-                                    xml.AppendLine("<PDU>");
-                                }
-                                if (pduFrames.Size != 0)
-                                {
-                                    pduFrames.Set(data.Data.Data);
-                                    xml.AppendLine(PduToXml(pduFrames, true, true, msg));
-                                    pduFrames.Clear();
-                                }
-                                else
-                                {
-                                    if (data.Command == Command.Snrm || data.Command == Command.Ua)
+                                    if (CompletePdu)
                                     {
-                                        xml.AppendStartTag(data.Command);
-                                        PduToXml(xml, data.Data, true, true, true, msg);
-                                        xml.AppendEndTag(data.Command);
-                                        xml.sb.Length += 2;
+                                        pduFrames.Set(data.Data.Data);
+                                        if (data.MoreData == RequestTypes.None)
+                                        {
+                                            xml.AppendLine(PduToXml(pduFrames, true, OmitXmlNameSpace, msg));
+                                            pduFrames.Clear();
+                                        }
                                     }
                                     else
                                     {
-                                        if (CompletePdu)
+                                        xml.AppendLine("<NextFrame Value=\"" + GXCommon.ToHex(data.Data.Data, false, data.Data.Position, data.Data.Size - data.Data.Position) + "\" />");
+                                    }
+                                    // The last segment has no Frame flag of its own.
+                                    multipleFrames = (data.MoreData & RequestTypes.Frame) != 0;
+                                }
+                                else
+                                {
+                                    if (!PduOnly)
+                                    {
+                                        xml.AppendLine("<PDU>");
+                                    }
+                                    if (pduFrames.Size != 0)
+                                    {
+                                        pduFrames.Set(data.Data.Data);
+                                        xml.AppendLine(PduToXml(pduFrames, true, OmitXmlNameSpace, msg));
+                                        pduFrames.Clear();
+                                    }
+                                    else
+                                    {
+                                        if (data.Command == Command.Snrm || data.Command == Command.Ua)
                                         {
-                                            pduFrames.Set(data.Data.Data);
-                                            if (data.MoreData == RequestTypes.None)
-                                            {
-                                                xml.AppendLine(PduToXml(pduFrames, true, true, msg));
-                                                pduFrames.Clear();
-                                            }
+                                            xml.AppendStartTag(data.Command);
+                                            PduToXml(xml, data.Data, true, true, true, msg);
+                                            xml.AppendEndTag(data.Command);
+                                            xml.sb.Length += 2;
                                         }
                                         else
                                         {
-                                            xml.AppendLine(PduToXml(data.Data, OmitXmlDeclaration, OmitXmlNameSpace, msg));
+                                            if (CompletePdu)
+                                            {
+                                                pduFrames.Set(data.Data.Data);
+                                                if (data.MoreData == RequestTypes.None)
+                                                {
+                                                    xml.AppendLine(PduToXml(pduFrames, true, OmitXmlNameSpace, msg));
+                                                    pduFrames.Clear();
+                                                }
+                                            }
+                                            else
+                                            {
+                                                xml.AppendLine(PduToXml(data.Data, !PduOnly || OmitXmlDeclaration, OmitXmlNameSpace, msg));
+                                            }
                                         }
                                     }
-                                }
-                                // Remove \r\n.
-                                xml.sb.Length -= Environment.NewLine.Length;
-                                if (!PduOnly)
-                                {
-                                    xml.AppendLine("</PDU>");
+                                    // Remove \r\n.
+                                    xml.sb.Length -= Environment.NewLine.Length;
+                                    if (!PduOnly)
+                                    {
+                                        xml.AppendLine("</PDU>");
+                                    }
                                 }
                             }
                         }
@@ -1482,7 +1566,7 @@ namespace Gurux.DLMS
                     msg.MoreData = data.MoreData;
                     msg.SourceAddress = data.SourceAddress;
                     msg.TargetAddress = data.TargetAddress;
-                    string pdu = PduToXml(data.Data, OmitXmlDeclaration, OmitXmlNameSpace, msg);
+                    string pdu = PduToXml(data.Data, !PduOnly || OmitXmlDeclaration, OmitXmlNameSpace, msg);
                     if (!PduOnly)
                     {
                         xml.AppendLine("<WRAPPER len=\"" + xml.IntegerToHex(data.Data.Size, 0, Hex) + "\" >");
@@ -1949,6 +2033,11 @@ namespace Gurux.DLMS
             return PduToXml(new GXByteBuffer(value));
         }
 
+        /// <summary>
+        /// Decodes HDLC negotiation parameters and appends their XML representation.
+        /// </summary>
+        /// <param name="data">The protocol data buffer to decode.</param>
+        /// <param name="xml">The destination for translated XML and diagnostic comments.</param>
         private void GetUa(GXByteBuffer data, GXDLMSTranslatorStructure xml)
         {
             data.GetUInt8(); // Skip FromatID
@@ -2017,12 +2106,24 @@ namespace Gurux.DLMS
             return PduToXml(value, OmitXmlDeclaration, OmitXmlNameSpace, null);
         }
 
+        /// <summary>
+        /// Decodes a DLMS application PDU into the selected XML dialect.
+        /// </summary>
+        /// <param name="value">The value to convert or append.</param>
+        /// <param name="omitDeclaration">Whether to omit the XML declaration.</param>
+        /// <param name="omitNameSpace">Whether to omit the XML namespace wrapper.</param>
+        /// <param name="arg">The translated-message metadata to update.</param>
+        /// <returns>The translated XML representation of the PDU.</returns>
         private string PduToXml(GXByteBuffer value, bool omitDeclaration, bool omitNameSpace, GXDLMSTranslatorMessage arg)
         {
             GXDLMSTranslatorStructure xml = new GXDLMSTranslatorStructure(OutputType, OmitXmlNameSpace, Hex, ShowStringAsHex, Comments, tags);
             return PduToXml(xml, value, omitDeclaration, omitNameSpace, true, arg);
         }
 
+        /// <summary>
+        /// Decodes PLC discovery-request parameters and appends their XML representation.
+        /// </summary>
+        /// <param name="data">The protocol data buffer to decode.</param>
         private void HandleDiscoverRequest(GXReplyData data)
         {
             byte responseProbability = data.Data.GetUInt8();
@@ -2035,6 +2136,11 @@ namespace Gurux.DLMS
             data.Xml.AppendLine("<ICEqualCredit Value=\"" + icEqualCredit.ToString() + "\" />");
         }
 
+        /// <summary>
+        /// Decodes PLC registration system titles and addresses and appends their XML representation.
+        /// </summary>
+        /// <param name="interfaceType">The transport interface used by the message.</param>
+        /// <param name="data">The protocol data buffer to decode.</param>
         private void HandleRegisterRequest(InterfaceType interfaceType, GXReplyData data)
         {
             //Get System title.
@@ -2061,6 +2167,11 @@ namespace Gurux.DLMS
             }
         }
 
+        /// <summary>
+        /// Decodes discovered PLC system titles and the optional alarm descriptor into XML.
+        /// </summary>
+        /// <param name="settings">The session settings used for protocol addressing, negotiation and data conversion.</param>
+        /// <param name="data">The protocol data buffer to decode.</param>
         private void HandleDiscoverResponse(GXDLMSSettings settings, GXReplyData data)
         {
             byte count = data.Data.GetUInt8();
@@ -2088,6 +2199,16 @@ namespace Gurux.DLMS
             }
         }
 
+        /// <summary>
+        /// Decodes a DLMS application PDU into the selected XML dialect.
+        /// </summary>
+        /// <param name="xml">The destination for translated XML and diagnostic comments.</param>
+        /// <param name="value">The value to convert or append.</param>
+        /// <param name="omitDeclaration">Whether to omit the XML declaration.</param>
+        /// <param name="omitNameSpace">Whether to omit the XML namespace wrapper.</param>
+        /// <param name="allowUnknownCommand">Whether an unrecognized command can be emitted without failing translation.</param>
+        /// <param name="msg">The translated-message metadata to update.</param>
+        /// <returns>The translated XML representation of the PDU.</returns>
         internal string PduToXml(GXDLMSTranslatorStructure xml,
             GXByteBuffer value,
             bool omitDeclaration,
@@ -2125,7 +2246,7 @@ namespace Gurux.DLMS
                     case (byte)Command.Aarq:
                         value.Position = 0;
                         settings.SourceSystemTitle = null;
-                        GXAPDU.ParsePDU(settings, settings.Cipher, value, xml);
+                        GXAPDU.ParsePDU(settings, settings.Cipher, value, xml, null);
                         //Update new dedicated key.
                         if (settings.Cipher != null && settings.Cipher.DedicatedKey != null)
                         {
@@ -2163,7 +2284,7 @@ namespace Gurux.DLMS
                         settings = new GXDLMSSettings(false, InterfaceType.HDLC);
                         GetCiphering(settings, true);
                         settings.SourceSystemTitle = null;
-                        GXAPDU.ParsePDU(settings, settings.Cipher, value, xml);
+                        GXAPDU.ParsePDU(settings, settings.Cipher, value, xml, null);
                         if (msg != null)
                         {
                             msg.SystemTitle = settings.SourceSystemTitle;
@@ -2186,6 +2307,23 @@ namespace Gurux.DLMS
                         break;
                     case (byte)Command.AccessRequest:
                         GXDLMSLNCommandHandler.HandleAccessRequest(settings, null, value, null, xml, Command.None);
+                        break;
+                    case (byte)Command.DataNotificationConfirm:
+                        // The confirmation has no DataValue body. Keep the optional
+                        // date-time as wire bytes, including unspecified fields.
+                        uint confirmationInvokeId = value.GetUInt32();
+                        int confirmationTimeLength = value.GetUInt8();
+                        if ((confirmationTimeLength != 0 && confirmationTimeLength != 12)
+                            || value.Available != confirmationTimeLength)
+                        {
+                            throw new ArgumentException("Invalid Data-Notification-Confirm length.");
+                        }
+                        byte[] confirmationTime = new byte[confirmationTimeLength];
+                        value.Get(confirmationTime);
+                        xml.AppendStartTag(Command.DataNotificationConfirm);
+                        xml.AppendLine(TranslatorTags.LongInvokeId, null, xml.IntegerToHex(confirmationInvokeId, 8));
+                        xml.AppendLine(TranslatorTags.DateTime, null, GXCommon.ToHex(confirmationTime, false));
+                        xml.AppendEndTag(Command.DataNotificationConfirm);
                         break;
                     case (byte)Command.DataNotification:
                         data.Xml = xml;
@@ -2308,6 +2446,7 @@ namespace Gurux.DLMS
                         {
                             int originalPosition = value.Position;
                             int len2 = xml.GetXmlLength();
+                            bool commentStarted = false;
                             try
                             {
                                 --value.Position;
@@ -2343,8 +2482,10 @@ namespace Gurux.DLMS
                                         GXByteBuffer data2 = new GXByteBuffer(GXSecure.DecryptAesGcm(p, value));
                                         xml.AppendComment("Invocation Counter: " + p.InvocationCounter.ToString());
                                         xml.StartComment("Decrypt data: " + data2.ToString());
+                                        commentStarted = true;
                                         PduToXml(xml, data2, omitDeclaration, omitNameSpace, false, msg);
                                         xml.EndComment();
+                                        commentStarted = false;
                                     }
                                 }
                             }
@@ -2355,10 +2496,14 @@ namespace Gurux.DLMS
                                 {
                                     msg.Command = (Command)cmd;
                                 }
+                                if (commentStarted)
+                                {
+                                    xml.EndComment();
+                                }
                                 xml.SetXmlLength(len2);
                                 xml.AppendComment("Decrypt failed. Different block cipher or authentiocation key is used to generate this.");
                                 value.Position = originalPosition;
-                                break;
+                                // Keep the opaque protected bytes even if optional decryption failed.
                             }
                             value.Position = originalPosition;
                         }
@@ -2636,6 +2781,11 @@ namespace Gurux.DLMS
             }
         }
 
+        /// <summary>
+        /// Converts the XML document nodes into the PDU encoding state.
+        /// </summary>
+        /// <param name="doc">The XML document containing protocol messages.</param>
+        /// <param name="s">The XML encoding state, including session settings, value formats and output buffers.</param>
         private static void ReadAllNodes(XmlDocument doc, GXDLMSXmlSettings s)
         {
             if (doc != null)
@@ -2688,7 +2838,9 @@ namespace Gurux.DLMS
                 case (byte)Command.DedInitiateRequest:
                     if (s.settings.Cipher == null)
                     {
-                        throw new Exception("Security level is None.");
+                        // The XML already contains protected bytes. Reconstructing
+                        // that envelope does not require keys or a fresh encryption.
+                        s.settings.Cipher = new Secure.GXCiphering(null);
                     }
                     s.settings.IsServer = false;
                     tmp = GXCommon.HexToBytes(GetValue(node, s));
@@ -2703,6 +2855,7 @@ namespace Gurux.DLMS
                 case (byte)Command.WriteResponse:
                 case (byte)Command.MethodResponse:
                 case (byte)Command.ReleaseResponse:
+                case (int)Command.DataNotificationConfirm:
                 case (int)Command.DataNotification:
                 case (int)Command.AccessResponse:
                 case (int)Command.InitiateResponse:
@@ -2726,7 +2879,9 @@ namespace Gurux.DLMS
                     tmp = GXCommon.HexToBytes(GetValue(node, s));
                     if (s.settings.Cipher == null)
                     {
-                        throw new Exception("Security level is None.");
+                        // The XML already contains protected bytes. Reconstructing
+                        // that envelope does not require keys or a fresh encryption.
+                        s.settings.Cipher = new Secure.GXCiphering(null);
                     }
                     s.settings.Cipher.Security = (Security)tmp[0];
                     s.data.Set(tmp);
@@ -2754,6 +2909,7 @@ namespace Gurux.DLMS
         /// <param name="node">XML node.</param>
         /// <param name="s">XML Settings.</param>
         /// <param name="tag">XML tag.</param>
+        /// <returns>True if the association XML tag was recognized and processed; otherwise false.</returns>
         private static bool HandleAarqAare(XmlNode node, GXDLMSXmlSettings s, int tag)
         {
             string str;
@@ -2822,6 +2978,8 @@ namespace Gurux.DLMS
                     {
                         GXByteBuffer bb = new GXByteBuffer();
                         tmp = GXCommon.HexToBytes(GetValue(node, s));
+                        GXCommon.SetObjectCount(1 + GXCommon.GetObjectCountSizeInBytes(tmp.Length) + tmp.Length, bb);
+                        bb.SetUInt8(BerType.OctetString);
                         GXCommon.SetObjectCount(tmp.Length, bb);
                         bb.Set(tmp);
                         if (s.settings.IsServer)
@@ -2844,8 +3002,8 @@ namespace Gurux.DLMS
                     break;
                 case 0xBE06:
                 case 0xBE01:
-                    //NegotiatedDlmsVersionNumber or ProposedDlmsVersionNumber is skipped.
-                    s.settings.DLMSVersion = byte.Parse(GetValue(node, s));
+                    //NegotiatedDlmsVersionNumber or ProposedDlmsVersionNumber.
+                    s.settings.DLMSVersion = checked((byte)s.ParseInt(GetValue(node, s)));
                     break;
                 case 0xBE04:
                     //VaaName is not needed.
@@ -2889,7 +3047,7 @@ namespace Gurux.DLMS
                     s.settings.UserId = s.ParseInt(GetValue(node, s));
                     break;
                 case (int)TranslatorGeneralTags.CalledAeInvocationId:
-                    s.settings.UserId = s.ParseInt(GetValue(node, s));
+                    if (s.command == Command.Aare) s.settings.UserId = s.ParseInt(GetValue(node, s));
                     s.attributeDescriptor.SetUInt8(0xA5);
                     s.attributeDescriptor.SetUInt8(03);
                     s.attributeDescriptor.SetUInt8(BerType.Integer);
@@ -3040,7 +3198,7 @@ namespace Gurux.DLMS
                         {
                             if (childNode.NodeType == XmlNodeType.Element)
                             {
-                                s.attributeDescriptor.SetUInt8((byte)TranslatorSimpleTags.GetInitiate(GetValue(childNode, s)));
+                                s.attributeDescriptor.SetUInt8((byte)TranslatorSimpleTags.GetInitiateByName(GetValue(childNode, s)));
                             }
                         }
                         return false;
@@ -3057,9 +3215,9 @@ namespace Gurux.DLMS
                 case (int)TranslatorTags.CalledAEQualifier:
                     tmp = GXCommon.HexToBytes(GetValue(node, s));
                     s.attributeDescriptor.SetUInt8((byte)(tag == (int)TranslatorTags.CalledAPTitle ? 0xA2 : 0xA3));
-                    s.attributeDescriptor.SetUInt8(03);
+                    GXCommon.SetObjectCount(1 + GXCommon.GetObjectCountSizeInBytes(tmp.Length) + tmp.Length, s.attributeDescriptor);
                     s.attributeDescriptor.SetUInt8(BerType.OctetString);
-                    s.attributeDescriptor.SetUInt8((byte)tmp.Length);
+                    GXCommon.SetObjectCount(tmp.Length, s.attributeDescriptor);
                     s.attributeDescriptor.Set(tmp);
                     break;
                 case (int)TranslatorTags.CalledAPInvocationId:
@@ -3090,6 +3248,13 @@ namespace Gurux.DLMS
             return true;
         }
 
+        /// <summary>
+        /// Encodes an XML data-type node and its value into a DLMS data buffer.
+        /// </summary>
+        /// <param name="node">The XML node to interpret.</param>
+        /// <param name="s">The XML encoding state, including session settings, value formats and output buffers.</param>
+        /// <param name="tag">The internal identifier or XML name of the element.</param>
+        /// <returns>The buffer containing the encoded DLMS data value.</returns>
         private static GXByteBuffer UpdateDataType(XmlNode node, GXDLMSXmlSettings s, int tag)
         {
             GXByteBuffer preData = null;
@@ -3099,7 +3264,7 @@ namespace Gurux.DLMS
                 s.template = true;
                 return preData;
             }
-            switch ((DataType)(tag - GXDLMS.DATA_TYPE_OFFSET))
+            switch ((DataType)(tag - GXDLMS.DataTypeOffset))
             {
                 case DataType.Array:
                     s.data.SetUInt8(DataType.Array);
@@ -3150,7 +3315,7 @@ namespace Gurux.DLMS
                     GXCommon.SetData(s.settings, s.data, DataType.Int64, s.ParseLong(GetValue(node, s)));
                     break;
                 case DataType.Int8:
-                    GXCommon.SetData(s.settings, s.data, DataType.Int8, s.ParseShort(GetValue(node, s)));
+                    GXCommon.SetData(s.settings, s.data, DataType.Int8, s.ParseSignedByte(GetValue(node, s)));
                     break;
                 case DataType.None:
                     GXCommon.SetData(s.settings, s.data, DataType.None, null);
@@ -3207,6 +3372,13 @@ namespace Gurux.DLMS
             return preData;
         }
 
+        /// <summary>
+        /// Reads a framing or address node into the session settings when the tag is recognized.
+        /// </summary>
+        /// <param name="node">The XML node to interpret.</param>
+        /// <param name="s">The XML encoding state, including session settings, value formats and output buffers.</param>
+        /// <param name="tag">The internal identifier or XML name of the element.</param>
+        /// <returns>True if the node was recognized as a framing or address element; otherwise false.</returns>
         private static bool GetFrame(XmlNode node, GXDLMSXmlSettings s, int tag)
         {
             bool found = true;
@@ -3232,6 +3404,12 @@ namespace Gurux.DLMS
             return found;
         }
 
+        /// <summary>
+        /// Extracts a node value using the conventions of the selected XML dialect.
+        /// </summary>
+        /// <param name="node">The XML node to interpret.</param>
+        /// <param name="s">The XML encoding state, including session settings, value formats and output buffers.</param>
+        /// <returns>The value extracted from the node using the current XML dialect.</returns>
         private static string GetValue(XmlNode node, GXDLMSXmlSettings s)
         {
             if (s.OutputType == TranslatorOutputType.StandardXml)
@@ -3252,6 +3430,12 @@ namespace Gurux.DLMS
             }
         }
 
+        /// <summary>
+        /// Parses an XML data-access error name into its DLMS error code.
+        /// </summary>
+        /// <param name="type">The data type or XML dialect used for the conversion.</param>
+        /// <param name="value">The value to convert or append.</param>
+        /// <returns>The protocol value corresponding to the XML name.</returns>
         static ErrorCode ValueOfErrorCode(TranslatorOutputType type,
                                           String value)
         {
@@ -3265,6 +3449,12 @@ namespace Gurux.DLMS
             }
         }
 
+        /// <summary>
+        /// Formats a DLMS data-access error code using the selected XML dialect.
+        /// </summary>
+        /// <param name="type">The data type or XML dialect used for the conversion.</param>
+        /// <param name="value">The value to convert or append.</param>
+        /// <returns>The XML name corresponding to the protocol value.</returns>
         internal static String ErrorCodeToString(TranslatorOutputType type,
                 ErrorCode value)
         {
@@ -3278,13 +3468,20 @@ namespace Gurux.DLMS
             }
         }
 
+        /// <summary>
+        /// Encodes an XML date or time value into the PDU data buffer.
+        /// </summary>
+        /// <param name="node">The XML node to interpret.</param>
+        /// <param name="s">The XML encoding state, including session settings, value formats and output buffers.</param>
+        /// <param name="preData">The existing data buffer to extend with the encoded value.</param>
+        /// <returns>The buffer containing the encoded date or time value.</returns>
         static GXByteBuffer UpdateDateTime(XmlNode node, GXDLMSXmlSettings s, GXByteBuffer preData)
         {
             byte[] tmp;
             if (s.requestType != 0xFF)
             {
                 preData = UpdateDataType(node, s,
-                                         (int)DataType.DateTime + GXDLMS.DATA_TYPE_OFFSET);
+                                         (int)DataType.DateTime + GXDLMS.DataTypeOffset);
             }
             else
             {
@@ -3306,6 +3503,87 @@ namespace Gurux.DLMS
             return preData;
         }
 
+        /// <summary>
+        /// Reads notification-confirmation fields into the PDU encoding state.
+        /// </summary>
+        /// <param name="node">The XML node to interpret.</param>
+        /// <param name="s">The XML encoding state, including session settings, value formats and output buffers.</param>
+        private static void ReadNotificationConfirm(XmlNode node, GXDLMSXmlSettings s)
+        {
+            bool hasInvokeId = false, hasTime = false;
+            uint invokeId = 0;
+            byte[] time = null;
+            foreach (XmlNode child in node.ChildNodes)
+            {
+                if (child.NodeType != XmlNodeType.Element)
+                {
+                    continue;
+                }
+                foreach (XmlNode nested in child.ChildNodes)
+                {
+                    if (nested.NodeType == XmlNodeType.Element)
+                    {
+                        throw new ArgumentException("Data-Notification-Confirm fields must be scalar.");
+                    }
+                }
+                string name = s.OutputType == TranslatorOutputType.SimpleXml
+                    ? child.Name.ToLowerInvariant() : child.LocalName;
+                int field;
+                if (!s.tags.TryGetValue(name, out field))
+                {
+                    throw new ArgumentException("Invalid Data-Notification-Confirm field.");
+                }
+                if (field == (int)TranslatorTags.LongInvokeId && !hasInvokeId && !hasTime)
+                {
+                    long parsed = s.ParseLong(GetValue(child, s));
+                    if (parsed < 0 || parsed > uint.MaxValue)
+                    {
+                        throw new ArgumentException("Invalid long invoke ID.");
+                    }
+                    invokeId = (uint)parsed;
+                    hasInvokeId = true;
+                }
+                else if (field == (int)TranslatorTags.DateTime && hasInvokeId && !hasTime)
+                {
+                    StringBuilder hex = new StringBuilder();
+                    foreach (char character in GetValue(child, s) ?? string.Empty)
+                    {
+                        if (char.IsWhiteSpace(character))
+                        {
+                            continue;
+                        }
+                        if (!Uri.IsHexDigit(character))
+                        {
+                            throw new ArgumentException("Invalid confirmation date-time hex.");
+                        }
+                        hex.Append(character);
+                    }
+                    if (hex.Length != 0 && hex.Length != 24)
+                    {
+                        throw new ArgumentException("Invalid confirmation date-time length.");
+                    }
+                    time = GXCommon.HexToBytes(hex.ToString());
+                    hasTime = true;
+                }
+                else
+                {
+                    throw new ArgumentException("Invalid Data-Notification-Confirm field order or duplicate field.");
+                }
+            }
+            if (!hasInvokeId || !hasTime)
+            {
+                throw new ArgumentException("Data-Notification-Confirm requires long invoke ID and date-time fields.");
+            }
+            s.data.SetUInt32(invokeId);
+            s.data.SetUInt8((byte)time.Length);
+            s.data.Set(time);
+        }
+
+        /// <summary>
+        /// Converts an XML protocol node and its children into the PDU encoding state.
+        /// </summary>
+        /// <param name="node">The XML node to interpret.</param>
+        /// <param name="s">The XML encoding state, including session settings, value formats and output buffers.</param>
         private static void ReadNode(
             XmlNode node, GXDLMSXmlSettings s)
         {
@@ -3344,6 +3622,11 @@ namespace Gurux.DLMS
                         tag == (int)TranslatorTags.PduCse))
                 {
                     GetCommand(node, s, tag);
+                    if (s.command == Command.DataNotificationConfirm)
+                    {
+                        ReadNotificationConfirm(node, s);
+                        return;
+                    }
                 }
             }
             else if (s.command == Command.Aarq ||
@@ -3358,9 +3641,9 @@ namespace Gurux.DLMS
                     return;
                 }
             }
-            else if (tag >= GXDLMS.DATA_TYPE_OFFSET)
+            else if (tag >= GXDLMS.DataTypeOffset)
             {
-                if (tag == (int)DataType.DateTime + GXDLMS.DATA_TYPE_OFFSET ||
+                if (tag == (int)DataType.DateTime + GXDLMS.DataTypeOffset ||
                    (s.command == Command.EventNotification && s.attributeDescriptor.Size == 0))
                 {
                     preData = UpdateDateTime(node, s, preData);
@@ -3371,7 +3654,7 @@ namespace Gurux.DLMS
                 }
                 else
                 {
-                    if (s.command == Command.MethodResponse)
+                    if (s.command == Command.MethodResponse && s.requestType != (byte)ActionResponseType.Normal)
                     {
                         //Add Data-Access-Result.
                         s.attributeDescriptor.SetUInt8(0);
@@ -3407,7 +3690,7 @@ namespace Gurux.DLMS
                         }
                         else
                         {
-                            ServiceError se = TranslatorSimpleTags.GetServiceError(str);
+                            ServiceError se = TranslatorSimpleTags.GetServiceErrorByName(str);
                             s.attributeDescriptor.SetUInt8(se);
                             s.attributeDescriptor.SetUInt8(TranslatorSimpleTags.GetError(se, GetValue(node, s)));
                         }
@@ -3565,7 +3848,8 @@ namespace Gurux.DLMS
                         {
                             s.settings.ServiceClass = ServiceClass.UnConfirmed;
                         }
-                        s.settings.longInvokeID = (UInt16)(value & 0xFFFFFFF);
+                        s.longInvokeId = value;
+                        s.settings.longInvokeID = value & 0xFFFFFF;
                         break;
                     case 0x88:
                         //ResponderACSERequirement
@@ -3585,7 +3869,7 @@ namespace Gurux.DLMS
                     case (int)TranslatorTags.AttributeId:
                         s.attributeDescriptor.SetUInt8((byte)s.ParseShort(GetValue(node, s)));
                         //Add AccessSelection.
-                        if (s.command != Command.AccessRequest &&
+                        if (s.command != Command.AccessRequest && s.command != Command.AccessResponse &&
                             s.command != Command.EventNotification)
                         {
                             s.attributeDescriptor.SetUInt8(0);
@@ -3630,7 +3914,10 @@ namespace Gurux.DLMS
                     case (int)TranslatorTags.MethodId:
                         s.attributeDescriptor.SetUInt8((byte)s.ParseShort(GetValue(node, s)));
                         //Add MethodInvocationParameters
-                        s.attributeDescriptor.SetUInt8(0);
+                        if (s.command != Command.AccessRequest && s.command != Command.AccessResponse)
+                        {
+                            s.attributeDescriptor.SetUInt8(0);
+                        }
                         break;
                     case (int)TranslatorTags.Result:
                     case (int)TranslatorTags.Pblock:
@@ -3749,24 +4036,25 @@ namespace Gurux.DLMS
                     case (int)TranslatorTags.PduDlms:
                         break;
                     case (int)TranslatorTags.ListOfAccessRequestSpecification:
-                        s.attributeDescriptor.SetUInt8((byte)node.ChildNodes.Count);
+                        if (s.command == Command.AccessResponse) s.attributeDescriptor.SetUInt8(1);
+                        GXCommon.SetObjectCount(node.ChildNodes.Count, s.attributeDescriptor);
                         break;
                     case (int)TranslatorTags.AccessRequestSpecification:
                         break;
                     case (int)TranslatorTags.AccessRequestListOfData:
-                        s.attributeDescriptor.SetUInt8((byte)node.ChildNodes.Count);
+                        GXCommon.SetObjectCount(node.ChildNodes.Count, s.attributeDescriptor);
                         break;
                     case (int)TranslatorTags.AccessResponseBody:
                         break;
                     case (int)TranslatorTags.ListOfAccessResponseSpecification:
-                        s.data.SetUInt8((byte)node.ChildNodes.Count);
+                        GXCommon.SetObjectCount(node.ChildNodes.Count, s.data);
                         break;
                     case (int)TranslatorTags.AccessResponseSpecification:
                         break;
                     case (int)TranslatorTags.AccessResponseListOfData:
                         // Add access-response-list-of-data. Optional
-                        s.data.SetUInt8(0);
-                        s.data.SetUInt8((byte)node.ChildNodes.Count);
+                        if (s.attributeDescriptor.Size == 0) s.data.SetUInt8(0);
+                        GXCommon.SetObjectCount(node.ChildNodes.Count, s.data);
                         break;
                     case (int)TranslatorTags.SingleResponse:
                         break;
@@ -3959,6 +4247,14 @@ namespace Gurux.DLMS
             }
         }
 
+        /// <summary>
+        /// Encodes the next compact-array value according to its type description.
+        /// </summary>
+        /// <param name="s">The XML encoding state, including session settings, value formats and output buffers.</param>
+        /// <param name="dt">The compact-array type description for the value.</param>
+        /// <param name="tmp2">The destination buffer for the encoded compact-array values.</param>
+        /// <param name="values">The textual compact-array values to encode.</param>
+        /// <param name="pos">The current value position, advanced as values are consumed.</param>
         private static void AppendValue(GXDLMSXmlSettings s, object dt, GXByteBuffer tmp2, string[] values, ref int pos)
         {
             GXByteBuffer tmp = new GXByteBuffer();
@@ -3998,11 +4294,16 @@ namespace Gurux.DLMS
             }
         }
 
+        /// <summary>
+        /// Encodes compact-array values from an XML node.
+        /// </summary>
+        /// <param name="s">The XML encoding state, including session settings, value formats and output buffers.</param>
+        /// <param name="node">The XML node to interpret.</param>
         private static void GetNodeValues(GXDLMSXmlSettings s, XmlNode node)
         {
             s.data.Position = 2;
             GXDataInfo info = new GXDataInfo();
-            List<object> types = (List<object>)GXCommon.GetCompactArray(null, s.data, info, true);
+            List<object> types = (List<object>)GXCommon.GetCompactArray(s.data, info, true);
             object dt;
             s.data.Position = 0;
             GXByteBuffer tmp2 = new GXByteBuffer();
@@ -4029,6 +4330,12 @@ namespace Gurux.DLMS
             s.data.Set(tmp2);
         }
 
+        /// <summary>
+        /// Encodes the compact-array type description from an XML node.
+        /// </summary>
+        /// <param name="s">The XML encoding state, including session settings, value formats and output buffers.</param>
+        /// <param name="node">The XML node to interpret.</param>
+        /// <param name="addCount">Whether to include the encoded element count.</param>
         private static void GetNodeTypes(GXDLMSXmlSettings s, XmlNode node, bool addCount)
         {
             int len = node.ChildNodes.Count;
@@ -4056,7 +4363,7 @@ namespace Gurux.DLMS
                     }
                 }
                 int tag = s.tags[str];
-                byte type = (byte)(tag - GXDLMS.DATA_TYPE_OFFSET);
+                byte type = (byte)(tag - GXDLMS.DataTypeOffset);
                 if (type == (byte)DataType.Structure || type == (byte)DataType.Array)
                 {
                     s.data.SetUInt8(type);
@@ -4078,6 +4385,11 @@ namespace Gurux.DLMS
             }
         }
 
+        /// <summary>
+        /// Encodes the hexadecimal octet-string value of an XML node.
+        /// </summary>
+        /// <param name="node">The XML node to interpret.</param>
+        /// <param name="s">The XML encoding state, including session settings, value formats and output buffers.</param>
         private static void GetOctetString(XmlNode node, GXDLMSXmlSettings s)
         {
             GXByteBuffer bb = new GXByteBuffer();
@@ -4085,6 +4397,11 @@ namespace Gurux.DLMS
             GXCommon.SetData(s.settings, s.data, DataType.OctetString, bb.Array());
         }
 
+        /// <summary>
+        /// Encodes the 32-bit floating-point value of an XML node.
+        /// </summary>
+        /// <param name="node">The XML node to interpret.</param>
+        /// <param name="s">The XML encoding state, including session settings, value formats and output buffers.</param>
         private static void GetFloat32(XmlNode node, GXDLMSXmlSettings s)
         {
             GXByteBuffer bb = new GXByteBuffer();
@@ -4092,6 +4409,11 @@ namespace Gurux.DLMS
             GXCommon.SetData(s.settings, s.data, DataType.Float32, bb.GetFloat());
         }
 
+        /// <summary>
+        /// Encodes the 64-bit floating-point value of an XML node.
+        /// </summary>
+        /// <param name="node">The XML node to interpret.</param>
+        /// <param name="s">The XML encoding state, including session settings, value formats and output buffers.</param>
         private static void GetFloat64(XmlNode node, GXDLMSXmlSettings s)
         {
             GXByteBuffer bb = new GXByteBuffer();
@@ -4102,8 +4424,8 @@ namespace Gurux.DLMS
         /// <summary>
         /// Convert xml to hex string.
         /// </summary>
-        /// <param name="xml"></param>
-        /// <returns></returns>
+        /// <param name="xml">XML representation to convert or load.</param>
+        /// <returns>Encoded DLMS PDU represented as hexadecimal.</returns>
         public string XmlToHexPdu(string xml)
         {
             return GXCommon.ToHex(XmlToPdu(xml), false);
@@ -4124,6 +4446,7 @@ namespace Gurux.DLMS
         /// </summary>
         /// <param name="xml">Converted xml.</param>
         /// <returns>Converted bytes.</returns>
+        /// <param name="s">XML translation settings.</param>
         internal byte[] XmlToPdu(string xml, GXDLMSXmlSettings s)
         {
             XmlDocument doc = new XmlDocument();
@@ -4158,6 +4481,13 @@ namespace Gurux.DLMS
                 case Command.SetResponse:
                 case Command.MethodRequest:
                 case Command.MethodResponse:
+                    // Normal ACTION has an OPTIONAL return value. The Data node
+                    // writes its GetDataResult choice; absent ReturnParameters
+                    // still needs the explicit A-XDR presence byte.
+                    if (s.command == Command.MethodResponse && s.requestType == (byte)ActionResponseType.Normal && s.attributeDescriptor.Size == 1)
+                    {
+                        s.attributeDescriptor.SetUInt8(0);
+                    }
                     ln = new GXDLMSLNParameters(s.settings, 0, s.command, s.requestType,
                                                 s.attributeDescriptor, s.data, 0xff, Command.None);
                     GXDLMS.GetLNPdu(ln, bb);
@@ -4213,7 +4543,7 @@ namespace Gurux.DLMS
                     break;
                 case Command.Aarq:
                 case Command.GloInitiateRequest:
-                    GXAPDU.GenerateAarq(s.settings, s.settings.Cipher, s.data, bb);
+                    GXAPDU.GenerateAarq(s.settings, s.settings.Cipher, s.data, bb, s.attributeDescriptor);
                     break;
                 case Command.Aare:
                 case Command.GloInitiateResponse:
@@ -4264,14 +4594,20 @@ namespace Gurux.DLMS
                     GXDLMS.GetLNPdu(ln, bb);
                     break;
                 case Command.AccessRequest:
-                    ln = new GXDLMSLNParameters(s.settings, 0, s.command, s.requestType,
+                    ln = new GXDLMSLNParameters(s.settings, s.longInvokeId ?? 0, s.command, s.requestType,
                                                 s.attributeDescriptor, s.data, 0xff, Command.None);
+                    ln.time = s.time;
                     GXDLMS.GetLNPdu(ln, bb);
                     break;
                 case Command.AccessResponse:
-                    ln = new GXDLMSLNParameters(s.settings, 0, s.command, s.requestType,
+                    ln = new GXDLMSLNParameters(s.settings, s.longInvokeId ?? 0, s.command, s.requestType,
                                                 s.attributeDescriptor, s.data, 0xff, Command.None);
+                    ln.time = s.time;
                     GXDLMS.GetLNPdu(ln, bb);
+                    break;
+                case Command.DataNotificationConfirm:
+                    bb.SetUInt8(s.command);
+                    bb.Set(s.data);
                     break;
                 case Command.DataNotification:
                     ln = new GXDLMSLNParameters(s.settings, 0, s.command, s.requestType,
@@ -4325,6 +4661,11 @@ namespace Gurux.DLMS
             return bb.Array();
         }
 
+        /// <summary>
+        /// Encodes the data values in a collection of XML nodes.
+        /// </summary>
+        /// <param name="nodes">The XML nodes to interpret.</param>
+        /// <param name="s">The XML encoding state, including session settings, value formats and output buffers.</param>
         private void GetAllDataNodes(XmlNodeList nodes, GXDLMSXmlSettings s)
         {
             GXByteBuffer preData;
@@ -4380,7 +4721,6 @@ namespace Gurux.DLMS
         /// </summary>
         /// <param name="data">Data to parse as a hex string.</param>
         /// <param name="xml">Generated xml.</param>
-        /// <returns></returns>
         public void DataToXml(string data, out string xml)
         {
             GXByteBuffer bb = new GXByteBuffer();
@@ -4393,7 +4733,6 @@ namespace Gurux.DLMS
         /// </summary>
         /// <param name="data">Data to parse.</param>
         /// <param name="xml">Generated xml.</param>
-        /// <returns></returns>
         public void DataToXml(byte[] data, out string xml)
         {
             DataToXml(new GXByteBuffer(data), out xml);
@@ -4428,8 +4767,8 @@ namespace Gurux.DLMS
         /// <summary>
         /// Convert data to xml.
         /// </summary>
-        /// <param name="value"></param>
-        /// <returns></returns>
+        /// <param name="value">Value to convert.</param>
+        /// <returns>XML representation of the value.</returns>
         public static string ValueToXml(object value)
         {
             SortedList<int, string> tags = new SortedList<int, string>();
@@ -4439,6 +4778,11 @@ namespace Gurux.DLMS
             return xml.ToString();
         }
 
+        /// <summary>
+        /// Builds the compact-array type description represented by the XML nodes.
+        /// </summary>
+        /// <param name="nodes">The XML nodes to interpret.</param>
+        /// <returns>The nested compact-array type description.</returns>
         private static List<object> GetNodes(XmlNodeList nodes)
         {
             List<object> values = new List<object>();
@@ -4496,8 +4840,8 @@ namespace Gurux.DLMS
         /// <summary>
         /// Convert data to xml.
         /// </summary>
-        /// <param name="xml"></param>
-        /// <returns></returns>
+        /// <param name="xml">XML representation to convert or load.</param>
+        /// <returns>Value decoded from the XML representation.</returns>
         public static object XmlToValue(string xml)
         {
             XmlDocument doc = new XmlDocument();

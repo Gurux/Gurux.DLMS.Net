@@ -61,7 +61,7 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// ObjectType.
+        /// Gets or sets the COSEM interface class of the referenced object.
         /// </summary>
         public ObjectType ObjectType
         {

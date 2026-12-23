@@ -1,36 +1,29 @@
-//
 // --------------------------------------------------------------------------
-//  Gurux Ltd
+// Gurux Ltd
 //
+// Copyright (c) Gurux Ltd.
 //
+// This file is part of Gurux Device Framework.
 //
-// Filename:        $HeadURL$
+// Commit: $Format:%H$
+// Date:   $Format:%cI$
 //
-// Version:         $Revision$,
-//                  $Date$
-//                  $Author$
+// This software is available under either of the following licenses:
 //
-// Copyright (c) Gurux Ltd
+// 1. GNU General Public License, version 2 only (GPL-2.0-only).
+//    See the LICENSE file included with this distribution.
 //
-//---------------------------------------------------------------------------
+// 2. A commercial license granted by Gurux Ltd under a separate written
+//    agreement. Use under this option requires a valid commercial license
+//    and is governed by the terms of that agreement.
 //
-//  DESCRIPTION
+// If you have not obtained a commercial license from Gurux Ltd,
+// use of this software is governed by GPL-2.0-only.
 //
-// This file is a part of Gurux Device Framework.
+// Commercial licensing: https://www.gurux.fi/
 //
-// Gurux Device Framework is Open Source software; you can redistribute it
-// and/or modify it under the terms of the GNU General Public License
-// as published by the Free Software Foundation; version 2 of the License.
-// Gurux Device Framework is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
-// See the GNU General Public License for more details.
-//
-// More information of Gurux products: https://www.gurux.org
-//
-// This code is licensed under the GNU General Public License v2.
-// Full text may be retrieved at http://www.gnu.org/licenses/gpl-2.0.txt
-//---------------------------------------------------------------------------
+// SPDX-License-Identifier: GPL-2.0-only OR LicenseRef-Gurux-Commercial
+// --------------------------------------------------------------------------
 
 using System;
 using System.ComponentModel;
@@ -39,24 +32,31 @@ using Gurux.DLMS.Enums;
 namespace Gurux.DLMS.ManufacturerSettings
 {
     /// <summary>
-    /// Authentication class is used to give authentication iformation to the server.
+    /// Stores the authentication mechanism, credentials, and client address used to connect to a server.
     /// </summary>
 #if !WINDOWS_UWP
     [Serializable]
 #endif
     public class GXAuthentication
     {
+        /// <summary>
+        /// Initializes authentication settings.
+        /// </summary>
         public GXAuthentication()
         {
         }
 
+        /// <summary>
+        /// Returns the name of the configured authentication mechanism.
+        /// </summary>
+        /// <returns>The authentication mechanism name.</returns>
         public override string ToString()
         {
             return Type.ToString();
         }
 
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXAuthentication" /> class.
         /// </summary>
         /// <param name="type">Authentication type</param>
         /// <param name="clientAddress">Client address.</param>
@@ -66,11 +66,11 @@ namespace Gurux.DLMS.ManufacturerSettings
         }
 
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXAuthentication" /> class.
         /// </summary>
-        /// <param name="auth">Authentication type</param>
         /// <param name="pw">Used password.</param>
         /// <param name="clientAddress">Client address.</param>
+        /// <param name="type">The authentication mechanism. For no authentication, the password is cleared.</param>
         public GXAuthentication(Authentication type, string pw, int clientAddress)
         {
             Type = type;
@@ -86,7 +86,7 @@ namespace Gurux.DLMS.ManufacturerSettings
         }
 
         /// <summary>
-        /// Is authentication selected.
+        /// Gets or sets whether these authentication settings are selected.
         /// </summary>
 #if !WINDOWS_UWP
         [Browsable(false)]
@@ -121,7 +121,7 @@ namespace Gurux.DLMS.ManufacturerSettings
         }
 
         /// <summary>
-        /// Is connection pre-established.
+        /// Gets or sets whether the connection uses a pre-established association.
         /// </summary>
         [DefaultValue(false)]
         public bool PreEstablished
@@ -144,7 +144,7 @@ namespace Gurux.DLMS.ManufacturerSettings
         }
 
         /// <summary>
-        /// Client address has replace this. This is obsolete. Use ClientAddress instead.
+        /// Gets or sets the legacy client identifier. Use <see cref="ClientAddress" /> instead; assigned values are converted to an integer.
         /// </summary>
 #if !WINDOWS_UWP
         [Browsable(false)]

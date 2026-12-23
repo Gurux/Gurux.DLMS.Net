@@ -41,40 +41,32 @@ using Gurux.DLMS.Objects.Enums;
 namespace Gurux.DLMS
 {
     /// <summary>
-    /// Crypto parameter is used to encrypt or decrypt the data.
+    /// Carries the input, output and security parameters for an external cryptographic operation.
     /// </summary>
     public class GXCryptoParameter
     {
-        /// <summary>
-        /// Is data encrypted or decrypted.
-        /// </summary>
+        /// <summary>Gets whether to encrypt outgoing data (true) or decrypt incoming data (false).</summary>
         public bool Encrypt
         {
             get;
             internal set;
         }
 
-        /// <summary>
-        /// Used security suite.
-        /// </summary>
+        /// <summary>Gets the DLMS security suite used for the operation.</summary>
         public SecuritySuite SecuritySuite
         {
             get;
             internal set;
         }
 
-        /// <summary>
-        /// System title
-        /// </summary>
+        /// <summary>Gets the system title associated with the cryptographic operation.</summary>
         public byte[] SystemTitle
         {
             get;
             internal set;
         }
 
-        /// <summary>
-        /// Data to encrypt or decrypt.
-        /// </summary>
+        /// <summary>Gets or sets the bytes to process for the requested encryption or decryption operation.</summary>
         public byte[] Data
         {
             get;

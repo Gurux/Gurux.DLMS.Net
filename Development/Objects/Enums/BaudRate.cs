@@ -35,49 +35,82 @@
 namespace Gurux.DLMS.Objects.Enums
 {
     /// <summary>
-    /// Defines the baudrates.
+    /// Encodes a serial communication speed as a COSEM enumeration index. The index is not the physical baud rate.
     /// </summary>
+    /// <remarks>
+    /// For example, Baudrate9600 has enumeration code 5; it selects 9600 baud, not 5 baud.
+    /// </remarks>
     public enum BaudRate
     {
         /// <summary>
-        /// Baudrate is 300.
+        /// Selects a serial communication speed of 300 baud.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 0 (0x00).
+        /// </remarks>
         Baudrate300 = 0,
         /// <summary>
-        /// Baudrate is 600.
+        /// Selects a serial communication speed of 600 baud.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 1 (0x01).
+        /// </remarks>
         Baudrate600,
         /// <summary>
-        /// Baudrate is 1200.
+        /// Selects a serial communication speed of 1,200 baud.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 2 (0x02).
+        /// </remarks>
         Baudrate1200,
         /// <summary>
-        /// Baudrate is 2400.
+        /// Selects a serial communication speed of 2,400 baud.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 3 (0x03).
+        /// </remarks>
         Baudrate2400,
         /// <summary>
-        /// Baudrate is 4800.
+        /// Selects a serial communication speed of 4,800 baud.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 4 (0x04).
+        /// </remarks>
         Baudrate4800,
         /// <summary>
-        /// Baudrate is 9600.
+        /// Selects a serial communication speed of 9,600 baud.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 5 (0x05).
+        /// </remarks>
         Baudrate9600,
         /// <summary>
-        /// Baudrate is 19200.
+        /// Selects a serial communication speed of 19,200 baud.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 6 (0x06).
+        /// </remarks>
         Baudrate19200,
         /// <summary>
-        /// Baudrate is 38400.
+        /// Selects a serial communication speed of 38,400 baud.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 7 (0x07).
+        /// </remarks>
         Baudrate38400,
         /// <summary>
-        /// Baudrate is 57600.
+        /// Selects a serial communication speed of 57,600 baud.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 8 (0x08).
+        /// </remarks>
         Baudrate57600,
         /// <summary>
-        /// Baudrate is 115200.
+        /// Selects a serial communication speed of 115,200 baud.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 9 (0x09).
+        /// </remarks>
         Baudrate115200
     }
 }

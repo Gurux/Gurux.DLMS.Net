@@ -41,138 +41,108 @@ namespace Gurux.DLMS
 {
 
     /// <summary>
-    /// Crypto key parameter is used to get public or private key.
+    /// Carries key identifiers, key material and security settings for a cryptographic callback.
     /// </summary>
     public class GXCryptoKeyParameter
     {
-        /// <summary>
-        /// Crypto key type.
-        /// </summary>
+        /// <summary>Gets the type of key requested by the cryptographic callback.</summary>
         public CryptoKeyType KeyType
         {
             get;
             internal set;
         }
 
-        /// <summary>
-        /// Is data encrypted or decrypted.
-        /// </summary>
+        /// <summary>Gets whether the callback is processing outgoing data (true) or incoming data (false).</summary>
         public bool Encrypt
         {
             get;
             internal set;
         }
 
-        /// <summary>
-        /// Encrypted data.
-        /// </summary>
+        /// <summary>Gets or sets the ciphertext supplied for decryption or returned by encryption.</summary>
         public byte[] Encrypted
         {
             get;
             set;
         }
 
-        /// <summary>
-        /// Decrypted data.
-        /// </summary>
+        /// <summary>Gets or sets the plaintext supplied for encryption or returned by decryption.</summary>
         public byte[] PlainText
         {
             get;
             set;
         }
 
-        /// <summary>
-        /// Used security suite.
-        /// </summary>
+        /// <summary>Gets the DLMS security suite selecting the cryptographic algorithms and key sizes.</summary>
         public SecuritySuite SecuritySuite
         {
             get;
             internal set;
         }
 
-        /// <summary>
-        /// Used security policy.
-        /// </summary>
+        /// <summary>Gets the security policy associated with the cryptographic operation.</summary>
         public SecurityPolicy SecurityPolicy
         {
             get;
             internal set;
         }
 
-        /// <summary>
-        /// Used certificate type.
-        /// </summary>
+        /// <summary>Gets the certificate purpose used to select signing or key-agreement keys.</summary>
         public CertificateType CertificateType
         {
             get;
             internal set;
         }
 
-        /// <summary>
-        /// System title
-        /// </summary>
+        /// <summary>Gets the system title identifying the requested key or the local ciphering party.</summary>
         public byte[] SystemTitle
         {
             get;
             internal set;
         }
 
-        /// <summary>
-        /// Recipient system title.
-        /// </summary>
+        /// <summary>Gets the peer system title supplied for the cryptographic operation.</summary>
         public byte[] RecipientSystemTitle
         {
             get;
             internal set;
         }
 
-        /// <summary>
-        /// Block cipher key.
-        /// </summary>
+        /// <summary>Gets or sets the symmetric AES key used for message encryption and decryption.</summary>
         public byte[] BlockCipherKey
         {
             get;
             set;
         }
 
-        /// <summary>
-        /// Authentication key.
-        /// </summary>
+        /// <summary>Gets or sets the authentication key used to authenticate DLMS messages.</summary>
         public byte[] AuthenticationKey
         {
             get;
             set;
         }
 
-        /// <summary>
-        /// Frame counter. Invocation counter.
-        /// </summary>
+        /// <summary>Gets or sets the invocation counter combined with the system title to form the message nonce.</summary>
         public UInt32 InvocationCounter
         {
             get;
             set;
         }
 
-        /// <summary>
-        /// Transaction Id.
-        /// </summary>
+        /// <summary>Gets or sets the transaction identifier used by general ciphering.</summary>
         public byte[] TransactionId
         {
             get;
             set;
         }
 
-        /// <summary>
-        /// Private key to used to encrypt the data.
-        /// </summary>
+        /// <summary>Gets or sets the local elliptic-curve private key used for signing or key agreement.</summary>
         public GXPrivateKey PrivateKey
         {
             get;
             set;
         }
-        /// <summary>
-        /// Public key to used to decrypt the data.
-        /// </summary>
+        /// <summary>Gets or sets the peer elliptic-curve public key used for signature verification or key agreement.</summary>
         public GXPublicKey PublicKey
         {
             get;

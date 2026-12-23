@@ -40,17 +40,26 @@ using System.Text;
 namespace Gurux.DLMS.Objects.Enums
 {
     /// <summary>
-    /// Enumerates payment Modes.
+    /// Selects whether an account operates on credit or prepayment. It is encoded with AccountStatus in the account payment-mode structure.
     /// </summary>
+    /// <remarks>
+    /// Select one named value. Numeric values are protocol identifiers, not an ordering or a permission hierarchy.
+    /// </remarks>
     public enum PaymentMode : byte
     {
         /// <summary>
-        /// Credit mode.
+        /// The account operates in credit mode, with payment after consumption according to the contract.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 1 (0x01).
+        /// </remarks>
         Credit = 1,
         /// <summary>
-        /// Prepayment mode.
+        /// The account operates in prepayment mode, using credit provided before consumption.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 2 (0x02).
+        /// </remarks>
         Prepayment = 2
     }
 }

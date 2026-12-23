@@ -2,6 +2,8 @@
 <Project ToolsVersion="14.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
   <PropertyGroup>
+        <GenerateDocumentationFile>true</GenerateDocumentationFile>
+        <LangVersion>12.0</LangVersion>
     <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
     <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
     <ProjectGuid>{707B59C7-1AA6-4843-A9C9-24389046CCB1}</ProjectGuid>
@@ -103,6 +105,84 @@
     <ErrorReport>prompt</ErrorReport>
   </PropertyGroup>
   <ItemGroup>
+   <Compile Include="..\Objects\Enums\LoRaWanClass.cs" />
+   <Compile Include="..\Objects\Enums\LoRaWanMulticastClass.cs" />
+   <Compile Include="..\Objects\Enums\LoRaWanRegion.cs" />
+   <Compile Include="..\Objects\Enums\LoRaWanState.cs" />
+   <Compile Include="..\Objects\Enums\RplModeOfOperation.cs" />
+   <Compile Include="..\Objects\Enums\SchcCompressionAction.cs" />
+   <Compile Include="..\Objects\Enums\SchcDirection.cs" />
+   <Compile Include="..\Objects\Enums\SchcFieldId.cs" />
+   <Compile Include="..\Objects\Enums\SchcMatchingOperator.cs" />
+   <Compile Include="..\Objects\Enums\SchcRcsAlgorithm.cs" />
+   <Compile Include="..\Objects\Enums\SchcReliabilityMode.cs" />
+   <Compile Include="..\Objects\Enums\SchcRuleIdScheme.cs" />
+   <Compile Include="..\Objects\Enums\WiSunChannelFunction.cs" />
+   <Compile Include="..\Objects\Enums\WiSunJoinState.cs" />
+   <Compile Include="..\Objects\Enums\WiSunNeighbourType.cs" />
+   <Compile Include="..\Objects\Enums\WiSunRoutingMethod.cs" />
+   <Compile Include="..\Objects\GXSchcTargetValue.cs" />
+   <Compile Include="..\Objects\Enums\HsplcEncryptionMode.cs" />
+   <Compile Include="..\Objects\Enums\HsplcIpHeaderCompression.cs" />
+   <Compile Include="..\Objects\Enums\HybridPlcMediaType.cs" />
+   <Compile Include="..\Objects\Enums\IsoIec14908ModuleState.cs" />
+   <Compile Include="..\Objects\Enums\IsoIec14908SignalQuality.cs" />
+   <Compile Include="..\Objects\Enums\MeasurementTriggerOrigin.cs" />
+   <Compile Include="..\Objects\Enums\SensorOutputType.cs" />
+   <Compile Include="..\Objects\Enums\SensorSealingMethod.cs" />
+   <Compile Include="..\Objects\GXDLMSAttestation.cs" />
+   <Compile Include="..\Objects\GXDLMSAttestationCertificate.cs" />
+   <Compile Include="..\Objects\GXDLMSG3PlcHybrid6LoWPANAdaptationLayerSetup.cs" />
+   <Compile Include="..\Objects\GXDLMSG3PlcHybridRfMacLayerCounters.cs" />
+   <Compile Include="..\Objects\GXDLMSG3PlcHybridRfMacSetup.cs" />
+   <Compile Include="..\Objects\GXDLMSHsplcCpasSetup.cs" />
+   <Compile Include="..\Objects\GXDLMSHsplcHdlcSsasSetup.cs" />
+   <Compile Include="..\Objects\GXDLMSHsplcIpSsasSetup.cs" />
+   <Compile Include="..\Objects\GXDLMSHsplcMacSetup.cs" />
+   <Compile Include="..\Objects\GXDLMSHybridBlacklistEntry.cs" />
+   <Compile Include="..\Objects\GXDLMSHybridRfPosEntry.cs" />
+   <Compile Include="..\Objects\GXDLMSHybridRoutingConfiguration.cs" />
+   <Compile Include="..\Objects\GXDLMSHybridRoutingTable.cs" />
+   <Compile Include="..\Objects\GXDLMSIec61334432LlcSetup.cs" />
+   <Compile Include="..\Objects\GXDLMSIsoIec14908Diagnostic.cs" />
+   <Compile Include="..\Objects\GXDLMSIsoIec14908Identification.cs" />
+   <Compile Include="..\Objects\GXDLMSIsoIec14908ProtocolSetup.cs" />
+   <Compile Include="..\Objects\GXDLMSIsoIec14908Status.cs" />
+   <Compile Include="..\Objects\GXDLMSLlcReplyStatus.cs" />
+   <Compile Include="..\Objects\GXDLMSLoRaWanDiagnostic.cs" />
+   <Compile Include="..\Objects\GXDLMSLoRaWanSetup.cs" />
+   <Compile Include="..\Objects\GXDLMSMeasurementDataMonitoring.cs" />
+   <Compile Include="..\Objects\GXDLMSMeasurementTriggerSource.cs" />
+   <Compile Include="..\Objects\GXDLMSMplDiagnostic.cs" />
+   <Compile Include="..\Objects\GXDLMSRplDiagnostic.cs" />
+   <Compile Include="..\Objects\GXDLMSSchcLpwanDiagnostic.cs" />
+   <Compile Include="..\Objects\GXDLMSSchcLpwanSetup.cs" />
+   <Compile Include="..\Objects\GXDLMSSensorManager.cs" />
+   <Compile Include="..\Objects\GXDLMSSmtpSetup.cs" />
+   <Compile Include="..\Objects\GXDLMSWiSunDiagnostic.cs" />
+   <Compile Include="..\Objects\GXDLMSWiSunSetup.cs" />
+   <Compile Include="..\Objects\GXDLMSZigBeeActiveDevice.cs" />
+   <Compile Include="..\Objects\GXDLMSZigBeeBackupDevice.cs" />
+   <Compile Include="..\Objects\GXDLMSZigBeeNetworkControl.cs" />
+   <Compile Include="..\Objects\GXDLMSZigBeeSasApsFragmentation.cs" />
+   <Compile Include="..\Objects\GXDLMSZigBeeSasJoin.cs" />
+   <Compile Include="..\Objects\GXDLMSZigBeeSasStartup.cs" />
+   <Compile Include="..\Objects\GXDLMSZigBeeTunnelSetup.cs" />
+   <Compile Include="..\Objects\GXLoRaWanDeviceOperation.cs" />
+   <Compile Include="..\Objects\GXLoRaWanModemVersions.cs" />
+   <Compile Include="..\Objects\GXLoRaWanMulticastParameters.cs" />
+   <Compile Include="..\Objects\GXLpwanCodec.cs" />
+   <Compile Include="..\Objects\GXSchcCompressionRule.cs" />
+   <Compile Include="..\Objects\GXSchcFieldDescriptor.cs" />
+   <Compile Include="..\Objects\GXSchcFragmentationParameters.cs" />
+   <Compile Include="..\Objects\GXSchcFragmentationRule.cs" />
+   <Compile Include="..\Objects\GXWiSunChannelExclusions.cs" />
+   <Compile Include="..\Objects\GXWiSunChannelPlan.cs" />
+   <Compile Include="..\Objects\GXWiSunChannelRange.cs" />
+   <Compile Include="..\Objects\GXWiSunExcludedChannels.cs" />
+   <Compile Include="..\Objects\GXWiSunInterface.cs" />
+   <Compile Include="..\Objects\GXWiSunNeighbour.cs" />
+   <Compile Include="..\Objects\GXWiSunTransmission.cs" />
     <Compile Include="..\GXDLMSConfirmedServiceError.cs" />
     <Compile Include="..\ManufacturerSettings\GXAttributeCollection.cs" />
     <Compile Include="..\Objects\Enums\DeviceType.cs" />
@@ -329,6 +409,8 @@
     <Compile Include="..\Objects\GXDLMSPushSetup.cs" />
     <Compile Include="..\Objects\GXDLMSQosElement.cs" />
     <Compile Include="..\Objects\GXDLMSRegister.cs" />
+    <Compile Include="..\Objects\GXDLMSRegisterTable.cs" />
+    <Compile Include="..\Objects\GXDLMSRegisterTableDefinition.cs" />
     <Compile Include="..\Objects\GXDLMSRegisterActivation.cs" />
     <Compile Include="..\Objects\GXDLMSRegisterMonitor.cs" />
     <Compile Include="..\Objects\GXDLMSSapAssignment.cs" />
@@ -399,7 +481,6 @@
     <Compile Include="..\Plc\GXPlcSettings.cs" />
 
     <Compile Include="..\ASN\Enums\KeyUsage.cs" />
-    <Compile Include="..\KeyEventHandler.cs" />
     
     <Compile Include="..\ASN\GXx509Certificate.cs" />
     <Compile Include="..\ASN\GXx509CertificateCollection.cs" />
@@ -415,16 +496,13 @@
    <Compile Include="..\ASN\Enums\X9ObjectIdentifier.cs" />
    <Compile Include="..\ASN\Enums\CertificateVersion.cs" />
    <Compile Include="..\ASN\GXAsn1Converter.cs" />
-   <Compile Include="..\PduEventHandler.cs" />
+   <Compile Include="..\GXCustomPduArgs.cs" />
    <Compile Include="..\ManufacturerSettings\ManufactureSettings.cs" />
    <Compile Include="..\GXArray.cs" />
    <Compile Include="..\GXStructure.cs" />
    <Compile Include="..\GXPduSettings.cs" />
    <Compile Include="..\GXMBusSettings.cs" />
    <Compile Include="..\GXDLMSTranslatorMessage.cs" />
-   <Compile Include="..\CryptoEventHandler.cs" />
-   <Compile Include="..\Objects\GXDLMSIec8802LlcType1Setup.cs" />
-   <Compile Include="..\Objects\GXDLMSIec8802LlcType2Setup.cs" />
    <Compile Include="..\ASN\Enums\ExtendedKeyUsage.cs" />
    <Compile Include="..\ASN\GXAsn1BitString.cs" />
    <Compile Include="..\Objects\GXDLMSCertificateCollection.cs" />
@@ -446,6 +524,9 @@
    <Compile Include="..\ASN\GXCertificateRequest.cs" />
 
    <Compile Include="..\Objects\GXDLMSLlcSscsSetup.cs" />
+   <Compile Include="..\Objects\GXDLMSIec8802LlcType1Setup.cs" />
+   <Compile Include="..\Objects\GXDLMSIec8802LlcType2Setup.cs" />
+   <Compile Include="..\Objects\GXDLMSIec8802LlcType3Setup.cs" />
    <Compile Include="..\Objects\GXDLMSPrimeNbOfdmPlcPhysicalLayerCounters.cs" />
    <Compile Include="..\Objects\GXDLMSPrimeNbOfdmPlcMacSetup.cs" />
 
@@ -454,7 +535,6 @@
    <Compile Include="..\Objects\GXDLMSPrimeNbOfdmPlcMacNetworkAdministrationData.cs" />
    <Compile Include="..\Objects\GXDLMSPrimeNbOfdmPlcApplicationsIdentification.cs" />
 
-   <Compile Include="..\Objects\GXDLMSIec8802LlcType3Setup.cs" />
    <Compile Include="..\Objects\GXDLMSSFSKReportingSystemList.cs" />
    <Compile Include="..\Objects\GXDLMSArbitrator.cs" />
 

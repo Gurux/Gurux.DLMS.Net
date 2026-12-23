@@ -1,36 +1,29 @@
-//
 // --------------------------------------------------------------------------
-//  Gurux Ltd
-// 
+// Gurux Ltd
 //
+// Copyright (c) Gurux Ltd.
 //
-// Filename:        $HeadURL$
+// This file is part of Gurux Device Framework.
 //
-// Version:         $Revision$,
-//                  $Date$
-//                  $Author$
+// Commit: $Format:%H$
+// Date:   $Format:%cI$
 //
-// Copyright (c) Gurux Ltd
+// This software is available under either of the following licenses:
 //
-//---------------------------------------------------------------------------
+// 1. GNU General Public License, version 2 only (GPL-2.0-only).
+//    See the LICENSE file included with this distribution.
 //
-//  DESCRIPTION
+// 2. A commercial license granted by Gurux Ltd under a separate written
+//    agreement. Use under this option requires a valid commercial license
+//    and is governed by the terms of that agreement.
 //
-// This file is a part of Gurux Device Framework.
+// If you have not obtained a commercial license from Gurux Ltd,
+// use of this software is governed by GPL-2.0-only.
 //
-// Gurux Device Framework is Open Source software; you can redistribute it
-// and/or modify it under the terms of the GNU General Public License 
-// as published by the Free Software Foundation; version 2 of the License.
-// Gurux Device Framework is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of 
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. 
-// See the GNU General Public License for more details.
+// Commercial licensing: https://www.gurux.fi/
 //
-// More information of Gurux products: https://www.gurux.org
-//
-// This code is licensed under the GNU General Public License v2. 
-// Full text may be retrieved at http://www.gnu.org/licenses/gpl-2.0.txt
-//---------------------------------------------------------------------------
+// SPDX-License-Identifier: GPL-2.0-only OR LicenseRef-Gurux-Commercial
+// --------------------------------------------------------------------------
 
 using Gurux.DLMS.Enums;
 using System;
@@ -38,34 +31,40 @@ using System;
 namespace Gurux.DLMS
 {
     /// <summary>
-    /// SN Parameters
-    /// </summary> 
+    /// Carries the descriptors, data and block transfer state used to build a short name PDU.
+    /// </summary>
     internal class GXDLMSSNParameters
     {
         /// <summary>
         /// DLMS settings.
         /// </summary>
         public GXDLMSSettings settings;
+
         /// <summary>
         /// DLMS Command.
         /// </summary>
         public Command command;
+
         /// <summary>
         /// Request type.
         /// </summary>
         public byte requestType;
+
         /// <summary>
         /// Attribute descriptor.
         /// </summary>
         public GXByteBuffer attributeDescriptor;
+
         /// <summary>
         /// Data.
         /// </summary>
         public GXByteBuffer data;
+
         /// <summary>
         /// Send date and time. This is used in Data notification messages.
         /// </summary>
         public GXDateTime time;
+
         /// <summary>
         /// Item Count.
         /// </summary>
@@ -82,14 +81,14 @@ namespace Gurux.DLMS
         public UInt16 blockIndex;
 
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSSNParameters" /> class with the specified configuration.
         /// </summary>
         /// <param name="forSettings">DLMS settings.</param>
         /// <param name="forCommand">Command.</param>
         /// <param name="forCommandType">Command type.</param>
-        /// <param name="forAttributeDescriptor"></param>
-        /// <param name="forData">Attribute descriptor</param>
-        /// <returns>Generated messages.</returns>
+        /// <param name="forAttributeDescriptor">The encoded short name variable access descriptors.</param>
+        /// <param name="forData">The encoded values or block payload to include in the PDU.</param>
+        /// <param name="forCount">Number of items in the request.</param>
         internal GXDLMSSNParameters(GXDLMSSettings forSettings, Command forCommand, int forCount,
             byte forCommandType,
            GXByteBuffer forAttributeDescriptor, GXByteBuffer forData)

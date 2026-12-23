@@ -35,49 +35,68 @@
 namespace Gurux.DLMS.Objects.Enums
 {
     /// <summary>
-    /// Configures the behaviour of the disconnect control object for all
-    /// triggers, i.e. the possible state transitions.
+    /// Selects the allowed remote, manual and local transitions of the disconnect controller. Modes 0-6 apply to version 0; version 1 also supports mode 7.
     /// </summary>
+    /// <remarks>
+    /// Select one named value. Numeric values are protocol identifiers, not an ordering or a permission hierarchy.
+    /// </remarks>
     public enum ControlMode
     {
         /// <summary>
-        /// The disconnect control object is always in 'connected' state,
+        /// Keeps the disconnect controller in the connected state; disconnection transitions are disabled.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 0 (0x00).
+        /// </remarks>
         None,
         /// <summary>
-        /// Disconnection: Remote (b, c), manual (f), local (g) 
-        /// Reconnection: Remote (d), manual (e).
+        /// Allows remote, manual and local disconnection. Remote reconnection prepares the controller for reconnection; manual reconnection closes the output.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 1 (0x01).
+        /// </remarks>
         Mode1,
         /// <summary>
-        /// Disconnection: Remote (b, c), manual (f), local (g) 
-        /// Reconnection: Remote (a), manual (e).
+        /// Allows remote, manual and local disconnection. Remote reconnection can close the output directly; manual reconnection is also allowed.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 2 (0x02).
+        /// </remarks>
         Mode2,
         /// <summary>
-        /// Disconnection: Remote (b, c), manual (-), local (g) 
-        /// Reconnection: Remote (d), manual (e).
+        /// Allows remote and local disconnection, with manual disconnection disabled. Remote reconnection prepares for reconnection; manual reconnection closes the output.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 3 (0x03).
+        /// </remarks>
         Mode3,
         /// <summary>
-        /// Disconnection: Remote (b, c), manual (-), local (g) 
-        /// Reconnection: Remote (a), manual (e)
+        /// Allows remote and local disconnection, with manual disconnection disabled. Remote reconnection can close the output directly; manual reconnection is also allowed.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 4 (0x04).
+        /// </remarks>
         Mode4,
         /// <summary>
-        /// Disconnection: Remote (b, c), manual (f), local (g) 
-        /// Reconnection: Remote (d), manual (e), local (h),
+        /// Allows remote, manual and local disconnection. Remote reconnection prepares for reconnection; manual or local reconnection can close the output.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 5 (0x05).
+        /// </remarks>
         Mode5,
         /// <summary>
-        ///Disconnection: Remote (b, c), manual (-), local (g) 
-        ///Reconnection: Remote (d), manual (e), local (h)
+        /// Allows remote and local disconnection, with manual disconnection disabled. Remote reconnection prepares for reconnection; manual or local reconnection can close the output.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 6 (0x06).
+        /// </remarks>
         Mode6,
         /// <summary>
-        ///Disconnection: Remote (b, c), manual (-), local (g) 
-        ///Reconnection: Remote (a, i), manual (e), local (h)
+        /// Allows remote and local disconnection, with manual disconnection disabled. Remote reconnection can close the output from disconnected or ready-for-reconnection; manual and local reconnection are also allowed. Requires object version 1.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 7 (0x07).
+        /// </remarks>
         Mode7,
     }
 }

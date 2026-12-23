@@ -37,7 +37,7 @@ using System;
 namespace Gurux.DLMS
 {
     /// <summary>
-    /// Reserved for internal use.
+    /// Calculates the frame check sequences used to validate DLMS transport frames.
     /// </summary>
     class GXFCS16
     {
@@ -78,12 +78,12 @@ namespace Gurux.DLMS
 
 
         /// <summary>
-        /// Reserved for internal use.
+        /// Calculates the 16-bit HDLC frame check sequence over a byte range.
         /// </summary>
-        /// <param name="buff"></param>
-        /// <param name="index"></param>
-        /// <param name="count"></param>
-        /// <returns></returns>
+        /// <param name="buff">The buffer containing the bytes to include in the checksum.</param>
+        /// <param name="index">The zero-based index of the first byte to include.</param>
+        /// <param name="count">The number of bytes to include in the checksum.</param>
+        /// <returns>The complemented 16-bit checksum with its bytes swapped for HDLC transmission.</returns>
         internal static UInt16 CountFCS16(byte[] buff, int index, int count)
         {
             int FCS16 = 0xFFFF;
@@ -99,12 +99,12 @@ namespace Gurux.DLMS
         const UInt32 CRCPOLY = 0xD3B6BA00;
 
         /// <summary>
-        /// Reserved for internal use.
+        /// Calculates the 24-bit PLC frame check sequence over a byte range.
         /// </summary>
-        /// <param name="buff"></param>
-        /// <param name="index"></param>
-        /// <param name="count"></param>
-        /// <returns></returns>
+        /// <param name="buff">The buffer containing the bytes to include in the checksum.</param>
+        /// <param name="index">The zero-based index of the first byte to include.</param>
+        /// <param name="count">The number of bytes to include in the checksum.</param>
+        /// <returns>The calculated 24-bit checksum in the low 24 bits of the result.</returns>
         internal static UInt32 CountFCS24(byte[] buff, int index, int count)
         {
             byte i, j;

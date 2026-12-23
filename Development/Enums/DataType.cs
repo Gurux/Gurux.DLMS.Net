@@ -34,224 +34,227 @@
 
 namespace Gurux.DLMS.Enums
 {
-    ///<summary>
-    ///DataType enumerates usable types of data in GuruxDLMS.
-    ///</summary>
+    /// <summary>
+    /// Identifies an A-XDR data type used to encode COSEM attribute values, script parameters and compact-data type descriptions. The type does not define the meaning of an application-specific enum value.
+    /// </summary>
+    /// <remarks>
+    /// Select one named value. Numeric values are protocol identifiers, not an ordering or a permission hierarchy.
+    /// </remarks>
     public enum DataType : byte
     {
-        ///<summary>
-        ///Data type is Array.
-        ///</summary>
-        ///<remarks>
-        /// DLMS/COSEM type is: array.
-        ///</remarks>
+        /// <summary>
+        /// Encodes an ordered array of data elements.
+        /// </summary>
+        /// <remarks>
+        /// COSEM data-type tag: 1 (0x01).
+        /// </remarks>
         Array = 1,
-        ///<summary>
-        ///Data type is Binary coded decimal.
-        ///</summary>
-        ///<remarks>
-        /// DLMS/COSEM type is: Binary Coded Desimal.
-        ///</remarks>
+        /// <summary>
+        /// Encodes a binary-coded decimal value.
+        /// </summary>
+        /// <remarks>
+        /// COSEM data-type tag: 13 (0x0D).
+        /// </remarks>
         Bcd = 13,
-        ///<summary>
-        ///Data type is Bit string.
-        ///</summary>
-        ///<remarks>
-        /// DLMS/COSEM type is: bit-string.
-        ///</remarks>
+        /// <summary>
+        /// Encodes a sequence of bits with an explicit bit length.
+        /// </summary>
+        /// <remarks>
+        /// COSEM data-type tag: 4 (0x04).
+        /// </remarks>
         BitString = 4,
-        ///<summary>
-        ///Data type is Boolean.
-        ///</summary>
-        ///<remarks>
-        /// DLMS/COSEM type is: boolean.
-        ///</remarks>
+        /// <summary>
+        /// Encodes a true or false value.
+        /// </summary>
+        /// <remarks>
+        /// COSEM data-type tag: 3 (0x03).
+        /// </remarks>
         Boolean = 3,
-        ///<summary>
-        ///Data type is Compact array.
-        ///</summary>
-        ///<remarks>
-        /// DLMS/COSEM type is: compact array.
-        ///</remarks>
+        /// <summary>
+        /// Encodes repeated data using a shared type description.
+        /// </summary>
+        /// <remarks>
+        /// COSEM data-type tag: 19 (0x13).
+        /// </remarks>
         CompactArray = 0x13,
-        ///<summary>
-        ///Data type is Date.
-        ///</summary>
-        ///<remarks>
-        /// DLMS/COSEM type is: date.
-        ///</remarks>
+        /// <summary>
+        /// Encodes a COSEM date, without time-of-day, deviation or clock-status fields.
+        /// </summary>
+        /// <remarks>
+        /// COSEM data-type tag: 26 (0x1A).
+        /// </remarks>
         Date = 0x1a,
 
-        ///<summary>
-        ///Data type is DateTime.
-        ///</summary>
-        ///<remarks>
-        /// DLMS/COSEM type is: date_time.
-        ///</remarks>
+        /// <summary>
+        /// Encodes a COSEM date-time with date, time, deviation and clock-status fields.
+        /// </summary>
+        /// <remarks>
+        /// COSEM data-type tag: 25 (0x19).
+        /// </remarks>
         DateTime = 0x19,
 
-        ///<summary>
-        ///Data type is Enum.
-        ///</summary>
-        ///<remarks>
-        /// DLMS/COSEM type is: enum.
-        ///</remarks>
+        /// <summary>
+        /// Encodes an unsigned one-octet enumeration code; the attribute definition supplies the code meanings.
+        /// </summary>
+        /// <remarks>
+        /// COSEM data-type tag: 22 (0x16).
+        /// </remarks>
         Enum = 0x16,
 
-        ///<summary>
-        ///Data type is Float32.
-        ///</summary>
-        ///<remarks>
-        /// DLMS/COSEM type is: float 32.
-        ///</remarks>
+        /// <summary>
+        /// Encodes a 32-bit floating-point number.
+        /// </summary>
+        /// <remarks>
+        /// COSEM data-type tag: 23 (0x17).
+        /// </remarks>
         Float32 = 0x17,
-        ///<summary>
-        ///Data type is Float64.
-        ///</summary>
-        ///<remarks>
-        /// DLMS/COSEM type is: float 64.
-        ///</remarks>
+        /// <summary>
+        /// Encodes a 64-bit floating-point number.
+        /// </summary>
+        /// <remarks>
+        /// COSEM data-type tag: 24 (0x18).
+        /// </remarks>
         Float64 = 0x18,
-        ///<summary>
-        ///Data type is Int16.
-        ///</summary>
-        ///<remarks>
-        /// DLMS/COSEM type is: long.
-        ///</remarks>
+        /// <summary>
+        /// Encodes a 16-bit signed integer.
+        /// </summary>
+        /// <remarks>
+        /// COSEM data-type tag: 16 (0x10).
+        /// </remarks>
         Int16 = 0x10,
-        ///<summary>
-        ///Data type is Int32.
-        ///</summary>
-        ///<remarks>
-        /// DLMS/COSEM type is: double-long.
-        ///</remarks>
+        /// <summary>
+        /// Encodes a 32-bit signed integer.
+        /// </summary>
+        /// <remarks>
+        /// COSEM data-type tag: 5 (0x05).
+        /// </remarks>
         Int32 = 5,
-        ///<summary>
-        ///Data type is Int64.
-        ///</summary>
-        ///<remarks>
-        /// DLMS/COSEM type is: Integer64.
-        ///</remarks>
+        /// <summary>
+        /// Encodes a 64-bit signed integer.
+        /// </summary>
+        /// <remarks>
+        /// COSEM data-type tag: 20 (0x14).
+        /// </remarks>
         Int64 = 20,
-        ///<summary>
-        ///Data type is Int8.
-        ///</summary>
-        ///<remarks>
-        /// DLMS/COSEM type is: integer.
-        ///</remarks>
+        /// <summary>
+        /// Encodes a 8-bit signed integer.
+        /// </summary>
+        /// <remarks>
+        /// COSEM data-type tag: 15 (0x0F).
+        /// </remarks>
         Int8 = 15,
-        ///<summary>
-        ///By default, no data type is set.
-        ///</summary>
-        ///<remarks>
-        /// DLMS/COSEM type is: null-data.
-        ///</remarks>
+        /// <summary>
+        /// Encodes null-data, with no associated value payload.
+        /// </summary>
+        /// <remarks>
+        /// COSEM data-type tag: 0 (0x00).
+        /// </remarks>
         None = 0,
-        ///<summary>
-        ///Data type is Octet string.
-        ///</summary>
-        ///<remarks>
-        /// DLMS/COSEM type is: octet-string.
-        ///</remarks>
+        /// <summary>
+        /// Encodes an uninterpreted sequence of octets; an attribute may define a more specific representation within it.
+        /// </summary>
+        /// <remarks>
+        /// COSEM data-type tag: 9 (0x09).
+        /// </remarks>
         OctetString = 9,
-        ///<summary>
-        ///Data type is String.
-        ///</summary>
-        ///<remarks>
-        /// DLMS/COSEM type is: visible-string.
-        ///</remarks>
+        /// <summary>
+        /// Encodes a visible character string.
+        /// </summary>
+        /// <remarks>
+        /// COSEM data-type tag: 10 (0x0A).
+        /// </remarks>
         String = 10,
-        ///<summary>
-        ///Data type is UTF8 String.
-        ///</summary>
-        ///<remarks>
-        /// DLMS/COSEM type is: utf8-string.
-        ///</remarks>
+        /// <summary>
+        /// Encodes a UTF-8 character string.
+        /// </summary>
+        /// <remarks>
+        /// COSEM data-type tag: 12 (0x0C).
+        /// </remarks>
         StringUTF8 = 12,
-        ///<summary>
-        ///Data type is Structure.
-        ///</summary>
-        ///<remarks>
-        /// DLMS/COSEM type is: structure.
-        ///</remarks>
+        /// <summary>
+        /// Encodes a structure with ordered fields.
+        /// </summary>
+        /// <remarks>
+        /// COSEM data-type tag: 2 (0x02).
+        /// </remarks>
         Structure = 2,
-        ///<summary>
-        ///Data type is Time.
-        ///</summary>
-        ///<remarks>
-        /// DLMS/COSEM type is: time.
-        ///</remarks>
+        /// <summary>
+        /// Encodes a COSEM time-of-day without date, deviation or clock-status fields.
+        /// </summary>
+        /// <remarks>
+        /// COSEM data-type tag: 27 (0x1B).
+        /// </remarks>
         Time = 0x1b,
-        ///<summary>
-        ///Data type is delta integer.
-        ///</summary>
-        ///<remarks>
-        /// DLMS/COSEM type is: delta-integer.
-        ///</remarks>
+        /// <summary>
+        /// Encodes a 8-bit signed delta value relative to its reference value.
+        /// </summary>
+        /// <remarks>
+        /// COSEM data-type tag: 28 (0x1C).
+        /// </remarks>
         DeltaInt8 = 28,
-        ///<summary>
-        ///Data type is delta long.
-        ///</summary>
-        ///<remarks>
-        /// DLMS/COSEM type is: delta-long.
-        ///</remarks>
+        /// <summary>
+        /// Encodes a 16-bit signed delta value relative to its reference value.
+        /// </summary>
+        /// <remarks>
+        /// COSEM data-type tag: 29 (0x1D).
+        /// </remarks>
         DeltaInt16 = 29,
-        ///<summary>
-        ///Data type is delta double long.
-        ///</summary>
-        ///<remarks>
-        /// DLMS/COSEM type is: delta-double-long.
-        ///</remarks>
+        /// <summary>
+        /// Encodes a 32-bit signed delta value relative to its reference value.
+        /// </summary>
+        /// <remarks>
+        /// COSEM data-type tag: 30 (0x1E).
+        /// </remarks>
         DeltaInt32 = 30,
 
-        ///<summary>
-        ///Data type is delta unsigned.
-        ///</summary>
-        ///<remarks>
-        /// DLMS/COSEM type is: delta-unsigned.
-        ///</remarks>
+        /// <summary>
+        /// Encodes a 8-bit unsigned delta value relative to its reference value.
+        /// </summary>
+        /// <remarks>
+        /// COSEM data-type tag: 31 (0x1F).
+        /// </remarks>
         DeltaUInt8 = 31,
-        ///<summary>
-        ///Data type is delta long.
-        ///</summary>
-        ///<remarks>
-        /// DLMS/COSEM type is: delta-long-unsigned.
-        ///</remarks>
+        /// <summary>
+        /// Encodes a 16-bit unsigned delta value relative to its reference value.
+        /// </summary>
+        /// <remarks>
+        /// COSEM data-type tag: 32 (0x20).
+        /// </remarks>
         DeltaUInt16 = 32,
-        ///<summary>
-        ///Data type is delta double long.
-        ///</summary>
-        ///<remarks>
-        /// DLMS/COSEM type is: delta-double-long-unsigned.
-        ///</remarks>
+        /// <summary>
+        /// Encodes a 32-bit unsigned delta value relative to its reference value.
+        /// </summary>
+        /// <remarks>
+        /// COSEM data-type tag: 33 (0x21).
+        /// </remarks>
         DeltaUInt32 = 33,
-        ///<summary>
-        ///Data type is UInt16.
-        ///</summary>
-        ///<remarks>
-        /// DLMS/COSEM type is: long-unsigned.
-        ///</remarks>
+        /// <summary>
+        /// Encodes a 16-bit unsigned integer.
+        /// </summary>
+        /// <remarks>
+        /// COSEM data-type tag: 18 (0x12).
+        /// </remarks>
         UInt16 = 0x12,
-        ///<summary>
-        ///Data type is UInt32.
-        ///</summary>
-        ///<remarks>
-        /// DLMS/COSEM type is: double-long-unsigned.
-        ///</remarks>
+        /// <summary>
+        /// Encodes a 32-bit unsigned integer.
+        /// </summary>
+        /// <remarks>
+        /// COSEM data-type tag: 6 (0x06).
+        /// </remarks>
         UInt32 = 6,
-        ///<summary>
-        ///Data type is UInt64.
-        ///</summary>
-        ///<remarks>
-        /// DLMS/COSEM type is: long64-unsigned.
-        ///</remarks>
+        /// <summary>
+        /// Encodes a 64-bit unsigned integer.
+        /// </summary>
+        /// <remarks>
+        /// COSEM data-type tag: 21 (0x15).
+        /// </remarks>
         UInt64 = 0x15,
-        ///<summary>
-        ///Data type is UInt8.
-        ///</summary>
-        ///<remarks>
-        /// DLMS/COSEM type is: unsigned.
-        ///</remarks>
+        /// <summary>
+        /// Encodes a 8-bit unsigned integer.
+        /// </summary>
+        /// <remarks>
+        /// COSEM data-type tag: 17 (0x11).
+        /// </remarks>
         UInt8 = 0x11
     }
 }

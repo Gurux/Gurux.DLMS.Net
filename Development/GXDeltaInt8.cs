@@ -1,48 +1,41 @@
-//
 // --------------------------------------------------------------------------
-//  Gurux Ltd
+// Gurux Ltd
 //
+// Copyright (c) Gurux Ltd.
 //
+// This file is part of Gurux Device Framework.
 //
-// Filename:        $HeadURL$
+// Commit: $Format:%H$
+// Date:   $Format:%cI$
 //
-// Version:         $Revision$,
-//                  $Date$
-//                  $Author$
+// This software is available under either of the following licenses:
 //
-// Copyright (c) Gurux Ltd
+// 1. GNU General Public License, version 2 only (GPL-2.0-only).
+//    See the LICENSE file included with this distribution.
 //
-//---------------------------------------------------------------------------
+// 2. A commercial license granted by Gurux Ltd under a separate written
+//    agreement. Use under this option requires a valid commercial license
+//    and is governed by the terms of that agreement.
 //
-//  DESCRIPTION
+// If you have not obtained a commercial license from Gurux Ltd,
+// use of this software is governed by GPL-2.0-only.
 //
-// This file is a part of Gurux Device Framework.
+// Commercial licensing: https://www.gurux.fi/
 //
-// Gurux Device Framework is Open Source software; you can redistribute it
-// and/or modify it under the terms of the GNU General Public License
-// as published by the Free Software Foundation; version 2 of the License.
-// Gurux Device Framework is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
-// See the GNU General Public License for more details.
-//
-// More information of Gurux products: https://www.gurux.org
-//
-// This code is licensed under the GNU General Public License v2.
-// Full text may be retrieved at http://www.gnu.org/licenses/gpl-2.0.txt
-//---------------------------------------------------------------------------
+// SPDX-License-Identifier: GPL-2.0-only OR LicenseRef-Gurux-Commercial
+// --------------------------------------------------------------------------
 
 using System;
 
 namespace Gurux.DLMS
 {
     /// <summary>
-    /// This class is used in DLMS data parsing.
+    /// Preserves the DLMS delta-int8 data type and its signed 8-bit value during encoding and decoding.
     /// </summary>
     public class GXDeltaInt8 : IConvertible
     {
         /// <summary>
-        /// Constructor
+        /// Initializes a new instance of <see cref="GXDeltaInt8"/> with default values.
         /// </summary>
         public GXDeltaInt8()
         {
@@ -50,15 +43,16 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Constructor
+        /// Initializes a new instance of the <see cref="GXDeltaInt8" /> class with the specified value.
         /// </summary>
+        /// <param name="value">The signed 8-bit delta value to store.</param>
         public GXDeltaInt8(sbyte value)
         {
             Value = value;
         }
 
         /// <summary>
-        /// Delta value.
+        /// Gets or sets the signed 8-bit delta value.
         /// </summary>
         public sbyte Value
         {
@@ -66,91 +60,181 @@ namespace Gurux.DLMS
             set;
         }
 
+        /// <summary>
+        /// Type code lookup is not implemented.
+        /// </summary>
+        /// <exception cref="NotImplementedException">This operation is not implemented.</exception>
         public TypeCode GetTypeCode()
         {
             throw new NotImplementedException();
         }
 
+        /// <summary>
+        /// Conversion to Boolean is not implemented.
+        /// </summary>
+        /// <param name="provider">Not used by this method.</param>
+        /// <exception cref="NotImplementedException">This operation is not implemented.</exception>
         public bool ToBoolean(IFormatProvider provider)
         {
             throw new NotImplementedException();
         }
 
+        /// <summary>
+        /// Converts the stored value to an unsigned 8-bit integer.
+        /// </summary>
+        /// <param name="provider">Not used by this method.</param>
+        /// <returns>The stored value converted to the requested type.</returns>
+        /// <exception cref="OverflowException">The stored value is outside the range of the target type.</exception>
         public byte ToByte(IFormatProvider provider)
         {
             return Convert.ToByte(Value);
         }
 
+        /// <summary>
+        /// Conversion to character is not implemented.
+        /// </summary>
+        /// <param name="provider">Not used by this method.</param>
+        /// <exception cref="NotImplementedException">This operation is not implemented.</exception>
         public char ToChar(IFormatProvider provider)
         {
             throw new NotImplementedException();
         }
 
+        /// <summary>
+        /// Conversion to date and time is not implemented.
+        /// </summary>
+        /// <param name="provider">Not used by this method.</param>
+        /// <exception cref="NotImplementedException">This operation is not implemented.</exception>
         public DateTime ToDateTime(IFormatProvider provider)
         {
             throw new NotImplementedException();
         }
 
+        /// <summary>
+        /// Conversion to decimal number is not implemented.
+        /// </summary>
+        /// <param name="provider">Not used by this method.</param>
+        /// <exception cref="NotImplementedException">This operation is not implemented.</exception>
         public decimal ToDecimal(IFormatProvider provider)
         {
             throw new NotImplementedException();
         }
 
+        /// <summary>
+        /// Conversion to double-precision number is not implemented.
+        /// </summary>
+        /// <param name="provider">Not used by this method.</param>
+        /// <exception cref="NotImplementedException">This operation is not implemented.</exception>
         public double ToDouble(IFormatProvider provider)
         {
             throw new NotImplementedException();
         }
 
+        /// <summary>
+        /// Converts the stored value to an signed 16-bit integer.
+        /// </summary>
+        /// <param name="provider">Not used by this method.</param>
+        /// <returns>The stored value converted to the requested type.</returns>
         public short ToInt16(IFormatProvider provider)
         {
             return Value;
         }
 
+        /// <summary>
+        /// Converts the stored value to an signed 32-bit integer.
+        /// </summary>
+        /// <param name="provider">Not used by this method.</param>
+        /// <returns>The stored value converted to the requested type.</returns>
         public int ToInt32(IFormatProvider provider)
         {
             return Value;
         }
 
+        /// <summary>
+        /// Converts the stored value to an signed 64-bit integer.
+        /// </summary>
+        /// <param name="provider">Not used by this method.</param>
+        /// <returns>The stored value converted to the requested type.</returns>
         public long ToInt64(IFormatProvider provider)
         {
             return Value;
         }
 
+        /// <summary>
+        /// Conversion to signed 8-bit integer is not implemented.
+        /// </summary>
+        /// <param name="provider">Not used by this method.</param>
+        /// <exception cref="NotImplementedException">This operation is not implemented.</exception>
         public sbyte ToSByte(IFormatProvider provider)
         {
             throw new NotImplementedException();
         }
 
+        /// <summary>
+        /// Conversion to single-precision number is not implemented.
+        /// </summary>
+        /// <param name="provider">Not used by this method.</param>
+        /// <exception cref="NotImplementedException">This operation is not implemented.</exception>
         public float ToSingle(IFormatProvider provider)
         {
             throw new NotImplementedException();
         }
 
+        /// <summary>
+        /// Returns the decimal string representation of the stored value.
+        /// </summary>
+        /// <param name="provider">Not used by this method.</param>
+        /// <returns>Decimal string representation of the stored value.</returns>
         public string ToString(IFormatProvider provider)
         {
             return Value.ToString();
         }
 
+        /// <summary>
+        /// Converts the stored value to the specified CLR type.
+        /// </summary>
+        /// <param name="conversionType">Target CLR type.</param>
+        /// <param name="provider">Format provider used by the conversion.</param>
+        /// <returns>The stored value converted to the requested type.</returns>
         public object ToType(Type conversionType, IFormatProvider provider)
         {
             return Convert.ChangeType(Value, conversionType, provider);
         }
 
+        /// <summary>
+        /// Converts the stored value to an unsigned 16-bit integer.
+        /// </summary>
+        /// <param name="provider">Not used by this method.</param>
+        /// <returns>The stored value converted to the requested type.</returns>
         public ushort ToUInt16(IFormatProvider provider)
         {
             return (ushort) Value;
         }
 
+        /// <summary>
+        /// Converts the stored value to an unsigned 32-bit integer.
+        /// </summary>
+        /// <param name="provider">Not used by this method.</param>
+        /// <returns>The stored value converted to the requested type.</returns>
         public uint ToUInt32(IFormatProvider provider)
         {
             return (uint)Value;
         }
 
+        /// <summary>
+        /// Converts the stored value to an unsigned 64-bit integer.
+        /// </summary>
+        /// <param name="provider">Not used by this method.</param>
+        /// <returns>The stored value converted to the requested type.</returns>
         public ulong ToUInt64(IFormatProvider provider)
         {
             return (ulong)Value;
         }
 
+        /// <summary>
+        /// Returns the decimal string representation of the stored value.
+        /// </summary>
+        /// <returns>Decimal string representation of the stored value.</returns>
         public override string ToString()
         {
             return Value.ToString();

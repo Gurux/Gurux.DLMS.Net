@@ -37,38 +37,62 @@ using System;
 namespace Gurux.DLMS.Enums
 {
     /// <summary>
-    /// Defines Clock status.
+    /// Reports the validity and source of a device date-time, together with the daylight-saving state. Quality flags can be combined; Skip is a sentinel rather than a quality flag.
     /// </summary>
+    /// <remarks>
+    /// Combine quality flags using bitwise OR. For example, 0x82 combines DoubtfulValue (0x02) and DaylightSavingActive (0x80). Skip (0xFF) is an unspecified-status sentinel, not a combination of active conditions.
+    /// </remarks>
     [Flags]
     public enum ClockStatus
     {
         /// <summary>
-        /// OK.
+        /// The clock reports no quality warning and daylight saving is not active. The zero value contains no set flags.
         /// </summary>
+        /// <remarks>
+        /// COSEM flag mask: 0 (0x00).
+        /// </remarks>
         Ok = 0,
         /// <summary>
-        /// Invalid a value,
+        /// The date-time value is invalid and must not be treated as a valid timestamp.
         /// </summary>
+        /// <remarks>
+        /// COSEM flag mask: 1 (0x01).
+        /// </remarks>
         InvalidValue = 0x1,
         /// <summary>
-        /// Doubtful b value
+        /// The clock reports that the accuracy or reliability of the date-time is doubtful.
         /// </summary>
+        /// <remarks>
+        /// COSEM flag mask: 2 (0x02).
+        /// </remarks>
         DoubtfulValue = 0x2,
         /// <summary>
-        /// Different clock base c
+        /// The clock is using a time base different from the configured clock base.
         /// </summary>
+        /// <remarks>
+        /// COSEM flag mask: 4 (0x04).
+        /// </remarks>
         DifferentClockBase = 0x4,
         /// <summary>
-        /// Invalid clock status d
+        /// The clock status itself is invalid; its remaining quality indications cannot be relied on.
         /// </summary>
+        /// <remarks>
+        /// COSEM flag mask: 8 (0x08).
+        /// </remarks>
         InvalidClockStatus = 0x8,
         /// <summary>
-        /// Daylight saving active.
+        /// Daylight saving is currently active. This flag can accompany clock-quality warnings.
         /// </summary>
+        /// <remarks>
+        /// COSEM flag mask: 128 (0x80).
+        /// </remarks>
         DaylightSavingActive = 0x80,
         /// <summary>
-        /// Clock status is skipped.
+        /// Marks the date-time status octet as unspecified (0xFF). Do not interpret it as all clock-quality conditions being active.
         /// </summary>
+        /// <remarks>
+        /// Unspecified-status sentinel: 255 (0xFF). Do not combine with individual quality flags.
+        /// </remarks>
         Skip = 0xFF
     }
 }

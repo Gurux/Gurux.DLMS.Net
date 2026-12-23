@@ -37,34 +37,55 @@ using System;
 namespace Gurux.DLMS.Objects.Enums
 {
     /// <summary>
-    /// Enumerated Credit configuration values.
+    /// Describes the selection, repayment, reset and token capabilities of a Credit object. Multiple capabilities can be set.
     /// </summary>
+    /// <remarks>
+    /// Combine independent flags using bitwise OR. Zero means no flags are set; named composite or sentinel values must be interpreted according to their descriptions.
+    /// </remarks>
     [Flags]
     public enum CreditConfiguration : byte
     {
         /// <summary>
-        /// None
+        /// No optional credit capability is indicated.
         /// </summary>
+        /// <remarks>
+        /// COSEM flag mask: 0 (0x00).
+        /// </remarks>
         None,
         /// <summary>
-        /// Requires visual indication,
+        /// Use of the credit requires a visual indication to the user.
         /// </summary>
+        /// <remarks>
+        /// COSEM flag mask: 1 (0x01).
+        /// </remarks>
         Visual = 0x1,
         /// <summary>
-        /// Requires confirmation before it can be selected/invoked
+        /// The user must confirm before this credit can be selected or invoked.
         /// </summary>
+        /// <remarks>
+        /// COSEM flag mask: 2 (0x02).
+        /// </remarks>
         Confirmation = 0x2,
         /// <summary>
-        /// Requires the credit amount to be paid back.
+        /// The credit amount must be repaid.
         /// </summary>
+        /// <remarks>
+        /// COSEM flag mask: 4 (0x04).
+        /// </remarks>
         PaidBack = 0x4,
         /// <summary>
-        /// Resettable.
+        /// The credit supports resetting its amount according to its credit rules.
         /// </summary>
+        /// <remarks>
+        /// COSEM flag mask: 8 (0x08).
+        /// </remarks>
         Resettable = 0x8,
         /// <summary>
-        /// Able to receive credit amounts from tokens.
+        /// The credit can receive amounts supplied by tokens.
         /// </summary>
+        /// <remarks>
+        /// COSEM flag mask: 16 (0x10).
+        /// </remarks>
         Tokens = 0x10
     }
 }

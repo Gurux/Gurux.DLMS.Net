@@ -42,7 +42,7 @@ namespace Gurux.DLMS
     public class GXDLMSTranslatorMessage
     {
         /// <summary>
-        /// Message to convert to XML.
+        /// Gets or sets the encoded transport frame or PDU to translate.
         /// </summary>
         public GXByteBuffer Message
         {
@@ -51,7 +51,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Converted XML.
+        /// Gets or sets the XML produced by translation.
         /// </summary>
         public string Xml
         {
@@ -60,7 +60,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Executed Command.
+        /// Gets or sets the command extracted from the translated message.
         /// </summary>
         public Command Command
         {
@@ -69,7 +69,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// System title from AARQ or AARE messages.
+        /// Gets or sets the system title extracted from association or protected message data.
         /// </summary>
         public byte[] SystemTitle
         {
@@ -78,7 +78,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Dedicated key from AARQ messages.
+        /// Gets or sets the dedicated key extracted from an association request.
         /// </summary>
         public byte[] DedicatedKey
         {
@@ -87,7 +87,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Interface type.
+        /// Gets or sets the transport framing used to interpret the message.
         /// </summary>
         public InterfaceType InterfaceType
         {
@@ -96,7 +96,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Client address.
+        /// Gets or sets the source address extracted from the frame.
         /// </summary>
         public int SourceAddress
         {
@@ -105,7 +105,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Server address.
+        /// Gets or sets the destination address extracted from the frame.
         /// </summary>
         public int TargetAddress
         {
@@ -114,7 +114,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Is more data available. Return None if more data is not available or Frame or Block type.
+        /// Gets or sets flags identifying any remaining transport frames or application data blocks.
         /// </summary>
         public RequestTypes MoreData
         {
@@ -123,7 +123,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Occurred exception.
+        /// Gets or sets the exception encountered while translating the message.
         /// </summary>
         public Exception Exception
         {

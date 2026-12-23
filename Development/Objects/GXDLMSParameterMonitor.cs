@@ -1,36 +1,29 @@
-//
 // --------------------------------------------------------------------------
-//  Gurux Ltd
+// Gurux Ltd
 //
+// Copyright (c) Gurux Ltd.
 //
+// This file is part of Gurux Device Framework.
 //
-// Filename:        $HeadURL$
+// Commit: $Format:%H$
+// Date:   $Format:%cI$
 //
-// Version:         $Revision$,
-//                  $Date$
-//                  $Author$
+// This software is available under either of the following licenses:
 //
-// Copyright (c) Gurux Ltd
+// 1. GNU General Public License, version 2 only (GPL-2.0-only).
+//    See the LICENSE file included with this distribution.
 //
-//---------------------------------------------------------------------------
+// 2. A commercial license granted by Gurux Ltd under a separate written
+//    agreement. Use under this option requires a valid commercial license
+//    and is governed by the terms of that agreement.
 //
-//  DESCRIPTION
+// If you have not obtained a commercial license from Gurux Ltd,
+// use of this software is governed by GPL-2.0-only.
 //
-// This file is a part of Gurux Device Framework.
+// Commercial licensing: https://www.gurux.fi/
 //
-// Gurux Device Framework is Open Source software; you can redistribute it
-// and/or modify it under the terms of the GNU General Public License
-// as published by the Free Software Foundation; version 2 of the License.
-// Gurux Device Framework is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
-// See the GNU General Public License for more details.
-//
-// More information of Gurux products: https://www.gurux.org
-//
-// This code is licensed under the GNU General Public License v2.
-// Full text may be retrieved at http://www.gnu.org/licenses/gpl-2.0.txt
-//---------------------------------------------------------------------------
+// SPDX-License-Identifier: GPL-2.0-only OR LicenseRef-Gurux-Commercial
+// --------------------------------------------------------------------------
 
 using System;
 using System.Collections.Generic;
@@ -42,13 +35,30 @@ using Gurux.DLMS.Internal;
 namespace Gurux.DLMS.Objects
 {
     /// <summary>
-    /// Online help:
-    /// https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSParameterMonitor
+    /// <para>A parameter monitor records a change to one of a configured set of attributes. It provides the changed parameter and the time of that change.</para>
     /// </summary>
+    /// <remarks>
+    /// <para><b>When to use it</b></para>
+    /// <para>Use it to identify the latest change to an important meter configuration setting.</para>
+    /// <para>Online help: <see href="https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSParameterMonitor" />.</para>
+    /// <para>COSEM interface class 65.</para>
+    /// </remarks>
     public class GXDLMSParameterMonitor : GXDLMSObject, IGXDLMSBase
     {
+        /// <summary>COSEM attribute 5, version 1 and later.</summary>
+        public byte[] ParameterListName { get; set; } = new byte[0];
+
+        /// <summary>COSEM attribute 6, version 1 and later.</summary>
+        public byte HashAlgorithmId { get; set; } = 0;
+
+        /// <summary>COSEM attribute 7, version 1 and later.</summary>
+        public byte[] ParameterValueDigest { get; set; } = new byte[0];
+
+        /// <summary>COSEM attribute 8, version 1 and later.</summary>
+        public GXStructure ParameterValues { get; set; } = new GXStructure();
+
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSParameterMonitor" /> class.
         /// </summary>
         public GXDLMSParameterMonitor()
         : this("0.0.16.2.0.255", 0)
@@ -56,19 +66,19 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSParameterMonitor" /> class.
         /// </summary>
-        /// <param name="ln">Logical Name of the object.</param>
+        /// <param name="ln">The six-part OBIS logical name identifying this object instance.</param>
         public GXDLMSParameterMonitor(string ln)
         : this(ln, 0)
         {
         }
 
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSParameterMonitor" /> class.
         /// </summary>
-        /// <param name="ln">Logical Name of the object.</param>
-        /// <param name="sn">Short Name of the object.</param>
+        /// <param name="ln">The six-part OBIS logical name identifying this object instance.</param>
+        /// <param name="sn">The base address for short-name referencing, or zero when using logical-name referencing.</param>
         public GXDLMSParameterMonitor(string ln, ushort sn)
         : base(ObjectType.ParameterMonitor, ln, sn)
         {
@@ -77,8 +87,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Changed parameter.
+        /// <para>Identifies the most recently changed object and attribute, together with its recorded value.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 2 (Changed parameter).</para>
+        /// </remarks>
         [XmlIgnore()]
         public GXDLMSTarget ChangedParameter
         {
@@ -87,8 +100,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Capture time.
+        /// <para>Records when the monitored parameter change occurred.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 3 (Capture time).</para>
+        /// </remarks>
         [XmlIgnore()]
         public DateTime CaptureTime
         {
@@ -97,8 +113,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Changed Parameter
+        /// <para>Lists the objects and attributes whose changes are monitored.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 4 (Parameters).</para>
+        /// </remarks>
         [XmlIgnore()]
         public List<GXDLMSTarget> Parameters
         {
@@ -106,15 +125,29 @@ namespace Gurux.DLMS.Objects
             set;
         }
 
-        /// <inheritdoc>
+        /// <inheritdoc />
         public override object[] GetValues()
         {
-            return new object[] { LogicalName, ChangedParameter, CaptureTime, Parameters };
+            object[] result = new object[] { LogicalName, ChangedParameter, CaptureTime, Parameters };
+            if (Version >= 1) {
+                System.Array.Resize(ref result, 8);
+                result[4] = ParameterListName;
+                result[5] = HashAlgorithmId;
+                result[6] = ParameterValueDigest;
+                result[7] = ParameterValues;
+            }
+            return result;
         }
 
         /// <summary>
         /// Inserts a new entry in the table.
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM action 1. The returned frames must be sent to the device to execute the action.</para>
+        /// </remarks>
+        /// <param name="client">The DLMS client used to encode the action request.</param>
+        /// <param name="entry">The object and attribute index to add to the monitored parameter list.</param>
+        /// <returns>The encoded DLMS request frames to send to the device.</returns>
         public byte[][] Insert(GXDLMSClient client, GXDLMSTarget entry)
         {
             GXByteBuffer bb = new GXByteBuffer();
@@ -129,6 +162,12 @@ namespace Gurux.DLMS.Objects
         /// <summary>
         /// Deletes an entry from the table.
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM action 2. The returned frames must be sent to the device to execute the action.</para>
+        /// </remarks>
+        /// <param name="client">The DLMS client used to encode the action request.</param>
+        /// <param name="entry">The object and attribute index to remove from the monitored parameter list.</param>
+        /// <returns>The encoded DLMS request frames to send to the device.</returns>
         public byte[][] Delete(GXDLMSClient client, GXDLMSTarget entry)
         {
             GXByteBuffer bb = new GXByteBuffer();
@@ -142,6 +181,7 @@ namespace Gurux.DLMS.Objects
 
         #region IGXDLMSBase Members
 
+        /// <inheritdoc />
         byte[] IGXDLMSBase.Invoke(GXDLMSSettings settings, ValueEventArgs e)
         {
             if (e.Index != 1 && e.Index != 2)
@@ -193,6 +233,7 @@ namespace Gurux.DLMS.Objects
             return null;
         }
 
+        /// <inheritdoc />
         int[] IGXDLMSBase.GetAttributeIndexToRead(bool all)
         {
             List<int> attributes = new List<int>();
@@ -216,13 +257,26 @@ namespace Gurux.DLMS.Objects
             {
                 attributes.Add(4);
             }
+            if (Version >= 1) {
+                for (int i = 5; i <= 8; ++i) {
+                    if (all || CanRead(i)) { attributes.Add(i); }
+                }
+            }
             return attributes.ToArray();
         }
 
         /// <inheritdoc />
         string[] IGXDLMSBase.GetNames()
         {
-            return new string[] { Internal.GXCommon.GetLogicalNameString(), "ChangedParameter", "CaptureTime", "Parameters" };
+            string[] result = new string[] { Internal.GXCommon.GetLogicalNameString(), "ChangedParameter", "CaptureTime", "Parameters" };
+            if (Version >= 1) {
+                System.Array.Resize(ref result, 8);
+                result[4] = "Parameter list name";
+                result[5] = "Hash algorithm id";
+                result[6] = "Parameter value digest";
+                result[7] = "Parameter values";
+            }
+            return result;
         }
 
         /// <inheritdoc />
@@ -231,16 +285,20 @@ namespace Gurux.DLMS.Objects
             return new string[] { "Add parameter", "Delete parameter" };
         }
 
+        /// <inheritdoc />
         int IGXDLMSBase.GetMaxSupportedVersion()
         {
-            return 0;
+            return 1;
         }
 
+        /// <inheritdoc />
         int IGXDLMSBase.GetAttributeCount()
         {
+            if (Version >= 1) { return 8; }
             return 4;
         }
 
+        /// <inheritdoc />
         int IGXDLMSBase.GetMethodCount()
         {
             return 2;
@@ -249,6 +307,15 @@ namespace Gurux.DLMS.Objects
         /// <inheritdoc />
         public override DataType GetDataType(int index)
         {
+            if (Version >= 1) {
+                switch (index) {
+                case 5: return DataType.OctetString;
+                case 6: return DataType.Enum;
+                case 7: return DataType.OctetString;
+                case 8: return DataType.Structure;
+                default: break;
+                }
+            }
             switch (index)
             {
                 case 1:
@@ -264,8 +331,18 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <inheritdoc />
         object IGXDLMSBase.GetValue(GXDLMSSettings settings, ValueEventArgs e)
         {
+            if (Version >= 1) {
+                switch (e.Index) {
+                case 5: return ParameterListName;
+                case 6: return HashAlgorithmId;
+                case 7: return ParameterValueDigest;
+                case 8: return ParameterValues;
+                default: break;
+                }
+            }
             switch (e.Index)
             {
                 case 1:
@@ -322,8 +399,18 @@ namespace Gurux.DLMS.Objects
             return null;
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.SetValue(GXDLMSSettings settings, ValueEventArgs e)
         {
+            if (Version >= 1) {
+                switch (e.Index) {
+                case 5: ParameterListName = (byte[])e.Value; return;
+                case 6: HashAlgorithmId = Convert.ToByte(e.Value); return;
+                case 7: ParameterValueDigest = (byte[])e.Value; return;
+                case 8: ParameterValues = (GXStructure)e.Value; return;
+                default: break;
+                }
+            }
             switch (e.Index)
             {
                 case 1:
@@ -444,6 +531,7 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.Load(GXXmlReader reader)
         {
             ChangedParameter = new GXDLMSTarget();
@@ -490,32 +578,34 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.Save(GXXmlWriter writer)
         {
-            writer.WriteStartElement("ChangedParameter", 2);
+            writer.WriteStartElement("ChangedParameter");
             if (ChangedParameter != null && ChangedParameter.Target != null)
             {
-                writer.WriteElementString("Type", (int)ChangedParameter.Target.ObjectType, 2);
-                writer.WriteElementString("LN", ChangedParameter.Target.LogicalName, 2);
-                writer.WriteElementString("Index", ChangedParameter.AttributeIndex, 2);
-                writer.WriteElementObject("Value", ChangedParameter.Value, 2);
+                writer.WriteElementString("Type", (int)ChangedParameter.Target.ObjectType);
+                writer.WriteElementString("LN", ChangedParameter.Target.LogicalName);
+                writer.WriteElementString("Index", ChangedParameter.AttributeIndex);
+                writer.WriteElementObject("Value", ChangedParameter.Value);
             }
             writer.WriteEndElement();
-            writer.WriteElementString("Time", CaptureTime, 3);
-            writer.WriteStartElement("Parameters", 4);
+            writer.WriteElementString("Time", CaptureTime);
+            writer.WriteStartElement("Parameters");
             if (Parameters != null && Parameters.Count != 0)
             {
                 foreach (GXDLMSTarget it in Parameters)
                 {
-                    writer.WriteStartElement("Item", 4);
-                    writer.WriteElementString("Type", (int)it.Target.ObjectType, 4);
-                    writer.WriteElementString("LN", it.Target.LogicalName, 4);
-                    writer.WriteElementString("Index", it.AttributeIndex, 4);
+                    writer.WriteStartElement("Item");
+                    writer.WriteElementString("Type", (int)it.Target.ObjectType);
+                    writer.WriteElementString("LN", it.Target.LogicalName);
+                    writer.WriteElementString("Index", it.AttributeIndex);
                     writer.WriteEndElement();
                 }
             }
             writer.WriteEndElement();
         }
+        /// <inheritdoc />
         void IGXDLMSBase.PostLoad(GXXmlReader reader)
         {
         }

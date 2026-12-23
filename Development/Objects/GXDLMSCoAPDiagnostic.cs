@@ -1,36 +1,29 @@
+﻿// --------------------------------------------------------------------------
+// Gurux Ltd
 //
+// Copyright (c) Gurux Ltd.
+//
+// This file is part of Gurux Device Framework.
+//
+// Commit: $Format:%H$
+// Date:   $Format:%cI$
+//
+// This software is available under either of the following licenses:
+//
+// 1. GNU General Public License, version 2 only (GPL-2.0-only).
+//    See the LICENSE file included with this distribution.
+//
+// 2. A commercial license granted by Gurux Ltd under a separate written
+//    agreement. Use under this option requires a valid commercial license
+//    and is governed by the terms of that agreement.
+//
+// If you have not obtained a commercial license from Gurux Ltd,
+// use of this software is governed by GPL-2.0-only.
+//
+// Commercial licensing: https://www.gurux.fi/
+//
+// SPDX-License-Identifier: GPL-2.0-only OR LicenseRef-Gurux-Commercial
 // --------------------------------------------------------------------------
-//  Gurux Ltd
-//
-//
-//
-// Filename:        $HeadURL$
-//
-// Version:         $Revision$,
-//                  $Date$
-//                  $Author$
-//
-// Copyright (c) Gurux Ltd
-//
-//---------------------------------------------------------------------------
-//
-//  DESCRIPTION
-//
-// This file is a part of Gurux Device Framework.
-//
-// Gurux Device Framework is Open Source software; you can redistribute it
-// and/or modify it under the terms of the GNU General Public License
-// as published by the Free Software Foundation; version 2 of the License.
-// Gurux Device Framework is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
-// See the GNU General Public License for more details.
-//
-// More information of Gurux products: https://www.gurux.org
-//
-// This code is licensed under the GNU General Public License v2.
-// Full text may be retrieved at http://www.gnu.org/licenses/gpl-2.0.txt
-//---------------------------------------------------------------------------
 
 using System;
 using System.Collections.Generic;
@@ -41,13 +34,18 @@ using Gurux.DLMS.Internal;
 namespace Gurux.DLMS.Objects
 {
     /// <summary>
-    /// Online help:
-    /// https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSCoAPDiagnostic
+    /// <para>This object reports activity and problems in the meter's CoAP communication layers. Its counters help distinguish message delivery problems from request handling or block transfer failures.</para>
     /// </summary>
+    /// <remarks>
+    /// <para><b>When to use it</b></para>
+    /// <para>Use it when a CoAP connection is slow or unreliable and you need to check retries, errors or incomplete transfers.</para>
+    /// <para>Online help: <see href="https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSCoAPDiagnostic" />.</para>
+    /// <para>COSEM interface class 153.</para>
+    /// </remarks>
     public class GXDLMSCoAPDiagnostic : GXDLMSObject, IGXDLMSBase
     {
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSCoAPDiagnostic" /> class.
         /// </summary>
         public GXDLMSCoAPDiagnostic()
         : this("0.0.25.17.0.255", 0)
@@ -55,19 +53,19 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSCoAPDiagnostic" /> class.
         /// </summary>
-        /// <param name="ln">Logical Name of the object.</param>
+        /// <param name="ln">The six-part OBIS logical name identifying this object instance.</param>
         public GXDLMSCoAPDiagnostic(string ln)
         : this(ln, 0)
         {
         }
 
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSCoAPDiagnostic" /> class.
         /// </summary>
-        /// <param name="ln">Logical Name of the object.</param>
-        /// <param name="sn">Short Name of the object.</param>
+        /// <param name="ln">The six-part OBIS logical name identifying this object instance.</param>
+        /// <param name="sn">The base address for short-name referencing, or zero when using logical-name referencing.</param>
         public GXDLMSCoAPDiagnostic(string ln, ushort sn)
         : base(ObjectType.CoAPDiagnostic, ln, sn)
         {
@@ -78,8 +76,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// CoAP messages counter.
+        /// <para>Groups counts of sent, received and repeated messages, acknowledgements, resets and dropped messages. It also reports responses sent separately from acknowledgements and abandoned transmissions.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 2 (Messages counter).</para>
+        /// </remarks>
         [XmlIgnore()]
         public GXCoapMessagesCounter MessagesCounter
         {
@@ -88,8 +89,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// CoAP request response counter.
+        /// <para>Groups counts of requests, successful responses and client or server errors in both directions. These counts describe application exchanges rather than retransmissions.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 3 (Request response counter).</para>
+        /// </remarks>
         [XmlIgnore()]
         public GXCoapRequestResponseCounter RequestResponseCounter
         {
@@ -98,8 +102,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Bt counter.
+        /// <para>Counts block transfers that started, completed or timed out. Use it to find failures when larger messages are split into blocks.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 4 (Block transfer counter).</para>
+        /// </remarks>
         [XmlIgnore()]
         public GXCoapBtCounter BtCounter
         {
@@ -108,8 +115,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// CoAP Capture time.
+        /// <para>Records an attribute identifier and the time of the most recent recorded counter change or reset.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 5 (Capture time).</para>
+        /// </remarks>
         [XmlIgnore()]
         public GXCoapCaptureTime CaptureTime
         {
@@ -117,7 +127,7 @@ namespace Gurux.DLMS.Objects
             set;
         }
 
-        /// <inheritdoc>
+        /// <inheritdoc />
         public override object[] GetValues()
         {
             return new object[] { LogicalName,
@@ -129,12 +139,14 @@ namespace Gurux.DLMS.Objects
 
         #region IGXDLMSBase Members
 
+        /// <inheritdoc />
         byte[] IGXDLMSBase.Invoke(GXDLMSSettings settings, ValueEventArgs e)
         {
             e.Error = ErrorCode.ReadWriteDenied;
             return null;
         }
 
+        /// <inheritdoc />
         int[] IGXDLMSBase.GetAttributeIndexToRead(bool all)
         {
             List<int> attributes = new List<int>();
@@ -179,8 +191,11 @@ namespace Gurux.DLMS.Objects
         /// <summary>
         /// Reset diagnostic values.
         /// </summary>
-        /// <param name="client">DLMS client.</param>
-        /// <returns>Action bytes.</returns>
+        /// <remarks>
+        /// <para>COSEM action 1. The returned frames must be sent to the device to execute the action.</para>
+        /// </remarks>
+        /// <param name="client">The DLMS client used to encode the action request.</param>
+        /// <returns>The encoded DLMS request frames to send to the device.</returns>
         public byte[][] Reset(GXDLMSClient client)
         {
             return client.Method(this, 1, (sbyte)0);
@@ -192,16 +207,19 @@ namespace Gurux.DLMS.Objects
             return new string[] { "Reset" };
         }
 
+        /// <inheritdoc />
         int IGXDLMSBase.GetMaxSupportedVersion()
         {
             return 0;
         }
 
+        /// <inheritdoc />
         int IGXDLMSBase.GetAttributeCount()
         {
             return 5;
         }
 
+        /// <inheritdoc />
         int IGXDLMSBase.GetMethodCount()
         {
             return 1;
@@ -224,6 +242,7 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <inheritdoc />
         object IGXDLMSBase.GetValue(GXDLMSSettings settings, ValueEventArgs e)
         {
             GXByteBuffer buff = new GXByteBuffer();
@@ -273,7 +292,7 @@ namespace Gurux.DLMS.Objects
                     buff.SetUInt8(DataType.Structure);
                     GXCommon.SetObjectCount(2, buff);
                     GXCommon.SetData(settings, buff, DataType.UInt8, CaptureTime.AttributeId);
-                    GXCommon.SetData(settings, buff, DataType.DateTime, CaptureTime.TimeStamp);
+                    GXCommon.SetData(settings, buff, DataType.DateTime, CaptureTime.TimeStamp ?? new GXDateTime(DateTime.MinValue));
                     ret = buff.Array();
                     break;
                 default:
@@ -283,6 +302,7 @@ namespace Gurux.DLMS.Objects
             return ret;
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.SetValue(GXDLMSSettings settings, ValueEventArgs e)
         {
             switch (e.Index)
@@ -339,6 +359,7 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.Load(GXXmlReader reader)
         {
             MessagesCounter.Tx = (UInt32)reader.ReadElementContentAsLong("Tx");
@@ -368,33 +389,35 @@ namespace Gurux.DLMS.Objects
 
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.Save(GXXmlWriter writer)
         {
-            writer.WriteElementString("Tx", MessagesCounter.Tx, 2);
-            writer.WriteElementString("Rx", MessagesCounter.Rx, 2);
-            writer.WriteElementString("TxResend", MessagesCounter.TxResend, 2);
-            writer.WriteElementString("TxReset", MessagesCounter.TxReset, 2);
-            writer.WriteElementString("RxReset", MessagesCounter.RxReset, 2);
-            writer.WriteElementString("TxAck", MessagesCounter.TxAck, 2);
-            writer.WriteElementString("RxAck", MessagesCounter.RxAck, 2);
-            writer.WriteElementString("RxDrop", MessagesCounter.RxDrop, 2);
-            writer.WriteElementString("TxNonPiggybacked", MessagesCounter.TxNonPiggybacked, 2);
-            writer.WriteElementString("MaxRtxExceeded", MessagesCounter.MaxRtxExceeded, 2);
-            writer.WriteElementString("RxRequests", RequestResponseCounter.RxRequests, 3);
-            writer.WriteElementString("TxRequests", RequestResponseCounter.TxRequests, 3);
-            writer.WriteElementString("RxResponse", RequestResponseCounter.RxResponse, 3);
-            writer.WriteElementString("TxResponse", RequestResponseCounter.TxResponse, 3);
-            writer.WriteElementString("TxClientError", RequestResponseCounter.TxClientError, 3);
-            writer.WriteElementString("RxClientError", RequestResponseCounter.RxClientError, 3);
-            writer.WriteElementString("TxServerError", RequestResponseCounter.TxServerError, 3);
-            writer.WriteElementString("RxServerError", RequestResponseCounter.RxServerError, 3);
-            writer.WriteElementString("TransferStarted", BtCounter.BlockWiseTransferStarted, 4);
-            writer.WriteElementString("TransferCompleted", BtCounter.BlockWiseTransferCompleted, 4);
-            writer.WriteElementString("TransferTimeout", BtCounter.BlockWiseTransferTimeout, 4);
-            writer.WriteElementString("AttributeId", CaptureTime.AttributeId, 5);
-            writer.WriteElementString("TimeStamp", CaptureTime.TimeStamp, 5);
+            writer.WriteElementString("Tx", MessagesCounter.Tx);
+            writer.WriteElementString("Rx", MessagesCounter.Rx);
+            writer.WriteElementString("TxResend", MessagesCounter.TxResend);
+            writer.WriteElementString("TxReset", MessagesCounter.TxReset);
+            writer.WriteElementString("RxReset", MessagesCounter.RxReset);
+            writer.WriteElementString("TxAck", MessagesCounter.TxAck);
+            writer.WriteElementString("RxAck", MessagesCounter.RxAck);
+            writer.WriteElementString("RxDrop", MessagesCounter.RxDrop);
+            writer.WriteElementString("TxNonPiggybacked", MessagesCounter.TxNonPiggybacked);
+            writer.WriteElementString("MaxRtxExceeded", MessagesCounter.MaxRtxExceeded);
+            writer.WriteElementString("RxRequests", RequestResponseCounter.RxRequests);
+            writer.WriteElementString("TxRequests", RequestResponseCounter.TxRequests);
+            writer.WriteElementString("RxResponse", RequestResponseCounter.RxResponse);
+            writer.WriteElementString("TxResponse", RequestResponseCounter.TxResponse);
+            writer.WriteElementString("TxClientError", RequestResponseCounter.TxClientError);
+            writer.WriteElementString("RxClientError", RequestResponseCounter.RxClientError);
+            writer.WriteElementString("TxServerError", RequestResponseCounter.TxServerError);
+            writer.WriteElementString("RxServerError", RequestResponseCounter.RxServerError);
+            writer.WriteElementString("TransferStarted", BtCounter.BlockWiseTransferStarted);
+            writer.WriteElementString("TransferCompleted", BtCounter.BlockWiseTransferCompleted);
+            writer.WriteElementString("TransferTimeout", BtCounter.BlockWiseTransferTimeout);
+            writer.WriteElementString("AttributeId", CaptureTime.AttributeId);
+            writer.WriteElementString("TimeStamp", CaptureTime.TimeStamp ?? new GXDateTime(DateTime.MinValue));
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.PostLoad(GXXmlReader reader)
         {
         }

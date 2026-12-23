@@ -35,21 +35,33 @@
 namespace Gurux.DLMS.Objects.Enums
 {
     /// <summary>
-    /// Push operation method defines what service class is used with push messages.
+    /// Selects push service confirmation and the condition that causes a retry. Retry timing and limits are configured separately.
     /// </summary>
+    /// <remarks>
+    /// Select one named value. Numeric values are protocol identifiers, not an ordering or a permission hierarchy.
+    /// </remarks>
     public enum PushOperationMethod : byte
     {
         /// <summary>
-        /// Unconfirmed, retry on supporting protocol layer failure.
+        /// Uses unconfirmed service and retries when the supporting protocol layer reports a failure.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 0 (0x00).
+        /// </remarks>
         UnconfirmedFailure = 0,
         /// <summary>
-        /// Unconfirmed, retry on missing supporting protocol layer confirmation.
+        /// Uses unconfirmed service and retries when the expected supporting protocol layer confirmation is missing.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 1 (0x01).
+        /// </remarks>
         UnconfirmedMissing = 1,
         /// <summary>
-        /// Confirmed, retry on missing confirmation.
+        /// Uses confirmed service and retries when the expected application confirmation is missing.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 2 (0x02).
+        /// </remarks>
         Confirmed = 2
     }
 }

@@ -1,54 +1,81 @@
-//
 // --------------------------------------------------------------------------
-//  Gurux Ltd
+// Gurux Ltd
 //
+// Copyright (c) Gurux Ltd.
 //
+// This file is part of Gurux Device Framework.
 //
-// Filename:        $HeadURL$
+// Commit: $Format:%H$
+// Date:   $Format:%cI$
 //
-// Version:         $Revision$,
-//                  $Date$
-//                  $Author$
+// This software is available under either of the following licenses:
 //
-// Copyright (c) Gurux Ltd
+// 1. GNU General Public License, version 2 only (GPL-2.0-only).
+//    See the LICENSE file included with this distribution.
 //
-//---------------------------------------------------------------------------
+// 2. A commercial license granted by Gurux Ltd under a separate written
+//    agreement. Use under this option requires a valid commercial license
+//    and is governed by the terms of that agreement.
 //
-//  DESCRIPTION
+// If you have not obtained a commercial license from Gurux Ltd,
+// use of this software is governed by GPL-2.0-only.
 //
-// This file is a part of Gurux Device Framework.
+// Commercial licensing: https://www.gurux.fi/
 //
-// Gurux Device Framework is Open Source software; you can redistribute it
-// and/or modify it under the terms of the GNU General Public License
-// as published by the Free Software Foundation; version 2 of the License.
-// Gurux Device Framework is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
-// See the GNU General Public License for more details.
-//
-// More information of Gurux products: https://www.gurux.org
-//
-// This code is licensed under the GNU General Public License v2.
-// Full text may be retrieved at http://www.gnu.org/licenses/gpl-2.0.txt
-//---------------------------------------------------------------------------
+// SPDX-License-Identifier: GPL-2.0-only OR LicenseRef-Gurux-Commercial
+// --------------------------------------------------------------------------
 using System;
 using System.Text;
 using System.Diagnostics;
+using System.Runtime.InteropServices;
+using Gurux.DLMS.Internal;
 
 namespace Gurux.DLMS
 {
     /// <summary>
-    /// Byte array class is used to save received bytes.
+    /// Provides a resizable byte buffer with position-based reading and DLMS binary encoding helpers.
     /// </summary>
     public class GXByteBuffer
     {
+        /// <summary>
+        /// Byte buffer read position.
+        /// </summary>
         private int position;
+
+        /// <summary>
+        /// Byte buffer size.
+        /// </summary>
         private int size;
 
         /// <summary>
-        /// Array capacity increase size.
+        /// Minimum capacity used by automatic growth.
         /// </summary>
-        private const int ArrayCapacity = 10;
+        private const int InitialCapacity = 32;
+
+        /// <summary>Reinterprets IEEE 754 single precision bits without allocating.</summary>
+        [StructLayout(LayoutKind.Explicit)]
+        private struct SingleBits
+        {
+            [FieldOffset(0)]
+            public float Value;
+            [FieldOffset(0)]
+            public uint Bits;
+        }
+
+        /// <summary>Ensures space for automatic writes without changing the stored size.</summary>
+        private void EnsureCapacity(int required)
+        {
+            if (required < 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(required));
+            }
+            int current = Capacity;
+            if (required > current)
+            {
+                int grown = current > int.MaxValue / 2 ? int.MaxValue : current * 2;
+                Capacity = Math.Max(required, Math.Max(InitialCapacity, grown));
+            }
+        }
 
         ///<summary>
         /// Initializes a new instance of the GXByteBuffer class.
@@ -113,8 +140,8 @@ namespace Gurux.DLMS
 
 
         ///<summary>
-        /// Buffer capacity.
-        ///</summary>
+        /// Gets or sets the allocated buffer length in bytes; reducing it can truncate stored data.
+        /// </summary>
         public int Capacity
         {
             get
@@ -157,7 +184,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Byte buffer read position.
+        /// Gets or sets the zero-based read position, from zero through Size.
         /// </summary>
         public int Position
         {
@@ -176,7 +203,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Byte buffer data size.
+        /// Gets or sets the number of stored bytes; reducing it also limits the read position.
         /// </summary>
         public int Size
         {
@@ -199,7 +226,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Amount of non read bytes in the buffer.
+        /// Gets the number of unread bytes between Position and Size.
         /// </summary>
         public int Available
         {
@@ -210,9 +237,9 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Returs data as byte array.
+        /// Returns the stored bytes, excluding unused buffer capacity.
         /// </summary>
-        /// <returns>Byte buffer as a byte array.</returns>
+        /// <returns>The backing array when it is fully used; otherwise, a new array containing only the stored bytes.</returns>
         public byte[] Array()
         {
             if (Capacity == Size)
@@ -249,10 +276,7 @@ namespace Gurux.DLMS
             }
             if (count != 0)
             {
-                if (destPos + count > Size)
-                {
-                    Capacity = destPos + count;
-                }
+                EnsureCapacity(checked(destPos + count));
                 Buffer.BlockCopy(Data, srcPos, Data, destPos, count);
                 Size = destPos + count;
                 if (Position > Size)
@@ -303,6 +327,7 @@ namespace Gurux.DLMS
         /// <summary>
         /// Get UInt8 value from byte array from the current position and then increments the position.
         /// </summary>
+        /// <returns>Numeric value read from the buffer.</returns>
         public byte GetUInt8()
         {
             byte value = GetUInt8(Position);
@@ -317,10 +342,7 @@ namespace Gurux.DLMS
         /// <param name="value"> The byte to be added.</param>
         public void SetUInt8(int index, byte value)
         {
-            if (index >= Capacity)
-            {
-                Capacity = index + ArrayCapacity;
-            }
+            EnsureCapacity(checked(index + 1));
             Data[index] = value;
         }
 
@@ -347,6 +369,7 @@ namespace Gurux.DLMS
         /// <summary>
         /// Get UInt16 value from byte array from the current position and then increments the position.
         /// </summary>
+        /// <returns>Numeric value read from the buffer.</returns>
         public UInt16 GetUInt16()
         {
             UInt16 value = GetUInt16(Position);
@@ -361,10 +384,7 @@ namespace Gurux.DLMS
         /// <param name="value">The value to be added.</param>
         public void SetUInt16(int index, UInt16 value)
         {
-            if (index + 2 > Capacity)
-            {
-                Capacity = (index + ArrayCapacity);
-            }
+            EnsureCapacity(checked(index + 2));
             Data[index] = (byte)((value >> 8) & 0xFF);
             Data[index + 1] = (byte)(value & 0xFF);
         }
@@ -376,10 +396,7 @@ namespace Gurux.DLMS
         /// <param name="value">The value to be added.</param>
         public void SetInt16(int index, Int16 value)
         {
-            if (index + 2 > Capacity)
-            {
-                Capacity = (index + ArrayCapacity);
-            }
+            EnsureCapacity(checked(index + 2));
             Data[index] = (byte)((value >> 8) & 0xFF);
             Data[index + 1] = (byte)(value & 0xFF);
         }
@@ -407,6 +424,7 @@ namespace Gurux.DLMS
         /// <summary>
         /// Get UInt32 value from byte array from the current position and then increments the position.
         /// </summary>
+        /// <returns>Numeric value read from the buffer.</returns>
         public UInt32 GetUInt32()
         {
             UInt32 value = GetUInt32(Position);
@@ -421,10 +439,7 @@ namespace Gurux.DLMS
         /// <param name="value"> The value to be added.</param>
         public void SetUInt32(int index, UInt32 value)
         {
-            if (index + 4 > Capacity)
-            {
-                Capacity = (index + ArrayCapacity);
-            }
+            EnsureCapacity(checked(index + 4));
             Data[index] = (byte)((value >> 24) & 0xFF);
             Data[index + 1] = (byte)((value >> 16) & 0xFF);
             Data[index + 2] = (byte)((value >> 8) & 0xFF);
@@ -438,10 +453,7 @@ namespace Gurux.DLMS
         /// <param name="value"> The value to be added.</param>
         public void SetInt32(int index, Int32 value)
         {
-            if (index + 4 > Capacity)
-            {
-                Capacity = (index + ArrayCapacity);
-            }
+            EnsureCapacity(checked(index + 4));
             Data[index] = (byte)((value >> 24) & 0xFF);
             Data[index + 1] = (byte)((value >> 16) & 0xFF);
             Data[index + 2] = (byte)((value >> 8) & 0xFF);
@@ -471,6 +483,7 @@ namespace Gurux.DLMS
         /// <summary>
         /// Get UInt64 value from byte array from the current position and then increments the position.
         /// </summary>
+        /// <returns>Numeric value read from the buffer.</returns>
         public UInt64 GetUInt64()
         {
             UInt64 value = GetUInt64(Position);
@@ -482,11 +495,12 @@ namespace Gurux.DLMS
         /// Get UInt64 value from byte array.
         /// </summary>
         /// <param name="index">Byte index.</param>
+        /// <returns>Numeric value read from the buffer.</returns>
         public UInt64 GetUInt64(int index)
         {
             if (index + 8 > Size)
             {
-                throw new System.OutOfMemoryException();
+                throw new GXDLMSInsufficientDataException(8, Size - index);
             }
             UInt64 value = (((UInt64)Data[index] & 0xFF) << 56) |
                           (((UInt64)Data[index + 1] & 0xFF) << 48) |
@@ -506,10 +520,7 @@ namespace Gurux.DLMS
         /// <param name="item"> The value to be added.</param>
         public void SetUInt64(int index, UInt64 item)
         {
-            if (index + 8 > Capacity)
-            {
-                Capacity = (index + ArrayCapacity);
-            }
+            EnsureCapacity(checked(index + 8));
             Data[Size] = (byte)((item >> 56) & 0xFF);
             Data[Size + 1] = (byte)((item >> 48) & 0xFF);
             Data[Size + 2] = (byte)((item >> 40) & 0xFF);
@@ -527,10 +538,7 @@ namespace Gurux.DLMS
         /// <param name="item"> The value to be added.</param>
         public void SetInt64(int index, Int64 item)
         {
-            if (index + 8 > Capacity)
-            {
-                Capacity = (index + ArrayCapacity);
-            }
+            EnsureCapacity(checked(index + 8));
             Data[Size] = (byte)((item >> 56) & 0xFF);
             Data[Size + 1] = (byte)((item >> 48) & 0xFF);
             Data[Size + 2] = (byte)((item >> 40) & 0xFF);
@@ -544,6 +552,7 @@ namespace Gurux.DLMS
         /// <summary>
         /// Get Int8 value from byte array from the current position and then increments the position.
         /// </summary>
+        /// <returns>Numeric value read from the buffer.</returns>
         public sbyte GetInt8()
         {
             return (sbyte)GetUInt8();
@@ -553,11 +562,12 @@ namespace Gurux.DLMS
         /// Get UInt8 value from byte array.
         /// </summary>
         /// <param name="index">Byte index.</param>
+        /// <returns>Numeric value read from the buffer.</returns>
         public byte GetUInt8(int index)
         {
             if (index >= Size)
             {
-                throw new System.OutOfMemoryException();
+                throw new GXDLMSInsufficientDataException(1, Size - index);
             }
             return Data[index];
         }
@@ -566,18 +576,20 @@ namespace Gurux.DLMS
         /// Get UInt16 value from byte array.
         /// </summary>
         /// <param name="index">Byte index.</param>
+        /// <returns>Numeric value read from the buffer.</returns>
         public UInt16 GetUInt16(int index)
         {
             if (index + 2 > Size)
             {
-                throw new System.OutOfMemoryException();
+                throw new GXDLMSInsufficientDataException(2, Size - index);
             }
             return (UInt16)(((Data[index] & 0xFF) << 8) | (Data[index + 1] & 0xFF));
         }
 
         /// <summary>
-        /// Get UInt32 value from byte array from the current position and then increments the position.
+        /// Reads a signed 32-bit integer and advances the current position.
         /// </summary>
+        /// <returns>Numeric value read from the buffer.</returns>
         public Int32 GetInt32()
         {
             Int32 value = (Int32)GetUInt32(Position);
@@ -588,6 +600,7 @@ namespace Gurux.DLMS
         /// <summary>
         /// Get Int16 value from byte array from the current position and then increments the position.
         /// </summary>
+        /// <returns>Numeric value read from the buffer.</returns>
         public Int16 GetInt16()
         {
             Int16 value = (Int16)GetInt16(Position);
@@ -599,24 +612,26 @@ namespace Gurux.DLMS
         /// Get Int16 value from byte array.
         /// </summary>
         /// <param name="index">Byte index.</param>
+        /// <returns>Numeric value read from the buffer.</returns>
         public Int16 GetInt16(int index)
         {
             if (index + 2 > Size)
             {
-                throw new System.OutOfMemoryException();
+                throw new GXDLMSInsufficientDataException(2, Size - index);
             }
             return (Int16)(((Data[index] & 0xFF) << 8) | (Data[index + 1] & 0xFF));
         }
 
         /// <summary>
-        /// Get Int32 value from byte array.
+        /// Reads an unsigned 32-bit integer from the specified byte index.
         /// </summary>
         /// <param name="index">Byte index.</param>
+        /// <returns>Numeric value read from the buffer.</returns>
         public UInt32 GetUInt32(int index)
         {
             if (index + 4 > Size)
             {
-                throw new System.OutOfMemoryException();
+                throw new GXDLMSInsufficientDataException(4, Size - index);
             }
             return (UInt32)((Data[index] & 0xFF) << 24 | (Data[index + 1] & 0xFF) << 16 |
                             (Data[index + 2] & 0xFF) << 8 | (Data[index + 3] & 0xFF));
@@ -627,11 +642,12 @@ namespace Gurux.DLMS
         /// Get UInt24 value from byte array.
         /// </summary>
         /// <param name="index">Byte index.</param>
+        /// <returns>Numeric value read from the buffer.</returns>
         public int GetUInt24(int index)
         {
             if (index + 3 > Size)
             {
-                throw new System.OutOfMemoryException();
+                throw new GXDLMSInsufficientDataException(3, Size - index);
             }
             return (int)((Data[index] & 0xFF) << 16 | (Data[index + 1] & 0xFF) << 8 |
                             (Data[index + 2] & 0xFF));
@@ -640,6 +656,7 @@ namespace Gurux.DLMS
         /// <summary>
         /// Get UInt24 value from byte array.
         /// </summary>
+        /// <returns>Numeric value read from the buffer.</returns>
         public int GetUInt24()
         {
             int value = GetUInt24(Position);
@@ -650,54 +667,48 @@ namespace Gurux.DLMS
         /// <summary>
         /// Get float value from byte array from the current position and then increments the position.
         /// </summary>
+        /// <returns>Numeric value read from the buffer.</returns>
         public float GetFloat()
         {
-            byte[] tmp = new byte[4];
-            Get(tmp);
-            System.Array.Reverse(tmp, 0, 4);
-            float value = BitConverter.ToSingle(tmp, 0);
-            return value;
+            return new SingleBits { Bits = GetUInt32() }.Value;
         }
 
         /// <summary>
         /// Set float value to byte array.
         /// </summary>
+        /// <param name="value">Initial or converted value.</param>
         public void SetFloat(float value)
         {
-            byte[] tmp = BitConverter.GetBytes(value);
-            System.Array.Reverse(tmp, 0, 4);
-            Set(tmp);
-
+            SetUInt32(new SingleBits { Value = value }.Bits);
         }
+
         /// <summary>
-        /// Set float value to byte array.
+        /// Set double value to byte array.
         /// </summary>
+        /// <param name="value">Initial or converted value.</param>
         public void SetDouble(double value)
         {
-            byte[] tmp = BitConverter.GetBytes(value);
-            System.Array.Reverse(tmp, 0, 8);
-            Set(tmp);
+            SetUInt64(unchecked((ulong)BitConverter.DoubleToInt64Bits(value)));
         }
+
         /// <summary>
         /// Get double value from byte array from the current position and then increments the position.
         /// </summary>
+        /// <returns>Numeric value read from the buffer.</returns>
         public double GetDouble()
         {
-            byte[] tmp = new byte[8];
-            Get(tmp);
-            System.Array.Reverse(tmp, 0, 8);
-            double value = BitConverter.ToDouble(tmp, 0);
-            return value;
+            return BitConverter.Int64BitsToDouble(unchecked((long)GetUInt64()));
         }
 
         /// <summary>
         /// Get Int64 value from byte array from the current position and then increments the position.
         /// </summary>
+        /// <returns>Numeric value read from the buffer.</returns>
         public Int64 GetInt64()
         {
             if (Position + 8 > Size)
             {
-                throw new System.OutOfMemoryException();
+                throw new GXDLMSInsufficientDataException(8, Size - Position);
             }
             Int64 value = (((Int64)Data[Position] & 0xFF) << 56) |
                           (((Int64)Data[Position + 1] & 0xFF) << 48) |
@@ -713,7 +724,7 @@ namespace Gurux.DLMS
 
 
         /// <summary>
-        /// The data as byte array.
+        /// Gets or sets the backing byte array, which may contain unused capacity beyond Size.
         /// </summary>
         public byte[] Data
         {
@@ -745,8 +756,8 @@ namespace Gurux.DLMS
         /// <summary>
         /// Check is byte buffer ASCII string.
         /// </summary>
-        /// <param name="value"></param>
-        /// <returns></returns>
+        ///
+        /// <returns>True if every byte is a permitted ASCII character; otherwise false.</returns>
         [DebuggerStepThrough]
         public bool IsAsciiString()
         {
@@ -757,6 +768,7 @@ namespace Gurux.DLMS
         /// Get String value from byte array.
         /// </summary>
         /// <param name="count">Byte count.</param>
+        /// <returns>Decoded string from the requested bytes.</returns>
         public string GetString(int count)
         {
             if (count == 0)
@@ -775,7 +787,7 @@ namespace Gurux.DLMS
                 }
                 return str;
             }
-            return Internal.GXCommon.ToHex(tmp, true);
+            return GXCommon.ToHex(tmp, true);
         }
 
         /// <summary>
@@ -783,6 +795,7 @@ namespace Gurux.DLMS
         /// </summary>
         /// <param name="index">Byte index.</param>
         /// <param name="count">Byte count.</param>
+        /// <returns>Decoded string from the requested bytes.</returns>
         public string GetString(int index, int count)
         {
             if (index < 0)
@@ -795,7 +808,7 @@ namespace Gurux.DLMS
             }
             if (index + count > Size)
             {
-                throw new System.OutOfMemoryException();
+                throw new GXDLMSInsufficientDataException(count, Size - index);
             }
             return ASCIIEncoding.ASCII.GetString(Data, index, count);
         }
@@ -805,6 +818,7 @@ namespace Gurux.DLMS
         /// </summary>
         /// <param name="index">Byte index.</param>
         /// <param name="count">Byte count.</param>
+        /// <returns>Decoded string from the requested bytes.</returns>
         public string GetStringUtf8(int index, int count)
         {
             if (index < 0)
@@ -822,6 +836,7 @@ namespace Gurux.DLMS
         /// Get UNICODE String value from byte array.
         /// </summary>
         /// <param name="count">Byte count.</param>
+        /// <returns>Decoded string from the requested bytes.</returns>
         public string GetStringUnicode(int count)
         {
             if (count == 0)
@@ -839,6 +854,7 @@ namespace Gurux.DLMS
         /// </summary>
         /// <param name="index">Byte index.</param>
         /// <param name="count">Byte count.</param>
+        /// <returns>Decoded string from the requested bytes.</returns>
         public string GetStringUnicode(int index, int count)
         {
             if (index < 0)
@@ -875,7 +891,7 @@ namespace Gurux.DLMS
             {
                 if (Capacity == 0)
                 {
-                    Capacity = value.Length;
+                    EnsureCapacity(value.Length);
                 }
                 else
                 {
@@ -903,15 +919,16 @@ namespace Gurux.DLMS
                 {
                     count = value.Length - index;
                 }
-                if (Size + count > Capacity)
-                {
-                    Capacity = (Size + count + ArrayCapacity);
-                }
+                EnsureCapacity(checked(Size + count));
                 Buffer.BlockCopy(value, index, Data, Size, count);
                 Size += count;
             }
         }
 
+        /// <summary>
+        /// Appends the unread bytes from the supplied buffer.
+        /// </summary>
+        /// <param name="value">Value to process.</param>
         public void Set(GXByteBuffer value)
         {
             if (value != null)
@@ -927,10 +944,7 @@ namespace Gurux.DLMS
         /// <param name="count">Byte count.</param>
         public void Set(GXByteBuffer value, int count)
         {
-            if (Size + count > Capacity)
-            {
-                Capacity = (Size + count + ArrayCapacity);
-            }
+            EnsureCapacity(checked(Size + count));
             if (count != 0)
             {
                 Buffer.BlockCopy(value.Data, value.Position, Data, Size, count);
@@ -1002,7 +1016,7 @@ namespace Gurux.DLMS
         {
             if (Size - Position < target.Length)
             {
-                throw new OutOfMemoryException();
+                throw new GXDLMSInsufficientDataException(target.Length, Size - Position);
             }
             Buffer.BlockCopy(Data, Position, target, 0, target.Length);
             Position += target.Length;
@@ -1021,7 +1035,7 @@ namespace Gurux.DLMS
             }
             byte[] bytes = new byte[arr.Length];
             Get(bytes);
-            bool ret = Internal.GXCommon.Compare(bytes, arr);
+            bool ret = GXCommon.Compare(bytes, arr);
             if (!ret)
             {
                 this.Position -= arr.Length;
@@ -1035,7 +1049,7 @@ namespace Gurux.DLMS
         /// <param name="value"> The hex string to be added.</param>
         public void SetHexString(string value)
         {
-            Set(Internal.GXCommon.HexToBytes(value));
+            Set(GXCommon.HexToBytes(value));
         }
 
         /// <summary>
@@ -1045,7 +1059,7 @@ namespace Gurux.DLMS
         /// <param name="value"> The hex string to be added.</param>
         public void SetHexString(int index, string value)
         {
-            Set(index, Internal.GXCommon.HexToBytes(value));
+            Set(index, GXCommon.HexToBytes(value));
         }
 
         /// <summary>
@@ -1056,28 +1070,28 @@ namespace Gurux.DLMS
         /// <param name="count">Byte count.</param>
         public void SetHexString(string value, int index, int count)
         {
-            Set(Internal.GXCommon.HexToBytes(value), index, count);
+            Set(GXCommon.HexToBytes(value), index, count);
         }
 
         /// <inheritdoc/>
         public override string ToString()
         {
-            return Internal.GXCommon.ToHex(Data, true, 0, Size);
+            return GXCommon.ToHex(Data, true, 0, Size);
         }
 
 
         /// <summary>
         /// Show data as ASCII or Hex string.
         /// </summary>
-        /// <param name="ascii"></param>
-        /// <returns></returns>
+        /// <param name="ascii">Whether to display printable ASCII bytes as text.</param>
+        /// <returns>Text representation of the value.</returns>
         public string ToString(bool ascii)
         {
             if (ascii)
             {
                 return ASCIIEncoding.ASCII.GetString(Data, 0, Size);
             }
-            return Internal.GXCommon.ToHex(Data, true, 0, Size);
+            return GXCommon.ToHex(Data, true, 0, Size);
         }
 
         /// <summary>
@@ -1097,7 +1111,7 @@ namespace Gurux.DLMS
         /// <returns>Remaining data as hex string</returns>
         public string RemainingHexString(bool addSpace)
         {
-            return Internal.GXCommon.ToHex(Data, addSpace, position, size - position);
+            return GXCommon.ToHex(Data, addSpace, position, size - position);
         }
 
         /// <summary>
@@ -1108,7 +1122,7 @@ namespace Gurux.DLMS
         /// <returns>Data as hex string.</returns>
         public string ToHex(bool addSpace, int index)
         {
-            return Internal.GXCommon.ToHex(Data, addSpace, index, Size - index);
+            return GXCommon.ToHex(Data, addSpace, index, Size - index);
         }
 
         /// <summary>
@@ -1120,7 +1134,7 @@ namespace Gurux.DLMS
         /// <returns>Data as hex string.</returns>
         public string ToHex(bool addSpace, int index, int count)
         {
-            return Internal.GXCommon.ToHex(Data, addSpace, index, count);
+            return GXCommon.ToHex(Data, addSpace, index, count);
         }
     }
 }

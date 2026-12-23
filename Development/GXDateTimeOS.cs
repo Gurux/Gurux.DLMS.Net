@@ -1,36 +1,29 @@
-//
 // --------------------------------------------------------------------------
-//  Gurux Ltd
+// Gurux Ltd
 //
+// Copyright (c) Gurux Ltd.
 //
+// This file is part of Gurux Device Framework.
 //
-// Filename:        $HeadURL$
+// Commit: $Format:%H$
+// Date:   $Format:%cI$
 //
-// Version:         $Revision$,
-//                  $Date$
-//                  $Author$
+// This software is available under either of the following licenses:
 //
-// Copyright (c) Gurux Ltd
+// 1. GNU General Public License, version 2 only (GPL-2.0-only).
+//    See the LICENSE file included with this distribution.
 //
-//---------------------------------------------------------------------------
+// 2. A commercial license granted by Gurux Ltd under a separate written
+//    agreement. Use under this option requires a valid commercial license
+//    and is governed by the terms of that agreement.
 //
-//  DESCRIPTION
+// If you have not obtained a commercial license from Gurux Ltd,
+// use of this software is governed by GPL-2.0-only.
 //
-// This file is a part of Gurux Device Framework.
+// Commercial licensing: https://www.gurux.fi/
 //
-// Gurux Device Framework is Open Source software; you can redistribute it
-// and/or modify it under the terms of the GNU General Public License
-// as published by the Free Software Foundation; version 2 of the License.
-// Gurux Device Framework is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
-// See the GNU General Public License for more details.
-//
-// More information of Gurux products: https://www.gurux.org
-//
-// This code is licensed under the GNU General Public License v2.
-// Full text may be retrieved at http://www.gnu.org/licenses/gpl-2.0.txt
-//---------------------------------------------------------------------------
+// SPDX-License-Identifier: GPL-2.0-only OR LicenseRef-Gurux-Commercial
+// --------------------------------------------------------------------------
 
 using System;
 using System.Globalization;
@@ -38,46 +31,40 @@ using System.Globalization;
 namespace Gurux.DLMS
 {
     /// <summary>
-    /// GXDateTimeOS is used to write date time as a octet string.
+    /// Represents a COSEM date and time that is encoded as an octet string.
     /// </summary>
     /// <remarks>
-    /// GXDateTimeOS is used when date time is want to write using octet string format.
+    /// Use this type to request octet-string encoding of a COSEM date and time.
     /// </remarks>
     public class GXDateTimeOS : GXDateTime
     {
-        /// <summary>
-        /// Constructor.
-        /// </summary>
+        /// <summary>Initializes an unset COSEM date and time for octet-string encoding.</summary>
         public GXDateTimeOS() : base(DateTime.MinValue, null)
         {
 
         }
 
-        /// <summary>
-        /// Constructor.
-        /// </summary>
+        /// <summary>Initializes an octet-string date and time from the source value converted to the local time zone.</summary>
+        /// <param name="value">The source value, or null for an unset value; its skipped fields, extra information, original offset, and status are not copied directly.</param>
         public GXDateTimeOS(GXDateTime value) : base(value, null)
         {
         }
 
-        /// <summary>
-        /// Constructor.
-        /// </summary>
+        /// <summary>Initializes an octet-string date and time from a DateTime, marking milliseconds as skipped.</summary>
+        /// <param name="value">The date and time to wrap, using its local or UTC interpretation.</param>
         public GXDateTimeOS(DateTime value) : base(value, null)
         {
         }
 
-        /// <summary>
-        /// Constructor.
-        /// </summary>
+        /// <summary>Initializes an octet-string date and time using the supplied time zone or the DateTime local or UTC interpretation.</summary>
+        /// <param name="value">The date and time to wrap, using its local or UTC interpretation.</param>
+        /// <param name="timeZone">Time zone associated with the date and time.</param>
         public GXDateTimeOS(DateTime value, TimeZoneInfo timeZone) : base(value, timeZone)
         {
         }
 
-        /// <summary>
-        /// Constructor
-        /// </summary>
-        /// <param name="value">Date time value as a string.</param>
+        /// <summary>Parses an octet-string date and time using the current culture, allowing skipped fields and COSEM special markers.</summary>
+        /// <param name="value">The text to parse as a COSEM date or time.</param>
         public GXDateTimeOS(string value)
             : base(value, CultureInfo.CurrentCulture)
         {

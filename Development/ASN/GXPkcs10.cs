@@ -1,36 +1,29 @@
-//
 // --------------------------------------------------------------------------
-//  Gurux Ltd
+// Gurux Ltd
 //
+// Copyright (c) Gurux Ltd.
 //
+// This file is part of Gurux Device Framework.
 //
-// Filename:    $HeadURL$
+// Commit: $Format:%H$
+// Date:   $Format:%cI$
 //
-// Version:     $Revision$,
-//      $Date$
-//      $Author$
+// This software is available under either of the following licenses:
 //
-// Copyright (c) Gurux Ltd
+// 1. GNU General Public License, version 2 only (GPL-2.0-only).
+//    See the LICENSE file included with this distribution.
 //
-//---------------------------------------------------------------------------
+// 2. A commercial license granted by Gurux Ltd under a separate written
+//    agreement. Use under this option requires a valid commercial license
+//    and is governed by the terms of that agreement.
 //
-//  DESCRIPTION
+// If you have not obtained a commercial license from Gurux Ltd,
+// use of this software is governed by GPL-2.0-only.
 //
-// This file is a part of Gurux Device Framework.
+// Commercial licensing: https://www.gurux.fi/
 //
-// Gurux Device Framework is Open Source software; you can redistribute it
-// and/or modify it under the terms of the GNU General Public License
-// as published by the Free Software Foundation; version 2 of the License.
-// Gurux Device Framework is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
-// See the GNU General Public License for more details.
-//
-// More information of Gurux products: https://www.gurux.org
-//
-// This code is licensed under the GNU General Public License v2.
-// Full text may be retrieved at http://www.gnu.org/licenses/gpl-2.0.txt
-//---------------------------------------------------------------------------
+// SPDX-License-Identifier: GPL-2.0-only OR LicenseRef-Gurux-Commercial
+// --------------------------------------------------------------------------
 
 using Gurux.DLMS.ASN.Enums;
 using Gurux.DLMS.Ecdsa;
@@ -45,7 +38,7 @@ using Gurux.DLMS.Objects.Enums;
 namespace Gurux.DLMS.ASN
 {
     /// <summary>
-    /// Pkcs10 Certificate Signing Request.
+    /// Represents a PKCS #10 certification request containing a subject, public key, and signature.
     /// </summary>
     /// <remarks>
     /// https://tools.ietf.org/html/rfc2986
@@ -53,12 +46,12 @@ namespace Gurux.DLMS.ASN
     public class GXPkcs10
     {
         /// <summary>
-        /// Loaded PKCS #10 certificate as a raw data.
+        /// Stores the original DER bytes of the loaded certification request.
         /// </summary>
         private byte[] rawData;
 
         /// <summary>
-        /// Certificate version.
+        /// Gets or sets the PKCS #10 request version.
         /// </summary>
         public CertificateVersion Version
         {
@@ -67,7 +60,7 @@ namespace Gurux.DLMS.ASN
         }
 
         /// <summary>
-        /// Subject.
+        /// Gets or sets the subject distinguished name requested for the certificate.
         /// </summary>
         public string Subject
         {
@@ -85,7 +78,7 @@ namespace Gurux.DLMS.ASN
         }
 
         /// <summary>
-        /// Algorithm.
+        /// Gets or sets the algorithm identifying the subject public key.
         /// </summary>
         public X9ObjectIdentifier Algorithm
         {
@@ -94,7 +87,7 @@ namespace Gurux.DLMS.ASN
         }
 
         /// <summary>
-        /// Subject public key.
+        /// Gets or sets the public key to be certified.
         /// </summary>
         public GXPublicKey PublicKey
         {
@@ -103,7 +96,7 @@ namespace Gurux.DLMS.ASN
         }
 
         /// <summary>
-        /// Signature algorithm.
+        /// Gets or sets the algorithm used to sign the certification request.
         /// </summary>
         public HashAlgorithm SignatureAlgorithm
         {
@@ -113,7 +106,7 @@ namespace Gurux.DLMS.ASN
 
 
         /// <summary>
-        /// Signature parameters.
+        /// Gets or sets the ASN.1 parameters associated with the signature algorithm.
         /// </summary>
         public object SignatureParameters
         {
@@ -122,7 +115,7 @@ namespace Gurux.DLMS.ASN
         }
 
         /// <summary>
-        /// Signature.
+        /// Gets or sets the encoded signature over the certification-request information.
         /// </summary>
         public byte[] Signature
         {
@@ -131,7 +124,7 @@ namespace Gurux.DLMS.ASN
         }
 
         /// <summary>
-        /// Constructor.
+        /// Initializes a version 1 certification request with an empty attribute collection.
         /// </summary>
         public GXPkcs10()
         {
@@ -141,7 +134,7 @@ namespace Gurux.DLMS.ASN
         }
 
         /// <summary>
-        /// Constructor.
+        /// Loads a certification request from its PEM text.
         /// </summary>
         /// <param name="data">PEM string.</param>
         [Obsolete("Use FromPem instead.")]
@@ -166,7 +159,7 @@ namespace Gurux.DLMS.ASN
         }
 
         /// <summary>
-        /// Constructor.
+        /// Loads a certification request from DER-encoded bytes.
         /// </summary>
         /// <param name="data">Encoded bytes. </param>
         public GXPkcs10(byte[] data)
@@ -187,9 +180,10 @@ namespace Gurux.DLMS.ASN
         }
 
         /// <summary>
-        /// Create x509Certificate from PEM string.
+        /// Parses a PKCS #10 certification request from PEM text.
         /// </summary>
         /// <param name="data">PEM string.</param>
+        /// <returns>The decoded PEM value.</returns>
         public static GXPkcs10 FromPem(string data)
         {
             data = data.Replace("\r\n", "\n");
@@ -211,10 +205,10 @@ namespace Gurux.DLMS.ASN
         }
 
         /// <summary>
-        /// Create x509Certificate from DER Base64 encoded string.
+        /// Parses a PKCS #10 certification request from Base64-encoded DER.
         /// </summary>
         /// <param name="der">Base64 DER string.</param>
-        /// <returns></returns>
+        /// <returns>The decoded DER value.</returns>
         public static GXPkcs10 FromDer(string der)
         {
             der = der.Replace("\r\n", "");
@@ -224,6 +218,21 @@ namespace Gurux.DLMS.ASN
             return cert;
         }
 
+        private void ReadAttributes(GXAsn1Context attributes)
+        {
+            foreach (GXAsn1Sequence it in attributes)
+            {
+                List<object> values = new List<object>();
+                foreach (object v in (List<object>)((KeyValuePair<object, object>)it[1]).Key)
+                {
+                    values.Add(v);
+                }
+                Attributes.Add(new KeyValuePair<PkcsObjectIdentifier, object[]>(PkcsObjectIdentifierConverter.FromString(it[0].ToString()), values.ToArray()));
+            }
+        }
+
+
+        /// <summary>Parses a DER-encoded PKCS #10 certification request and verifies its signature.</summary>
         private void Init(byte[] data)
         {
             rawData = data;
@@ -245,6 +254,7 @@ namespace Gurux.DLMS.ASN
                 }
                 throw new GXDLMSCertificateException("Invalid Certificate Version.");
             }
+
             /////////////////////////////
             // CertificationRequestInfo ::= SEQUENCE {
             // version INTEGER { v1(0) } (v1,...),
@@ -261,15 +271,7 @@ namespace Gurux.DLMS.ASN
             if (reqInfo.Count > 3)
             {
                 //PkcsObjectIdentifier
-                foreach (GXAsn1Sequence it in (GXAsn1Context)reqInfo[3])
-                {
-                    List<object> values = new List<object>();
-                    foreach (object v in (List<object>)((KeyValuePair<object, object>)it[1]).Key)
-                    {
-                        values.Add(v);
-                    }
-                    Attributes.Add(new KeyValuePair<PkcsObjectIdentifier, object[]>(PkcsObjectIdentifierConverter.FromString(it[0].ToString()), values.ToArray()));
-                }
+                ReadAttributes((GXAsn1Context)reqInfo[3]);
             }
             GXAsn1Sequence tmp = (GXAsn1Sequence)subjectPKInfo[0];
             Algorithm = X9ObjectIdentifierConverter.FromString(tmp[0].ToString());
@@ -288,6 +290,7 @@ namespace Gurux.DLMS.ASN
             }
             PublicKey = GXPublicKey.FromRawBytes(((GXBitString)subjectPKInfo[1]).Value);
             GXEcdsa.Validate(PublicKey);
+
             /////////////////////////////
             // signatureAlgorithm
             GXAsn1Sequence sign = (GXAsn1Sequence)seq[1];
@@ -300,32 +303,31 @@ namespace Gurux.DLMS.ASN
             {
                 SignatureParameters = sign[1];
             }
+
             /////////////////////////////
             // signature
-            //Get raw data
+            Signature = ((GXBitString)seq[2]).Value;
+#if !WINDOWS_UWP
             GXByteBuffer tmp2 = new GXByteBuffer();
             tmp2.Set(data);
             GXAsn1Converter.GetNext(tmp2);
             tmp2.Size = tmp2.Position;
             tmp2.Position = 1;
             GXCommon.GetObjectCount(tmp2);
-            //Get signature.
-            Signature = ((GXBitString)seq[2]).Value;
             GXEcdsa e = new GXEcdsa(PublicKey);
-            GXAsn1Sequence tmp3 = (GXAsn1Sequence)GXAsn1Converter.FromByteArray(Signature);
-            GXByteBuffer bb = new GXByteBuffer();
             int size = SignatureAlgorithm == HashAlgorithm.Sha256WithEcdsa ? 32 : 48;
-#if !WINDOWS_UWP
-            //Some implementations might add extra byte. It must removed.
-            bb.Set(((GXAsn1Integer)tmp3[0]).Value, ((GXAsn1Integer)tmp3[0]).Value.Length == size ? 0 : 1, size);
-            bb.Set(((GXAsn1Integer)tmp3[1]).Value, ((GXAsn1Integer)tmp3[1]).Value.Length == size ? 0 : 1, size);
-            if (!e.Verify(bb.Array(), tmp2.SubArray(tmp2.Position, tmp2.Available)))
+            byte[] rawSignature = GXAsn1Converter.DecodeEcdsaSignature(Signature, size);
+            if (!e.Verify(rawSignature, tmp2.SubArray(tmp2.Position, tmp2.Available)))
             {
                 throw new ArgumentException("Invalid Signature.");
             }
 #endif //!WINDOWS_UWP
         }
 
+        /// <summary>
+        /// Returns a textual representation of this value.
+        /// </summary>
+        /// <returns>The formatted value.</returns>
         public override sealed string ToString()
         {
             StringBuilder bb = new StringBuilder();
@@ -363,6 +365,7 @@ namespace Gurux.DLMS.ASN
             return bb.ToString();
         }
 
+        /// <summary>Builds the ASN.1 certification-request information to encode and sign.</summary>
         private object[] GetData()
         {
             GXAsn1ObjectIdentifier alg;
@@ -394,6 +397,9 @@ namespace Gurux.DLMS.ASN
             return new object[] { (sbyte)Version, GXAsn1Converter.EncodeSubject(Subject), new object[] { tmp, subjectPKInfo }, attributes };
         }
 
+        /// <summary>
+        /// Gets the DER-encoded value as a byte array.
+        /// </summary>
         public byte[] Encoded
         {
             get
@@ -415,11 +421,17 @@ namespace Gurux.DLMS.ASN
         }
 
 #if !WINDOWS_UWP
-        /// <summary>
-        /// Sign
-        /// </summary>
-        /// <param name="key">Private key. </param>
-        /// <param name="hashAlgorithm">Used algorithm for signing. </param>
+        // DER INTEGER uses the minimum signed encoding of the positive scalar.
+        private static GXAsn1Integer PositiveInteger(byte[] bytes)
+        {
+            int start = 0;
+            while (start < bytes.Length - 1 && bytes[start] == 0) ++start;
+            int pad = (bytes[start] & 0x80) == 0 ? 0 : 1;
+            byte[] result = new byte[bytes.Length - start + pad];
+            Buffer.BlockCopy(bytes, start, result, pad, bytes.Length - start);
+            return new GXAsn1Integer(result);
+        }
+
         void Sign(GXPrivateKey key, HashAlgorithm hashAlgorithm)
         {
             byte[] data = GXAsn1Converter.ToByteArray(GetData());
@@ -428,7 +440,7 @@ namespace Gurux.DLMS.ASN
             GXByteBuffer bb = new GXByteBuffer();
             bb.Set(e.Sign(data));
             int size = SignatureAlgorithm == HashAlgorithm.Sha256WithEcdsa ? 32 : 48;
-            object[] tmp = new object[] { new GXAsn1Integer(bb.SubArray(0, size)), new GXAsn1Integer(bb.SubArray(size, size)) };
+            object[] tmp = new object[] { PositiveInteger(bb.SubArray(0, size)), PositiveInteger(bb.SubArray(size, size)) };
             Signature = GXAsn1Converter.ToByteArray(tmp);
         }
 
@@ -491,56 +503,73 @@ namespace Gurux.DLMS.ASN
                 usage.Append(it.Certificate.ToDer());
                 usage.Append("\"}");
             }
-            HttpWebRequest request = HttpWebRequest.Create(address) as HttpWebRequest;
             string der = "{\"Certificates\":[" + usage + "]}";
+            string str;
+#if NET5_0_OR_GREATER
+            using (var client = new System.Net.Http.HttpClient())
+            using (var content = new System.Net.Http.StringContent(der, Encoding.UTF8, "application/json"))
+            using (var response = client.PostAsync(address, content).GetAwaiter().GetResult())
+            {
+                str = response.Content.ReadAsStringAsync().GetAwaiter().GetResult();
+                if (!response.IsSuccessStatusCode)
+                {
+                    throw new Exception(str);
+                }
+            }
+#else
+            HttpWebRequest request = HttpWebRequest.Create(address) as HttpWebRequest;
             request.ContentType = "application/json";
             request.Method = "POST";
             using (var streamWriter = new StreamWriter(request.GetRequestStream()))
             {
                 streamWriter.Write(der);
-                streamWriter.Flush();
-                streamWriter.Close();
             }
             try
             {
-                using (HttpWebResponse webresponse = request.GetResponse() as HttpWebResponse)
+                using (HttpWebResponse response = request.GetResponse() as HttpWebResponse)
+                using (StreamReader reader = new StreamReader(response.GetResponseStream()))
                 {
-                    using (StreamReader reader = new StreamReader(webresponse.GetResponseStream()))
-                    {
-                        string str = reader.ReadToEnd();
-                        int pos = str.IndexOf("[");
-                        if (pos == -1)
-                        {
-                            throw new Exception("Certificates are missing.");
-                        }
-                        str = str.Substring(pos + 2);
-                        pos = str.IndexOf("]");
-                        if (pos == -1)
-                        {
-                            throw new Exception("Certificates are missing.");
-                        }
-                        str = str.Substring(0, pos - 1);
-                        List<GXx509Certificate> list = new List<GXx509Certificate>();
-                        string[] tmp = str.Split(new string[] { "\"", "," }, StringSplitOptions.RemoveEmptyEntries);
-                        pos = 0;
-                        foreach (string it in tmp)
-                        {
-                            GXx509Certificate x509 = GXx509Certificate.FromDer(it);
-                            if (!GXCommon.Compare(certifications[pos].Certificate.PublicKey.RawValue, x509.PublicKey.RawValue))
-                            {
-                                throw new Exception("Create certificate signingRequest generated wrong public key.");
-                            }
-                            ++pos;
-                            list.Add(x509);
-                        }
-                        return list.ToArray();
-                    }
+                    str = reader.ReadToEnd();
                 }
             }
             catch (WebException ex)
             {
-                throw new Exception(new StreamReader(ex.Response.GetResponseStream()).ReadToEnd());
+                if (ex.Response == null)
+                {
+                    throw;
+                }
+                using (StreamReader reader = new StreamReader(ex.Response.GetResponseStream()))
+                {
+                    throw new Exception(reader.ReadToEnd(), ex);
+                }
             }
+#endif
+            int pos = str.IndexOf("[");
+            if (pos == -1)
+            {
+                throw new Exception("Certificates are missing.");
+            }
+            str = str.Substring(pos + 2);
+            pos = str.IndexOf("]");
+            if (pos == -1)
+            {
+                throw new Exception("Certificates are missing.");
+            }
+            str = str.Substring(0, pos - 1);
+            List<GXx509Certificate> list = new List<GXx509Certificate>();
+            string[] tmp = str.Split(new string[] { "\"", "," }, StringSplitOptions.RemoveEmptyEntries);
+            pos = 0;
+            foreach (string it in tmp)
+            {
+                GXx509Certificate x509 = GXx509Certificate.FromDer(it);
+                if (!GXCommon.Compare(certifications[pos].Certificate.PublicKey.RawValue, x509.PublicKey.RawValue))
+                {
+                    throw new Exception("Create certificate signingRequest generated wrong public key.");
+                }
+                ++pos;
+                list.Add(x509);
+            }
+            return list.ToArray();
         }
 #endif //!WINDOWS_UWP
 

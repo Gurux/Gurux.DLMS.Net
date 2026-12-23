@@ -34,13 +34,16 @@
 
 namespace Gurux.DLMS.Secure
 {
+    /// <summary>Selects which components an AES-GCM operation returns.</summary>
     enum CountType
     {
         /// <summary>
-        /// Count packet.
+        /// Produces the complete ciphered packet, including its envelope.
         /// </summary>
         Packet = -1,
+        /// <summary>Produces the authentication tag.</summary>
         Tag = 0x1,
+        /// <summary>Produces the ciphered data.</summary>
         Data = 0x2
     }
 }

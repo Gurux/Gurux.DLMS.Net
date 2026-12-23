@@ -1,87 +1,98 @@
-//
 // --------------------------------------------------------------------------
-//  Gurux Ltd
+// Gurux Ltd
 //
+// Copyright (c) Gurux Ltd.
 //
+// This file is part of Gurux Device Framework.
 //
-// Filename:        $HeadURL$
+// Commit: $Format:%H$
+// Date:   $Format:%cI$
 //
-// Version:         $Revision$,
-//                  $Date$
-//                  $Author$
+// This software is available under either of the following licenses:
 //
-// Copyright (c) Gurux Ltd
+// 1. GNU General Public License, version 2 only (GPL-2.0-only).
+//    See the LICENSE file included with this distribution.
 //
-//---------------------------------------------------------------------------
+// 2. A commercial license granted by Gurux Ltd under a separate written
+//    agreement. Use under this option requires a valid commercial license
+//    and is governed by the terms of that agreement.
 //
-//  DESCRIPTION
+// If you have not obtained a commercial license from Gurux Ltd,
+// use of this software is governed by GPL-2.0-only.
 //
-// This file is a part of Gurux Device Framework.
+// Commercial licensing: https://www.gurux.fi/
 //
-// Gurux Device Framework is Open Source software; you can redistribute it
-// and/or modify it under the terms of the GNU General Public License
-// as published by the Free Software Foundation; version 2 of the License.
-// Gurux Device Framework is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
-// See the GNU General Public License for more details.
-//
-// More information of Gurux products: https://www.gurux.org
-//
-// This code is licensed under the GNU General Public License v2.
-// Full text may be retrieved at http://www.gnu.org/licenses/gpl-2.0.txt
-//---------------------------------------------------------------------------
+// SPDX-License-Identifier: GPL-2.0-only OR LicenseRef-Gurux-Commercial
+// --------------------------------------------------------------------------
 
 using System;
 
 namespace Gurux.DLMS.Objects.Italy.Enums
 {
+    /// <summary>
+    /// Recurring holiday masks for the Italian tariff plan (UNI/TS 11291-11-2:2017, Table I.4).
+    /// </summary>
     [Flags]
     public enum WeeklyActivation
     {
         /// <summary>
-        /// 1st january of every year.
+        /// No holidays enabled.
         /// </summary>
-        January1,
+        None = 0,
+
         /// <summary>
-        /// 6st january of every year.
+        /// January 1.
         /// </summary>
-        January6,
+        January1 = 1 << 0,
+
         /// <summary>
-        /// Easter Monday of of every year.
+        /// January 6.
         /// </summary>
-        EasterMonday,
+        January6 = 1 << 1,
+
         /// <summary>
-        /// 25th April of every year
+        /// Easter Monday.
         /// </summary>
-        April25,
+        EasterMonday = 1 << 2,
+
         /// <summary>
-        /// 1st May of every year.
+        /// April 25.
         /// </summary>
-        May1,
+        April25 = 1 << 3,
+
         /// <summary>
-        /// 2nd June of every year.
+        /// May 1.
         /// </summary>
-        June2,
+        May1 = 1 << 4,
+
         /// <summary>
-        /// 15th August of every year
+        /// June 2.
         /// </summary>
-        August15,
+        June2 = 1 << 5,
+
         /// <summary>
-        /// 1st November of every year.
+        /// August 15.
         /// </summary>
-        November1,
+        August15 = 1 << 6,
+
         /// <summary>
-        /// 8th December of every year
+        /// November 1.
         /// </summary>
-        December8,
+        November1 = 1 << 7,
+
         /// <summary>
-        /// 25th December of every year.
+        /// December 8.
         /// </summary>
-        December25,
+        December8 = 1 << 8,
+
         /// <summary>
-        ///  26th December of every year.
+        /// December 25.
         /// </summary>
-        December26
+        December25 = 1 << 9,
+
+        /// <summary>
+        /// December 26.
+        /// </summary>
+        December26 = 1 << 10
     }
 }

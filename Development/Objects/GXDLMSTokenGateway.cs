@@ -1,36 +1,29 @@
-//
 // --------------------------------------------------------------------------
-//  Gurux Ltd
+// Gurux Ltd
 //
+// Copyright (c) Gurux Ltd.
 //
+// This file is part of Gurux Device Framework.
 //
-// Filename:        $HeadURL$
+// Commit: $Format:%H$
+// Date:   $Format:%cI$
 //
-// Version:         $Revision$,
-//                  $Date$
-//                  $Author$
+// This software is available under either of the following licenses:
 //
-// Copyright (c) Gurux Ltd
+// 1. GNU General Public License, version 2 only (GPL-2.0-only).
+//    See the LICENSE file included with this distribution.
 //
-//---------------------------------------------------------------------------
+// 2. A commercial license granted by Gurux Ltd under a separate written
+//    agreement. Use under this option requires a valid commercial license
+//    and is governed by the terms of that agreement.
 //
-//  DESCRIPTION
+// If you have not obtained a commercial license from Gurux Ltd,
+// use of this software is governed by GPL-2.0-only.
 //
-// This file is a part of Gurux Device Framework.
+// Commercial licensing: https://www.gurux.fi/
 //
-// Gurux Device Framework is Open Source software; you can redistribute it
-// and/or modify it under the terms of the GNU General Public License
-// as published by the Free Software Foundation; version 2 of the License.
-// Gurux Device Framework is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
-// See the GNU General Public License for more details.
-//
-// More information of Gurux products: https://www.gurux.org
-//
-// This code is licensed under the GNU General Public License v2.
-// Full text may be retrieved at http://www.gnu.org/licenses/gpl-2.0.txt
-//---------------------------------------------------------------------------
+// SPDX-License-Identifier: GPL-2.0-only OR LicenseRef-Gurux-Commercial
+// --------------------------------------------------------------------------
 
 using System;
 using System.Collections.Generic;
@@ -38,87 +31,23 @@ using System.Xml.Serialization;
 using Gurux.DLMS.Enums;
 using Gurux.DLMS.Internal;
 using System.Text;
+using Gurux.DLMS.Objects.Enums;
 
 namespace Gurux.DLMS.Objects
-{
+{      
     /// <summary>
-    /// Enumerates token status codes.
-    /// </summary>
-    ///  <remarks>
-    ///  Online help:<br/>
-    ///  https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSTokenGateway
-    /// </remarks>
-    public enum TokenStatusCode : int
-    {
-        /// <summary>
-        /// Token format result OK.
-        /// </summary>
-        FormatOk,
-        /// <summary>
-        /// Authentication result OK.
-        /// </summary>
-        AuthenticationOk,
-        /// <summary>
-        /// Validation result OK.
-        /// </summary>
-        ValidationOk,
-        /// <summary>
-        /// Token execution result OK.
-        /// </summary>
-        TokenExecutionOk,
-        /// <summary>
-        /// Token format failure.
-        /// </summary>
-        TokenFormatFailure,
-        /// <summary>
-        /// Authentication failure.
-        /// </summary>
-        AuthenticationFailure,
-        /// <summary>
-        /// Validation result failure.
-        /// </summary>
-        ValidationResultFailure,
-        /// <summary>
-        /// Token execution result failure.
-        /// </summary>
-        TokenExecutionResultFailure,
-        /// <summary>
-        /// Token received and not yet processed.
-        /// </summary>
-        TokenReceived
-    }
-
-    /// <summary>
-    /// Enumerates token delivery methods.
+    /// <para>A token gateway receives and processes tokens for a payment application. It reports the received token, its origin and the processing result.</para>
     /// </summary>
     /// <remarks>
-    ///  Online help:<br/>
-    ///  https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSTokenGateway
+    /// <para><b>When to use it</b></para>
+    /// <para>Use it to check whether a prepaid top-up token was accepted or rejected.</para>
+    /// <para>Online help: <see href="https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSTokenGateway" />.</para>
+    /// <para>COSEM interface class 115.</para>
     /// </remarks>
-    public enum TokenDelivery : byte
-    {
-        /// <summary>
-        /// Via remote communications.
-        /// </summary>
-        Remote,
-        /// <summary>
-        /// Via local communications.
-        /// </summary>
-        Local,
-        /// <summary>
-        /// Via manual entry.
-        /// </summary>
-        Manual
-    }
-
-    /// <summary>
-    /// Online help:<br/>
-    ///  https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSTokenGateway
-    /// </summary>
     public class GXDLMSTokenGateway : GXDLMSObject, IGXDLMSBase
     {
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSTokenGateway" /> class.
         /// </summary>
         public GXDLMSTokenGateway()
         : this("0.0.19.40.0.255", 0)
@@ -126,19 +55,19 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSTokenGateway" /> class.
         /// </summary>
-        /// <param name="ln">Logical Name of the object.</param>
+        /// <param name="ln">The six-part OBIS logical name identifying this object instance.</param>
         public GXDLMSTokenGateway(string ln)
         : this(ln, 0)
         {
         }
 
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSTokenGateway" /> class.
         /// </summary>
-        /// <param name="ln">Logical Name of the object.</param>
-        /// <param name="sn">Short Name of the object.</param>
+        /// <param name="ln">The six-part OBIS logical name identifying this object instance.</param>
+        /// <param name="sn">The base address for short-name referencing, or zero when using logical-name referencing.</param>
         public GXDLMSTokenGateway(string ln, ushort sn)
         : base(ObjectType.TokenGateway, ln, sn)
         {
@@ -146,11 +75,12 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Token.
+        /// <para>Contains the token submitted to the gateway.</para>
         /// </summary>
         /// <remarks>
-        ///  Online help:<br/>
-        ///  https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSTokenGateway
+        /// Online help:<br />
+        /// https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSTokenGateway
+        /// <para>COSEM attribute 2 (Token).</para>
         /// </remarks>
         [XmlIgnore()]
         public byte[] Token
@@ -160,11 +90,12 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Time
+        /// <para>Records the date and time associated with receiving the token.</para>
         /// </summary>
         /// <remarks>
-        ///  Online help:<br/>
-        ///  https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSTokenGateway
+        /// Online help:<br />
+        /// https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSTokenGateway
+        /// <para>COSEM attribute 3 (Time).</para>
         /// </remarks>
         [XmlIgnore()]
         public GXDateTime Time
@@ -174,11 +105,12 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Descriptions.
+        /// <para>Contains descriptive information associated with the token.</para>
         /// </summary>
         /// <remarks>
-        ///  Online help:<br/>
-        ///  https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSTokenGateway
+        /// Online help:<br />
+        /// https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSTokenGateway
+        /// <para>COSEM attribute 4 (Description).</para>
         /// </remarks>
         [XmlIgnore()]
         public List<string> Descriptions
@@ -188,11 +120,12 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Token Delivery method.
+        /// <para>Identifies how the token was delivered, such as remote or local entry.</para>
         /// </summary>
         /// <remarks>
-        ///  Online help:<br/>
-        ///  https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSTokenGateway
+        /// Online help:<br />
+        /// https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSTokenGateway
+        /// <para>COSEM attribute 5 (Delivery method).</para>
         /// </remarks>
         [XmlIgnore()]
         public TokenDelivery DeliveryMethod
@@ -202,11 +135,12 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Token status code.
+        /// Reports the result of processing the most recently received payment token.
         /// </summary>
         /// <remarks>
-        ///  Online help:<br/>
-        ///  https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSTokenGateway
+        /// Online help:<br />
+        /// https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSTokenGateway
+        /// <para>COSEM attribute 6 (Status).</para>
         /// </remarks>
         [XmlIgnore()]
         public TokenStatusCode StatusCode
@@ -216,11 +150,12 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Token data value.
+        /// Contains the status-specific data returned with <see cref="StatusCode" />.
         /// </summary>
         /// <remarks>
-        ///  Online help:<br/>
-        ///  https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSTokenGateway
+        /// Online help:<br />
+        /// https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSTokenGateway
+        /// <para>COSEM attribute 6 (Status).</para>
         /// </remarks>
         [XmlIgnore()]
         public string DataValue
@@ -229,7 +164,7 @@ namespace Gurux.DLMS.Objects
             set;
         }
 
-        /// <inheritdoc>
+        /// <inheritdoc />
         public override object[] GetValues()
         {
             return new object[] { LogicalName, Token, Time, Descriptions, DeliveryMethod, new object[] { StatusCode, DataValue } };
@@ -238,9 +173,12 @@ namespace Gurux.DLMS.Objects
         /// <summary>
         /// Transfer a token to the server.
         /// </summary>
-        /// <param name="client">DLMS client.</param>
+        /// <remarks>
+        /// <para>COSEM action 1. The returned frames must be sent to the device to execute the action.</para>
+        /// </remarks>
+        /// <param name="client">The DLMS client used to encode the action request.</param>
         /// <param name="token">The token to send.</param>
-        /// <returns>Action bytes.</returns>
+        /// <returns>The encoded DLMS request frames to send to the device.</returns>
         public byte[][] Enter(GXDLMSClient client, byte[] token)
         {
             return client.Method(this, 1, token, DataType.OctetString);
@@ -248,12 +186,14 @@ namespace Gurux.DLMS.Objects
 
         #region IGXDLMSBase Members
 
+        /// <inheritdoc />
         byte[] IGXDLMSBase.Invoke(GXDLMSSettings settings, ValueEventArgs e)
         {
             e.Error = ErrorCode.ReadWriteDenied;
             return null;
         }
 
+        /// <inheritdoc />
         int[] IGXDLMSBase.GetAttributeIndexToRead(bool all)
         {
             List<int> attributes = new List<int>();
@@ -302,21 +242,25 @@ namespace Gurux.DLMS.Objects
             return new string[] { "Enter" };
         }
 
+        /// <inheritdoc />
         int IGXDLMSBase.GetMaxSupportedVersion()
         {
             return 0;
         }
 
+        /// <inheritdoc />
         int IGXDLMSBase.GetAttributeCount()
         {
             return 6;
         }
 
+        /// <inheritdoc />
         int IGXDLMSBase.GetMethodCount()
         {
             return 1;
         }
 
+        /// <inheritdoc />
         public override DataType GetUIDataType(int index)
         {
             if (index == 3)
@@ -349,6 +293,7 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <inheritdoc />
         object IGXDLMSBase.GetValue(GXDLMSSettings settings, ValueEventArgs e)
         {
             GXByteBuffer bb;
@@ -394,6 +339,7 @@ namespace Gurux.DLMS.Objects
             return null;
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.SetValue(GXDLMSSettings settings, ValueEventArgs e)
         {
             switch (e.Index)
@@ -458,6 +404,7 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.Load(GXXmlReader reader)
         {
             Token = GXCommon.HexToBytes(reader.ReadElementContentAsString("Token"));
@@ -480,25 +427,27 @@ namespace Gurux.DLMS.Objects
             DataValue = reader.ReadElementContentAsString("Data");
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.Save(GXXmlWriter writer)
         {
-            writer.WriteElementString("Token", GXCommon.ToHex(Token, false), 2);
-            writer.WriteElementString("Time", Time, 3);
-            writer.WriteStartElement("Descriptions", 4);
+            writer.WriteElementString("Token", GXCommon.ToHex(Token, false));
+            writer.WriteElementString("Time", Time);
+            writer.WriteStartElement("Descriptions");
             if (Descriptions != null)
             {
                 foreach (string it in Descriptions)
                 {
-                    writer.WriteStartElement("Item", 4);
-                    writer.WriteElementString("Name", it, 4);
+                    writer.WriteStartElement("Item");
+                    writer.WriteElementString("Name", it);
                     writer.WriteEndElement();
                 }
             }
             writer.WriteEndElement();
-            writer.WriteElementString("DeliveryMethod", (int)DeliveryMethod, 5);
-            writer.WriteElementString("Status", (int)StatusCode, 6);
-            writer.WriteElementString("Data", DataValue, 7);
+            writer.WriteElementString("DeliveryMethod", (int)DeliveryMethod);
+            writer.WriteElementString("Status", (int)StatusCode);
+            writer.WriteElementString("Data", DataValue);
         }
+        /// <inheritdoc />
         void IGXDLMSBase.PostLoad(GXXmlReader reader)
         {
         }

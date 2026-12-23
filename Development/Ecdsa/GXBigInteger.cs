@@ -1,36 +1,29 @@
-//
 // --------------------------------------------------------------------------
-//  Gurux Ltd
+// Gurux Ltd
 //
+// Copyright (c) Gurux Ltd.
 //
+// This file is part of Gurux Device Framework.
 //
-// Filename:        $HeadURL$
+// Commit: $Format:%H$
+// Date:   $Format:%cI$
 //
-// Version:         $Revision$,
-//                  $Date$
-//                  $Author$
+// This software is available under either of the following licenses:
 //
-// Copyright (c) Gurux Ltd
+// 1. GNU General Public License, version 2 only (GPL-2.0-only).
+//    See the LICENSE file included with this distribution.
 //
-//---------------------------------------------------------------------------
+// 2. A commercial license granted by Gurux Ltd under a separate written
+//    agreement. Use under this option requires a valid commercial license
+//    and is governed by the terms of that agreement.
 //
-//  DESCRIPTION
+// If you have not obtained a commercial license from Gurux Ltd,
+// use of this software is governed by GPL-2.0-only.
 //
-// This file is a part of Gurux Device Framework.
+// Commercial licensing: https://www.gurux.fi/
 //
-// Gurux Device Framework is Open Source software; you can redistribute it
-// and/or modify it under the terms of the GNU General Public License
-// as published by the Free Software Foundation; version 2 of the License.
-// Gurux Device Framework is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
-// See the GNU General Public License for more details.
-//
-// More information of Gurux products: https://www.gurux.org
-//
-// This code is licensed under the GNU General Public License v2.
-// Full text may be retrieved at http://www.gnu.org/licenses/gpl-2.0.txt
-//---------------------------------------------------------------------------
+// SPDX-License-Identifier: GPL-2.0-only OR LicenseRef-Gurux-Commercial
+// --------------------------------------------------------------------------
 
 using System;
 
@@ -48,7 +41,7 @@ namespace Gurux.DLMS.Ecdsa
         private UInt32[] Data = new UInt32[48];
 
         /// <summary>
-        /// Items count in the data buffer.
+        /// Gets or sets the number of used 32-bit words in the data buffer.
         /// </summary>
         internal UInt16 Count
         {
@@ -57,9 +50,8 @@ namespace Gurux.DLMS.Ecdsa
         }
 
         /// <summary>
-        /// Is value IsNegative.
+        /// Gets whether the stored value is negative.
         /// </summary>
-        /// <returns>True, if value is IsNegative.</returns>
         public bool IsNegative
         {
             get;
@@ -67,9 +59,8 @@ namespace Gurux.DLMS.Ecdsa
         }
 
         /// <summary>
-        /// Is value zero.
+        /// Gets whether the stored magnitude is zero.
         /// </summary>
-        /// <returns>True, if value is zero.</returns>
         public bool IsZero
         {
             get
@@ -79,9 +70,8 @@ namespace Gurux.DLMS.Ecdsa
         }
 
         /// <summary>
-        /// Is value even.
+        /// Gets whether at least one word is stored and its least significant bit is zero.
         /// </summary>
-        /// <returns>True, if value is even.</returns>
         public bool IsEven
         {
             get
@@ -91,9 +81,8 @@ namespace Gurux.DLMS.Ecdsa
         }
 
         /// <summary>
-        /// Is value One.
+        /// Gets whether the stored magnitude is one.
         /// </summary>
-        /// <returns>True, if value is one.</returns>
         public bool IsOne
         {
             get
@@ -103,14 +92,14 @@ namespace Gurux.DLMS.Ecdsa
         }
 
         /// <summary>
-        /// Constuctor.
+        /// Initializes an empty integer with a zero magnitude.
         /// </summary>
         public GXBigInteger()
         {
         }
 
         /// <summary>
-        /// Used bits.
+        /// Gets the number of significant bits in the stored magnitude.
         /// </summary>
         public UInt16 UsedBits
         {
@@ -135,7 +124,7 @@ namespace Gurux.DLMS.Ecdsa
         /// This method checks if the bit is set.
         /// </summary>
         /// <param name="index">Bit index.</param>
-        /// <returns></returns>
+        /// <returns>True if the specified bit is set; otherwise, false.</returns>
         public bool IsBitSet(UInt16 index)
         {
             UInt16 pos = (UInt16)(index / 32);
@@ -147,12 +136,14 @@ namespace Gurux.DLMS.Ecdsa
             return (tmp & (1 << index)) != 0;
         }
 
+        /// <summary>Appends one word to the internal unsigned word representation.</summary>
         private void Append(UInt32 value)
         {
             Data[Count] = value;
             ++Count;
         }
 
+        /// <summary>Appends words to the internal unsigned word representation.</summary>
         private void Append(UInt32[] value)
         {
             Array.Copy(value, 0, Data, Count, value.Length);
@@ -163,7 +154,7 @@ namespace Gurux.DLMS.Ecdsa
         /// <summary>
         /// Get values from byte buffer.
         /// </summary>
-        /// <param name="value"></param>
+        /// <param name="value">The input value.</param>
         private void FromByteBuffer(GXByteBuffer value)
         {
             for (int pos = value.Size - 4; pos > -1; pos = pos - 4)
@@ -187,7 +178,7 @@ namespace Gurux.DLMS.Ecdsa
         }
 
         /// <summary>
-        /// Constuctor.
+        /// Initializes an empty integer with a zero magnitude.
         /// </summary>
         /// <param name="value">Big integer value in MSB.</param>
         public GXBigInteger(string value)
@@ -198,6 +189,10 @@ namespace Gurux.DLMS.Ecdsa
             FromByteBuffer(bb);
         }
 
+        /// <summary>
+        /// Initializes an integer from the supplied value.
+        /// </summary>
+        /// <param name="value">The input value.</param>
         public GXBigInteger(UInt64 value) : this()
         {
             Append((UInt32)value);
@@ -205,11 +200,19 @@ namespace Gurux.DLMS.Ecdsa
             Append((UInt32)value);
         }
 
+        /// <summary>
+        /// Initializes an integer from the supplied value.
+        /// </summary>
+        /// <param name="value">The input value.</param>
         public GXBigInteger(UInt32 value) : this()
         {
             Append(value);
         }
 
+        /// <summary>
+        /// Initializes an integer from the supplied value.
+        /// </summary>
+        /// <param name="value">The input value.</param>
         public GXBigInteger(int value) : this()
         {
             Append((UInt32)value);
@@ -245,6 +248,10 @@ namespace Gurux.DLMS.Ecdsa
             FromByteBuffer(value);
         }
 
+        /// <summary>
+        /// Initializes an integer from the supplied value.
+        /// </summary>
+        /// <param name="value">The input value.</param>
         public GXBigInteger(GXBigInteger value)
         {
             Append(value.Data);
@@ -255,7 +262,7 @@ namespace Gurux.DLMS.Ecdsa
         /// <summary>
         /// Convert value to byte array.
         /// </summary>
-        /// <returns></returns>
+        /// <returns>The integer bytes in most-significant-byte-first order.</returns>
         public byte[] ToArray()
         {
             return ToArray(true);
@@ -264,7 +271,8 @@ namespace Gurux.DLMS.Ecdsa
         /// <summary>
         /// Convert value to byte array.
         /// </summary>
-        /// <returns></returns>
+        /// <returns>The big-endian magnitude bytes.</returns>
+        /// <param name="removeLeadingZeroes">Whether to omit leading zero bytes from the result.</param>
         internal byte[] ToArray(bool removeLeadingZeroes)
         {
             int pos;
@@ -297,7 +305,9 @@ namespace Gurux.DLMS.Ecdsa
         /// <summary>
         /// Convert value to byte array.
         /// </summary>
-        /// <returns></returns>
+        /// <returns>The integer bytes in most-significant-byte-first order.</returns>
+        /// <param name="start">The start.</param>
+        /// <param name="count">The number of items to process.</param>
         public byte[] ToArray(int start, int count)
         {
             int pos;
@@ -311,6 +321,10 @@ namespace Gurux.DLMS.Ecdsa
             return bb.Array();
         }
 
+        /// <summary>
+        /// Replaces this integer with its bitwise OR with the supplied integer.
+        /// </summary>
+        /// <param name="value">The input value.</param>
         public void Or(GXBigInteger value)
         {
             int pos;
@@ -324,6 +338,10 @@ namespace Gurux.DLMS.Ecdsa
             }
         }
 
+        /// <summary>
+        /// Adds the supplied integer to this integer.
+        /// </summary>
+        /// <param name="value">The input value.</param>
         public void Add(GXBigInteger value)
         {
             if (value.IsNegative)
@@ -364,6 +382,10 @@ namespace Gurux.DLMS.Ecdsa
         }
 
 
+        /// <summary>
+        /// Subtracts the supplied integer from this integer.
+        /// </summary>
+        /// <param name="value">The input value.</param>
         public void Sub(GXBigInteger value)
         {
             int c = Compare(value);
@@ -453,6 +475,7 @@ namespace Gurux.DLMS.Ecdsa
             }
         }
 
+        /// <summary>Adds a word at the specified array position and propagates the carry.</summary>
         private static void AddValue(UInt32[] list, UInt32 value, int index)
         {
             UInt64 tmp;
@@ -473,6 +496,10 @@ namespace Gurux.DLMS.Ecdsa
             }
         }
 
+        /// <summary>
+        /// Multiplies this integer by the supplied value.
+        /// </summary>
+        /// <param name="value">The input value.</param>
         public void Multiply(int value)
         {
             if (value == 0 || IsZero)
@@ -518,6 +545,10 @@ namespace Gurux.DLMS.Ecdsa
             }
         }
 
+        /// <summary>
+        /// Multiplies this integer by the supplied value.
+        /// </summary>
+        /// <param name="value">The input value.</param>
         public void Multiply(GXBigInteger value)
         {
             if (value.IsZero || IsZero)
@@ -569,6 +600,11 @@ namespace Gurux.DLMS.Ecdsa
             }
         }
 
+        /// <summary>
+        /// Compares this integer with the supplied integer.
+        /// </summary>
+        /// <param name="value">The input value.</param>
+        /// <returns>A negative value, zero, or a positive value when this integer is less than, equal to, or greater than the other integer.</returns>
         public int Compare(GXBigInteger value)
         {
             int ret = 0;
@@ -636,7 +672,7 @@ namespace Gurux.DLMS.Ecdsa
         /// Compare value to integer value.
         /// </summary>
         /// <param name="value">Returns 1 is compared value is bigger, -1 if smaller and 0 if values are equals.</param>
-        /// <returns></returns>
+        /// <returns>A negative value, zero, or a positive value according to the comparison.</returns>
         public int Compare(int value)
         {
             if (Count == 0)
@@ -650,6 +686,10 @@ namespace Gurux.DLMS.Ecdsa
             return Data[0] < value ? -1 : 1;
         }
 
+        /// <summary>
+        /// Shifts this integer left by the specified number of bits.
+        /// </summary>
+        /// <param name="amount">The amount.</param>
         public void Lshift(int amount)
         {
             //Move dwords.
@@ -679,6 +719,10 @@ namespace Gurux.DLMS.Ecdsa
             }
         }
 
+        /// <summary>
+        /// Shifts this integer right by the specified number of bits.
+        /// </summary>
+        /// <param name="amount">The amount.</param>
         public void Rshift(int amount)
         {
             while (amount > 8 * sizeof(UInt32))
@@ -717,6 +761,10 @@ namespace Gurux.DLMS.Ecdsa
             IsNegative = false;
         }
 
+        /// <summary>
+        /// Raises this integer to the specified power.
+        /// </summary>
+        /// <param name="exponent">The exponent.</param>
         public void Pow(int exponent)
         {
             if (exponent != 1)
@@ -736,6 +784,10 @@ namespace Gurux.DLMS.Ecdsa
             }
         }
 
+        /// <summary>
+        /// Replaces this integer with the quotient of division by the supplied integer.
+        /// </summary>
+        /// <param name="value">The input value.</param>
         public void Div(GXBigInteger value)
         {
             GXBigInteger current = new GXBigInteger(1);
@@ -859,6 +911,10 @@ namespace Gurux.DLMS.Ecdsa
             }
         }
 
+        /// <summary>
+        /// Replaces this integer with its multiplicative inverse modulo the supplied integer.
+        /// </summary>
+        /// <param name="value">The input value.</param>
         public void Inv(GXBigInteger value)
         {
             if (!IsZero)
@@ -892,6 +948,10 @@ namespace Gurux.DLMS.Ecdsa
             }
         }
 
+        /// <summary>
+        /// Returns a textual representation of this value.
+        /// </summary>
+        /// <returns>The formatted value.</returns>
         public override string ToString()
         {
             string str = null;

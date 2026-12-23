@@ -1,36 +1,29 @@
-//
 // --------------------------------------------------------------------------
-//  Gurux Ltd
+// Gurux Ltd
 //
+// Copyright (c) Gurux Ltd.
 //
+// This file is part of Gurux Device Framework.
 //
-// Filename:        $HeadURL$
+// Commit: $Format:%H$
+// Date:   $Format:%cI$
 //
-// Version:         $Revision$,
-//                  $Date$
-//                  $Author$
+// This software is available under either of the following licenses:
 //
-// Copyright (c) Gurux Ltd
+// 1. GNU General Public License, version 2 only (GPL-2.0-only).
+//    See the LICENSE file included with this distribution.
 //
-//---------------------------------------------------------------------------
+// 2. A commercial license granted by Gurux Ltd under a separate written
+//    agreement. Use under this option requires a valid commercial license
+//    and is governed by the terms of that agreement.
 //
-//  DESCRIPTION
+// If you have not obtained a commercial license from Gurux Ltd,
+// use of this software is governed by GPL-2.0-only.
 //
-// This file is a part of Gurux Device Framework.
+// Commercial licensing: https://www.gurux.fi/
 //
-// Gurux Device Framework is Open Source software; you can redistribute it
-// and/or modify it under the terms of the GNU General Public License
-// as published by the Free Software Foundation; version 2 of the License.
-// Gurux Device Framework is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
-// See the GNU General Public License for more details.
-//
-// More information of Gurux products: https://www.gurux.org
-//
-// This code is licensed under the GNU General Public License v2.
-// Full text may be retrieved at http://www.gnu.org/licenses/gpl-2.0.txt
-//---------------------------------------------------------------------------
+// SPDX-License-Identifier: GPL-2.0-only OR LicenseRef-Gurux-Commercial
+// --------------------------------------------------------------------------
 
 using System;
 using System.ComponentModel;
@@ -43,12 +36,12 @@ using Gurux.DLMS.Objects.Enums;
 namespace Gurux.DLMS
 {
     /// <summary>
-    /// GXDLMSMeterBase implements properties to communicate with DLMS/COSEM metering devices.
+    /// Stores meter connection settings, addressing information and security configuration.
     /// </summary>
     public class GXDLMSMeterBase
     {
         /// <summary>
-        /// Define how long reply is waited in seconds.
+        /// Gets or sets the reply timeout in seconds.
         /// </summary>
         [DefaultValue(5)]
         public int WaitTime
@@ -58,7 +51,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Define re-send count.
+        /// Gets or sets the number of retransmission attempts.
         /// </summary>
         [DefaultValue(3)]
         public int ResendCount
@@ -69,7 +62,7 @@ namespace Gurux.DLMS
 
 
         /// <summary>
-        /// Maximum used baud rate.
+        /// Gets or sets the maximum permitted serial baud rate in bits per second.
         /// </summary>
         [DefaultValue(0)]
         public int MaximumBaudRate
@@ -79,7 +72,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Authentication Level.
+        /// Gets or sets the DLMS authentication mechanism.
         /// </summary>
         [DefaultValue(Authentication.None)]
         [Description("Authentication Level.")]
@@ -90,7 +83,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Authentication Level.
+        /// Gets or sets the display name of the authentication configuration.
         /// </summary>
         [Description("Name of authentication level.")]
         public string AuthenticationName
@@ -100,7 +93,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Used standard.
+        /// Gets or sets the DLMS standard or national profile used by the meter.
         /// </summary>
         [DefaultValue(Standard.DLMS)]
         public Standard Standard
@@ -110,7 +103,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Password is used only if authentication is used.
+        /// Gets or sets the text password used by the selected authentication mechanism.
         /// </summary>
         [DefaultValue(null)]
         public string Password
@@ -120,7 +113,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Password is used only if authentication is used.
+        /// Gets or sets the authentication password as raw bytes.
         /// </summary>
         [DefaultValue(null)]
         public byte[] HexPassword
@@ -130,7 +123,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Used communication security.
+        /// Gets or sets the authentication and encryption protection applied to messages.
         /// </summary>
         [DefaultValue(Security.None)]
         public Security Security
@@ -140,7 +133,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Used Security Suite.
+        /// Gets or sets the cryptographic algorithm suite.
         /// </summary>
         [DefaultValue(Objects.Enums.SecuritySuite.Suite0)]
         public SecuritySuite SecuritySuite
@@ -151,9 +144,9 @@ namespace Gurux.DLMS
 
 
         /// <summary>
-        /// Used Key agreement scheme.
+        /// Gets or sets the legacy key agreement scheme.
         /// </summary>
-        /// Obsolete. This is removed at some point.
+        /// This legacy setting is obsolete.
         public KeyAgreementScheme KeyAgreementScheme
         {
             get;
@@ -161,7 +154,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// System Title.
+        /// Gets or sets the client system title in its configured text representation.
         /// </summary>
         [DefaultValue(null)]
         [Description("Client system title.")]
@@ -172,7 +165,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Server System Title.
+        /// Gets or sets the server system title in its configured text representation.
         /// </summary>
         [DefaultValue(null)]
         public string ServerSystemTitle
@@ -182,7 +175,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Dedicated Key.
+        /// Gets or sets the dedicated key used for the application association.
         /// </summary>
         [DefaultValue(null)]
         public string DedicatedKey
@@ -192,7 +185,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Use pre-established application associations.
+        /// Gets or sets whether communication uses a pre-established application association.
         /// </summary>
         /// <seealso cref="IgnoreSNRMWithPreEstablished"/>
         [DefaultValue(false)]
@@ -203,10 +196,10 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// SNRM command is not send With pre-established connection.
+        /// Gets or sets whether to omit SNRM when using a pre-established association.
         /// </summary>
         /// <remarks>
-        /// DLMS standard defines that SNRM message is sent with pre-established connections, 
+        /// DLMS standard defines that SNRM message is sent with pre-established connections,
         /// but there are some meters that don't follow the standard.
         /// </remarks>
         /// <seealso cref="PreEstablished"/>
@@ -218,7 +211,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Block cipher key.
+        /// Gets or sets the block cipher key used for message encryption.
         /// </summary>
         [DefaultValue(null)]
         [Description("Block cipher key.")]
@@ -229,7 +222,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Authentication key.
+        /// Gets or sets the key used for message authentication.
         /// </summary>
         [DefaultValue(null)]
         public virtual string AuthenticationKey
@@ -239,7 +232,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Broadcast key.
+        /// Gets or sets the block cipher key used for broadcast messages.
         /// </summary>
         [DefaultValue(null)]
         public virtual string BroadcastKey
@@ -249,7 +242,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Invocation counter.
+        /// Gets or sets the invocation counter used for protected outgoing messages.
         /// </summary>
         [DefaultValue(0)]
         public UInt32 InvocationCounter
@@ -259,7 +252,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Frame counter is used to update InvocationCounter automatically.
+        /// Gets or sets the logical name of the meter counter object used to synchronize the invocation counter.
         /// </summary>
         [DefaultValue(null)]
         public string FrameCounter
@@ -269,7 +262,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Static challenge.
+        /// Gets or sets a fixed authentication challenge.
         /// </summary>
         [DefaultValue(null)]
         public string Challenge
@@ -279,7 +272,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Signing type.
+        /// Gets or sets the digital signing mode.
         /// </summary>
         public Signing Signing
         {
@@ -288,7 +281,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Signing key of the client.
+        /// Gets or sets the client signing key configuration.
         /// </summary>
         [DefaultValue(null)]
         public string ClientSigningKey
@@ -298,7 +291,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Agreement key of the client.
+        /// Gets or sets the client key agreement configuration.
         /// </summary>
         [DefaultValue(null)]
         public string ClientAgreementKey
@@ -308,7 +301,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Signing key of the server.
+        /// Gets or sets the server signing key configuration.
         /// </summary>
         [DefaultValue(null)]
         public string ServerSigningKey
@@ -318,7 +311,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Agreement key of the server.
+        /// Gets or sets the server key agreement configuration.
         /// </summary>
         [DefaultValue(null)]
         public string ServerAgreementKey
@@ -328,7 +321,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Used Physical address.
+        /// Gets or sets the physical component of the server HDLC address.
         /// </summary>
         /// <remarks>
         /// Server HDLC Address (Logical + Physical address)  might be 1,2 or 4 bytes long.
@@ -341,7 +334,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Used logical address.
+        /// Gets or sets the logical component of the server HDLC address.
         /// </summary>
         [DefaultValue(0)]
         public int LogicalAddress
@@ -375,7 +368,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// USed logical client ID.
+        /// Gets or sets the client address used to identify the application association.
         /// </summary>
         /// <remarks>
         /// Client ID is always 1 byte long in HDLC and 2 bytes long when WRAPPER is used.
@@ -389,7 +382,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Is IEC 62056-21 skipped when using serial port connection.
+        /// Gets or sets the protocol used to start a serial connection.
         /// </summary>
         [DefaultValue(StartProtocolType.IEC)]
         public StartProtocolType StartProtocol
@@ -399,7 +392,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Is serial port access through TCP/IP or UDP converter.
+        /// Gets or sets whether a TCP/IP or UDP converter provides access to the serial port.
         /// </summary>
         [DefaultValue(false)]
         public bool UseRemoteSerial
@@ -409,7 +402,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Used interface type.
+        /// Gets or sets the transport framing used for DLMS messages.
         /// </summary>
         [Description("Interface type.")]
         [DefaultValue(InterfaceType.HDLC)]
@@ -420,7 +413,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Is MaxInfoTX and RX count for frame size or PDU size.
+        /// Gets or sets whether the HDLC transmit and receive limits apply to the complete frame rather than its information field.
         /// </summary>
         [DefaultValue(false)]
         public bool UseFrameSize
@@ -430,7 +423,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// The maximum information field length in transmit.
+        /// Gets or sets the maximum transmitted HDLC information field length in bytes.
         /// </summary>
         /// <remarks>
         /// DefaultValue is 128. Minimum value is 32 and max value is 2030.
@@ -443,7 +436,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// The maximum information field length in receive.
+        /// Gets or sets the maximum received HDLC information field length in bytes.
         /// </summary>
         /// <remarks>
         /// DefaultValue is 128. Minimum value is 32 and max value is 2030.
@@ -456,7 +449,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// The window size in transmit.
+        /// Gets or sets the maximum number of transmitted HDLC frames that may remain unacknowledged.
         /// </summary>
         /// <remarks>
         /// DefaultValue is 1.
@@ -469,7 +462,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// The window size in receive.
+        /// Gets or sets the maximum number of received HDLC frames before an acknowledgement is required.
         /// </summary>
         /// <remarks>
         /// DefaultValue is 1.
@@ -482,7 +475,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// PLC MAC Source Address
+        /// Gets or sets the PLC source MAC address.
         /// </summary>
         /// <remarks>
         /// DefaultValue is 0xC00.
@@ -495,9 +488,8 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// PLC MAC Target Address
+        /// Gets or sets the PLC destination MAC address.
         /// </summary>
-        /// <remarks>
         public UInt16 MacDestinationAddress
         {
             get;
@@ -506,7 +498,7 @@ namespace Gurux.DLMS
 
 
         /// <summary>
-        /// Proposed maximum size of PDU.
+        /// Gets or sets the proposed maximum PDU size in bytes.
         /// </summary>
         /// <remarks>
         /// DefaultValue is 0xFFFF.
@@ -519,10 +511,10 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// User Id.
+        /// Gets or sets the association user identifier; -1 disables the identifier.
         /// </summary>
         /// <remarks>
-        /// In default user id is not used.
+        /// The default value is -1, which omits the user identifier.
         /// </remarks>
         [DefaultValue(-1)]
         public short UserId
@@ -532,7 +524,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Network ID.
+        /// Gets or sets the network identifier used for communication.
         /// </summary>
         [DefaultValue(0)]
         public byte NetworkId
@@ -542,7 +534,7 @@ namespace Gurux.DLMS
         }
         
         /// <summary>
-        /// Is broadcast or unicast connection used.
+        /// Gets or sets whether messages use broadcast addressing.
         /// </summary>
         [DefaultValue(false)]
         public bool Broadcast
@@ -552,7 +544,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Physical device address.
+        /// Gets or sets the physical device address used by the communication medium.
         /// </summary>
         [DefaultValue(null)]
         public string PhysicalDeviceAddress
@@ -562,7 +554,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        ///Inactivity timeout.
+        /// Gets or sets the connection inactivity timeout.
         /// </summary>
         public int InactivityTimeout
         {
@@ -571,7 +563,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        ///Frame delay in ms.
+        /// Gets or sets the delay between transmitted frames in milliseconds.
         /// </summary>
         public int FrameDelay
         {
@@ -580,7 +572,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        ///Object delay in ms.
+        /// Gets or sets the delay between object operations in milliseconds.
         /// </summary>
         public int ObjectDelay
         {
@@ -589,7 +581,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Used Service class.
+        /// Gets or sets whether requests use confirmed or unconfirmed service.
         /// </summary>
         [DefaultValue(ServiceClass.Confirmed)]
         public ServiceClass ServiceClass
@@ -599,7 +591,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Used priority.
+        /// Gets or sets the priority encoded in DLMS requests.
         /// </summary>
         [DefaultValue(Priority.High)]
         public Priority Priority
@@ -610,10 +602,10 @@ namespace Gurux.DLMS
 
 
         /// <summary>
-        /// Server address size.
+        /// Gets or sets the fixed server HDLC address size in bytes; zero selects the size automatically.
         /// </summary>
         /// <remarks>
-        /// This is not udes in default. Some meters require that server address size is constant.
+        /// By default the address size is selected automatically. Some meters require a fixed encoded server address size.
         /// </remarks>
         [DefaultValue(0)]
         public byte ServerAddressSize
@@ -623,9 +615,9 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Challenge size.
+        /// Gets or sets the authentication challenge length in bytes.
         /// </summary>
-        /// <returns></returns>
+        ///
         [DefaultValue(16)]
         public byte ChallengeSize
         {
@@ -634,19 +626,20 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Public key certificate is send in part of initialize messages (AARQ and AARE).
+        /// Gets or sets whether association establishment messages include the public key certificate.
         /// </summary>
-        /// <returns></returns>
+        ///
         [DefaultValue(false)]
         public bool PublicKeyInInitialize
         {
             get;
             set;
         }
+
         /// <summary>
-        /// Are Initiate Request and Response (AARQ and AARE) signed.
+        /// Gets or sets whether the initiate request and response are digitally signed.
         /// </summary>
-        /// <returns></returns>
+        ///
         [DefaultValue(false)]
         public bool SignInitiateRequestResponse
         {
@@ -656,7 +649,7 @@ namespace Gurux.DLMS
 
 
         /// <summary>
-        /// Overwrite attribute access rights if association view tells wrong access rights and they are overwritten.
+        /// Gets or sets whether configured attribute rights override the rights reported by the association view.
         /// </summary>
         [DefaultValue(false)]
         public bool OverwriteAttributeAccessRights
@@ -666,7 +659,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Some meters expect that Invocation Counter is increased for GMAC Authentication when connection is established.
+        /// Gets or sets whether GMAC authentication increases the invocation counter during association establishment.
         /// </summary>
         [DefaultValue(false)]
         public bool IncreaseInvocationCounterForGMacAuthentication
@@ -676,7 +669,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Used signing and ciphering order.
+        /// Gets or sets the order in which digital signing and ciphering are applied.
         /// </summary>
         public SignCipherOrder SignCipherOrder
         {
@@ -685,7 +678,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Name of the meter.
+        /// Gets or sets the meter display name.
         /// </summary>
         [Description("Device Name.")]
         public string Name
@@ -695,7 +688,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Is media verbose mode used.
+        /// Gets or sets whether the communication medium uses verbose output.
         /// </summary>
         [DefaultValue(false)]
         public bool Verbose
@@ -705,7 +698,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Proposed Conformance.
+        /// Gets or sets the proposed DLMS conformance flags as an integer bit mask.
         /// </summary>
         [Description("Proposed Conformance.")]
         public int Conformance
@@ -715,7 +708,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// FLAG ID.
+        /// Gets or sets the manufacturer FLAG identifier.
         /// </summary>
         [Description("FLAG ID.")]
         public string Manufacturer
@@ -725,7 +718,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// What HDLC Addressing is used.
+        /// Gets or sets the method used to calculate the server HDLC address.
         /// </summary>
         public HDLCAddressType HDLCAddressing
         {
@@ -734,7 +727,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// If protected release is used release is including a ciphered xDLMS Initiate request.
+        /// Gets or sets whether the release request includes a ciphered xDLMS initiate request.
         /// </summary>
         public bool UseProtectedRelease
         {
@@ -743,7 +736,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Security level can't be changed during the connection.
+        /// Gets or sets whether changes to the security level are rejected during a connection.
         /// </summary>
         public bool SecurityChangeCheck
         {
@@ -752,7 +745,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of <see cref="GXDLMSMeterBase"/> with default values.
         /// </summary>
         public GXDLMSMeterBase()
         {
@@ -776,7 +769,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Media type.
+        /// Gets or sets the communication medium type name.
         /// </summary>
         public virtual string MediaType
         {
@@ -785,7 +778,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Media settings as a string.
+        /// Gets or sets the serialized communication medium settings.
         /// </summary>
         public string MediaSettings
         {
@@ -794,7 +787,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Is Logical name referencing used.
+        /// Gets or sets whether logical-name referencing is used instead of short-name referencing.
         /// </summary>
         [XmlElement("UseLN")]
         public bool UseLogicalNameReferencing
@@ -804,7 +797,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// IEC serial number can be used with HDLC framing.
+        /// Gets or sets the IEC serial number used with HDLC framing.
         /// </summary>
         public string IecSerialNumber
         {
@@ -813,10 +806,10 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Copy meter settings.
+        /// Copies the stored meter settings from the source instance to the target instance.
         /// </summary>
-        /// <param name="target"></param>
-        /// <param name="source"></param>
+        /// <param name="target">Destination object.</param>
+        /// <param name="source">Source object to copy.</param>
         public static void Copy(GXDLMSMeterBase target, GXDLMSMeterBase source)
         {
             target.WaitTime = source.WaitTime;
@@ -869,14 +862,14 @@ namespace Gurux.DLMS
     }
 
     /// <summary>
-    /// GXDLMSmeter implements properties to communicate with DLMS/COSEM metering devices.
+    /// Stores meter configuration together with its COSEM object collection.
     /// </summary>
     public class GXDLMSMeter : GXDLMSMeterBase
     {
         private GXDLMSObjectCollection objects;
 
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of <see cref="GXDLMSMeter"/> with default values.
         /// </summary>
         public GXDLMSMeter() : base()
         {
@@ -887,7 +880,7 @@ namespace Gurux.DLMS
 
 
         /// <summary>
-        /// Gets or sets the object that contains data about the control.
+        /// Gets or sets application-defined data associated with the meter.
         /// </summary>
 #if !WINDOWS_UWP
         [ReadOnly(true)]
@@ -902,10 +895,10 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Copy meter settings.
+        /// Copies meter settings and shares the source object collection and application tag with the target.
         /// </summary>
-        /// <param name="target"></param>
-        /// <param name="source"></param>
+        /// <param name="target">Destination object.</param>
+        /// <param name="source">Source object to copy.</param>
         public void Copy(GXDLMSMeter target, GXDLMSMeter source)
         {
             GXDLMSMeterBase.Copy(target, source);
@@ -914,6 +907,9 @@ namespace Gurux.DLMS
             target.PduWaitTime = source.PduWaitTime;
         }
 
+        /// <summary>
+        /// Gets or sets the COSEM objects exposed by the meter.
+        /// </summary>
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
         [XmlArray("Objects2")]
         public virtual GXDLMSObjectCollection Objects
@@ -929,7 +925,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Define how long reply is waited in seconds.
+        /// Gets or sets the wait interval used to detect completion of an unframed PDU.
         /// </summary>
         [DefaultValue(100)]
         public int PduWaitTime
@@ -939,7 +935,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Maximum GBT window size.
+        /// Gets or sets the maximum number of general block transfer blocks sent before acknowledgement.
         /// </summary>
         /// <remarks>
         /// DefaultValue is 1.

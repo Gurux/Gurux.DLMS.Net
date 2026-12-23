@@ -1,36 +1,29 @@
-//
 // --------------------------------------------------------------------------
-//  Gurux Ltd
+// Gurux Ltd
 //
+// Copyright (c) Gurux Ltd.
 //
+// This file is part of Gurux Device Framework.
 //
-// Filename:        $HeadURL$
+// Commit: $Format:%H$
+// Date:   $Format:%cI$
 //
-// Version:         $Revision$,
-//                  $Date$
-//                  $Author$
+// This software is available under either of the following licenses:
 //
-// Copyright (c) Gurux Ltd
+// 1. GNU General Public License, version 2 only (GPL-2.0-only).
+//    See the LICENSE file included with this distribution.
 //
-//---------------------------------------------------------------------------
+// 2. A commercial license granted by Gurux Ltd under a separate written
+//    agreement. Use under this option requires a valid commercial license
+//    and is governed by the terms of that agreement.
 //
-//  DESCRIPTION
+// If you have not obtained a commercial license from Gurux Ltd,
+// use of this software is governed by GPL-2.0-only.
 //
-// This file is a part of Gurux Device Framework.
+// Commercial licensing: https://www.gurux.fi/
 //
-// Gurux Device Framework is Open Source software; you can redistribute it
-// and/or modify it under the terms of the GNU General Public License
-// as published by the Free Software Foundation; version 2 of the License.
-// Gurux Device Framework is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
-// See the GNU General Public License for more details.
-//
-// More information of Gurux products: https://www.gurux.org
-//
-// This code is licensed under the GNU General Public License v2.
-// Full text may be retrieved at http://www.gnu.org/licenses/gpl-2.0.txt
-//---------------------------------------------------------------------------
+// SPDX-License-Identifier: GPL-2.0-only OR LicenseRef-Gurux-Commercial
+// --------------------------------------------------------------------------
 
 using System;
 using System.Collections.Generic;
@@ -40,6 +33,7 @@ using System.Diagnostics;
 using System.Net;
 using Gurux.DLMS.Objects;
 using System.Threading;
+using System.Reflection;
 
 namespace Gurux.DLMS.Internal
 {
@@ -48,16 +42,19 @@ namespace Gurux.DLMS.Internal
     /// </summary>
     internal class GXCommon
     {
+        // Count enclosing PDUs and data containers independently.
+        internal const int MaxNestingDepth = 64;
         internal const byte HDLCFrameStartEnd = 0x7E;
 
         /// <summary>
         /// Sent LLC bytes.
         /// </summary>
-        internal static readonly byte[] LLCSendBytes = { 0xE6, 0xE6, 0x00 };
+        internal static readonly byte[] LLCSendBytes = [0xE6, 0xE6, 0x00];
+
         /// <summary>
         /// Received LLC bytes.
         /// </summary>
-        internal static readonly byte[] LLCReplyBytes = { 0xE6, 0xE7, 0x00 };
+        internal static readonly byte[] LLCReplyBytes = [0xE6, 0xE7, 0x00];
 
         /// <summary>
         /// Convert char hex value to byte value.
@@ -86,6 +83,11 @@ namespace Gurux.DLMS.Internal
             return value;
         }
 
+        /// <summary>
+        /// Determines whether an ASCII byte represents a hexadecimal digit.
+        /// </summary>
+        /// <param name="c">The ASCII byte to test.</param>
+        /// <returns>True if the byte is an ASCII hexadecimal digit; otherwise false.</returns>
         [DebuggerStepThrough]
         private static bool IsHex(byte c)
         {
@@ -118,13 +120,13 @@ namespace Gurux.DLMS.Internal
         ///  Convert string to byte array.
         /// </summary>
         /// <param name="value">Hex string.</param>
-        /// <returns></returns>
+        /// <returns>The decoded bytes represented by the hexadecimal input.</returns>
         [DebuggerStepThrough]
         public static byte[] HexToBytes(string value)
         {
             if (String.IsNullOrEmpty(value))
             {
-                return new byte[0];
+                return [];
             }
             int len = value.Length / 2;
             if (value.Length % 2 != 0)
@@ -134,8 +136,9 @@ namespace Gurux.DLMS.Internal
             byte[] buffer = new byte[len];
             int lastValue = -1;
             int index = 0;
-            foreach (byte ch in value)
+            foreach (char character in value)
             {
+                byte ch = (byte)character;
                 if (IsHex(ch))
                 {
                     if (lastValue == -1)
@@ -176,6 +179,12 @@ namespace Gurux.DLMS.Internal
             return tmp;
         }
 
+        /// <summary>
+        /// Formats a byte array as hexadecimal text, optionally separating bytes with spaces.
+        /// </summary>
+        /// <param name="bytes">The bytes to format.</param>
+        /// <param name="addSpace">Whether to insert spaces between hexadecimal byte values.</param>
+        /// <returns>The hexadecimal representation of the bytes.</returns>
         [DebuggerStepThrough]
         public static string ToHex(byte[] bytes, bool addSpace)
         {
@@ -188,6 +197,8 @@ namespace Gurux.DLMS.Internal
         /// <param name="bytes">Byte array to convert.</param>
         /// <param name="addSpace">Is space added between bytes.</param>
         /// <returns>Byte array as hex string.</returns>
+        /// <param name="index">The zero-based index of the first byte to convert.</param>
+        /// <param name="count">The number of bytes to convert.</param>
         [DebuggerStepThrough]
         public static string ToHex(byte[] bytes, bool addSpace, int index, int count)
         {
@@ -302,8 +313,8 @@ namespace Gurux.DLMS.Internal
         /// <summary>
         /// Set item count.
         /// </summary>
-        /// <param name="count"></param>
-        /// <param name="buff"></param>
+        /// <param name="count">The number of items to process.</param>
+        /// <param name="buff">The buffer containing the encoded DLMS data.</param>
         internal static void SetObjectCount(int count, GXByteBuffer buff)
         {
             if (count < 0x80)
@@ -330,8 +341,9 @@ namespace Gurux.DLMS.Internal
         /// <summary>
         /// Insert item count to the begin of the buffer.
         /// </summary>
-        /// <param name="count"></param>
-        /// <param name="buff"></param>
+        /// <param name="count">The number of items to process.</param>
+        /// <param name="buff">The buffer containing the encoded DLMS data.</param>
+        /// <param name="index">The starting position.</param>
         internal static void InsertObjectCount(int count, GXByteBuffer buff, int index)
         {
             if (count < 0x80)
@@ -349,7 +361,7 @@ namespace Gurux.DLMS.Internal
             }
             else if (count < 0x10000)
             {
-                buff.Move(index, index + 4, buff.Size);
+                buff.Move(index, index + 3, buff.Size);
                 buff.Size -= index;
                 buff.SetUInt8(index, 0x82);
                 buff.SetUInt16(index + 1, (UInt16)count);
@@ -463,11 +475,18 @@ namespace Gurux.DLMS.Internal
         ///<param name="data">Received data.</param>
         ///<param name="info"> Data info.</param>
         ///<returns>Parsed object.</returns>
-        public static object GetData(GXDLMSSettings settings, GXByteBuffer data, GXDataInfo info)
+        public static object GetData(GXDLMSSettings settings,
+            GXByteBuffer data, GXDataInfo info)
+        {
+            return GetDataCore(settings, data, info, 0);
+        }
+
+        private static object GetDataCore(GXDLMSSettings settings, GXByteBuffer data,
+            GXDataInfo info, int depth)
         {
             object value = null;
             int startIndex = data.Position;
-            if (data.Position == data.Size)
+            if (data.Available == 0)
             {
                 info.Complete = false;
                 return null;
@@ -481,13 +500,10 @@ namespace Gurux.DLMS.Internal
             }
             if (info.Type == DataType.None)
             {
-                if (info.xml != null)
-                {
-                    info.xml.AppendLine("<" + info.xml.GetDataType(info.Type) + " />");
-                }
+                info.xml?.AppendLine("<" + info.xml.GetDataType(info.Type) + " />");
                 return value;
             }
-            if (data.Position == data.Size)
+            if (data.Available == 0)
             {
                 info.Complete = false;
                 return null;
@@ -496,7 +512,11 @@ namespace Gurux.DLMS.Internal
             {
                 case DataType.Array:
                 case DataType.Structure:
-                    value = GetArray(settings, data, info, startIndex);
+                    if (depth >= MaxNestingDepth)
+                    {
+                        throw new ArgumentException("Data nesting is too deep.");
+                    }
+                    value = GetArray(settings, data, info, startIndex, depth + 1);
                     break;
                 case DataType.Boolean:
                     value = GetBoolean(data, info);
@@ -520,7 +540,7 @@ namespace Gurux.DLMS.Internal
                     value = GetOctetString(settings, data, info, knownType);
                     break;
                 case DataType.Bcd:
-                    value = GetBcd(data, info, knownType);
+                    value = GetBcd(data, info);
                     break;
                 case DataType.Int8:
                     value = GetInt8(data, info);
@@ -535,7 +555,7 @@ namespace Gurux.DLMS.Internal
                     value = GetUInt16(data, info);
                     break;
                 case DataType.CompactArray:
-                    value = GetCompactArray(settings, data, info, false);
+                    value = GetCompactArrayCore(data, info, false, depth);
                     break;
                 case DataType.Int64:
                     value = GetInt64(data, info);
@@ -579,7 +599,6 @@ namespace Gurux.DLMS.Internal
                 case DataType.DeltaUInt32:
                     value = new GXDeltaUInt32(GetUInt32(data, info));
                     break;
-
                 default:
                     throw new Exception("Invalid data type.");
             }
@@ -600,16 +619,15 @@ namespace Gurux.DLMS.Internal
         ///</param>
         ///<returns>Object array.
         ///</returns>
-        private static object GetArray(GXDLMSSettings settings, GXByteBuffer buff, GXDataInfo info, int index)
+        /// <param name="settings">The DLMS communication settings.</param>
+        /// <param name="depth">Current container nesting depth.</param>
+        private static object GetArray(GXDLMSSettings settings, GXByteBuffer buff, GXDataInfo info, int index, int depth)
         {
             if (info.Count == 0)
             {
                 info.Count = GXCommon.GetObjectCount(buff);
             }
-            if (info.xml != null)
-            {
-                info.xml.AppendStartTag(GXDLMS.DATA_TYPE_OFFSET | (int)info.Type, "Qty", info.xml.IntegerToHex(info.Count, 2));
-            }
+            info.xml?.AppendStartTag(GXDLMS.DataTypeOffset | (int)info.Type, "Qty", info.xml.IntegerToHex(info.Count, 2));
 
             int size = buff.Size - buff.Position;
             if (info.Count != 0 && size < 1)
@@ -631,15 +649,14 @@ namespace Gurux.DLMS.Internal
             int pos;
             for (pos = info.Index; pos != info.Count; ++pos)
             {
-                GXDataInfo info2 = new GXDataInfo();
-                info2.xml = info.xml;
-                object tmp = GetData(settings, buff, info2);
+                GXDataInfo info2 = new()
+                {
+                    xml = info.xml
+                };
+                object tmp = GetDataCore(settings, buff, info2, depth);
                 if (!info2.Complete)
                 {
-                    if (info.xml != null)
-                    {
-                        info.xml.AppendComment(string.Format("Error: Not enough data. {0} rows are missing.", info.Count - pos));
-                    }
+                    info.xml?.AppendComment(string.Format("Error: Not enough data. {0} rows are missing.", info.Count - pos));
                     buff.Position = startIndex;
                     info.Complete = false;
                     break;
@@ -653,10 +670,7 @@ namespace Gurux.DLMS.Internal
                     }
                 }
             }
-            if (info.xml != null)
-            {
-                info.xml.AppendEndTag(GXDLMS.DATA_TYPE_OFFSET + (int)info.Type);
-            }
+            info.xml?.AppendEndTag(GXDLMS.DataTypeOffset + (int)info.Type);
             info.Index = pos;
             if (settings != null && settings.Version == 8)
             {
@@ -677,7 +691,7 @@ namespace Gurux.DLMS.Internal
         ///<returns>
         ///Parsed time.
         ///</returns>
-        private static object GetTime(GXByteBuffer buff, GXDataInfo info)
+        private static GXTime GetTime(GXByteBuffer buff, GXDataInfo info)
         {
             GXTime value = null;
             if (buff.Size - buff.Position < 4)
@@ -738,7 +752,7 @@ namespace Gurux.DLMS.Internal
         ///<returns>
         ///Parsed date.
         ///</returns>
-        private static object GetDate(GXByteBuffer buff, GXDataInfo info)
+        private static GXDate GetDate(GXByteBuffer buff, GXDataInfo info)
         {
             GXDate value = null;
             if (buff.Size - buff.Position < 5)
@@ -796,8 +810,10 @@ namespace Gurux.DLMS.Internal
                     day = 1;
                     skip |= DateTimeSkips.Day;
                 }
-                value = new GXDate(year, month, day);
-                value.Extra = extra;
+                value = new GXDate(year, month, day)
+                {
+                    Extra = extra
+                };
                 value.Skip |= skip;
                 // Skip week day
                 if (buff.GetUInt8() == 0xFF)
@@ -805,11 +821,11 @@ namespace Gurux.DLMS.Internal
                     value.Skip |= DateTimeSkips.DayOfWeek;
                 }
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 if (info.xml == null)
                 {
-                    throw ex;
+                    throw;
                 }
             }
             if (info.xml != null)
@@ -857,7 +873,7 @@ namespace Gurux.DLMS.Internal
                 str = GXCommon.ToHex(buff.Data, false, buff.Position, 12);
             }
 
-            GXDateTime dt = new GXDateTime();
+            GXDateTime dt = new();
             try
             {
                 //Get year.
@@ -960,7 +976,7 @@ namespace Gurux.DLMS.Internal
                 else //Use current time if deviation is not defined.
                 {
                     dt.Skip |= DateTimeSkips.Deviation;
-                    DateTime tmp = new DateTime(year, month, day, hours, minutes, seconds, milliseconds, DateTimeKind.Local);
+                    DateTime tmp = new(year, month, day, hours, minutes, seconds, milliseconds, DateTimeKind.Local);
                     dt.Value = new DateTimeOffset(tmp);
                 }
             }
@@ -995,7 +1011,7 @@ namespace Gurux.DLMS.Internal
         ///<returns>
         ///Parsed double value.
         ///</returns>
-        private static object GetDouble(GXByteBuffer buff, GXDataInfo info)
+        private static double? GetDouble(GXByteBuffer buff, GXDataInfo info)
         {
             // If there is not enough data available.
             if (buff.Size - buff.Position < 8)
@@ -1010,7 +1026,7 @@ namespace Gurux.DLMS.Internal
                 {
                     info.xml.AppendComment(value.ToString());
                 }
-                GXByteBuffer tmp = new GXByteBuffer();
+                GXByteBuffer tmp = new();
                 SetData(null, tmp, DataType.Float64, value);
                 info.xml.AppendLine(info.xml.GetDataType(info.Type), "Value", GXCommon.ToHex(tmp.Data, false, 1, tmp.Size - 1));
             }
@@ -1029,7 +1045,7 @@ namespace Gurux.DLMS.Internal
         ///<returns>
         ///Parsed float value.
         ///</returns>
-        private static object Getfloat(GXByteBuffer buff, GXDataInfo info)
+        private static float? Getfloat(GXByteBuffer buff, GXDataInfo info)
         {
             // If there is not enough data available.
             if (buff.Size - buff.Position < 4)
@@ -1045,7 +1061,7 @@ namespace Gurux.DLMS.Internal
                 {
                     info.xml.AppendComment(value.ToString());
                 }
-                GXByteBuffer tmp = new GXByteBuffer();
+                GXByteBuffer tmp = new();
                 SetData(null, tmp, DataType.Float32, value);
                 info.xml.AppendLine(info.xml.GetDataType(info.Type), "Value", GXCommon.ToHex(tmp.Data, false, 1, tmp.Size - 1));
             }
@@ -1064,7 +1080,7 @@ namespace Gurux.DLMS.Internal
         ///<returns>
         ///Parsed enumeration value.
         ///</returns>
-        private static object GetEnum(GXByteBuffer buff, GXDataInfo info)
+        private static GXEnum GetEnum(GXByteBuffer buff, GXDataInfo info)
         {
             // If there is not enough data available.
             if (buff.Size - buff.Position < 1)
@@ -1073,10 +1089,7 @@ namespace Gurux.DLMS.Internal
                 return null;
             }
             byte value = buff.GetUInt8();
-            if (info.xml != null)
-            {
-                info.xml.AppendLine(info.xml.GetDataType(info.Type), "Value", info.xml.IntegerToHex(value, 2));
-            }
+            info.xml?.AppendLine(info.xml.GetDataType(info.Type), "Value", info.xml.IntegerToHex(value, 2));
             return new GXEnum(value);
         }
 
@@ -1092,7 +1105,7 @@ namespace Gurux.DLMS.Internal
         ///<returns>
         ///Parsed UInt64 value.
         ///</returns>
-        private static object GetUInt64(GXByteBuffer buff, GXDataInfo info)
+        private static ulong? GetUInt64(GXByteBuffer buff, GXDataInfo info)
         {
             // If there is not enough data available.
             if (buff.Size - buff.Position < 8)
@@ -1101,10 +1114,7 @@ namespace Gurux.DLMS.Internal
                 return null;
             }
             UInt64 value = buff.GetUInt64();
-            if (info.xml != null)
-            {
-                info.xml.AppendLine(info.xml.GetDataType(info.Type), "Value", info.xml.IntegerToHex(value));
-            }
+            info.xml?.AppendLine(info.xml.GetDataType(info.Type), "Value", info.xml.IntegerToHex(value));
             return value;
         }
 
@@ -1120,7 +1130,7 @@ namespace Gurux.DLMS.Internal
         ///<returns>
         ///Parsed Int64 value.
         ///</returns>
-        private static object GetInt64(GXByteBuffer buff, GXDataInfo info)
+        private static long? GetInt64(GXByteBuffer buff, GXDataInfo info)
         {
             // If there is not enough data available.
             if (buff.Size - buff.Position < 8)
@@ -1129,10 +1139,7 @@ namespace Gurux.DLMS.Internal
                 return null;
             }
             Int64 value = buff.GetInt64();
-            if (info.xml != null)
-            {
-                info.xml.AppendLine(info.xml.GetDataType(info.Type), "Value", info.xml.IntegerToHex(value, 16));
-            }
+            info.xml?.AppendLine(info.xml.GetDataType(info.Type), "Value", info.xml.IntegerToHex(value, 16));
             return value;
         }
 
@@ -1157,19 +1164,24 @@ namespace Gurux.DLMS.Internal
                 return 0;
             }
             UInt16 value = buff.GetUInt16();
-            if (info.xml != null)
-            {
-                info.xml.AppendLine(info.xml.GetDataType(info.Type), "Value", info.xml.IntegerToHex(value, 4));
-            }
+            info.xml?.AppendLine(info.xml.GetDataType(info.Type), "Value", info.xml.IntegerToHex(value, 4));
             return value;
         }
 
+        /// <summary>
+        /// Decodes compact-array values using the supplied type description and appends them to the destination list.
+        /// </summary>
+        /// <param name="settings">The session settings used for protocol addressing, negotiation and data conversion.</param>
+        /// <param name="buff">The protocol data buffer read or written by this operation.</param>
+        /// <param name="dt">The compact-array type description for the value.</param>
+        /// <param name="list">The destination collection to populate.</param>
+        /// <param name="array">Whether the type description represents an array.</param>
+        /// <param name="depth">Current container nesting depth.</param>
         private static void GetCompactArrayItem(GXDLMSSettings settings,
             GXByteBuffer buff,
             List<object> dt,
             List<Object> list,
-            int len,
-            bool array)
+            bool array, int depth)
         {
             List<object> tmp;
             if (array)
@@ -1182,9 +1194,9 @@ namespace Gurux.DLMS.Internal
             }
             foreach (object it in dt)
             {
-                if (it is DataType)
+                if (it is DataType dataType)
                 {
-                    GetCompactArrayItem(settings, buff, (DataType)it, tmp, 1);
+                    GetCompactArrayItem(settings, buff, dataType, tmp, 1, depth);
                 }
                 else
                 {
@@ -1194,20 +1206,31 @@ namespace Gurux.DLMS.Internal
                         array = true;
                         count = GXCommon.GetObjectCount(buff);
                     }
-                    GetCompactArrayItem(settings, buff, (List<object>)it, tmp, 1, array);
+                    GetCompactArrayItem(settings, buff, (List<object>)it, tmp, array, depth + 1);
                 }
             }
             list.Add(tmp);
         }
 
+        /// <summary>
+        /// Decodes compact-array values using the supplied type description and appends them to the destination list.
+        /// </summary>
+        /// <param name="settings">The session settings used for protocol addressing, negotiation and data conversion.</param>
+        /// <param name="buff">The protocol data buffer read or written by this operation.</param>
+        /// <param name="dt">The compact-array type description for the value.</param>
+        /// <param name="list">The destination collection to populate.</param>
+        /// <param name="len">The number of entries to process.</param>
+        /// <param name="depth">Current container nesting depth.</param>
         private static void GetCompactArrayItem(GXDLMSSettings settings,
             GXByteBuffer buff,
             DataType dt,
             List<object> list,
-            int len)
+            int len, int depth)
         {
-            GXDataInfo tmp = new GXDataInfo();
-            tmp.Type = dt;
+            GXDataInfo tmp = new()
+            {
+                Type = dt
+            };
             int start = buff.Position;
             if (dt == DataType.String)
             {
@@ -1241,7 +1264,7 @@ namespace Gurux.DLMS.Internal
                 {
                     tmp.Clear();
                     tmp.Type = dt;
-                    list.Add(GetData(null, buff, tmp));
+                    list.Add(GetDataCore(null, buff, tmp, depth));
                     if (!tmp.Complete)
                     {
                         break;
@@ -1250,8 +1273,19 @@ namespace Gurux.DLMS.Internal
             }
         }
 
-        private static void GetDataTypes(GXByteBuffer buff, List<object> cols, int len)
+        /// <summary>
+        /// Reads compact-array column type descriptions from the data buffer.
+        /// </summary>
+        /// <param name="buff">The protocol data buffer read or written by this operation.</param>
+        /// <param name="cols">The compact-array column type descriptions.</param>
+        /// <param name="len">The number of entries to process.</param>
+        /// <param name="depth">Current container nesting depth.</param>
+        private static void GetDataTypes(GXByteBuffer buff, List<object> cols, int len, int depth)
         {
+            if (depth > MaxNestingDepth)
+            {
+                throw new ArgumentException("Data nesting is too deep.");
+            }
             DataType dt;
             for (int pos = 0; pos != len; ++pos)
             {
@@ -1259,11 +1293,11 @@ namespace Gurux.DLMS.Internal
                 if (dt == DataType.Array)
                 {
                     int cnt = buff.GetUInt16();
-                    List<object> tmp = new List<object>();
-                    GXArray tmp2 = new GXArray();
+                    List<object> tmp = [];
+                    GXArray tmp2 = [];
                     if (cnt != 0)
                     {
-                        GetDataTypes(buff, tmp, 1);
+                        GetDataTypes(buff, tmp, 1, depth + 1);
                         for (int i = 0; i != cnt; ++i)
                         {
                             tmp2.Add(tmp[0]);
@@ -1273,8 +1307,8 @@ namespace Gurux.DLMS.Internal
                 }
                 else if (dt == DataType.Structure)
                 {
-                    GXStructure tmp = new GXStructure();
-                    GetDataTypes(buff, tmp, buff.GetUInt8());
+                    GXStructure tmp = [];
+                    GetDataTypes(buff, tmp, buff.GetUInt8(), depth + 1);
                     cols.Add(tmp);
                 }
                 else
@@ -1285,40 +1319,50 @@ namespace Gurux.DLMS.Internal
         }
 
 
+        /// <summary>
+        /// Appends a compact-array type description to the XML output associated with the decode state.
+        /// </summary>
+        /// <param name="cols">The compact-array column type descriptions.</param>
+        /// <param name="info">The decode state, including the optional XML output destination.</param>
         private static void AppendDataTypeAsXml(List<object> cols, GXDataInfo info)
         {
             foreach (object it in cols)
             {
-                if (it is DataType)
+                if (it is DataType dataType)
                 {
-                    info.xml.AppendEmptyTag(info.xml.GetDataType((DataType)it));
+                    info.xml.AppendEmptyTag(info.xml.GetDataType(dataType));
                 }
                 else if (it is GXStructure)
                 {
-                    info.xml.AppendStartTag(GXDLMS.DATA_TYPE_OFFSET + (int)DataType.Structure, null, null);
+                    info.xml.AppendStartTag(GXDLMS.DataTypeOffset + (int)DataType.Structure, null, null);
                     AppendDataTypeAsXml((List<object>)it, info);
-                    info.xml.AppendEndTag(GXDLMS.DATA_TYPE_OFFSET + (int)DataType.Structure);
+                    info.xml.AppendEndTag(GXDLMS.DataTypeOffset + (int)DataType.Structure);
                 }
                 else
                 {
-                    info.xml.AppendStartTag(GXDLMS.DATA_TYPE_OFFSET + (int)DataType.Array, null, null);
+                    info.xml.AppendStartTag(GXDLMS.DataTypeOffset + (int)DataType.Array, null, null);
                     AppendDataTypeAsXml(((List<Object>)it), info);
-                    info.xml.AppendEndTag(GXDLMS.DATA_TYPE_OFFSET + (int)DataType.Array);
+                    info.xml.AppendEndTag(GXDLMS.DataTypeOffset + (int)DataType.Array);
                 }
             }
         }
 
+        /// <summary>
+        /// Appends a value or nested collection as semicolon-separated text.
+        /// </summary>
+        /// <param name="it">The value or nested collection to format.</param>
+        /// <param name="sb">The destination text builder.</param>
         private static void ToString(object it, StringBuilder sb)
         {
-            if (it is byte[])
+            if (it is byte[] bytes)
             {
-                sb.Append(GXCommon.ToHex((byte[])it, true));
+                sb.Append(GXCommon.ToHex(bytes, true));
             }
-            else if (it is IEnumerable<object>)
+            else if (it is IEnumerable<object> items)
             {
                 bool empty = true;
-                //                sb.Append("[");
-                foreach (object it2 in (IEnumerable<object>)it)
+                //                sb.Append('[');
+                foreach (object it2 in items)
                 {
                     empty = false;
                     ToString(it2, sb);
@@ -1327,27 +1371,36 @@ namespace Gurux.DLMS.Internal
                 {
                     --sb.Length;
                 }
-                //                sb.Append("]");
+                //                sb.Append(']');
             }
             else
             {
                 sb.Append(Convert.ToString(it));
             }
-            sb.Append(";");
+            sb.Append(';');
         }
 
         /// <summary>
         /// Get compact array value from DLMS data.
         /// </summary>
-        /// <param name="settings">Received DLMS data.</param>
-        /// <param name="buff">Data info.</param>
-        /// <param name="info"></param>
+        /// <param name="buff">Received DLMS data.</param>
+        /// <param name="info">The decode state, including the selected type and completeness status.</param>
         /// <returns>Parsed value</returns>
+        /// <param name="onlyDataTypes">Whether to read only the compact array type description.</param>
         internal static object GetCompactArray(
-            GXDLMSSettings settings,
             GXByteBuffer buff, GXDataInfo info,
             bool onlyDataTypes)
         {
+            return GetCompactArrayCore(buff, info, onlyDataTypes, 0);
+        }
+
+        private static object GetCompactArrayCore(GXByteBuffer buff,
+            GXDataInfo info, bool onlyDataTypes, int depth)
+        {
+            if (depth >= MaxNestingDepth)
+            {
+                throw new ArgumentException("Data nesting is too deep.");
+            }
             // If there is not enough data available.
             if (buff.Size - buff.Position < 2)
             {
@@ -1372,8 +1425,9 @@ namespace Gurux.DLMS.Internal
             if (dt == DataType.Structure)
             {
                 // Get data types.
-                GXStructure cols = new GXStructure();
-                GetDataTypes(buff, cols, len);
+                GXStructure cols = [];
+                // Count both the compact array and its row structure.
+                GetDataTypes(buff, cols, len, depth + 2);
                 if (onlyDataTypes)
                 {
                     return cols;
@@ -1388,7 +1442,7 @@ namespace Gurux.DLMS.Internal
                 }
                 if (info.xml != null)
                 {
-                    info.xml.AppendStartTag(GXDLMS.DATA_TYPE_OFFSET + (int)DataType.CompactArray, null, null);
+                    info.xml.AppendStartTag(GXDLMS.DataTypeOffset + (int)DataType.CompactArray, null, null);
                     info.xml.AppendStartTag(TranslatorTags.ContentsDescription);
                     AppendDataTypeAsXml(cols, info);
                     info.xml.AppendEndTag(TranslatorTags.ContentsDescription);
@@ -1397,7 +1451,7 @@ namespace Gurux.DLMS.Internal
                         info.xml.AppendStartTag((int)TranslatorTags.ArrayContents, null, null, true);
                         info.xml.Append(buff.RemainingHexString(true));
                         info.xml.AppendEndTag(TranslatorTags.ArrayContents, true);
-                        info.xml.AppendEndTag(GXDLMS.DATA_TYPE_OFFSET + (int)DataType.CompactArray);
+                        info.xml.AppendEndTag(GXDLMS.DataTypeOffset + (int)DataType.CompactArray);
                     }
                     else
                     {
@@ -1407,21 +1461,21 @@ namespace Gurux.DLMS.Internal
                 int start = buff.Position;
                 while (buff.Position - start < len)
                 {
-                    GXStructure row = new GXStructure();
+                    GXStructure row = [];
                     for (int pos = 0; pos != cols.Count; ++pos)
                     {
                         if (cols[pos] is GXStructure)
                         {
-                            GetCompactArrayItem(null, buff, (List<object>)cols[pos], row, 1, false);
+                            GetCompactArrayItem(null, buff, (List<object>)cols[pos], row, false, depth + 3);
                         }
                         else if (cols[pos] is GXArray)
                         {
                             GXCommon.GetObjectCount(buff);
-                            GetCompactArrayItem(null, buff, ((List<object>)cols[pos]), row, 1, true);
+                            GetCompactArrayItem(null, buff, ((List<object>)cols[pos]), row, true, depth + 3);
                         }
                         else
                         {
-                            GetCompactArrayItem(null, buff, (DataType)cols[pos], row, 1);
+                            GetCompactArrayItem(null, buff, (DataType)cols[pos], row, 1, depth + 2);
                         }
                         if (buff.Position == buff.Size)
                         {
@@ -1440,10 +1494,10 @@ namespace Gurux.DLMS.Internal
                 }
                 if (info.xml != null && info.xml.OutputType == TranslatorOutputType.SimpleXml)
                 {
-                    StringBuilder sb = new StringBuilder();
-                    foreach (List<object> tmp in list)
+                    StringBuilder sb = new();
+                    foreach (object entry in list)
                     {
-                        foreach (object it in tmp)
+                        foreach (object it in (List<object>)entry)
                         {
                             ToString(it, sb);
                         }
@@ -1458,7 +1512,7 @@ namespace Gurux.DLMS.Internal
                 if (info.xml != null && info.xml.OutputType == TranslatorOutputType.SimpleXml)
                 {
                     info.xml.AppendEndTag(TranslatorTags.ArrayContents);
-                    info.xml.AppendEndTag(GXDLMS.DATA_TYPE_OFFSET + (int)DataType.CompactArray);
+                    info.xml.AppendEndTag(GXDLMS.DataTypeOffset + (int)DataType.CompactArray);
                 }
                 return list;
             }
@@ -1466,26 +1520,26 @@ namespace Gurux.DLMS.Internal
             {
                 if (info.xml != null)
                 {
-                    info.xml.AppendStartTag(GXDLMS.DATA_TYPE_OFFSET + (int)DataType.CompactArray, null, null);
+                    info.xml.AppendStartTag(GXDLMS.DataTypeOffset + (int)DataType.CompactArray, null, null);
                     info.xml.AppendStartTag(TranslatorTags.ContentsDescription);
-                    info.xml.AppendEmptyTag(GXDLMS.DATA_TYPE_OFFSET + (int)dt);
+                    info.xml.AppendEmptyTag(GXDLMS.DataTypeOffset + (int)dt);
                     info.xml.AppendEndTag(TranslatorTags.ContentsDescription);
                     info.xml.AppendStartTag((int)TranslatorTags.ArrayContents, null, null, true);
                     if (info.xml.OutputType == TranslatorOutputType.StandardXml)
                     {
                         info.xml.Append(buff.RemainingHexString(true));
                         info.xml.AppendEndTag(TranslatorTags.ArrayContents, true);
-                        info.xml.AppendEndTag(GXDLMS.DATA_TYPE_OFFSET + (int)DataType.CompactArray);
+                        info.xml.AppendEndTag(GXDLMS.DataTypeOffset + (int)DataType.CompactArray);
                     }
                 }
-                GetCompactArrayItem(null, buff, dt, list, len);
+                GetCompactArrayItem(null, buff, dt, list, len, depth + 1);
                 if (info.xml != null && info.xml.OutputType == TranslatorOutputType.SimpleXml)
                 {
                     foreach (object it2 in list)
                     {
-                        if (it2 is byte[])
+                        if (it2 is byte[] bytes)
                         {
-                            info.xml.Append(GXCommon.ToHex((byte[])it2, true));
+                            info.xml.Append(GXCommon.ToHex(bytes, true));
                         }
                         else
                         {
@@ -1498,7 +1552,7 @@ namespace Gurux.DLMS.Internal
                         info.xml.SetXmlLength(info.xml.GetXmlLength() - 1);
                     }
                     info.xml.AppendEndTag(TranslatorTags.ArrayContents, true);
-                    info.xml.AppendEndTag(GXDLMS.DATA_TYPE_OFFSET + (int)DataType.CompactArray);
+                    info.xml.AppendEndTag(GXDLMS.DataTypeOffset + (int)DataType.CompactArray);
                 }
             }
             return list;
@@ -1525,10 +1579,7 @@ namespace Gurux.DLMS.Internal
                 return 0;
             }
             byte value = buff.GetUInt8();
-            if (info.xml != null)
-            {
-                info.xml.AppendLine(info.xml.GetDataType(info.Type), "Value", info.xml.IntegerToHex(value, 2));
-            }
+            info.xml?.AppendLine(info.xml.GetDataType(info.Type), "Value", info.xml.IntegerToHex(value, 2));
             return value;
         }
 
@@ -1553,10 +1604,7 @@ namespace Gurux.DLMS.Internal
                 return 0;
             }
             Int16 value = buff.GetInt16();
-            if (info.xml != null)
-            {
-                info.xml.AppendLine(info.xml.GetDataType(info.Type), "Value", info.xml.IntegerToHex(value, 4));
-            }
+            info.xml?.AppendLine(info.xml.GetDataType(info.Type), "Value", info.xml.IntegerToHex(value, 4));
             return value;
         }
 
@@ -1581,10 +1629,7 @@ namespace Gurux.DLMS.Internal
                 return 0;
             }
             sbyte value = buff.GetInt8();
-            if (info.xml != null)
-            {
-                info.xml.AppendLine(info.xml.GetDataType(info.Type), "Value", value);
-            }
+            info.xml?.AppendLine(info.xml.GetDataType(info.Type), "Value", value);
             return value;
         }
 
@@ -1600,7 +1645,7 @@ namespace Gurux.DLMS.Internal
         ///<returns>
         ///Parsed BCD value.
         ///</returns>
-        private static object GetBcd(GXByteBuffer buff, GXDataInfo info, bool knownType)
+        private static byte? GetBcd(GXByteBuffer buff, GXDataInfo info)
         {
             // If there is not enough data available.
             if (buff.Size - buff.Position < 1)
@@ -1609,10 +1654,7 @@ namespace Gurux.DLMS.Internal
                 return null;
             }
             byte value = buff.GetUInt8();
-            if (info.xml != null)
-            {
-                info.xml.AppendLine(info.xml.GetDataType(info.Type), "Value", value);
-            }
+            info.xml?.AppendLine(info.xml.GetDataType(info.Type), "Value", value);
             return value;
         }
 
@@ -1628,6 +1670,7 @@ namespace Gurux.DLMS.Internal
         ///<returns>
         ///Parsed UTF string value.
         ///</returns>
+        /// <param name="knownType">Whether the data type is already known.</param>
         private static object GetUtfString(GXByteBuffer buff, GXDataInfo info, bool knownType)
         {
             object value;
@@ -1655,23 +1698,19 @@ namespace Gurux.DLMS.Internal
             {
                 value = "";
             }
-            if (info.xml != null)
-            {
-                info.xml.AppendLine(info.xml.GetDataType(info.Type), "Value", value);
-            }
+            info.xml?.AppendLine(info.xml.GetDataType(info.Type), "Value", value);
             return value;
         }
 
         /// <summary>
         /// Reserved for internal use.
         /// </summary>
-        /// <param name="value"></param>
+        /// <param name="value">The input value.</param>
         /// <returns>Logical name as a string.</returns>
         internal static string ToLogicalName(object value)
         {
-            if (value is byte[])
+            if (value is byte[] buff)
             {
-                byte[] buff = (byte[])value;
                 if (buff.Length == 0)
                 {
                     buff = new byte[6];
@@ -1696,6 +1735,11 @@ namespace Gurux.DLMS.Internal
             return Convert.ToString(value);
         }
 
+        /// <summary>
+        /// Converts a six-part OBIS logical name into its six-byte protocol representation.
+        /// </summary>
+        /// <param name="value">The value to convert or append.</param>
+        /// <returns>The six-byte OBIS logical name.</returns>
         internal static byte[] LogicalNameToBytes(string value)
         {
             if (string.IsNullOrEmpty(value))
@@ -1757,6 +1801,8 @@ namespace Gurux.DLMS.Internal
         ///<returns>
         ///Parsed octet string value.
         ///</returns>
+        /// <param name="settings">The DLMS communication settings.</param>
+        /// <param name="knownType">Whether the data type is already known.</param>
         private static object GetOctetString(GXDLMSSettings settings, GXByteBuffer buff, GXDataInfo info, bool knownType)
         {
             object value;
@@ -1822,7 +1868,7 @@ namespace Gurux.DLMS.Internal
                         }
                         if (isString)
                         {
-                            foreach (char it in tmp)
+                            foreach (byte it in tmp)
                             {
                                 if (it < 32 || it > 126)
                                 {
@@ -1854,7 +1900,8 @@ namespace Gurux.DLMS.Internal
         ///<returns>
         ///Parsed string value.
         ///</returns>
-        private static object GetString(GXByteBuffer buff, GXDataInfo info, bool knownType)
+        /// <param name="knownType">Whether the data type is already known.</param>
+        private static string GetString(GXByteBuffer buff, GXDataInfo info, bool knownType)
         {
             string value;
             int len;
@@ -1915,10 +1962,7 @@ namespace Gurux.DLMS.Internal
                 return 0;
             }
             UInt32 value = buff.GetUInt32();
-            if (info.xml != null)
-            {
-                info.xml.AppendLine(info.xml.GetDataType(info.Type), "Value", value);
-            }
+            info.xml?.AppendLine(info.xml.GetDataType(info.Type), "Value", value);
             return value;
         }
 
@@ -1943,10 +1987,7 @@ namespace Gurux.DLMS.Internal
                 return 0;
             }
             Int32 value = buff.GetInt32();
-            if (info.xml != null)
-            {
-                info.xml.AppendLine(info.xml.GetDataType(info.Type), "Value", value);
-            }
+            info.xml?.AppendLine(info.xml.GetDataType(info.Type), "Value", value);
             return value;
         }
 
@@ -1978,16 +2019,13 @@ namespace Gurux.DLMS.Internal
                 info.Complete = false;
                 return null;
             }
-            StringBuilder sb = new StringBuilder();
+            StringBuilder sb = new();
             while (cnt > 0)
             {
                 ToBitString(sb, buff.GetUInt8(), cnt);
                 cnt -= 8;
             }
-            if (info.xml != null)
-            {
-                info.xml.AppendLine(info.xml.GetDataType(info.Type), "Value", sb.ToString());
-            }
+            info.xml?.AppendLine(info.xml.GetDataType(info.Type), "Value", sb.ToString());
             return new GXBitString(sb.ToString());
         }
 
@@ -2012,10 +2050,7 @@ namespace Gurux.DLMS.Internal
                 return null;
             }
             byte value = buff.GetUInt8();
-            if (info.xml != null)
-            {
-                info.xml.AppendLine(info.xml.GetDataType(info.Type), "Value", value != 0 ? "true" : "false");
-            }
+            info.xml?.AppendLine(info.xml.GetDataType(info.Type), "Value", value != 0 ? "true" : "false");
             return value != 0;
         }
 
@@ -2091,14 +2126,14 @@ namespace Gurux.DLMS.Internal
         ///</summary>
         ///<param name="settings">DLMS settings.</param>
         ///<param name="buff">Byte buffer where data is write.</param>
-        ///<param name="dataType">Data type.</param>
         ///<param name="value">Added Value.</param>
+        /// <param name="type">The DLMS data type.</param>
         public static void SetData(GXDLMSSettings settings, GXByteBuffer buff, DataType type, object value)
         {
-            if ((type == DataType.Array || type == DataType.Structure) && value is byte[])
+            if ((type == DataType.Array || type == DataType.Structure || type == DataType.CompactArray) && value is byte[] bytes)
             {
                 // If byte array is added do not add type.
-                buff.Set((byte[])value);
+                buff.Set(bytes);
                 return;
             }
             buff.SetUInt8((byte)type);
@@ -2124,9 +2159,9 @@ namespace Gurux.DLMS.Internal
                     buff.SetUInt8(Convert.ToByte(value));
                     break;
                 case DataType.Int16:
-                    if (value is UInt16)
+                    if (value is UInt16 number)
                     {
-                        buff.SetUInt16((UInt16)value);
+                        buff.SetUInt16(number);
                     }
                     else
                     {
@@ -2145,27 +2180,18 @@ namespace Gurux.DLMS.Internal
                     buff.SetUInt16(Convert.ToUInt16(value));
                     break;
                 case DataType.Int32:
-                    if (value is DateTime)
+                case DataType.UInt32:
+                    if (value is DateTime dateTime)
                     {
-                        buff.SetUInt32((UInt32)GXDateTime.ToUnixTime((DateTime)value));
+                        buff.SetUInt32((UInt32)GXDateTime.ToUnixTime(dateTime));
                     }
-                    else if (value is GXDateTime)
+                    else if (value is GXDateTime gxDateTime)
                     {
-                        buff.SetUInt32((UInt32)GXDateTime.ToUnixTime(((GXDateTime)value).Value.DateTime));
+                        buff.SetUInt32((UInt32)GXDateTime.ToUnixTime(gxDateTime.Value.DateTime));
                     }
-                    else
+                    else if (type == DataType.Int32)
                     {
                         buff.SetInt32(Convert.ToInt32(value));
-                    }
-                    break;
-                case DataType.UInt32:
-                    if (value is DateTime)
-                    {
-                        buff.SetUInt32((UInt32)GXDateTime.ToUnixTime((DateTime)value));
-                    }
-                    else if (value is GXDateTime)
-                    {
-                        buff.SetUInt32((UInt32)GXDateTime.ToUnixTime(((GXDateTime)value).Value.DateTime));
                     }
                     else
                     {
@@ -2225,7 +2251,8 @@ namespace Gurux.DLMS.Internal
                     SetBcd(buff, value);
                     break;
                 case DataType.CompactArray:
-                    throw new Exception("Invalid data type.");
+                    SetCompactArray(settings, buff, value);
+                    break;
                 case DataType.DateTime:
                     SetDateTime(settings, buff, value);
                     break;
@@ -2249,24 +2276,25 @@ namespace Gurux.DLMS.Internal
         ///<param name="value">
         ///Added value.
         ///</param>
+        /// <param name="settings">The DLMS communication settings.</param>
         private static void SetTime(GXDLMSSettings settings, GXByteBuffer buff, object value)
         {
             GXDateTime dt;
-            if (value is GXDateTime)
+            if (value is GXDateTime gxDateTime)
             {
-                dt = (GXDateTime)value;
+                dt = gxDateTime;
             }
-            else if (value is DateTime)
+            else if (value is DateTime dateTime)
             {
-                dt = new GXDateTime((DateTime)value);
+                dt = new GXDateTime(dateTime);
             }
-            else if (value is DateTimeOffset)
+            else if (value is DateTimeOffset offsetValue)
             {
-                dt = new GXDateTime((DateTimeOffset)value);
+                dt = new GXDateTime(offsetValue);
             }
-            else if (value is string)
+            else if (value is string text)
             {
-                dt = DateTime.Parse((string)value);
+                dt = DateTime.Parse(text);
             }
             else
             {
@@ -2325,24 +2353,25 @@ namespace Gurux.DLMS.Internal
         ///<param name="value">
         ///Added value.
         ///</param>
+        /// <param name="settings">The DLMS communication settings.</param>
         private static void SetDate(GXDLMSSettings settings, GXByteBuffer buff, object value)
         {
             GXDateTime dt;
-            if (value is GXDateTime)
+            if (value is GXDateTime gxDateTime)
             {
-                dt = (GXDateTime)value;
+                dt = gxDateTime;
             }
-            else if (value is DateTime)
+            else if (value is DateTime dateTime)
             {
-                dt = new GXDateTime((DateTime)value);
+                dt = new GXDateTime(dateTime);
             }
-            else if (value is DateTimeOffset)
+            else if (value is DateTimeOffset offsetValue)
             {
-                dt = new GXDateTime((DateTimeOffset)value);
+                dt = new GXDateTime(offsetValue);
             }
-            else if (value is string)
+            else if (value is string text)
             {
-                dt = DateTime.Parse((string)value);
+                dt = DateTime.Parse(text);
             }
             else
             {
@@ -2429,22 +2458,23 @@ namespace Gurux.DLMS.Internal
         ///<param name="value">
         ///Added value.
         ///</param>
+        /// <param name="settings">The DLMS communication settings.</param>
         private static void SetDateTime(GXDLMSSettings settings, GXByteBuffer buff, object value)
         {
             GXDateTime dt;
-            if (value is GXDateTime)
+            if (value is GXDateTime gxDateTime)
             {
-                dt = (GXDateTime)value;
+                dt = gxDateTime;
             }
-            else if (value is DateTime)
+            else if (value is DateTime dateTime)
             {
-                dt = new GXDateTime((DateTime)value);
-                dt.Skip = dt.Skip | DateTimeSkips.Ms;
+                dt = new GXDateTime(dateTime);
+                dt.Skip |= DateTimeSkips.Ms;
             }
-            else if (value is string)
+            else if (value is string text)
             {
-                dt = new GXDateTime(DateTime.Parse((string)value));
-                dt.Skip = dt.Skip | DateTimeSkips.Ms;
+                dt = new GXDateTime(DateTime.Parse(text));
+                dt.Skip |= DateTimeSkips.Ms;
             }
             else
             {
@@ -2620,19 +2650,135 @@ namespace Gurux.DLMS.Internal
         ///<param name="value">
         ///Added value.
         ///</param>
+        /// <param name="settings">The DLMS communication settings.</param>
+        private static void SetCompactArray(GXDLMSSettings settings, GXByteBuffer buff, object value)
+        {
+            // The common type description is inferred from the first row.
+            // Empty input cannot preserve a description without an explicit schema.
+            if (value is not System.Collections.IEnumerable rows || value is string || value is byte[])
+            {
+                throw new ArgumentException("Compact array values must be a nonempty collection.", nameof(value));
+            }
+            GXByteBuffer contents = new();
+            byte[] description = null;
+            foreach (object row in rows)
+            {
+                GXByteBuffer current = new();
+                SetCompactArrayItem(settings, current, contents, row);
+                if (current.GetUInt8(0) == (byte)DataType.Array)
+                {
+                    throw new ArgumentException("A compact array row cannot be an array.", nameof(value));
+                }
+                byte[] types = current.Array();
+                if (description == null)
+                {
+                    description = types;
+                }
+                else if (!Compare(description, types))
+                {
+                    throw new ArgumentException("Compact array rows must have the same types and structure.", nameof(value));
+                }
+            }
+            if (description == null || contents.Size == 0)
+            {
+                throw new ArgumentException("Compact array values must have a nonempty type description and contents.", nameof(value));
+            }
+            buff.Set(description);
+            SetObjectCount(contents.Size, buff);
+            buff.Set(contents.Array());
+        }
+
+        /// <summary>
+        /// Encodes a compact-array value into separate type-description and content buffers.
+        /// </summary>
+        /// <param name="settings">The session settings used for protocol addressing, negotiation and data conversion.</param>
+        /// <param name="description">Receives the compact-array type description.</param>
+        /// <param name="contents">Receives the compact-array value bytes.</param>
+        /// <param name="value">The value to convert or append.</param>
+        private static void SetCompactArrayItem(GXDLMSSettings settings, GXByteBuffer description,
+            GXByteBuffer contents, object value)
+        {
+            DataType type = GXDLMSConverter.GetDLMSDataType(value);
+            description.SetUInt8((byte)type);
+            if (type == DataType.Structure || type == DataType.Array)
+            {
+                if (value is not IList<object> items || items.Count == 0 ||
+                    (type == DataType.Structure && items.Count > byte.MaxValue) ||
+                    items.Count > ushort.MaxValue)
+                {
+                    throw new ArgumentException("Compact array fields must have a nonempty, representable description.", nameof(value));
+                }
+                if (type == DataType.Structure)
+                {
+                    description.SetUInt8((byte)items.Count);
+                    foreach (object item in items)
+                    {
+                        SetCompactArrayItem(settings, description, contents, item);
+                    }
+                }
+                else
+                {
+                    description.SetUInt16((ushort)items.Count);
+                    if (settings != null && settings.Standard == Standard.Italy)
+                    {
+                        SetObjectCount(items.Count, contents);
+                    }
+                    byte[] elementDescription = null;
+                    foreach (object item in items)
+                    {
+                        GXByteBuffer current = new();
+                        SetCompactArrayItem(settings, current, contents, item);
+                        byte[] types = current.Array();
+                        if (elementDescription == null)
+                        {
+                            elementDescription = types;
+                            description.Set(types);
+                        }
+                        else if (!Compare(elementDescription, types))
+                        {
+                            throw new ArgumentException("Compact array fields must have homogeneous element types.", nameof(value));
+                        }
+                    }
+                }
+            }
+            else
+            {
+                if (type == DataType.None || type == DataType.CompactArray)
+                {
+                    throw new ArgumentException("Compact array fields must have a concrete data type.", nameof(value));
+                }
+                if (type == DataType.Int64)
+                {
+                    // SetData's legacy Int64 path converts through UInt64.
+                    // Compact signed samples must also accept negative values.
+                    contents.SetInt64(Convert.ToInt64(value));
+                    return;
+                }
+                GXByteBuffer encoded = new();
+                SetData(settings, encoded, type, value);
+                // Keep scalar lengths (strings and bit strings), but omit the tag.
+                contents.Set(encoded.Array(), 1, encoded.Size - 1);
+            }
+        }
+
+        /// <summary>
+        /// Encodes the array element count and its typed values into the destination buffer.
+        /// </summary>
+        /// <param name="settings">The session settings used for protocol addressing, negotiation and data conversion.</param>
+        /// <param name="buff">The protocol data buffer read or written by this operation.</param>
+        /// <param name="value">The value to convert or append.</param>
         private static void SetArray(GXDLMSSettings settings, GXByteBuffer buff, object value)
         {
             if (value != null)
             {
                 List<object> tmp;
-                if (value is List<object>)
+                if (value is List<object> values)
                 {
-                    tmp = (List<object>)value;
+                    tmp = values;
                 }
                 else
                 {
-                    tmp = new List<object>();
-                    tmp.AddRange((object[])value);
+                    tmp = [.. (object[])value];
                 }
                 SetObjectCount(tmp.Count, buff);
                 foreach (object it in tmp)
@@ -2658,9 +2804,9 @@ namespace Gurux.DLMS.Internal
         ///</param>
         private static void SetOctetString(GXByteBuffer buff, object value)
         {
-            if (value is string)
+            if (value is string text)
             {
-                byte[] tmp = GXCommon.HexToBytes((string)value);
+                byte[] tmp = GXCommon.HexToBytes(text);
                 SetObjectCount(tmp.Length, buff);
                 buff.Set(tmp);
             }
@@ -2713,9 +2859,8 @@ namespace Gurux.DLMS.Internal
         ///</param>
         private static void SetString(GXByteBuffer buff, object value)
         {
-            if (value is byte[])
+            if (value is byte[] tmp)
             {
-                byte[] tmp = (byte[])value;
                 SetObjectCount(tmp.Length, buff);
                 buff.Set(tmp);
             }
@@ -2740,6 +2885,7 @@ namespace Gurux.DLMS.Internal
         ///<param name="value">
         ///Added value.
         ///</param>
+        /// <param name="addCount">Whether to include the bit count.</param>
         internal static void SetBitString(GXByteBuffer buff, object value, bool addCount)
         {
             if (value is GXBitString)
@@ -2779,9 +2925,8 @@ namespace Gurux.DLMS.Internal
                     buff.SetUInt8(val);
                 }
             }
-            else if (value is byte[])
+            else if (value is byte[] arr)
             {
-                byte[] arr = (byte[])value;
                 SetObjectCount(8 * arr.Length, buff);
                 buff.Set(arr);
             }
@@ -2789,10 +2934,10 @@ namespace Gurux.DLMS.Internal
             {
                 buff.SetUInt8(0);
             }
-            else if (value is byte)
+            else if (value is byte octet)
             {
                 SetObjectCount(8, buff);
-                buff.SetUInt8((byte)value);
+                buff.SetUInt8(octet);
             }
             else
             {
@@ -2801,9 +2946,9 @@ namespace Gurux.DLMS.Internal
         }
 
         /// <summary>
-        /// Get Logical name test from properties.
+        /// Returns the display name for the logical-name attribute.
         /// </summary>
-        /// <returns></returns>
+        /// <returns>The localized display name for the logical-name attribute.</returns>
         public static string GetLogicalNameString()
         {
 #if !WINDOWS_UWP && !__MOBILE__
@@ -2820,10 +2965,18 @@ namespace Gurux.DLMS.Internal
         }
 
 #if WINDOWS_UWP
+        /// <summary>
+        /// Returns the date field separator used by the UWP date formatting helpers.
+        /// </summary>
+        /// <returns>A hyphen character.</returns>
         public static string GetDateSeparator()
         {
             return "-";
         }
+        /// <summary>
+        /// Returns the time field separator used by the UWP time formatting helpers.
+        /// </summary>
+        /// <returns>A colon character.</returns>
         public static string GetTimeSeparator()
         {
             return ":";
@@ -2831,63 +2984,45 @@ namespace Gurux.DLMS.Internal
 #endif
 
         /// <summary>
-        /// Convert DLMS data type to .Net data type.
+        /// Maps a DLMS data type to its CLR representation.
         /// </summary>
-        /// <param name="type"></param>
-        /// <returns></returns>
+        /// <param name="type">The DLMS data type.</param>
+        /// <returns>The CLR type used to represent the specified DLMS data type.</returns>
         static public Type GetDataType(DataType type)
         {
-            switch (type)
+            return type switch
             {
-                case DataType.None:
-                    return null;
-                case DataType.Array:
-                    return typeof(GXArray);
-                case DataType.CompactArray:
-                case DataType.Structure:
-                    return typeof(GXStructure);
-                case DataType.Bcd:
-                    return typeof(string);
-                case DataType.BitString:
-                    return typeof(GXBitString);
-                case DataType.Boolean:
-                    return typeof(bool);
-                case DataType.Date:
-                    return typeof(DateTime);
-                case DataType.DateTime:
-                    return typeof(DateTime);
-                case DataType.Float32:
-                    return typeof(float);
-                case DataType.Float64:
-                    return typeof(double);
-                case DataType.Int16:
-                    return typeof(Int16);
-                case DataType.Int32:
-                    return typeof(Int32);
-                case DataType.Int64:
-                    return typeof(Int64);
-                case DataType.Int8:
-                    return typeof(sbyte);
-                case DataType.OctetString:
-                    return typeof(byte[]);
-                case DataType.String:
-                    return typeof(string);
-                case DataType.Time:
-                    return typeof(DateTime);
-                case DataType.UInt16:
-                    return typeof(UInt16);
-                case DataType.UInt32:
-                    return typeof(UInt32);
-                case DataType.UInt64:
-                    return typeof(UInt64);
-                case DataType.UInt8:
-                    return typeof(byte);
-                case DataType.Enum:
-                    return typeof(GXEnum);
-            }
-            throw new Exception("Invalid DLMS data type.");
+                DataType.None => null,
+                DataType.Array => typeof(GXArray),
+                DataType.CompactArray or DataType.Structure => typeof(GXStructure),
+                DataType.Bcd => typeof(string),
+                DataType.BitString => typeof(GXBitString),
+                DataType.Boolean => typeof(bool),
+                DataType.Date => typeof(DateTime),
+                DataType.DateTime => typeof(DateTime),
+                DataType.Float32 => typeof(float),
+                DataType.Float64 => typeof(double),
+                DataType.Int16 => typeof(Int16),
+                DataType.Int32 => typeof(Int32),
+                DataType.Int64 => typeof(Int64),
+                DataType.Int8 => typeof(sbyte),
+                DataType.OctetString => typeof(byte[]),
+                DataType.String => typeof(string),
+                DataType.Time => typeof(DateTime),
+                DataType.UInt16 => typeof(UInt16),
+                DataType.UInt32 => typeof(UInt32),
+                DataType.UInt64 => typeof(UInt64),
+                DataType.UInt8 => typeof(byte),
+                DataType.Enum => typeof(GXEnum),
+                _ => throw new Exception("Invalid DLMS data type."),
+            };
         }
 
+        /// <summary>
+        /// Maps a supported CLR type to its DLMS data type.
+        /// </summary>
+        /// <param name="type">The CLR type to map to a DLMS data type.</param>
+        /// <returns>The DLMS data type corresponding to the CLR type.</returns>
         static public DataType GetDLMSDataType(Type type)
         {
             //If expected type is not given return property type.
@@ -2989,16 +3124,29 @@ namespace Gurux.DLMS.Internal
             }
         }
 
+        /// <summary>
+        /// Parses a GeneralizedTime string into a date and time with an offset.
+        /// </summary>
+        /// <param name="dateString">The GeneralizedTime text to parse.</param>
+        /// <returns>The date and time represented by the input.</returns>
         public static DateTimeOffset GetGeneralizedTime(string dateString)
         {
             int year, month, day, hour, minute, second = 0;
+#if NET
+            year = int.Parse(dateString.AsSpan(0, 4));
+#else
             year = int.Parse(dateString.Substring(0, 4));
+#endif
             month = int.Parse(dateString.Substring(4, 2));
             day = int.Parse(dateString.Substring(6, 2));
             hour = int.Parse(dateString.Substring(8, 2));
             minute = int.Parse(dateString.Substring(10, 2));
             // If UTC time.
-            if (dateString.EndsWith("Z"))
+#if NET
+            if (dateString[^1] == 'Z')
+#else
+            if (dateString[dateString.Length - 1] == 'Z')
+#endif
             {
                 if (dateString.Length > 13)
                 {
@@ -3012,7 +3160,7 @@ namespace Gurux.DLMS.Internal
             }
             int deviation = 60 * int.Parse(dateString.Substring(dateString.Length - 4, 2));
             deviation += int.Parse(dateString.Substring(dateString.Length - 2, 2));
-            DateTime dt = new DateTime(year, month, day, hour, minute, second);
+            DateTime dt = new(year, month, day, hour, minute, second);
             if (dt.IsDaylightSavingTime())
             {
                 deviation += 60;
@@ -3020,10 +3168,15 @@ namespace Gurux.DLMS.Internal
             return new DateTimeOffset(dt, TimeSpan.FromMinutes(deviation));
         }
 
+        /// <summary>
+        /// Formats an instant as a UTC GeneralizedTime string with seconds and a trailing Z.
+        /// </summary>
+        /// <param name="date">The instant to format in UTC.</param>
+        /// <returns>The UTC GeneralizedTime representation of the instant.</returns>
         public static string GeneralizedTime(DateTimeOffset date)
         {
             date = date.ToUniversalTime();
-            StringBuilder sb = new StringBuilder();
+            StringBuilder sb = new();
             sb.Append(date.Year.ToString("D4"));
             sb.Append(date.Month.ToString("D2"));
             sb.Append(date.Day.ToString("D2"));
@@ -3031,10 +3184,15 @@ namespace Gurux.DLMS.Internal
             sb.Append(date.Minute.ToString("D2"));
             sb.Append(date.Second.ToString("D2"));
             //UTC time.
-            sb.Append("Z");
+            sb.Append('Z');
             return sb.ToString();
         }
 
+        /// <summary>
+        /// Appends the XML representation of a decoded DLMS value, including nested collections.
+        /// </summary>
+        /// <param name="value">The value to convert or append.</param>
+        /// <param name="xml">The destination for translated XML and diagnostic comments.</param>
         public static void DatatoXml(object value, GXDLMSTranslatorStructure xml)
         {
             if (value == null)
@@ -3043,61 +3201,61 @@ namespace Gurux.DLMS.Internal
             }
             else if (value is GXStructure)
             {
-                xml.AppendStartTag(GXDLMS.DATA_TYPE_OFFSET + (int)DataType.Structure, null, null);
+                xml.AppendStartTag(GXDLMS.DataTypeOffset + (int)DataType.Structure, null, null);
                 foreach (object it in (List<object>)value)
                 {
                     DatatoXml(it, xml);
                 }
-                xml.AppendEndTag(GXDLMS.DATA_TYPE_OFFSET + (int)DataType.Structure);
+                xml.AppendEndTag(GXDLMS.DataTypeOffset + (int)DataType.Structure);
             }
             else if (value is GXArray)
             {
-                xml.AppendStartTag(GXDLMS.DATA_TYPE_OFFSET + (int)DataType.Array, null, null);
+                xml.AppendStartTag(GXDLMS.DataTypeOffset + (int)DataType.Array, null, null);
                 foreach (object it in (List<object>)value)
                 {
                     DatatoXml(it, xml);
                 }
-                xml.AppendEndTag(GXDLMS.DATA_TYPE_OFFSET + (int)DataType.Array);
+                xml.AppendEndTag(GXDLMS.DataTypeOffset + (int)DataType.Array);
             }
-            else if (value is IPAddress)
+            else if (value is IPAddress address)
             {
-                xml.AppendLine(GXDLMS.DATA_TYPE_OFFSET + (int)DataType.OctetString, null, ((IPAddress)value).GetAddressBytes());
+                xml.AppendLine(GXDLMS.DataTypeOffset + (int)DataType.OctetString, null, address.GetAddressBytes());
             }
             else if (value is GXDLMSObjectCollection)
             {
-                xml.AppendStartTag(GXDLMS.DATA_TYPE_OFFSET + (int)DataType.Array, null, null);
+                xml.AppendStartTag(GXDLMS.DataTypeOffset + (int)DataType.Array, null, null);
                 foreach (GXDLMSObject it in value as GXDLMSObjectCollection)
                 {
                     DatatoXml(it, xml);
                 }
-                xml.AppendEndTag(GXDLMS.DATA_TYPE_OFFSET + (int)DataType.Array);
+                xml.AppendEndTag(GXDLMS.DataTypeOffset + (int)DataType.Array);
             }
             else if (value is GXDLMSObject)
             {
-                xml.AppendStartTag(GXDLMS.DATA_TYPE_OFFSET + (int)DataType.Structure, null, null);
+                xml.AppendStartTag(GXDLMS.DataTypeOffset + (int)DataType.Structure, null, null);
                 GXDLMSObject obj = value as GXDLMSObject;
-                xml.AppendLine(GXDLMS.DATA_TYPE_OFFSET + (int)DataType.UInt16, null, obj.ObjectType);
-                xml.AppendLine(GXDLMS.DATA_TYPE_OFFSET + (int)DataType.UInt8, null, obj.Version);
-                xml.AppendLine(GXDLMS.DATA_TYPE_OFFSET + (int)DataType.OctetString, null, obj.LogicalName);
-                xml.AppendEndTag(GXDLMS.DATA_TYPE_OFFSET + (int)DataType.Structure);
+                xml.AppendLine(GXDLMS.DataTypeOffset + (int)DataType.UInt16, null, obj.ObjectType);
+                xml.AppendLine(GXDLMS.DataTypeOffset + (int)DataType.UInt8, null, obj.Version);
+                xml.AppendLine(GXDLMS.DataTypeOffset + (int)DataType.OctetString, null, obj.LogicalName);
+                xml.AppendEndTag(GXDLMS.DataTypeOffset + (int)DataType.Structure);
             }
             else
             {
                 DataType dt = GetDLMSDataType(value.GetType());
-                xml.AppendLine(GXDLMS.DATA_TYPE_OFFSET + (int)dt, null, value);
+                xml.AppendLine(GXDLMS.DataTypeOffset + (int)dt, null, value);
             }
         }
 
         /// <summary>
-        /// Encrypt Flag name to two bytes.
+        /// Packs a three-letter FLAG manufacturer name into its numeric identifier.
         /// </summary>
-        /// <param name="flagName">3 letter Flag name.</param>
-        /// <returns>Encrypted Flag name.</returns>
+        /// <param name="flagName">The three-letter FLAG manufacturer identifier.</param>
+        /// <returns>The packed numeric FLAG manufacturer identifier.</returns>
         public static UInt16 EncryptManufacturer(string flagName)
         {
             if (flagName.Length != 3)
             {
-                throw new ArgumentOutOfRangeException("Invalid Flag name.");
+                throw new ArgumentOutOfRangeException(nameof(flagName), "Invalid Flag name.");
             }
             UInt16 value = (char)((flagName[0] - 0x40) & 0x1f);
             value <<= 5;
@@ -3108,9 +3266,9 @@ namespace Gurux.DLMS.Internal
         }
 
         /// <summary>
-        /// Descrypt two bytes to Flag name.
+        /// Decodes the packed manufacturer identifier as a three-letter FLAG name.
         /// </summary>
-        /// <param name="value">Encrypted Flag name.</param>
+        /// <param name="value">The packed manufacturer identifier in protocol byte order.</param>
         /// <returns>Flag name.</returns>
         public static string DecryptManufacturer(UInt16 value)
         {
@@ -3120,22 +3278,27 @@ namespace Gurux.DLMS.Internal
             char c1 = (char)((tmp & 0x1f) + 0x40);
             tmp = (UInt16)(tmp >> 5);
             char c2 = (char)((tmp & 0x1f) + 0x40);
-            return new string(new char[] { c2, c1, c });
+            return new string([c2, c1, c]);
         }
 
         /// <summary>
         /// Get serial number from the system title.
         /// </summary>
-        /// <param name="st"></param>
-        /// <returns></returns>
+        /// <param name="st">The eight-byte system title containing the serial number.</param>
+        /// <returns>The serial number extracted from the system title.</returns>
+        /// <param name="isIdis">Whether to interpret the system title using the IDIS format.</param>
         private static long GetSerialNumber(byte[] st, bool isIdis)
         {
-            long sn = 0;
+            long sn;
             if (!isIdis)
             {
                 sn = (st[3] << 8);
+                sn |= st[4];
             }
-            sn |= st[4];
+            else
+            {
+                sn = st[4] & 0xf;
+            }
             sn <<= 8;
             sn |= st[5];
             sn <<= 8;
@@ -3145,14 +3308,20 @@ namespace Gurux.DLMS.Internal
             return sn;
         }
 
+        /// <summary>
+        /// Formats an IDIS system title as manufacturer and device identification text.
+        /// </summary>
+        /// <param name="st">The eight-byte system title to format.</param>
+        /// <param name="addComments">Whether to include descriptive labels in the formatted output.</param>
+        /// <returns>The formatted IDIS system-title identification.</returns>
         static string IdisSystemTitleToString(byte[] st, bool addComments)
         {
-            StringBuilder sb = new StringBuilder();
+            StringBuilder sb = new();
             if (addComments)
             {
                 sb.AppendLine("IDIS system title:");
                 sb.Append("Manufacturer Code: ");
-                sb.AppendLine(new string(new char[] { (char)st[0], (char)st[1], (char)st[2] }));
+                sb.AppendLine(new string([(char)st[0], (char)st[1], (char)st[2]]));
                 sb.Append("Device type: ");
                 switch (st[3])
                 {
@@ -3201,65 +3370,86 @@ namespace Gurux.DLMS.Internal
                 //Serial number;
                 sb.AppendLine("");
                 sb.Append("Serial number: ");
-                sb.AppendLine(GetSerialNumber(st, true).ToString());
+                sb.Append(GetSerialNumber(st, true)).AppendLine();
             }
             else
             {
-                sb.Append(new string(new char[] { (char)st[0], (char)st[1], (char)st[2] }));
-                sb.Append(" ");
+                sb.Append(new string([(char)st[0], (char)st[1], (char)st[2]]));
+                sb.Append(' ');
                 //Serial number;                
-                sb.Append(GetSerialNumber(st, false).ToString());
+                sb.Append(GetSerialNumber(st, true));
             }
             return sb.ToString();
         }
 
+        /// <summary>
+        /// Formats a DLMS system title as manufacturer and serial-number text.
+        /// </summary>
+        /// <param name="st">The eight-byte system title to format.</param>
+        /// <param name="addComments">Whether to include descriptive labels in the formatted output.</param>
+        /// <returns>The formatted DLMS system-title identification.</returns>
         static string DlmsSystemTitleToString(byte[] st, bool addComments)
         {
-            StringBuilder sb = new StringBuilder();
+            StringBuilder sb = new();
             if (addComments)
             {
                 sb.AppendLine("DLMS system title:");
                 sb.Append("Manufacturer Code: ");
-                sb.AppendLine(new string(new char[] { (char)st[0], (char)st[1], (char)st[2] }));
+                sb.AppendLine(new string([(char)st[0], (char)st[1], (char)st[2]]));
                 sb.Append("Serial number: ");
                 //Serial number;
                 sb.AppendLine(GetSerialNumber(st, false).ToString());
             }
             else
             {
-                sb.Append(new string(new char[] { (char)st[0], (char)st[1], (char)st[2] }));
-                sb.Append(" ");
+                sb.Append(new string([(char)st[0], (char)st[1], (char)st[2]]));
+                sb.Append(' ');
                 //Serial number;
                 sb.AppendLine(GetSerialNumber(st, false).ToString());
             }
             return sb.ToString();
         }
+        /// <summary>
+        /// Formats an Italian UNI system title as manufacturer and serial-number text.
+        /// </summary>
+        /// <param name="st">The eight-byte system title to format.</param>
+        /// <param name="addComments">Whether to include descriptive labels in the formatted output.</param>
+        /// <returns>The formatted UNI system-title identification.</returns>
         static string UNISystemTitleToString(byte[] st, bool addComments)
         {
-            StringBuilder sb = new StringBuilder();
+            StringBuilder sb = new();
+            UInt16 m = (UInt16)(st[0] << 8 | st[1]);
             if (addComments)
             {
                 sb.AppendLine("UNI/TS system title:");
                 sb.Append("Manufacturer: ");
-                UInt16 m = (UInt16)(st[0] << 8 | st[1]);
                 sb.AppendLine(DecryptManufacturer(m));
                 sb.Append("Serial number: ");
-                sb.AppendLine(ToHex(new byte[] { st[7], st[6], st[5], st[4], st[3], st[2] }, false));
+                sb.AppendLine(ToHex([st[7], st[6], st[5], st[4], st[3], st[2]], false));
             }
             else
             {
-                UInt16 m = (UInt16)(st[0] << 8 | st[1]);
                 sb.Append(DecryptManufacturer(m));
-                sb.Append(ToHex(new byte[] { st[7], st[6], st[5], st[4], st[3], st[2] }, false));
+                sb.Append(ToHex([st[7], st[6], st[5], st[4], st[3], st[2]], false));
             }
             return sb.ToString();
         }
 
+        /// <summary>
+        /// Tests whether a system-title byte falls within the IDIS T1 identification range.
+        /// </summary>
+        /// <param name="value">The value to convert or append.</param>
+        /// <returns>True if the byte is between 99 and 103 inclusive; otherwise false.</returns>
         private static bool IsT1(byte value)
         {
             return value > 98 && value < 104;
         }
 
+        /// <summary>
+        /// Tests whether a system-title byte has a nonzero high nibble for IDIS identification.
+        /// </summary>
+        /// <param name="value">The value to convert or append.</param>
+        /// <returns>True if at least one bit of the high nibble is set; otherwise false.</returns>
         private static bool IsT2(byte value)
         {
             return (value & 0xf0) != 0;
@@ -3291,6 +3481,11 @@ namespace Gurux.DLMS.Internal
         }
 
         // Reserved for internal use.
+        /// <summary>
+        /// Reverses the order of the eight bits in a byte.
+        /// </summary>
+        /// <param name="value">The value to convert or append.</param>
+        /// <returns>The byte with its bit order reversed.</returns>
         public static byte SwapBits(byte value)
         {
             byte ret = 0;
@@ -3302,19 +3497,39 @@ namespace Gurux.DLMS.Internal
             return ret;
         }
 
+        /// <summary>
+        /// Decodes Base64 text into its original bytes.
+        /// </summary>
+        /// <param name="value">The value to convert or append.</param>
+        /// <returns>The bytes represented by the Base64 text.</returns>
         public static byte[] FromBase64(string value)
         {
             return Convert.FromBase64String(value);
         }
 
+        /// <summary>
+        /// Encodes a byte array as Base64 text.
+        /// </summary>
+        /// <param name="value">The value to convert or append.</param>
+        /// <returns>The Base64 representation of the byte array.</returns>
         public static string ToBase64(byte[] value)
         {
             return System.Convert.ToBase64String(value);
         }
     }
 
+    /// <summary>
+    /// Provides array helper operations used by the protocol implementation.
+    /// </summary>
     static class GXHelpers2
     {
+        /// <summary>
+        /// Assigns the same value to every element of an array and returns that array.
+        /// </summary>
+        /// <param name="arr">The array whose elements are assigned.</param>
+        /// <param name="value">The value to convert or append.</param>
+        /// <typeparam name="T">The array element type.</typeparam>
+        /// <returns>The same array after all elements have been assigned.</returns>
         public static T[] Fill<T>(this T[] arr, T value)
         {
             for (int i = 0; i < arr.Length; ++i)

@@ -37,42 +37,69 @@ using System;
 namespace Gurux.DLMS.Objects.Enums
 {
     /// <summary>
-    /// Defines the weekdays.
+    /// Selects the weekdays on which a schedule entry executes. Combine days using bitwise OR.
     /// </summary>
+    /// <remarks>
+    /// Combine independent flags using bitwise OR. Zero means no flags are set; named composite or sentinel values must be interpreted according to their descriptions.
+    /// </remarks>
     [Flags]
     public enum Weekdays
     {
         /// <summary>
-        /// No day of week is selected.
+        /// Selects no weekday for execution.
         /// </summary>
+        /// <remarks>
+        /// COSEM flag mask: 0 (0x00).
+        /// </remarks>
         None = 0,
         /// <summary>
-        /// Indicates Monday.
+        /// Includes Monday in the schedule entry execution days.
         /// </summary>
+        /// <remarks>
+        /// COSEM flag mask: 1 (0x01).
+        /// </remarks>
         Monday = 0x1,
         /// <summary>
-        /// Indicates Tuesday.
+        /// Includes Tuesday in the schedule entry execution days.
         /// </summary>
+        /// <remarks>
+        /// COSEM flag mask: 2 (0x02).
+        /// </remarks>
         Tuesday = 0x2,
         /// <summary>
-        /// Indicates Wednesday.
+        /// Includes Wednesday in the schedule entry execution days.
         /// </summary>
+        /// <remarks>
+        /// COSEM flag mask: 4 (0x04).
+        /// </remarks>
         Wednesday = 0x4,
         /// <summary>
-        /// Indicates Thursday.
+        /// Includes Thursday in the schedule entry execution days.
         /// </summary>
+        /// <remarks>
+        /// COSEM flag mask: 8 (0x08).
+        /// </remarks>
         Thursday = 0x8,
         /// <summary>
-        /// Indicates Friday.
+        /// Includes Friday in the schedule entry execution days.
         /// </summary>
+        /// <remarks>
+        /// COSEM flag mask: 16 (0x10).
+        /// </remarks>
         Friday = 0x10,
         /// <summary>
-        /// Indicates Saturday.
+        /// Includes Saturday in the schedule entry execution days.
         /// </summary>
+        /// <remarks>
+        /// COSEM flag mask: 32 (0x20).
+        /// </remarks>
         Saturday = 0x20,
         /// <summary>
-        /// Indicates Sunday.
+        /// Includes Sunday in the schedule entry execution days.
         /// </summary>
+        /// <remarks>
+        /// COSEM flag mask: 64 (0x40).
+        /// </remarks>
         Sunday = 0x40
     }
 }

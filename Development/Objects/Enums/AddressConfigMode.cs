@@ -40,25 +40,40 @@ using System.Text;
 namespace Gurux.DLMS.Objects.Enums
 {
     /// <summary>
-    /// Enumerated Address config modes.
+    /// Selects how the IPv6 setup object obtains its address configuration.
     /// </summary>
+    /// <remarks>
+    /// Select one named value. Numeric values are protocol identifiers, not an ordering or a permission hierarchy.
+    /// </remarks>
     public enum AddressConfigMode
     {
         /// <summary>
-        /// Auto Configuration.
+        /// Uses automatic IPv6 address configuration.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 0 (0x00).
+        /// </remarks>
         Auto = 0,
         /// <summary>
-        /// DHCP v6.
+        /// Obtains address configuration using DHCPv6.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 1 (0x01).
+        /// </remarks>
         DHCPv6,
         /// <summary>
-        /// Manual
+        /// Uses manually configured IPv6 addresses.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 2 (0x02).
+        /// </remarks>
         Manual,
         /// <summary>
-        /// Neighbour Discovery.
+        /// Uses IPv6 neighbour discovery for address configuration.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 3 (0x03).
+        /// </remarks>
         NeighbourDiscovery
     }
 }

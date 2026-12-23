@@ -41,15 +41,15 @@ using Gurux.DLMS.Internal;
 namespace Gurux.DLMS
 {
     /// <summary>
-    /// Obis Code Collection is used to save all default OBIS Codes.
+    /// Stores OBIS code definitions and resolves masks and descriptions for concrete OBIS codes.
     /// </summary>
     class GXStandardObisCodeCollection : List<GXStandardObisCode>
     {
         /// <summary>
-        /// Convert logican name string to bytes.
+        /// Parses a six-part dotted or hexadecimal OBIS code into six bytes.
         /// </summary>
-        /// <param name="ln"></param>
-        /// <returns></returns>
+        /// <param name="ln">The six-part dotted or hexadecimal logical name.</param>
+        /// <returns>The six OBIS bytes, or null if the logical name is null or empty.</returns>
         static byte[] GetBytes(string ln)
         {
             if (String.IsNullOrEmpty(ln))
@@ -79,14 +79,24 @@ namespace Gurux.DLMS
             return code;
         }
 
+        /// <summary>
+        /// Finds OBIS definitions matching the requested code, interface class and standard.
+        /// </summary>
+        /// <param name="obisCode">The OBIS code to match, or null to include all codes.</param>
+        /// <param name="objectType">The COSEM interface class to match, or None to include all classes.</param>
+        /// <param name="standard">The standard used to interpret the OBIS descriptions.</param>
+        /// <returns>The matching definitions with descriptions expanded for the requested OBIS code.</returns>
         public GXStandardObisCode[] Find(string obisCode, ObjectType objectType, Standard standard)
         {
             return Find(GetBytes(obisCode), (int)objectType, standard);
         }
 
         /// <summary>
-        /// Check is interface included to standard.
+        /// Determines whether an OBIS definition supports the requested COSEM interface class.
         /// </summary>
+        /// <param name="it">The OBIS definition whose supported interface classes are checked.</param>
+        /// <param name="ic">The COSEM interface class identifier, or zero to match any class.</param>
+        /// <returns>True if the interface class is supported or either argument permits all classes.</returns>
         static bool EqualsInterface(GXStandardObisCode it, int ic)
         {
             //If all interfaces are allowed.
@@ -98,8 +108,11 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Check is obis code item equal to mask.
+        /// Determines whether an OBIS value or logical name matches the specified mask.
         /// </summary>
+        /// <param name="obisMask">The OBIS mask containing values, lists or ranges to match.</param>
+        /// <returns>True if the value or logical name matches the mask; otherwise, false.</returns>
+        /// <param name="ic">The encoded OBIS field value to test.</param>
         static bool EqualsMask(string obisMask, byte ic)
         {
             bool number = true;
@@ -139,14 +152,23 @@ namespace Gurux.DLMS
             return false;
         }
 
+        /// <summary>
+        /// Determines whether an OBIS value or logical name matches the specified mask.
+        /// </summary>
+        /// <param name="obisMask">The OBIS mask containing values, lists or ranges to match.</param>
+        /// <param name="ln">The six-part dotted or hexadecimal logical name.</param>
+        /// <returns>True if the value or logical name matches the mask; otherwise, false.</returns>
         static public bool EqualsMask(string obisMask, string ln)
         {
             return EqualsObisCode(obisMask.Split('.'), GetBytes(ln));
         }
 
         /// <summary>
-        /// Check OBIS code.
+        /// Determines whether all six OBIS fields match the corresponding mask components.
         /// </summary>
+        /// <param name="obisMask">The OBIS mask containing values, lists or ranges to match.</param>
+        /// <param name="ic">The six OBIS bytes to match, or null to match any code.</param>
+        /// <returns>True if every field matches, or the supplied OBIS code is null; otherwise, false.</returns>
         static bool EqualsObisCode(string[] obisMask, byte[] ic)
         {
             if (ic == null)
@@ -186,10 +208,10 @@ namespace Gurux.DLMS
 
 
         /// <summary>
-        /// Get N1C description.
+        /// Expands a gas measurement description token from an OBIS definition.
         /// </summary>
-        /// <param name="str"></param>
-        /// <returns></returns>
+        /// <param name="str">The OBIS description token to expand into readable text.</param>
+        /// <returns>The expanded N1C description, or an empty string if the token is not recognized.</returns>
         static string GetN1CDescription(string str)
         {
             if (string.IsNullOrEmpty(str) || str[0] != '$')
@@ -229,10 +251,10 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Get description.
+        /// Expands a measurement description token from an OBIS definition.
         /// </summary>
-        /// <param name="str"></param>
-        /// <returns></returns>
+        /// <param name="str">The OBIS description token to expand into readable text.</param>
+        /// <returns>The expanded description, or an empty string if the token is not recognized.</returns>
         static string GetDescription(string str)
         {
             if (string.IsNullOrEmpty(str) || str[0] != '$')
@@ -431,7 +453,7 @@ namespace Gurux.DLMS
         /// </summary>
         /// <param name="formula">OBIS formula.</param>
         /// <param name="value">OBIS value.</param>
-        /// <returns></returns>
+        /// <returns>The numeric value or calculated OBIS field value expressed as text.</returns>
         private static string GetObisValue(string formula, int value)
         {
             if (formula.Length == 1)
@@ -442,8 +464,12 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Find Standard OBIS Code description.
+        /// Finds OBIS definitions matching the requested code, interface class and standard.
         /// </summary>
+        /// <param name="obisCode">The OBIS code to match, or null to include all codes.</param>
+        /// <param name="standard">The standard used to interpret the OBIS descriptions.</param>
+        /// <returns>The matching definitions with descriptions expanded for the requested OBIS code.</returns>
+        /// <param name="IC">The COSEM interface class identifier, or zero to include all classes.</param>
         public GXStandardObisCode[] Find(byte[] obisCode, int IC, Standard standard)
         {
             GXStandardObisCode tmp;

@@ -176,7 +176,6 @@ pip-log.txt
 # Mac crap
 .DS_Store
 *.nupkg
-*.XML
 *.db
 *.lock
 *.ide
@@ -203,3 +202,6 @@ Gurux.DLMS.Simulator.Net/Properties/launchSettings.json
 *.vsidx
 *.v1
 /Gurux.DLMS.UnitTests.Net/.vs
+Gurux.DLMS.Client.Example.Net/Properties/launchSettings.json
+/.vs
+/Gurux.DLMS.Client.Example.VB/.vs

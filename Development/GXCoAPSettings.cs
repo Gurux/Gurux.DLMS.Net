@@ -40,12 +40,12 @@ using Gurux.DLMS.Internal;
 namespace Gurux.DLMS
 {
     /// <summary>
-    /// CoAP settings contains CoAP settings.
+    /// Stores CoAP header fields, options and block transfer state used to transport DLMS messages.
     /// </summary>
     public class GXCoAPSettings
     {
         /// <summary>
-        /// CoAP version.
+        /// Gets or sets the CoAP version encoded in the message header.
         /// </summary>
         public byte Version
         {
@@ -54,7 +54,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// CoAP type.
+        /// Gets or sets the CoAP message type, such as confirmable or acknowledgement.
         /// </summary>
         public CoAPType Type
         {
@@ -63,7 +63,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// CoAP class code.
+        /// Gets or sets the CoAP code class that selects the applicable method or response code.
         /// </summary>
         public CoAPClass Class
         {
@@ -72,7 +72,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// CoAP Method.
+        /// Gets or sets the request method used when the code class identifies a method.
         /// </summary>
         public CoAPMethod Method
         {
@@ -81,7 +81,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// CoAP Success.
+        /// Gets or sets the success response detail code.
         /// </summary>
         public CoAPSuccess Success
         {
@@ -90,7 +90,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// CoAP client error.
+        /// Gets or sets the client error response detail code.
         /// </summary>
         public CoAPClientError ClientError
         {
@@ -99,7 +99,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// CoAP server error.
+        /// Gets or sets the server error response detail code.
         /// </summary>
         public CoAPServerError ServerError
         {
@@ -108,7 +108,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// CoAP signaling.
+        /// Gets or sets the signaling message detail code.
         /// </summary>
         public CoAPSignaling Signaling
         {
@@ -117,7 +117,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// CoAP message Id.
+        /// Gets or sets the message identifier used for acknowledgement and duplicate detection.
         /// </summary>
         public UInt16 MessageId
         {
@@ -127,7 +127,7 @@ namespace Gurux.DLMS
 
 
         /// <summary>
-        /// CoAP token.
+        /// Gets or sets the token value used to correlate requests and responses.
         /// </summary>
         public UInt64 Token
         {
@@ -136,7 +136,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Uri host.
+        /// Gets or sets the URI-Host option identifying the target host.
         /// </summary>
         public string Host
         {
@@ -145,7 +145,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Uri Path.
+        /// Gets or sets the URI-Path option identifying the target resource.
         /// </summary>
         public string Path
         {
@@ -154,7 +154,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Uri port.
+        /// Gets or sets the URI-Port option identifying the target port.
         /// </summary>
         public UInt16 Port
         {
@@ -163,7 +163,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// If none match.
+        /// Gets or sets the value retained for a decoded If-None-Match option.
         /// </summary>
         public CoAPContentType IfNoneMatch
         {
@@ -172,7 +172,7 @@ namespace Gurux.DLMS
         } = CoAPContentType.ApplicationOscore;
 
         /// <summary>
-        /// Content format.
+        /// Gets or sets the content format of the CoAP payload.
         /// </summary>
         public CoAPContentType ContentFormat
         {
@@ -181,7 +181,7 @@ namespace Gurux.DLMS
         } = CoAPContentType.ApplicationOscore;
 
         /// <summary>
-        /// Max age.
+        /// Gets or sets the maximum response age in seconds.
         /// </summary>
         public UInt16 MaxAge
         {
@@ -190,7 +190,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// CoAP block number.
+        /// Gets the current block transfer number maintained by the protocol implementation.
         /// </summary>
         public byte BlockNumber
         {
@@ -199,7 +199,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Unknown options.
+        /// Gets or sets additional CoAP options indexed by option number.
         /// </summary>
         public SortedList<UInt16, object> Options
         {
@@ -208,7 +208,7 @@ namespace Gurux.DLMS
         } = new SortedList<UInt16, object>();
 
         /// <summary>
-        /// Reset all values.
+        /// Resets header fields and option values to their reset defaults and clears the additional option collection.
         /// </summary>
         public void Reset()
         {

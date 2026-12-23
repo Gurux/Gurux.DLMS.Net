@@ -40,14 +40,14 @@ using System.Numerics;
 namespace Gurux.DLMS.ASN
 {
     /// <summary>
-    /// List of x509 certificates.
+    /// Stores X.509 certificates and supports certificate lookup by identity and key usage.
     /// </summary>
     public class GXx509CertificateCollection : List<GXx509Certificate>
     {
         /// <summary>
         /// Find public key certificate by public key.
         /// </summary>
-        /// <param name="key">X509 certificate to search for.</param>
+        /// <param name="key">The public key that the certificate must contain.</param>
         /// <returns>Certificate found or null, if the certificate is not found.</returns>
         public GXx509Certificate Find(GXx509Certificate key)
         {
@@ -103,7 +103,7 @@ namespace Gurux.DLMS.ASN
         /// Find certificates by key usage.
         /// </summary>
         /// <param name="usage">Key usage.</param>
-        /// <returns>>Found certificates.</returns>
+        /// <returns>The certificates whose key usage matches the requested value.</returns>
         public List<GXx509Certificate> GetCertificates(KeyUsage usage)
         {
             List<GXx509Certificate> certificates = new List<GXx509Certificate>();

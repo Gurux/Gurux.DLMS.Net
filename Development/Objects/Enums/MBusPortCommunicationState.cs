@@ -35,29 +35,47 @@
 namespace Gurux.DLMS.Objects.Enums
 {
     /// <summary>
-    /// Defines the M-Bus port communication status.
+    /// Reports the communication-access state of an M-Bus port, or identifies wireless M-Bus operation.
     /// </summary>
+    /// <remarks>
+    /// Select one named value. Numeric values are protocol identifiers, not an ordering or a permission hierarchy.
+    /// </remarks>
     public enum MBusPortCommunicationState
     {
         /// <summary>
-        /// No access.
+        /// Access through the M-Bus port is not available.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 0 (0x00).
+        /// </remarks>
         NoAccess = 0,
         /// <summary>
-        /// Temporary no access
+        /// Access through the M-Bus port is temporarily unavailable.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 1 (0x01).
+        /// </remarks>
         TemporaryNoAccess,
         /// <summary>
-        /// Limited access
+        /// The port permits limited communication access.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 2 (0x02).
+        /// </remarks>
         LimitedAccess,
         /// <summary>
-        /// Unlimited access.
+        /// The port permits unrestricted communication access within the M-Bus port state.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 3 (0x03).
+        /// </remarks>
         UnlimitedAccess,
         /// <summary>
-        /// wM-Bus.
+        /// The port uses wireless M-Bus communication.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 4 (0x04).
+        /// </remarks>
         wMBus,
     }
 }

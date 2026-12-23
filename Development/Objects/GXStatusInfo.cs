@@ -36,6 +36,9 @@ using System;
 
 namespace Gurux.DLMS.Objects
 {
+    /// <summary>
+    /// Stores the last read time, pending value and last error for one COSEM attribute.
+    /// </summary>
     class GXStatusInfo
     {
         /// <summary>

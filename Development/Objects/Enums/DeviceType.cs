@@ -35,21 +35,33 @@
 namespace Gurux.DLMS.Objects.Enums
 {
     /// <summary>
-    /// Defines the type of the device connected to the modem.
+    /// Identifies the role of a device in the G3-PLC personal area network.
     /// </summary>
+    /// <remarks>
+    /// Select one named value. Numeric values are protocol identifiers, not an ordering or a permission hierarchy.
+    /// </remarks>
     public enum DeviceType
     {
         /// <summary>
-        ///  PAN device.
+        /// The device operates as a member of the personal area network.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 0 (0x00).
+        /// </remarks>
         PanDevice,
         /// <summary>
-        ///  PAN coordinator.
+        /// The device coordinates the personal area network.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 1 (0x01).
+        /// </remarks>
         PanCoordinator,
         /// <summary>
-        /// Not Defined.
+        /// The device's network role is not defined.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 2 (0x02).
+        /// </remarks>
         NotDefined
     }
 }

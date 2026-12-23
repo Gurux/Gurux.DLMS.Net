@@ -40,24 +40,33 @@ using System.Text;
 namespace Gurux.DLMS.Objects.Enums
 {
     /// <summary>
-    /// Defines the protocol used by the meter on the port.
+    /// Selects the protocol interpretation of the IEC local port and determines which other local-port attributes apply.
     /// </summary>
+    /// <remarks>
+    /// Select one named value. Numeric values are protocol identifiers, not an ordering or a permission hierarchy.
+    /// </remarks>
     public enum OpticalProtocolMode
     {
-        /// <summary>        
-        /// Protocol according to IEC 62056-21 (modes A…E),
+        /// <summary>
+        /// Uses IEC 62056-21 modes A through E with the applicable local-port negotiation settings.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 0 (0x00).
+        /// </remarks>
         Default = 0,
         /// <summary>
-        /// Protocol according to IEC 62056-46. 
-        /// Using this enumeration value all other attributes of this IC are not applicable.
+        /// Uses IEC 62056-46. Other attributes of this interface class do not apply in this mode.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 1 (0x01).
+        /// </remarks>
         Net = 1,
         /// <summary>
-        /// Protocol not specified. Using this enumeration value, 
-        /// ProposedBaudrate is used for setting the communication speed on the port. 
-        /// All other attributes are not applicable.
+        /// Uses an unspecified protocol at the proposed baud rate. Other attributes of this interface class do not apply.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 2 (0x02).
+        /// </remarks>
         Unknown = 2
     }
 }

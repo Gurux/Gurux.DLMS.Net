@@ -35,45 +35,68 @@
 namespace Gurux.DLMS.Enums
 {
     /// <summary>
-    /// Authentication enumerates the authentication levels.
+    /// Identifies the association authentication mechanism. High-level mechanisms prove possession of a secret or private key by a challenge-response exchange.
     /// </summary>
+    /// <remarks>
+    /// Select one named value. Numeric values are protocol identifiers, not an ordering or a permission hierarchy.
+    /// </remarks>
     public enum Authentication
     {
         /// <summary>
-        /// No authentication is used.
-        /// India DLMS standard IS 15959 uses name "Public client".
+        /// Establishes an association without authentication; some profiles call this the public client.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 0 (0x00).
+        /// </remarks>
         None,
         /// <summary>
-        /// Low authentication is used.
-        /// India DLMS standard IS 15959 uses name "Meter reading".
+        /// Uses low-level password authentication during association establishment.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 1 (0x01).
+        /// </remarks>
         Low,
         /// <summary>
-        /// High authentication is used.  
-        /// Because DLMS/COSEM specification does not 
-        /// specify details of the HLS mechanism Indian standard is implemented.
+        /// Uses the high-level shared-secret challenge-response mechanism implemented by the library.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 2 (0x02).
+        /// </remarks>
         High,
         /// <summary>
-        /// High authentication is used. Password is hashed with MD5.
+        /// Uses an MD5-based high-level authentication challenge response.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 3 (0x03).
+        /// </remarks>
         HighMD5,
         /// <summary>
-        /// High authentication is used. Password is hashed with SHA1.
+        /// Uses a SHA-1-based high-level authentication challenge response.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 4 (0x04).
+        /// </remarks>
         HighSHA1,
         /// <summary>
-        /// High authentication is used. Password is hashed with GMAC.
+        /// Uses a GMAC authentication tag for the high-level authentication challenge response.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 5 (0x05).
+        /// </remarks>
         HighGMAC,
         /// <summary>
-        /// High authentication is used. Password is hashed with SHA-256.
+        /// Uses a SHA-256-based high-level authentication challenge response.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 6 (0x06).
+        /// </remarks>
         HighSHA256,
         /// <summary>
-        /// High authentication is used. Password is hashed with ECDSA.
+        /// Uses an ECDSA digital signature for high-level authentication; it does not hash a password with ECDSA.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 7 (0x07).
+        /// </remarks>
         HighECDSA
     }
 }

@@ -1,36 +1,29 @@
-//
 // --------------------------------------------------------------------------
-//  Gurux Ltd
+// Gurux Ltd
 //
+// Copyright (c) Gurux Ltd.
 //
+// This file is part of Gurux Device Framework.
 //
-// Filename:        $HeadURL$
+// Commit: $Format:%H$
+// Date:   $Format:%cI$
 //
-// Version:         $Revision$,
-//                  $Date$
-//                  $Author$
+// This software is available under either of the following licenses:
 //
-// Copyright (c) Gurux Ltd
+// 1. GNU General Public License, version 2 only (GPL-2.0-only).
+//    See the LICENSE file included with this distribution.
 //
-//---------------------------------------------------------------------------
+// 2. A commercial license granted by Gurux Ltd under a separate written
+//    agreement. Use under this option requires a valid commercial license
+//    and is governed by the terms of that agreement.
 //
-//  DESCRIPTION
+// If you have not obtained a commercial license from Gurux Ltd,
+// use of this software is governed by GPL-2.0-only.
 //
-// This file is a part of Gurux Device Framework.
+// Commercial licensing: https://www.gurux.fi/
 //
-// Gurux Device Framework is Open Source software; you can redistribute it
-// and/or modify it under the terms of the GNU General Public License
-// as published by the Free Software Foundation; version 2 of the License.
-// Gurux Device Framework is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
-// See the GNU General Public License for more details.
-//
-// More information of Gurux products: https://www.gurux.org
-//
-// This code is licensed under the GNU General Public License v2.
-// Full text may be retrieved at http://www.gnu.org/licenses/gpl-2.0.txt
-//---------------------------------------------------------------------------
+// SPDX-License-Identifier: GPL-2.0-only OR LicenseRef-Gurux-Commercial
+// --------------------------------------------------------------------------
 
 using System;
 using System.Collections.Generic;
@@ -44,28 +37,32 @@ using System.Globalization;
 
 namespace Gurux.DLMS.Objects
 {
+
     /// <summary>
     /// Collection of DLMS objects.
     /// </summary>
     public class GXDLMSObjectCollection : IList<GXDLMSObject>,
                             ICollection<GXDLMSObject>, IEnumerable<GXDLMSObject>
     {
-        private List<GXDLMSObject> Objects;
+
+        /// <summary>Stores the COSEM objects in collection order.</summary>
+        private List<GXDLMSObject> _objects;
 
         #region Protected Properties
+
         /// <summary>
         /// Returns the list of items in the class.
         /// </summary>
         protected List<GXDLMSObject> Items
         {
-            get { return this.Objects; }
-            private set { this.Objects = value; }
+            get { return this._objects; }
+            private set { this._objects = value; }
         }
         #endregion
 
 
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSObjectCollection" /> class.
         /// </summary>
         public GXDLMSObjectCollection()
             : this(0)
@@ -74,14 +71,16 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSObjectCollection" /> class.
         /// </summary>
+        /// <param name="capacity">Initial number of object references that the collection can store without resizing.</param>
         public GXDLMSObjectCollection(int capacity)
         {
             this.Items = new List<GXDLMSObject>(capacity);
         }
 
         #region IList Methods
+
         /// <summary>
         /// Gets or sets the element at the specified index.
         /// </summary>
@@ -118,15 +117,18 @@ namespace Gurux.DLMS.Objects
         #endregion
 
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSObjectCollection" /> class.
         /// </summary>
-        /// <param name="parent"></param>
+        /// <param name="parent">Owner associated with the collection.</param>
         public GXDLMSObjectCollection(Object parent)
             : this(0)
         {
             this.Parent = parent;
         }
 
+        /// <summary>
+        /// Gets or sets the collection or owner associated with this instance.
+        /// </summary>
         public object Parent
         {
             get;
@@ -142,6 +144,12 @@ namespace Gurux.DLMS.Objects
             set;
         }
 
+        /// <summary>
+        /// Returns the objects whose interface classes match the requested types.
+        /// </summary>
+        ///
+        /// <param name="type">The data type or interface class to use.</param>
+        /// <returns>A new collection containing the matching object references.</returns>
         public GXDLMSObjectCollection GetObjects(ObjectType type)
         {
             GXDLMSObjectCollection items = new GXDLMSObjectCollection();
@@ -155,6 +163,12 @@ namespace Gurux.DLMS.Objects
             return items;
         }
 
+        /// <summary>
+        /// Returns the objects whose interface classes match the requested types.
+        /// </summary>
+        ///
+        /// <param name="types">The interface classes to include.</param>
+        /// <returns>A new collection containing the matching object references.</returns>
         public GXDLMSObjectCollection GetObjects(ObjectType[] types)
         {
             GXDLMSObjectCollection items = new GXDLMSObjectCollection();
@@ -168,6 +182,13 @@ namespace Gurux.DLMS.Objects
             return items;
         }
 
+        /// <summary>
+        /// Finds an object by its interface class and logical name.
+        /// </summary>
+        ///
+        /// <param name="type">The data type or interface class to use.</param>
+        /// <param name="ln">The six-part OBIS logical name of the object.</param>
+        /// <returns>The matching object, or <see langword="null" /> if no object matches.</returns>
         public GXDLMSObject FindByLN(ObjectType type, string ln)
         {
             foreach (GXDLMSObject it in this)
@@ -180,6 +201,13 @@ namespace Gurux.DLMS.Objects
             return null;
         }
 
+        /// <summary>
+        /// Finds an object by its interface class and logical name.
+        /// </summary>
+        ///
+        /// <param name="type">The data type or interface class to use.</param>
+        /// <param name="ln">The six-part OBIS logical name of the object.</param>
+        /// <returns>The matching object, or <see langword="null" /> if no object matches.</returns>
         public GXDLMSObject FindByLN(ObjectType type, byte[] ln)
         {
             string name = GXCommon.ToLogicalName(ln);
@@ -194,6 +222,12 @@ namespace Gurux.DLMS.Objects
         }
 
 
+        /// <summary>
+        /// Finds an object by its short name.
+        /// </summary>
+        ///
+        /// <param name="sn">The short name of the object.</param>
+        /// <returns>The matching object, or <see langword="null" /> if no object matches.</returns>
         public GXDLMSObject FindBySN(ushort sn)
         {
             foreach (GXDLMSObject it in this)
@@ -206,6 +240,11 @@ namespace Gurux.DLMS.Objects
             return null;
         }
 
+        /// <summary>
+        /// Adds the supplied objects to the collection.
+        /// </summary>
+        ///
+        /// <param name="collection">The objects to add to the collection.</param>
         public void AddRange(IEnumerable<GXDLMSObject> collection)
         {
             foreach (GXDLMSObject it in collection)
@@ -214,6 +253,7 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <inheritdoc />
         public override string ToString()
         {
             StringBuilder sb = new StringBuilder();
@@ -239,45 +279,71 @@ namespace Gurux.DLMS.Objects
         /// <returns>The index of item if found in the list; otherwise, -1.</returns>
         public int IndexOf(GXDLMSObject item)
         {
-            return Objects.IndexOf(item);
+            return _objects.IndexOf(item);
         }
 
         #endregion
 
         #region ICollection<GXDLMSObject> Members
 
+        /// <summary>
+        /// Adds an object to the collection.
+        /// </summary>
+        ///
+        /// <param name="item">The object to locate, add or remove.</param>
         public void Add(GXDLMSObject item)
         {
-            Objects.Add(item);
+            _objects.Add(item);
             if (item.Parent == null)
             {
                 item.Parent = this;
             }
         }
 
+        /// <summary>
+        /// Removes all objects from the collection.
+        /// </summary>
         public void Clear()
         {
-            Objects.Clear();
+            _objects.Clear();
         }
 
+        /// <summary>
+        /// Determines whether the collection contains the specified object.
+        /// </summary>
+        ///
+        /// <param name="item">The object to locate, add or remove.</param>
+        /// <returns><see langword="true" /> if the object is present; otherwise, <see langword="false" />.</returns>
         public bool Contains(GXDLMSObject item)
         {
-            return Objects.Contains(item);
+            return _objects.Contains(item);
         }
 
+        /// <summary>
+        /// Copies the objects to an array, starting at the specified array index.
+        /// </summary>
+        ///
+        /// <param name="array">The destination array.</param>
+        /// <param name="arrayIndex">The zero-based destination index in the array.</param>
         public void CopyTo(GXDLMSObject[] array, int arrayIndex)
         {
-            Objects.CopyTo(array, arrayIndex);
+            _objects.CopyTo(array, arrayIndex);
         }
 
+        /// <summary>
+        /// Gets the number of objects in the collection.
+        /// </summary>
         public int Count
         {
             get
             {
-                return Objects.Count;
+                return _objects.Count;
             }
         }
 
+        /// <summary>
+        /// Gets whether the collection prevents modification.
+        /// </summary>
         public bool IsReadOnly
         {
             get
@@ -286,31 +352,43 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <summary>
+        /// Removes the specified object from the collection.
+        /// </summary>
+        ///
+        /// <param name="item">The object to locate, add or remove.</param>
+        /// <returns><see langword="true" /> if the object was removed; otherwise, <see langword="false" />.</returns>
         public bool Remove(GXDLMSObject item)
         {
             if (item.Parent == this)
             {
                 item.Parent = null;
             }
-            return Objects.Remove(item);
+            return _objects.Remove(item);
         }
 
         #endregion
 
         #region IEnumerable<GXDLMSObject> Members
 
+        /// <summary>
+        /// Returns an enumerator over the objects in the collection.
+        /// </summary>
+        ///
+        /// <returns>An enumerator over the COSEM objects in collection order.</returns>
         public IEnumerator<GXDLMSObject> GetEnumerator()
         {
-            return Objects.GetEnumerator();
+            return _objects.GetEnumerator();
         }
 
         #endregion
 
         #region IEnumerable Members
 
+        /// <inheritdoc />
         IEnumerator IEnumerable.GetEnumerator()
         {
-            return Objects.GetEnumerator();
+            return _objects.GetEnumerator();
         }
 
         #endregion
@@ -318,14 +396,16 @@ namespace Gurux.DLMS.Objects
         #region ICollection<GXDLMSObject> Members
 
 
+        /// <inheritdoc />
         void ICollection<GXDLMSObject>.Clear()
         {
-            Objects.Clear();
+            _objects.Clear();
         }
 
+        /// <inheritdoc />
         bool ICollection<GXDLMSObject>.Contains(GXDLMSObject item)
         {
-            return Objects.Contains(item);
+            return _objects.Contains(item);
         }
 
         #endregion
@@ -347,7 +427,7 @@ namespace Gurux.DLMS.Objects
         ///  Load COSEM objects from the file.
         /// </summary>
         /// <param name="filename"> File path.</param>
-        /// <returns>Collection of serialized COSEM objects.</returns>
+        /// <param name="objects">Collection to populate from the XML input.</param>
         public static void Load(string filename, GXDLMSObjectCollection objects)
         {
             using (Stream stream = File.OpenRead(filename))
@@ -395,7 +475,7 @@ namespace Gurux.DLMS.Objects
                         {
                             string str = target.Substring(6);
                             reader.Read();
-                            type = (ObjectType)Enum.Parse(typeof(ObjectType), str);
+                            type = GXXmlReader.ParseObjectType(str);
                             obj = GXDLMSClient.CreateObject(type);
                             obj.Version = 0;
                         }
@@ -488,6 +568,10 @@ namespace Gurux.DLMS.Objects
                             (obj as IGXDLMSBase).Load(reader);
                             obj = null;
                         }
+                        else
+                        {
+                            throw new System.Xml.XmlException(string.Format(System.Globalization.CultureInfo.CurrentCulture, Properties.Resources.UnexpectedCOSEMElement, reader.Name));
+                        }
                     }
                     else
                     {
@@ -554,7 +638,7 @@ namespace Gurux.DLMS.Objects
                 {
                     writer.WriteStartDocument();
                 }
-                writer.WriteStartElement("Objects", 0);
+                writer.WriteStartElement("Objects");
                 foreach (GXDLMSObject it in this)
                 {
                     if (it is IGXDLMSBase)
@@ -563,12 +647,12 @@ namespace Gurux.DLMS.Objects
                         {
                             if (settings == null || !settings.Old)
                             {
-                                writer.WriteStartElement("GXDLMS" + it.ObjectType.ToString(), 0);
+                                writer.WriteStartElement("GXDLMS" + it.ObjectType.ToString());
                             }
                             else
                             {
-                                writer.WriteStartElement("Object", 0);
-                                writer.WriteAttributeString("Type", ((int)it.ObjectType).ToString(), 0);
+                                writer.WriteStartElement("Object");
+                                writer.WriteAttributeString("Type", ((int)it.ObjectType).ToString());
                             }
                         }
                         if (index == 0)
@@ -576,14 +660,14 @@ namespace Gurux.DLMS.Objects
                             // Add SN
                             if (it.ShortName != 0)
                             {
-                                writer.WriteElementString("SN", it.ShortName, 0);
+                                writer.WriteElementString("SN", it.ShortName);
                             }
                             // Add LN
-                            writer.WriteElementString("LN", it.LogicalName, 0);
+                            writer.WriteElementString("LN", it.LogicalName);
                             // Add Version
                             if (it.Version != 0)
                             {
-                                writer.WriteElementString("Version", it.Version, 0);
+                                writer.WriteElementString("Version", it.Version);
                                 if (it is GXDLMSAssociationLogicalName)
                                 {
                                     lnVersion = it.Version;
@@ -592,23 +676,23 @@ namespace Gurux.DLMS.Objects
                             // Add description if given.
                             if (!ignoreDescription && !string.IsNullOrEmpty(it.Description))
                             {
-                                writer.WriteElementString("Description", it.Description, 0);
+                                writer.WriteElementString("Description", it.Description);
                             }
                             //Add access rights.
-                            if (lnVersion < 3)
+                            if (lnVersion < 3 || it.ObjectType == ObjectType.AssociationShortName)
                             {
                                 StringBuilder sb = new StringBuilder();
                                 for (int pos = 1; pos != (it as IGXDLMSBase).GetAttributeCount() + 1; ++pos)
                                 {
                                     sb.Append(((int)it.GetAccess(pos)).ToString());
                                 }
-                                writer.WriteElementString("Access", sb.ToString(), 0);
+                                writer.WriteElementString("Access", sb.ToString());
                                 sb.Length = 0;
                                 for (int pos = 1; pos != (it as IGXDLMSBase).GetMethodCount() + 1; ++pos)
                                 {
                                     sb.Append(((int)it.GetMethodAccess(pos)).ToString());
                                 }
-                                writer.WriteElementString("MethodAccess", sb.ToString(), 0);
+                                writer.WriteElementString("MethodAccess", sb.ToString());
                             }
                             else
                             {
@@ -620,7 +704,7 @@ namespace Gurux.DLMS.Objects
                                     value = 0x8000 | (int)it.GetAccess3(pos);
                                     sb.Append(value.ToString("X"));
                                 }
-                                writer.WriteElementString("Access3", sb.ToString(), 0);
+                                writer.WriteElementString("Access3", sb.ToString());
                                 sb.Length = 0;
                                 for (int pos = 1; pos != (it as IGXDLMSBase).GetMethodCount() + 1; ++pos)
                                 {
@@ -628,7 +712,7 @@ namespace Gurux.DLMS.Objects
                                     value = 0x8000 | (int)it.GetMethodAccess3(pos);
                                     sb.Append(value.ToString("X"));
                                 }
-                                writer.WriteElementString("MethodAccess3", sb.ToString(), 0);
+                                writer.WriteElementString("MethodAccess3", sb.ToString());
                             }
                         }
                         if (settings == null || settings.Values)

@@ -35,17 +35,26 @@
 namespace Gurux.DLMS.Objects.Enums
 {
     /// <summary>
-    /// Enumerates gain resolution steps.
+    /// Selects the size of the gain adjustment step in a G3-PLC neighbour-table entry.
     /// </summary>
+    /// <remarks>
+    /// Select one named value. Numeric values are protocol identifiers, not an ordering or a permission hierarchy.
+    /// </remarks>
     public enum GainResolution
     {
         /// <summary>
-        /// Step is 6 dB.
+        /// Uses gain adjustment steps of 6 dB.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 0 (0x00).
+        /// </remarks>
         dB6,
         /// <summary>
-        /// Step is 3 dB.
+        /// Uses gain adjustment steps of 3 dB.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 1 (0x01).
+        /// </remarks>
         dB3
     }
 }

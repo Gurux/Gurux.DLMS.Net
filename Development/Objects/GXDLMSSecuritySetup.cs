@@ -1,36 +1,29 @@
+﻿// --------------------------------------------------------------------------
+// Gurux Ltd
 //
+// Copyright (c) Gurux Ltd.
+//
+// This file is part of Gurux Device Framework.
+//
+// Commit: $Format:%H$
+// Date:   $Format:%cI$
+//
+// This software is available under either of the following licenses:
+//
+// 1. GNU General Public License, version 2 only (GPL-2.0-only).
+//    See the LICENSE file included with this distribution.
+//
+// 2. A commercial license granted by Gurux Ltd under a separate written
+//    agreement. Use under this option requires a valid commercial license
+//    and is governed by the terms of that agreement.
+//
+// If you have not obtained a commercial license from Gurux Ltd,
+// use of this software is governed by GPL-2.0-only.
+//
+// Commercial licensing: https://www.gurux.fi/
+//
+// SPDX-License-Identifier: GPL-2.0-only OR LicenseRef-Gurux-Commercial
 // --------------------------------------------------------------------------
-//  Gurux Ltd
-//
-//
-//
-// Filename:        $HeadURL$
-//
-// Version:         $Revision$,
-//                  $Date$
-//                  $Author$
-//
-// Copyright (c) Gurux Ltd
-//
-//---------------------------------------------------------------------------
-//
-//  DESCRIPTION
-//
-// This file is a part of Gurux Device Framework.
-//
-// Gurux Device Framework is Open Source software; you can redistribute it
-// and/or modify it under the terms of the GNU General Public License
-// as published by the Free Software Foundation; version 2 of the License.
-// Gurux Device Framework is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
-// See the GNU General Public License for more details.
-//
-// More information of Gurux products: https://www.gurux.org
-//
-// This code is licensed under the GNU General Public License v2.
-// Full text may be retrieved at http://www.gnu.org/licenses/gpl-2.0.txt
-//---------------------------------------------------------------------------
 
 using System;
 using System.Collections.Generic;
@@ -49,13 +42,23 @@ using System.Numerics;
 namespace Gurux.DLMS.Objects
 {
     /// <summary>
-    /// Online help:
-    /// https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSSecuritySetup
+    /// <para>This object manages application communication protection for one or more associations. It identifies the required security policy, cryptographic suite and communicating systems.</para>
     /// </summary>
+    /// <remarks>
+    /// <para><b>When to use it</b></para>
+    /// <para>Use it when provisioning protected meter communication or inspecting the security settings referenced by an association.</para>
+    /// <para><b>Versions</b></para>
+    /// <para>Attribute availability depends on the object version reported by the meter (version 0: attributes 1-5; version 1: attributes 1-6). Use the version-specific descriptions above when an attribute's meaning or representation differs.</para>
+    /// <para>The invocation counter, also called a frame counter, increases when messages are ciphered. It is usually exposed through a separate Data object. A meter can maintain separate counters for secured associations or communication ports; an incorrect counter can cause it to reject protected messages.</para>
+    /// <para>When the meter requires counter synchronization, first read its counter through an unprotected association and close that association before establishing protected communication. See <see href="https://www.gurux.fi/InvocationCounter">invocation counter synchronization</see>.</para>
+    /// <para>Online help: <see href="https://www.gurux.fi/Gurux.DLMS.Objects.GXDLMSSecuritySetup" />.</para>
+    /// <para>COSEM interface class 64.</para>
+    /// </remarks>
     public class GXDLMSSecuritySetup : GXDLMSObject, IGXDLMSBase
     {
         private byte[] guek, gbek, gak;
         SecurityPolicy _securityPolicy = SecurityPolicy.None;
+
         /// <summary>
         /// Signing key of the server.
         /// </summary>
@@ -83,6 +86,9 @@ namespace Gurux.DLMS.Objects
             set;
         }
 
+        /// <summary>
+        /// Gets or sets the server certificates used by the local security setup implementation.
+        /// </summary>
         internal GXx509CertificateCollection ServerCertificates
         {
             get;
@@ -90,7 +96,7 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSSecuritySetup" /> class.
         /// </summary>
         public GXDLMSSecuritySetup()
             : this("0.0.43.0.0.255")
@@ -98,19 +104,19 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSSecuritySetup" /> class.
         /// </summary>
-        /// <param name="ln">Logical Name of the object.</param>
+        /// <param name="ln">The six-part OBIS logical name identifying this object instance.</param>
         public GXDLMSSecuritySetup(string ln)
         : this(ln, 0)
         {
         }
 
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSSecuritySetup" /> class.
         /// </summary>
-        /// <param name="ln">Logical Name of the object.</param>
-        /// <param name="sn">Short Name of the object.</param>
+        /// <param name="ln">The six-part OBIS logical name identifying this object instance.</param>
+        /// <param name="sn">The base address for short-name referencing, or zero when using logical-name referencing.</param>
         public GXDLMSSecuritySetup(string ln, ushort sn)
         : base(ObjectType.SecuritySetup, ln, sn)
         {
@@ -124,6 +130,7 @@ namespace Gurux.DLMS.Objects
                 Gak = new byte[] { 0xD0, 0xD1, 0xD2, 0xD3, 0xD4, 0xD5, 0xD6, 0xD7, 0xD8, 0xD9, 0xDA, 0xDB, 0xDC, 0xDD, 0xDE, 0xDF };
             }
         }
+
         /// <summary>
         /// Block cipher key.
         /// </summary>
@@ -194,8 +201,14 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Security policy for Version 0 and 1.
+        /// <para><b>Security policy (version 0)</b></para>
+        /// <para>Selects no protection, authentication of all messages, encryption of all messages, or both authentication and encryption.</para>
+        /// <para><b>Security policy (version 1)</b></para>
+        /// <para>Defines separate authentication, encryption and digital signature requirements for requests and responses using a set of policy flags.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 2 (Security policy).</para>
+        /// </remarks>
         [XmlIgnore()]
         public SecurityPolicy SecurityPolicy
         {
@@ -230,8 +243,14 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Security suite.
+        /// <para><b>Security suite (version 0)</b></para>
+        /// <para>Specifies suite 0: AES-GCM-128 authenticated encryption and AES-128 key wrapping.</para>
+        /// <para><b>Security suite (version 1)</b></para>
+        /// <para>Selects suite 0, 1 or 2. Suites 1 and 2 support digital signatures and key agreement in addition to authenticated encryption, with the algorithms and key sizes defined by the selected suite.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 3 (Security suite).</para>
+        /// </remarks>
         [XmlIgnore()]
         public SecuritySuite SecuritySuite
         {
@@ -240,8 +259,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Client system title.
+        /// <para>Identifies the client system in protected communication. This identifier is distinct from its network address.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 4 (Client system title).</para>
+        /// </remarks>
         [XmlIgnore()]
         public byte[] ClientSystemTitle
         {
@@ -250,8 +272,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Server system title.
+        /// <para>Identifies the meter's server system in protected communication.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 5 (Server system title).</para>
+        /// </remarks>
         [XmlIgnore()]
         public byte[] ServerSystemTitle
         {
@@ -260,8 +285,11 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Available certificates.
+        /// <para>Lists certificate information associated with public key security, including certificate role and identity details.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>COSEM attribute 6 (Certificates).</para>
+        /// </remarks>
         [XmlIgnore()]
         public GXDLMSCertificateCollection Certificates
         {
@@ -269,7 +297,7 @@ namespace Gurux.DLMS.Objects
             set;
         }
 
-        /// <inheritdoc>
+        /// <inheritdoc />
         public override object[] GetValues()
         {
             return new object[] { LogicalName, SecurityPolicy, SecuritySuite,
@@ -305,37 +333,49 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Activates and strengthens the security policy.
+        /// Builds the request to invoke the activate action.
+        /// <para>Activates and strengthens the security policy.</para>
         /// </summary>
-        /// <param name="client">DLMS client that is used to generate action.</param>
+        /// <remarks>
+        /// <para>COSEM action 1. The returned frames must be sent to the device to execute the action.</para>
+        /// </remarks>
+        /// <param name="client">The DLMS client used to encode the action request.</param>
         /// <param name="security">New security level.</param>
-        /// <returns>Generated action.</returns>
+        /// <returns>The encoded DLMS request frames to send to the device.</returns>
         public byte[][] Activate(GXDLMSClient client, Security security)
         {
             return client.Method(this, 1, GetSecurityValue(security), DataType.Enum);
         }
 
         /// <summary>
-        /// Activates and strengthens the security policy.
+        /// Builds the request to invoke the activate action.
+        /// <para>Activates and strengthens the security policy.</para>
         /// </summary>
-        /// <param name="client">DLMS client that is used to generate action.</param>
-        /// <param name="security">New security level.</param>
-        /// <returns>Generated action.</returns>
+        /// <remarks>
+        /// <para>COSEM action 1. The returned frames must be sent to the device to execute the action.</para>
+        /// </remarks>
+        /// <param name="client">The DLMS client used to encode the action request.</param>
+        /// <returns>The encoded DLMS request frames to send to the device.</returns>
+        /// <param name="policy">The security policy to activate.</param>
         public byte[][] Activate(GXDLMSClient client, SecurityPolicy policy)
         {
             return client.Method(this, 1, (byte)policy, DataType.Enum);
         }
 
         /// <summary>
-        /// Updates one or more global keys.
+        /// Builds the request to invoke the global key transfer action.
+        /// <para>Transfer symmetric keys.</para>
         /// </summary>
-        /// <param name="client">DLMS client that is used to generate action.</param>
-        /// <param name="kek">Master key, also known as Key Encrypting Key.</param>
-        /// <param name="list">List of Global key types and keys.</param>
-        /// <returns>Generated action.</returns>
+        /// <remarks>
+        /// <para>COSEM action 2. The returned frames must be sent to the device to execute the action.</para>
+        /// </remarks>
+        /// <param name="client">The DLMS client used to encode the action request.</param>
+        /// <param name="kek">The key-encrypting key used to wrap the transferred keys.</param>
+        /// <param name="list">The global key types and their unwrapped key bytes; each key is wrapped with the key-encrypting key before transfer.</param>
+        /// <returns>The encoded DLMS request frames to send to the device.</returns>
         public byte[][] GlobalKeyTransfer(
-            GXDLMSClient client, 
-            byte[] kek, 
+            GXDLMSClient client,
+            byte[] kek,
             List<KeyValuePair<GlobalKeyType, byte[]>> list)
         {
             if (list == null || list.Count == 0)
@@ -358,11 +398,15 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Agree on one or more symmetric keys using the key agreement algorithm.
+        /// Builds the request to invoke the key agreement action.
+        /// <para>Agrees public/private keys.</para>
         /// </summary>
-        /// <param name="client"> DLMS client that is used to generate action.</param>
-        /// <param name="list"> List of keys.</param>
-        /// <returns>Generated action.</returns>
+        /// <remarks>
+        /// <para>COSEM action 3. The returned frames must be sent to the device to execute the action.</para>
+        /// </remarks>
+        /// <param name="client">The DLMS client used to encode the action request.</param>
+        /// <param name="list">The global key types and their key-agreement data to send to the device.</param>
+        /// <returns>The encoded DLMS request frames to send to the device.</returns>
         public byte[][] KeyAgreement(GXDLMSClient client, List<KeyValuePair<GlobalKeyType, byte[]>> list)
         {
             if (list == null || list.Count == 0)
@@ -383,11 +427,14 @@ namespace Gurux.DLMS.Objects
         }
 #if !WINDOWS_UWP
         /// <summary>
-        /// Agree on global unicast encryption key.
+        /// Builds the request to invoke the key agreement action.
+        /// <para>Agrees public/private keys.</para>
         /// </summary>
-        /// <param name="client"> DLMS client that is used to generate action.</param>
-        /// <param name="key"> List of keys.</param>
-        /// <returns>Generated action.</returns>
+        /// <remarks>
+        /// <para>COSEM action 3. The returned frames must be sent to the device to execute the action.</para>
+        /// </remarks>
+        /// <param name="client">The DLMS client used to encode the action request.</param>
+        /// <returns>The encoded DLMS request frames to send to the device.</returns>
         public byte[][] KeyAgreement(GXDLMSSecureClient client)
         {
             if (Version == 0)
@@ -416,33 +463,45 @@ namespace Gurux.DLMS.Objects
 #endif //!WINDOWS_UWP
 
         /// <summary>
-        ///  Generates an asymmetric key pair as required by the security suite.
+        /// Builds the request to invoke the generate key pair action.
+        /// <para>Generate public/private key pair.</para>
         /// </summary>
-        /// <param name="client">DLMS client that is used to generate action.</param>
-        /// <param name="type">New certificate type.</param>
-        /// <returns>Generated action.</returns>
+        /// <remarks>
+        /// <para>COSEM action 4. The returned frames must be sent to the device to execute the action.</para>
+        /// </remarks>
+        /// <param name="client">The DLMS client used to encode the action request.</param>
+        /// <param name="type">The certificate usage identifying the key pair to generate.</param>
+        /// <returns>The encoded DLMS request frames to send to the device.</returns>
         public byte[][] GenerateKeyPair(GXDLMSClient client, CertificateType type)
         {
             return client.Method(this, 4, type, DataType.Enum);
         }
 
         /// <summary>
-        ///  Ask Server sends the Certificate Signing Request (CSR) data.
+        /// Builds the request to invoke the generate certificate action.
+        /// <para>Generates certificate request</para>
         /// </summary>
-        /// <param name="client">DLMS client that is used to generate action.</param>
-        /// <param name="type">identifies the key pair for which the certificate will be requested.</param>
-        /// <returns>Generated action.</returns>
+        /// <remarks>
+        /// <para>COSEM action 5. The returned frames must be sent to the device to execute the action.</para>
+        /// </remarks>
+        /// <param name="client">The DLMS client used to encode the action request.</param>
+        /// <param name="type">The certificate usage identifying the key pair for the certificate signing request.</param>
+        /// <returns>The encoded DLMS request frames to send to the device.</returns>
         public byte[][] GenerateCertificate(GXDLMSClient client, CertificateType type)
         {
             return client.Method(this, 5, type, DataType.Enum);
         }
 
         /// <summary>
-        ///  Imports an X.509 v3 certificate of a public key.
+        /// Builds the request to invoke the import action.
+        /// <para>Imports certificate.</para>
         /// </summary>
-        /// <param name="client">DLMS client that is used to generate action.</param>
-        /// <param name="key">Public key.</param>
-        /// <returns>Generated action.</returns>
+        /// <remarks>
+        /// <para>COSEM action 6. The returned frames must be sent to the device to execute the action.</para>
+        /// </remarks>
+        /// <param name="client">The DLMS client used to encode the action request.</param>
+        /// <returns>The encoded DLMS request frames to send to the device.</returns>
+        /// <param name="certificate">The X.509 certificate to import into the device's certificate store.</param>
         [Obsolete("Use ImportCertificate instead.")]
         public byte[][] Import(GXDLMSClient client, GXx509Certificate certificate)
         {
@@ -450,35 +509,47 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        ///  Imports an X.509 v3 certificate of a public key.
+        /// Builds the request to invoke the import certificate action.
+        /// <para>Imports certificate.</para>
         /// </summary>
-        /// <param name="client">DLMS client that is used to generate action.</param>
-        /// <param name="key">Public key.</param>
-        /// <returns>Generated action.</returns>
+        /// <remarks>
+        /// <para>COSEM action 6. The returned frames must be sent to the device to execute the action.</para>
+        /// </remarks>
+        /// <param name="client">The DLMS client used to encode the action request.</param>
+        /// <returns>The encoded DLMS request frames to send to the device.</returns>
+        /// <param name="certificate">The X.509 certificate to import into the device's certificate store.</param>
         public byte[][] ImportCertificate(GXDLMSClient client, GXx509Certificate certificate)
         {
             return ImportCertificate(client, certificate.Encoded);
         }
 
         /// <summary>
-        ///  Imports an X.509 v3 certificate of a public key.
+        /// Builds the request to invoke the import certificate action.
+        /// <para>Imports certificate.</para>
         /// </summary>
-        /// <param name="client">DLMS client that is used to generate action.</param>
-        /// <param name="key">Public key.</param>
-        /// <returns>Generated action.</returns>
+        /// <remarks>
+        /// <para>COSEM action 6. The returned frames must be sent to the device to execute the action.</para>
+        /// </remarks>
+        /// <param name="client">The DLMS client used to encode the action request.</param>
+        /// <param name="key">The complete X.509 certificate encoded in DER format.</param>
+        /// <returns>The encoded DLMS request frames to send to the device.</returns>
         public byte[][] ImportCertificate(GXDLMSClient client, byte[] key)
         {
             return client.Method(this, 6, key, DataType.OctetString);
         }
 
         /// <summary>
-        /// Exports an X.509 v3 certificate from the server using entity information.
+        /// Builds the request to invoke the export certificate by entity action.
+        /// <para>Exports certificate.</para>
         /// </summary>
-        /// <param name="client">DLMS client that is used to generate action.</param>
-        /// <param name="entity">Certificate entity.</param>
-        /// <param name="type">Certificate type.</param>
-        /// <param name="systemTitle">System title.</param>
-        /// <returns>Generated action.</returns>
+        /// <remarks>
+        /// <para>COSEM action 7. The returned frames must be sent to the device to execute the action.</para>
+        /// </remarks>
+        /// <param name="client">The DLMS client used to encode the action request.</param>
+        /// <param name="entity">Whether the certificate belongs to a client, server or certification authority.</param>
+        /// <param name="type">The certificate usage, such as digital signature or key agreement.</param>
+        /// <param name="systemTitle">The system title identifying the certificate owner.</param>
+        /// <returns>The encoded DLMS request frames to send to the device.</returns>
         public byte[][] ExportCertificateByEntity(GXDLMSClient client, CertificateEntity entity, CertificateType type, byte[] systemTitle)
         {
             GXByteBuffer bb = new GXByteBuffer();
@@ -504,7 +575,7 @@ namespace Gurux.DLMS.Objects
         /// <summary>
         /// Verify that issuer is in ASN1 format.
         /// </summary>
-        /// <param name="issuer">Certificate issuer.</param>
+        /// <param name="issuer">The DER-encoded certificate issuer distinguished name.</param>
         private static void VerifyIssuer(byte[] issuer)
         {
             //Verify that issuer is in ASN1 format.
@@ -523,12 +594,16 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Exports an X.509 v3 certificate from the server using serial information.
+        /// Builds the request to invoke the export certificate by serial action.
+        /// <para>Exports certificate.</para>
         /// </summary>
-        /// <param name="client">DLMS client that is used to generate action.</param>
-        /// <param name="serialNumber">Serial number.</param>
-        /// <param name="issuer">Issuer</param>
-        /// <returns>Generated action.</returns>
+        /// <remarks>
+        /// <para>COSEM action 7. The returned frames must be sent to the device to execute the action.</para>
+        /// </remarks>
+        /// <param name="client">The DLMS client used to encode the action request.</param>
+        /// <param name="serialNumber">The certificate serial number, used together with the issuer to identify the certificate.</param>
+        /// <param name="issuer">The DER-encoded certificate issuer distinguished name.</param>
+        /// <returns>The encoded DLMS request frames to send to the device.</returns>
         public byte[][] ExportCertificateBySerial(GXDLMSClient client, BigInteger serialNumber, byte[] issuer)
         {
             VerifyIssuer(issuer);
@@ -550,13 +625,17 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Removes X.509 v3 certificate from the server using entity.
+        /// Builds the request to invoke the remove certificate by entity action.
+        /// <para>Removes certificate.</para>
         /// </summary>
-        /// <param name="client">DLMS client that is used to generate action.</param>
-        /// <param name="entity">Certificate entity type.</param>
-        /// <param name="type">Certificate type.</param>
-        /// <param name="systemTitle">System title.</param>
-        /// <returns>Generated action.</returns>
+        /// <remarks>
+        /// <para>COSEM action 8. The returned frames must be sent to the device to execute the action.</para>
+        /// </remarks>
+        /// <param name="client">The DLMS client used to encode the action request.</param>
+        /// <param name="entity">Whether the certificate belongs to a client, server or certification authority.</param>
+        /// <param name="type">The certificate usage, such as digital signature or key agreement.</param>
+        /// <param name="systemTitle">The system title identifying the certificate owner.</param>
+        /// <returns>The encoded DLMS request frames to send to the device.</returns>
         public byte[][] RemoveCertificateByEntity(GXDLMSClient client, CertificateEntity entity, CertificateType type, byte[] systemTitle)
         {
             GXByteBuffer bb = new GXByteBuffer();
@@ -580,12 +659,16 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Removes X.509 v3 certificate from the server using serial number.
+        /// Builds the request to invoke the remove certificate by serial action.
+        /// <para>Removes certificate.</para>
         /// </summary>
-        /// <param name="client">DLMS client that is used to generate action.</param>
-        /// <param name="serialNumber">Serial number.</param>
-        /// <param name="issuer">Issuer.</param>
-        /// <returns>Generated action.</returns>
+        /// <remarks>
+        /// <para>COSEM action 8. The returned frames must be sent to the device to execute the action.</para>
+        /// </remarks>
+        /// <param name="client">The DLMS client used to encode the action request.</param>
+        /// <param name="serialNumber">The certificate serial number, used together with the issuer to identify the certificate.</param>
+        /// <param name="issuer">The DER-encoded certificate issuer distinguished name.</param>
+        /// <returns>The encoded DLMS request frames to send to the device.</returns>
         public byte[][] RemoveCertificateBySerial(GXDLMSClient client, BigInteger serialNumber, byte[] issuer)
         {
             VerifyIssuer(issuer);
@@ -610,8 +693,9 @@ namespace Gurux.DLMS.Objects
         /// <summary>
         /// Update ephemeral keys.
         /// </summary>
-        /// <param name="value"></param>
+        /// <param name="value">The value to encode or assign.</param>
         /// <returns>List of Parsed key id and GUAK. This is for debugging purpose.</returns>
+        /// <param name="client">The DLMS client providing the session settings and object context.</param>
         public List<KeyValuePair<GlobalKeyType, byte[]>> UpdateEphemeralKeys(GXDLMSSecureClient client, byte[] value)
         {
             return UpdateEphemeralKeys(client, new GXByteBuffer(value));
@@ -622,7 +706,7 @@ namespace Gurux.DLMS.Objects
         /// <summary>
         /// Update ephemeral keys.
         /// </summary>
-        /// <param name="client">DLMS Client.</param>
+        /// <param name="client">The DLMS client providing the session settings and object context.</param>
         /// <param name="value">Received reply from the server.</param>
         /// <returns>List of Parsed key id and GUAK. This is for debugging purpose.</returns>
         public List<KeyValuePair<GlobalKeyType, byte[]>> UpdateEphemeralKeys(GXDLMSSecureClient client, GXByteBuffer value)
@@ -714,6 +798,11 @@ namespace Gurux.DLMS.Objects
 
         #region IGXDLMSBase Members
 
+        /// <summary>
+        /// Maps a COSEM certificate type to the corresponding X.509 key-usage flags.
+        /// </summary>
+        /// <param name="type">The requested DLMS data type or certificate usage.</param>
+        /// <returns>The key-usage flags associated with the certificate type.</returns>
         private static KeyUsage CertificateTypeToKeyUsage(CertificateType type)
         {
             KeyUsage k;
@@ -743,10 +832,10 @@ namespace Gurux.DLMS.Objects
         /// Find certificate using entity information.
         /// </summary>
         /// <param name="certificates">Certificate collection.</param>
-        /// <param name="entity">Certificate entity type.</param>
-        /// <param name="type">Certificate type.</param>
+        /// <param name="entity">Whether the certificate belongs to a client, server or certification authority.</param>
+        /// <param name="type">The certificate usage, such as digital signature or key agreement.</param>
         /// <param name="systemtitle">System title.</param>
-        /// <returns></returns>
+        /// <returns>The first certificate matching the requested usage and system-title subject, or null if none is found.</returns>
         private static GXx509Certificate FindCertificateByEntity(GXx509CertificateCollection certificates, CertificateEntity entity, CertificateType type, byte[] systemtitle)
         {
             String subject = GXAsn1Converter.SystemTitleToSubject(systemtitle);
@@ -765,9 +854,9 @@ namespace Gurux.DLMS.Objects
         /// Find certificate using serial information.
         /// </summary>
         /// <param name="certificates">Certificate collection.</param>
-        /// <param name="serialNumber">Serial number.</param>
-        /// <param name="issuer">Issuer.</param>
-        /// <returns></returns>
+        /// <param name="serialNumber">The certificate serial number, used together with the issuer to identify the certificate.</param>
+        /// <param name="issuer">The DER-encoded certificate issuer distinguished name.</param>
+        /// <returns>The first certificate matching both serial number and issuer, or null if none is found.</returns>
         private static GXx509Certificate FindCertificateBySerial(GXx509CertificateCollection certificates, byte[] serialNumber, string issuer)
         {
             foreach (GXx509Certificate it in certificates)
@@ -780,6 +869,11 @@ namespace Gurux.DLMS.Objects
             return null;
         }
 
+        /// <summary>
+        /// Selects the elliptic curve used by the specified security suite.
+        /// </summary>
+        /// <param name="suite">The security suite selecting the elliptic curve.</param>
+        /// <returns>The curve selected for the security suite.</returns>
         private static Ecc GetEcc(SecuritySuite suite)
         {
             if (suite == Enums.SecuritySuite.Suite1)
@@ -789,6 +883,7 @@ namespace Gurux.DLMS.Objects
             return Ecc.P384;
         }
 
+        /// <inheritdoc />
         byte[] IGXDLMSBase.Invoke(GXDLMSSettings settings, ValueEventArgs e)
         {
             try
@@ -810,7 +905,7 @@ namespace Gurux.DLMS.Objects
                     case 3:
                         return InvokeKeyAgreement(settings, e);
                     case 4:
-                        GenerateKeyPair(settings, e);
+                        GenerateKeyPair(e);
                         break;
 #if !WINDOWS_UWP
                     case 5:
@@ -820,9 +915,9 @@ namespace Gurux.DLMS.Objects
                         ImportCertificate(settings, e);
                         break;
                     case 7:
-                        return ExportCertificate(settings, e);
+                        return ExportCertificate(e);
                     case 8:
-                        RemoveCertificate(settings, e);
+                        RemoveCertificate(e);
                         break;
                     default:
                         e.Error = ErrorCode.InconsistentClass;
@@ -837,7 +932,11 @@ namespace Gurux.DLMS.Objects
             return null;
         }
 
-        private void RemoveCertificate(GXDLMSSettings settings, ValueEventArgs e)
+        /// <summary>
+        /// Removes the server certificate identified by the action parameters.
+        /// </summary>
+        /// <param name="e">The action or attribute event arguments containing decoded input values and receiving the error result.</param>
+        private void RemoveCertificate(ValueEventArgs e)
         {
             List<Object> tmp = (List<object>)e.Parameters;
             byte type = Convert.ToByte(tmp[0]);
@@ -862,6 +961,11 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <summary>
+        /// Imports and validates the certificate supplied in the action parameters.
+        /// </summary>
+        /// <param name="settings">The session settings used for object resolution and protocol value conversion.</param>
+        /// <param name="e">The action or attribute event arguments containing decoded input values and receiving the error result.</param>
         private void ImportCertificate(GXDLMSSettings settings, ValueEventArgs e)
         {
             GXx509Certificate cert = new GXx509Certificate((byte[])e.Parameters);
@@ -896,7 +1000,12 @@ namespace Gurux.DLMS.Objects
             System.Diagnostics.Debug.WriteLine("New certificate imported: " + cert.SerialNumber);
         }
 
-        private byte[] ExportCertificate(GXDLMSSettings settings, ValueEventArgs e)
+        /// <summary>
+        /// Finds the certificate identified by the action parameters and returns its encoded bytes.
+        /// </summary>
+        /// <param name="e">The action or attribute event arguments containing decoded input values and receiving the error result.</param>
+        /// <returns>The encoded certificate, or null if the requested certificate cannot be exported.</returns>
+        private byte[] ExportCertificate(ValueEventArgs e)
         {
             List<Object> tmp = (List<Object>)e.Parameters;
             byte type = Convert.ToByte(tmp[0]);
@@ -919,7 +1028,7 @@ namespace Gurux.DLMS.Objects
                     {
                         issuer = ASCIIEncoding.ASCII.GetString((byte[])tmp[1]);
                     }
-                    GXAsn1Integer sn = (GXAsn1Integer) GXAsn1Converter.FromByteArray((byte[])tmp[0]);
+                    GXAsn1Integer sn = (GXAsn1Integer)GXAsn1Converter.FromByteArray((byte[])tmp[0]);
                     cert = ServerCertificates.FindBySerial(sn.ToBigInteger(), issuer);
                 }
                 if (cert == null)
@@ -935,7 +1044,11 @@ namespace Gurux.DLMS.Objects
             return null;
         }
 
-        private void GenerateKeyPair(GXDLMSSettings settings, ValueEventArgs e)
+        /// <summary>
+        /// Generates the key pair selected by the action parameters for the configured security suite.
+        /// </summary>
+        /// <param name="e">The action or attribute event arguments containing decoded input values and receiving the error result.</param>
+        private void GenerateKeyPair(ValueEventArgs e)
         {
             if (SecuritySuite == SecuritySuite.Suite0)
             {
@@ -960,6 +1073,12 @@ namespace Gurux.DLMS.Objects
         }
 
 #if !WINDOWS_UWP
+        /// <summary>
+        /// Creates a signed certificate request for the key pair selected by the action parameters.
+        /// </summary>
+        /// <param name="settings">The session settings used for object resolution and protocol value conversion.</param>
+        /// <param name="e">The action or attribute event arguments containing decoded input values and receiving the error result.</param>
+        /// <returns>The encoded certificate signing request, or null if the selected key pair is unavailable.</returns>
         private byte[] GenerateCertificateRequest(GXDLMSSettings settings, ValueEventArgs e)
         {
             CertificateType key = (CertificateType)Convert.ToInt32(e.Parameters);
@@ -995,40 +1114,63 @@ namespace Gurux.DLMS.Objects
             }
             return null;
         }
-        
+
 #endif //!WINDOWS_UWP
 
+        /// <summary>
+        /// Unwraps transferred keys and stores them for activation after the action response is generated.
+        /// </summary>
+        /// <param name="settings">The session settings used for object resolution and protocol value conversion.</param>
+        /// <param name="e">The action or attribute event arguments containing decoded input values and receiving the error result.</param>
         private void KeyTransfer(GXDLMSSettings settings, ValueEventArgs e)
         {
-            // Keys are take in action after reply is generated.
-            foreach (List<object> item in e.Parameters as List<object>)
+            // Validate and unwrap the whole batch with the original KEK before
+            // publishing any key. A rejected transfer must leave every key intact.
+            var staged = new Dictionary<GlobalKeyType, byte[]>();
+            if (!(e.Parameters is List<object> values) || values.Count == 0)
             {
-                GlobalKeyType type = (GlobalKeyType)Convert.ToInt32(item[0]);
-                byte[] data = (byte[])item[1];
-                //if settings.Cipher is null non secure server is used.
-                //Keys are take in action after reply is generated.
-                switch (type)
+                e.Error = ErrorCode.ReadWriteDenied;
+                return;
+            }
+            try
+            {
+                foreach (object value in values)
                 {
-                    case GlobalKeyType.UnicastEncryption:
-                        Guek = GXDLMSSecureClient.Decrypt(settings.Kek, data);
-                        break;
-                    case GlobalKeyType.BroadcastEncryption:
-                        Gbek = GXDLMSSecureClient.Decrypt(settings.Kek, data);
-                        break;
-                    case GlobalKeyType.Authentication:
-                        Gak = GXDLMSSecureClient.Decrypt(settings.Kek, data);
-                        break;
-                    case GlobalKeyType.Kek:
-                        Kek = GXDLMSSecureClient.Decrypt(settings.Kek, data);
-                        break;
-                    default:
-                        //Invalid type
-                        e.Error = ErrorCode.InconsistentClass;
-                        break;
+                    if (!(value is List<object> item) || item.Count != 2 || !(item[1] is byte[] data))
+                        throw new ArgumentException("Invalid key transfer structure.");
+                    GlobalKeyType type = (GlobalKeyType)Convert.ToInt32(item[0]);
+                    if (type != GlobalKeyType.UnicastEncryption && type != GlobalKeyType.BroadcastEncryption &&
+                        type != GlobalKeyType.Authentication && type != GlobalKeyType.Kek || staged.ContainsKey(type))
+                        throw new ArgumentException("Invalid or repeated key identifier.");
+                    byte[] key = GXDLMSSecureClient.Decrypt(settings.Kek, data);
+                    if (key.Length != (SecuritySuite == SecuritySuite.Suite2 ? 32 : 16))
+                        throw new ArgumentException("Invalid key length.");
+                    staged.Add(type, key);
+                }
+            }
+            catch (Exception)
+            {
+                e.Error = ErrorCode.ReadWriteDenied;
+                return;
+            }
+            foreach (var pair in staged)
+            {
+                switch (pair.Key)
+                {
+                    case GlobalKeyType.UnicastEncryption: Guek = pair.Value; break;
+                    case GlobalKeyType.BroadcastEncryption: Gbek = pair.Value; break;
+                    case GlobalKeyType.Authentication: Gak = pair.Value; break;
+                    case GlobalKeyType.Kek: Kek = pair.Value; break;
                 }
             }
         }
 
+        /// <summary>
+        /// Processes the peer key-agreement data and generates the server key-agreement response.
+        /// </summary>
+        /// <param name="settings">The session settings used for object resolution and protocol value conversion.</param>
+        /// <param name="e">The action or attribute event arguments containing decoded input values and receiving the error result.</param>
+        /// <returns>The encoded key-agreement response, or null when no response data is generated.</returns>
         private byte[] InvokeKeyAgreement(GXDLMSSettings settings, ValueEventArgs e)
         {
             List<Object> tmp = (List<Object>)(e.Parameters as List<Object>)[0];
@@ -1079,45 +1221,35 @@ namespace Gurux.DLMS.Objects
         /// <summary>
         /// Start to use new keys after reply is generated.
         /// </summary>
-        /// <param name="settings">DLMS settings.</param>
-        /// <param name="e"></param>
+        /// <param name="settings">The DLMS session settings used to encode or decode the values.</param>
+        /// <param name="e">The action arguments containing the transferred global key types and wrapped key bytes.</param>
         internal void ApplyKeys(GXDLMSSettings settings, ValueEventArgs e)
         {
-            try
+            if (e.Error != ErrorCode.Ok) return;
+            // KeyTransfer has already validated and atomically unwrapped this batch.
+            // Do not unwrap again: the batch may replace KEK before another key.
+            foreach (List<object> item in (List<object>)e.Parameters)
             {
-                foreach (List<object> item in e.Parameters as List<object>)
+                switch ((GlobalKeyType)Convert.ToInt32(item[0]))
                 {
-                    GlobalKeyType type = (GlobalKeyType)Convert.ToInt32(item[0]);
-                    byte[] data = (byte[])item[1];
-                    switch (type)
-                    {
-                        case GlobalKeyType.UnicastEncryption:
-                            settings.Cipher.BlockCipherKey = GXDLMSSecureClient.Decrypt(settings.Kek, data);
-                            break;
-                        case GlobalKeyType.BroadcastEncryption:
-                            //Invalid type
-                            e.Error = ErrorCode.ReadWriteDenied;
-                            break;
-                        case GlobalKeyType.Authentication:
-                            //if settings.Cipher is null non secure server is used.
-                            settings.Cipher.AuthenticationKey = GXDLMSSecureClient.Decrypt(settings.Kek, data);
-                            break;
-                        case GlobalKeyType.Kek:
-                            settings.Kek = GXDLMSSecureClient.Decrypt(settings.Kek, data);
-                            break;
-                        default:
-                            //Invalid type
-                            e.Error = ErrorCode.ReadWriteDenied;
-                            break;
-                    }
+                    case GlobalKeyType.UnicastEncryption:
+                        settings.Cipher.BlockCipherKey = Guek;
+                        settings.EphemeralBlockCipherKey = Guek;
+                        break;
+                    case GlobalKeyType.BroadcastEncryption:
+                        settings.Cipher.BroadcastBlockCipherKey = Gbek;
+                        settings.EphemeralBroadcastBlockCipherKey = Gbek;
+                        break;
+                    case GlobalKeyType.Authentication:
+                        settings.Cipher.AuthenticationKey = Gak;
+                        settings.EphemeralAuthenticationKey = Gak;
+                        break;
+                    case GlobalKeyType.Kek: settings.Kek = Kek; break;
                 }
-            }
-            catch (Exception)
-            {
-                e.Error = ErrorCode.ReadWriteDenied;
             }
         }
 
+        /// <inheritdoc />
         int[] IGXDLMSBase.GetAttributeIndexToRead(bool all)
         {
             List<int> attributes = new List<int>();
@@ -1195,11 +1327,13 @@ namespace Gurux.DLMS.Objects
             return list.ToArray();
         }
 
+        /// <inheritdoc />
         int IGXDLMSBase.GetMaxSupportedVersion()
         {
             return 1;
         }
 
+        /// <inheritdoc />
         int IGXDLMSBase.GetAttributeCount()
         {
             if (Version == 0)
@@ -1209,6 +1343,7 @@ namespace Gurux.DLMS.Objects
             return 6;
         }
 
+        /// <inheritdoc />
         int IGXDLMSBase.GetMethodCount()
         {
             if (Version == 0)
@@ -1249,10 +1384,10 @@ namespace Gurux.DLMS.Objects
         }
 
         /// <summary>
-        /// Get sertificates as byte buffer.
+        /// Encodes the server certificate collection as COSEM certificate information structures.
         /// </summary>
-        /// <returns></returns>
-        private byte[] GetSertificates(GXDLMSSettings settings)
+        /// <returns>The DLMS-encoded certificate information array exposed by the security setup object.</returns>
+        private byte[] GetSertificates()
         {
             GXByteBuffer bb = new GXByteBuffer();
             bb.SetUInt8((byte)DataType.Array);
@@ -1296,7 +1431,7 @@ namespace Gurux.DLMS.Objects
                 GXAsn1Sequence reqInfo = (GXAsn1Sequence)seq[0];
                 byte[] tmp = GXAsn1Converter.ToByteArray(reqInfo[1]);
                 bb.SetUInt8(DataType.OctetString);
-                bb.SetUInt8((byte) tmp.Length);
+                bb.SetUInt8((byte)tmp.Length);
                 bb.Set(tmp);
                 //Get issuer.
                 tmp = GXAsn1Converter.ToByteArray(reqInfo[3]);
@@ -1315,7 +1450,6 @@ namespace Gurux.DLMS.Objects
                     foreach (GXAsn1Sequence s in (GXAsn1Sequence)((GXAsn1Context)reqInfo[7])[0])
                     {
                         GXAsn1ObjectIdentifier id = (GXAsn1ObjectIdentifier)s[0];
-                        object value = s[1];
                         X509CertificateType t = X509CertificateTypeConverter.FromString(id.ToString());
                         if (t == X509CertificateType.SubjectAlternativeName)
                         {
@@ -1331,6 +1465,7 @@ namespace Gurux.DLMS.Objects
             return bb.Array();
         }
 
+        /// <inheritdoc />
         object IGXDLMSBase.GetValue(GXDLMSSettings settings, ValueEventArgs e)
         {
             if (e.Index == 1)
@@ -1355,12 +1490,17 @@ namespace Gurux.DLMS.Objects
             }
             if (e.Index == 6)
             {
-                return GetSertificates(settings);
+                return GetSertificates();
             }
             e.Error = ErrorCode.ReadWriteDenied;
             return null;
         }
 
+        /// <summary>
+        /// Decodes ASN.1 certificate information as a distinguished name or a textual ASN.1 value.
+        /// </summary>
+        /// <param name="value">The decoded protocol value or input value to convert.</param>
+        /// <returns>The distinguished name for an ASN.1 sequence, or the textual representation of another decoded value.</returns>
         private static string GetStringFromAsn1(byte[] value)
         {
             object issuer = GXAsn1Converter.FromByteArray(value);
@@ -1371,6 +1511,10 @@ namespace Gurux.DLMS.Objects
             return Convert.ToString(issuer);
         }
 
+        /// <summary>
+        /// Updates certificate metadata from decoded COSEM certificate-information structures.
+        /// </summary>
+        /// <param name="list">The collection of entries to populate or serialize.</param>
         private void UpdateSertificates(IEnumerable<object> list)
         {
             Certificates.Clear();
@@ -1392,7 +1536,7 @@ namespace Gurux.DLMS.Objects
                     info.Type = (CertificateType)Convert.ToInt32(it[1]);
                     try
                     {
-                        GXAsn1Integer value = (GXAsn1Integer) GXAsn1Converter.FromByteArray((byte[])it[2]);
+                        GXAsn1Integer value = (GXAsn1Integer)GXAsn1Converter.FromByteArray((byte[])it[2]);
                         Array.Reverse(value.Value);
                         info.SerialNumber = new BigInteger(value.Value);
                     }
@@ -1438,6 +1582,7 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.SetValue(GXDLMSSettings settings, ValueEventArgs e)
         {
             switch (e.Index)
@@ -1466,10 +1611,11 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.Load(GXXmlReader reader)
         {
             SecurityPolicy = (SecurityPolicy)reader.ReadElementContentAsInt("SecurityPolicy");
-            //This is old functionality.It can be removed in some point.
+            //Old functionality. This will be removed. 
             reader.ReadElementContentAsInt("SecurityPolicy0");
             SecuritySuite = (SecuritySuite)reader.ReadElementContentAsInt("SecuritySuite");
             if (SecuritySuite != SecuritySuite.Suite0 && Version == 0)
@@ -1574,24 +1720,25 @@ namespace Gurux.DLMS.Objects
             }
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.Save(GXXmlWriter writer)
         {
-            writer.WriteElementString("SecurityPolicy", (byte)SecurityPolicy, 2);
-            writer.WriteElementString("SecuritySuite", (int)SecuritySuite, 3);
-            writer.WriteElementString("ClientSystemTitle", GXDLMSTranslator.ToHex(ClientSystemTitle), 4);
-            writer.WriteElementString("ServerSystemTitle", GXDLMSTranslator.ToHex(ServerSystemTitle), 5);
+            writer.WriteElementString("SecurityPolicy", (byte)SecurityPolicy);
+            writer.WriteElementString("SecuritySuite", (int)SecuritySuite);
+            writer.WriteElementString("ClientSystemTitle", GXDLMSTranslator.ToHex(ClientSystemTitle));
+            writer.WriteElementString("ServerSystemTitle", GXDLMSTranslator.ToHex(ServerSystemTitle));
             if (Certificates != null)
             {
-                writer.WriteStartElement("Certificates", 6);
+                writer.WriteStartElement("Certificates");
                 foreach (GXDLMSCertificateInfo it in Certificates)
                 {
-                    writer.WriteStartElement("Item", 0);
-                    writer.WriteElementString("Entity", (int)it.Entity, 0);
-                    writer.WriteElementString("Type", (int)it.Type, 0);
-                    writer.WriteElementString("SerialNumber", it.SerialNumber.ToString(), 0);
-                    writer.WriteElementString("Issuer", it.Issuer, 0);
-                    writer.WriteElementString("Subject", it.Subject, 0);
-                    writer.WriteElementString("SubjectAltName", it.SubjectAltName, 0);
+                    writer.WriteStartElement("Item");
+                    writer.WriteElementString("Entity", (int)it.Entity);
+                    writer.WriteElementString("Type", (int)it.Type);
+                    writer.WriteElementString("SerialNumber", it.SerialNumber.ToString());
+                    writer.WriteElementString("Issuer", it.Issuer);
+                    writer.WriteElementString("Subject", it.Subject);
+                    writer.WriteElementString("SubjectAltName", it.SubjectAltName);
                     writer.WriteEndElement();
                 }
                 writer.WriteEndElement();
@@ -1599,45 +1746,46 @@ namespace Gurux.DLMS.Objects
             if (SigningKey != null)
             {
                 GXPkcs8 kp = new GXPkcs8(SigningKey.Value);
-                writer.WriteElementString("SigningKey", kp.ToDer(), 0);
+                writer.WriteElementString("SigningKey", kp.ToDer());
             }
             if (KeyAgreementKey != null)
             {
                 GXPkcs8 kp = new GXPkcs8(KeyAgreementKey.Value);
-                writer.WriteElementString("KeyAgreement", kp.ToDer(), 0);
+                writer.WriteElementString("KeyAgreement", kp.ToDer());
             }
             if (TlsKey != null)
             {
                 GXPkcs8 kp = new GXPkcs8(TlsKey.Value);
-                writer.WriteElementString("TLS", kp.ToDer(), 0);
+                writer.WriteElementString("TLS", kp.ToDer());
             }
             if (ServerCertificates.Count != 0)
             {
-                writer.WriteStartElement("ServerCertificates", 0);
+                writer.WriteStartElement("ServerCertificates");
                 foreach (GXx509Certificate it in ServerCertificates)
                 {
-                    writer.WriteElementString("Cert", it.ToDer(), 0);
+                    writer.WriteElementString("Cert", it.ToDer());
                 }
                 writer.WriteEndElement();
             }
             if (Guek != null)
             {
-                writer.WriteElementString("Guek", GXCommon.ToHex(Guek, false), 0);
+                writer.WriteElementString("Guek", GXCommon.ToHex(Guek, false));
             }
             if (Gbek != null)
             {
-                writer.WriteElementString("Gbek", GXCommon.ToHex(Gbek, false), 0);
+                writer.WriteElementString("Gbek", GXCommon.ToHex(Gbek, false));
             }
             if (Gak != null)
             {
-                writer.WriteElementString("Gak", GXCommon.ToHex(Gak, false), 0);
+                writer.WriteElementString("Gak", GXCommon.ToHex(Gak, false));
             }
             if (Kek != null)
             {
-                writer.WriteElementString("Kek", GXCommon.ToHex(Kek, false), 0);
+                writer.WriteElementString("Kek", GXCommon.ToHex(Kek, false));
             }
         }
 
+        /// <inheritdoc />
         void IGXDLMSBase.PostLoad(GXXmlReader reader)
         {
         }

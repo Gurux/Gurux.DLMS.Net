@@ -34,29 +34,47 @@
 namespace Gurux.DLMS.Objects.Enums
 {
     /// <summary>
-    /// Application context name.
+    /// Identifies logical-name or short-name referencing and whether the association uses a ciphered application context.
     /// </summary>
+    /// <remarks>
+    /// Select one named value. Numeric values are protocol identifiers, not an ordering or a permission hierarchy.
+    /// </remarks>
     public enum ApplicationContextName : byte
     {
         /// <summary>
-        /// Invalid application context name.
+        /// No valid application context has been identified.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 0 (0x00).
+        /// </remarks>
         Unknown = 0,
         /// <summary>
-        /// Logical name.
+        /// Uses logical-name referencing without a ciphered application context.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 1 (0x01).
+        /// </remarks>
         LogicalName = 1,
         /// <summary>
-        /// Short name.
+        /// Uses short-name referencing without a ciphered application context.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 2 (0x02).
+        /// </remarks>
         ShortName = 2,
         /// <summary>
-        /// Logical name with ciphering.
+        /// Uses logical-name referencing with a ciphered application context.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 3 (0x03).
+        /// </remarks>
         LogicalNameWithCiphering = 3,
         /// <summary>
-        /// Short name with ciphering.
+        /// Uses short-name referencing with a ciphered application context.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 4 (0x04).
+        /// </remarks>
         ShortNameWithCiphering = 4
     }
 }

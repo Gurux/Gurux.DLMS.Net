@@ -37,26 +37,41 @@ using System;
 namespace Gurux.DLMS.Objects.Enums
 {
     /// <summary>
-    /// Defines behaviour under specific conditions
+    /// Allows a credit to be used for charge collection under additional supply or credit conditions. Combine the permitted conditions as flags.
     /// </summary>
+    /// <remarks>
+    /// Combine independent flags using bitwise OR. Zero means no flags are set; named composite or sentinel values must be interpreted according to their descriptions.
+    /// </remarks>
     [Flags]
     public enum CreditCollectionConfiguration
     {
         /// <summary>
-        /// None.
+        /// No additional collection condition is enabled.
         /// </summary>
+        /// <remarks>
+        /// COSEM flag mask: 0 (0x00).
+        /// </remarks>
         None = 0,
         /// <summary>
-        /// Collect when supply disconnected.
+        /// Allows collection from this credit while the supply is disconnected.
         /// </summary>
+        /// <remarks>
+        /// COSEM flag mask: 1 (0x01).
+        /// </remarks>
         Disconnected = 0x1,
         /// <summary>
-        /// Collect in load limiting periods.
+        /// Allows collection from this credit during load-limiting periods.
         /// </summary>
+        /// <remarks>
+        /// COSEM flag mask: 2 (0x02).
+        /// </remarks>
         LoadLimiting = 0x2,
         /// <summary>
-        /// Collect in friendly credit periods.
+        /// Allows collection from this credit during friendly-credit periods.
         /// </summary>
+        /// <remarks>
+        /// COSEM flag mask: 4 (0x04).
+        /// </remarks>
         FriendlyCredit = 0x4
     }
 }

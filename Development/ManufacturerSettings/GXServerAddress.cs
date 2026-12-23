@@ -1,36 +1,29 @@
-//
 // --------------------------------------------------------------------------
-//  Gurux Ltd
-// 
+// Gurux Ltd
 //
+// Copyright (c) Gurux Ltd.
 //
-// Filename:        $HeadURL$
+// This file is part of Gurux Device Framework.
 //
-// Version:         $Revision$,
-//                  $Date$
-//                  $Author$
+// Commit: $Format:%H$
+// Date:   $Format:%cI$
 //
-// Copyright (c) Gurux Ltd
+// This software is available under either of the following licenses:
 //
-//---------------------------------------------------------------------------
+// 1. GNU General Public License, version 2 only (GPL-2.0-only).
+//    See the LICENSE file included with this distribution.
 //
-//  DESCRIPTION
+// 2. A commercial license granted by Gurux Ltd under a separate written
+//    agreement. Use under this option requires a valid commercial license
+//    and is governed by the terms of that agreement.
 //
-// This file is a part of Gurux Device Framework.
+// If you have not obtained a commercial license from Gurux Ltd,
+// use of this software is governed by GPL-2.0-only.
 //
-// Gurux Device Framework is Open Source software; you can redistribute it
-// and/or modify it under the terms of the GNU General Public License 
-// as published by the Free Software Foundation; version 2 of the License.
-// Gurux Device Framework is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of 
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. 
-// See the GNU General Public License for more details.
+// Commercial licensing: https://www.gurux.fi/
 //
-// More information of Gurux products: https://www.gurux.org
-//
-// This code is licensed under the GNU General Public License v2. 
-// Full text may be retrieved at http://www.gnu.org/licenses/gpl-2.0.txt
-//---------------------------------------------------------------------------
+// SPDX-License-Identifier: GPL-2.0-only OR LicenseRef-Gurux-Commercial
+// --------------------------------------------------------------------------
 
 using System;
 using System.Collections.Generic;
@@ -45,7 +38,7 @@ namespace Gurux.DLMS.ManufacturerSettings
     /// </summary>
     /// <remarks>
     /// Read more from HDLC Address counting from here:
-    /// https://www.gurux.fi/index.php?q=node/336 
+    /// https://www.gurux.fi/index.php?q=node/336
     /// </remarks>
     public enum HDLCAddressType : int
     {
@@ -53,19 +46,21 @@ namespace Gurux.DLMS.ManufacturerSettings
         /// Default HDLC Address count is used.
         /// </summary>
         /// <remarks>
-        /// Newer meters usually supports this.
+        /// Newer meters usually support this method.
         /// </remarks>
         [XmlEnum("0")]
         Default,
+
         /// <summary>
         /// HDLC Address is counted from serial number.
         /// </summary>
         [XmlEnum("1")]
         SerialNumber,
+
         /// <summary>
         /// Custom HDLC address counting is used.
         /// <remarks>
-        /// Some older meters needs this.
+        /// Some older meters require this method.
         /// </remarks>
         /// </summary>
         [XmlEnum("2")]
@@ -81,15 +76,18 @@ namespace Gurux.DLMS.ManufacturerSettings
     public class GXServerAddress
     {
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXServerAddress" /> class.
         /// </summary>
         public GXServerAddress()
         {
         }
 
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXServerAddress" /> class.
         /// </summary>
+        /// <param name="address">The server address calculation method.</param>
+        /// <param name="value">The physical server address.</param>
+        /// <param name="enabled">Reserved parameter; this constructor does not apply its value.</param>
         public GXServerAddress(HDLCAddressType address, int value, bool enabled)
         {
             HDLCAddress = address;
@@ -97,7 +95,7 @@ namespace Gurux.DLMS.ManufacturerSettings
         }
 
         /// <summary>
-        /// Is server address enabled
+        /// Gets or sets whether this server address configuration is selected.
         /// </summary>
         [DefaultValue(false)]
         public bool Selected

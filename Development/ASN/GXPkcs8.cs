@@ -1,36 +1,29 @@
-//
 // --------------------------------------------------------------------------
-//  Gurux Ltd
+// Gurux Ltd
 //
+// Copyright (c) Gurux Ltd.
 //
+// This file is part of Gurux Device Framework.
 //
-// Filename:        $HeadURL$
+// Commit: $Format:%H$
+// Date:   $Format:%cI$
 //
-// Version:         $Revision$,
-//                  $Date$
-//                  $Author$
+// This software is available under either of the following licenses:
 //
-// Copyright (c) Gurux Ltd
+// 1. GNU General Public License, version 2 only (GPL-2.0-only).
+//    See the LICENSE file included with this distribution.
 //
-//---------------------------------------------------------------------------
+// 2. A commercial license granted by Gurux Ltd under a separate written
+//    agreement. Use under this option requires a valid commercial license
+//    and is governed by the terms of that agreement.
 //
-//  DESCRIPTION
+// If you have not obtained a commercial license from Gurux Ltd,
+// use of this software is governed by GPL-2.0-only.
 //
-// This file is a part of Gurux Device Framework.
+// Commercial licensing: https://www.gurux.fi/
 //
-// Gurux Device Framework is Open Source software; you can redistribute it
-// and/or modify it under the terms of the GNU General Public License
-// as published by the Free Software Foundation; version 2 of the License.
-// Gurux Device Framework is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
-// See the GNU General Public License for more details.
-//
-// More information of Gurux products: https://www.gurux.org
-//
-// This code is licensed under the GNU General Public License v2.
-// Full text may be retrieved at http://www.gnu.org/licenses/gpl-2.0.txt
-//---------------------------------------------------------------------------
+// SPDX-License-Identifier: GPL-2.0-only OR LicenseRef-Gurux-Commercial
+// --------------------------------------------------------------------------
 
 using Gurux.DLMS.ASN.Enums;
 using Gurux.DLMS.Ecdsa;
@@ -45,7 +38,7 @@ using System.Text;
 namespace Gurux.DLMS.ASN
 {
     /// <summary>
-    /// Pkcs8 certification request. Private key is saved using this format.
+    /// Represents a PKCS #8 private-key container with its elliptic-curve key information.
     /// </summary>
     /// <remarks>
     /// https://tools.ietf.org/html/rfc5208
@@ -53,12 +46,12 @@ namespace Gurux.DLMS.ASN
     public class GXPkcs8
     {
         /// <summary>
-        /// Loaded PKCS #8 certificate as a raw data.
+        /// Stores the original DER bytes of the loaded private-key container.
         /// </summary>
         private byte[] _rawData;
 
         /// <summary>
-        /// Description is extra metadata that is saved to PEM file. 
+        /// Description is extra metadata that is saved to PEM file.
         /// </summary>
         public string Description
         {
@@ -67,7 +60,7 @@ namespace Gurux.DLMS.ASN
         }
 
         /// <summary>
-        /// Private key version.
+        /// Gets or sets the version of the PKCS #8 private-key information.
         /// </summary>
         public CertificateVersion Version
         {
@@ -76,7 +69,7 @@ namespace Gurux.DLMS.ASN
         }
 
         /// <summary>
-        /// Algorithm.
+        /// Gets or sets the object identifier for the private-key algorithm.
         /// </summary>
         private X9ObjectIdentifier Algorithm
         {
@@ -85,7 +78,7 @@ namespace Gurux.DLMS.ASN
         }
 
         /// <summary>
-        /// Private key.
+        /// Gets or sets the elliptic-curve private key stored in the container.
         /// </summary>
         public GXPrivateKey PrivateKey
         {
@@ -94,7 +87,7 @@ namespace Gurux.DLMS.ASN
         }
 
         /// <summary>
-        /// Public key.
+        /// Gets or sets the public key associated with the private key.
         /// </summary>
         public GXPublicKey PublicKey
         {
@@ -102,6 +95,9 @@ namespace Gurux.DLMS.ASN
             private set;
         }
 
+        /// <summary>
+        /// Gets the DER-encoded value as a byte array.
+        /// </summary>
         public byte[] Encoded
         {
             get
@@ -181,7 +177,7 @@ namespace Gurux.DLMS.ASN
         /// </summary>
         /// <param name="scheme">Used scheme.</param>
         /// <param name="certificateType">Certificate type.</param>
-        /// <returns></returns>
+        /// <returns>The relative path for the key or certificate.</returns>
         public string GetFilePath(Ecc scheme, CertificateType certificateType)
         {
             string path;
@@ -212,7 +208,7 @@ namespace Gurux.DLMS.ASN
         }
 
         /// <summary>
-        /// Constructor.
+        /// Initializes a version 1 PKCS #8 container for an elliptic-curve private key.
         /// </summary>
         public GXPkcs8()
         {
@@ -221,7 +217,7 @@ namespace Gurux.DLMS.ASN
         }
 
         /// <summary>
-        /// Constructor.
+        /// Initializes a PKCS #8 container using a private key and its derived public key.
         /// </summary>
         /// <param name="key">Private key.</param>
         public GXPkcs8(GXPrivateKey key) : this()
@@ -231,7 +227,7 @@ namespace Gurux.DLMS.ASN
         }
 
         /// <summary>
-        /// Constructor.
+        /// Initializes a PKCS #8 container from a public and private key pair.
         /// </summary>
         /// <param name="pair">Private public key pair.</param>
         public GXPkcs8(KeyValuePair<GXPublicKey, GXPrivateKey> pair) : this()
@@ -241,7 +237,7 @@ namespace Gurux.DLMS.ASN
         }
 
         /// <summary>
-        /// Constructor.
+        /// Loads a PKCS #8 private-key container from PEM text.
         /// </summary>
         /// <param name="data">PEM string.</param>
         [Obsolete("Use FromPem instead.")]
@@ -268,6 +264,7 @@ namespace Gurux.DLMS.ASN
         /// Create PKCS #8 from PEM string.
         /// </summary>
         /// <param name="data">PEM string.</param>
+        /// <returns>The decoded PEM value.</returns>
         public static GXPkcs8 FromPem(string data)
         {
             const string START = "PRIVATE KEY-----\n";
@@ -324,7 +321,7 @@ namespace Gurux.DLMS.ASN
         /// Create PKCS #8 from DER Base64 encoded string.
         /// </summary>
         /// <param name="der">Base64 DER string.</param>
-        /// <returns></returns>
+        /// <returns>The decoded DER value.</returns>
         public static GXPkcs8 FromDer(string der)
         {
             der = der.Replace("\r\n", "");
@@ -335,7 +332,7 @@ namespace Gurux.DLMS.ASN
         }
 
         /// <summary>
-        /// Constructor.
+        /// Loads a PKCS #8 private-key container from DER-encoded bytes.
         /// </summary>
         /// <param name="data">Encoded bytes. </param>
         public GXPkcs8(byte[] data)
@@ -343,6 +340,7 @@ namespace Gurux.DLMS.ASN
             Init(data);
         }
 
+        /// <summary>Parses the ASN.1 private-key information and extracts the elliptic-curve key pair.</summary>
         private void Init(byte[] data)
         {
             _rawData = data;
@@ -388,6 +386,10 @@ namespace Gurux.DLMS.ASN
             }
         }
 
+        /// <summary>
+        /// Returns a textual representation of this value.
+        /// </summary>
+        /// <returns>The formatted value.</returns>
         public override sealed string ToString()
         {
             StringBuilder bb = new StringBuilder();
@@ -453,10 +455,10 @@ namespace Gurux.DLMS.ASN
         }
 
         /// <summary>
-        /// Import certificate from string.
+        /// Parses a PKCS #8 private-key container from PEM text.
         /// </summary>
-        /// <param name="value"></param>
-        /// <returns></returns>
+        /// <param name="value">The input value.</param>
+        /// <returns>The imported private key container.</returns>
         public static GXPkcs8 Import(string value)
         {
             GXPrivateKey pk;
@@ -505,6 +507,12 @@ namespace Gurux.DLMS.ASN
             }
             return ret;
         }
+
+        /// <summary>
+        /// Determines whether the supplied object represents the same value.
+        /// </summary>
+        /// <param name="obj">The object to compare.</param>
+        /// <returns>True if the values are equal; otherwise, false.</returns>
         public override bool Equals(object obj)
         {
             if (obj is GXPkcs8 pk)
@@ -517,6 +525,10 @@ namespace Gurux.DLMS.ASN
             return false;
         }
 
+        /// <summary>
+        /// Returns a hash code for this value.
+        /// </summary>
+        /// <returns>The hash code.</returns>
         public override int GetHashCode()
         {
             if (PrivateKey == null)

@@ -1,102 +1,142 @@
-//
 // --------------------------------------------------------------------------
-//  Gurux Ltd
+// Gurux Ltd
 //
+// Copyright (c) Gurux Ltd.
 //
+// This file is part of Gurux Device Framework.
 //
-// Filename:        $HeadURL$
+// Commit: $Format:%H$
+// Date:   $Format:%cI$
 //
-// Version:         $Revision$,
-//                  $Date$
-//                  $Author$
+// This software is available under either of the following licenses:
 //
-// Copyright (c) Gurux Ltd
+// 1. GNU General Public License, version 2 only (GPL-2.0-only).
+//    See the LICENSE file included with this distribution.
 //
-//---------------------------------------------------------------------------
+// 2. A commercial license granted by Gurux Ltd under a separate written
+//    agreement. Use under this option requires a valid commercial license
+//    and is governed by the terms of that agreement.
 //
-//  DESCRIPTION
+// If you have not obtained a commercial license from Gurux Ltd,
+// use of this software is governed by GPL-2.0-only.
 //
-// This file is a part of Gurux Device Framework.
+// Commercial licensing: https://www.gurux.fi/
 //
-// Gurux Device Framework is Open Source software; you can redistribute it
-// and/or modify it under the terms of the GNU General Public License
-// as published by the Free Software Foundation; version 2 of the License.
-// Gurux Device Framework is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
-// See the GNU General Public License for more details.
-//
-// More information of Gurux products: https://www.gurux.org
-//
-// This code is licensed under the GNU General Public License v2.
-// Full text may be retrieved at http://www.gnu.org/licenses/gpl-2.0.txt
-//---------------------------------------------------------------------------
+// SPDX-License-Identifier: GPL-2.0-only OR LicenseRef-Gurux-Commercial
+// --------------------------------------------------------------------------
 
+using Gurux.DLMS.Compression;
+using Gurux.DLMS.Ecdsa;
+using Gurux.DLMS.Enums;
+using Gurux.DLMS.Internal;
+using Gurux.DLMS.ManufacturerSettings;
+using Gurux.DLMS.Objects;
+using Gurux.DLMS.Secure;
 using System;
 using System.Collections.Generic;
-using System.Text;
 using System.ComponentModel;
-using Gurux.DLMS.Internal;
-using Gurux.DLMS.Objects;
-using Gurux.DLMS.ManufacturerSettings;
-using Gurux.DLMS.Secure;
-using Gurux.DLMS.Enums;
-using Gurux.DLMS.Ecdsa;
-using System.Runtime;
+using System.Text;
 
 namespace Gurux.DLMS
 {
+
     /// <summary>
-    /// GXDLMS implements methods to communicate with DLMS/COSEM metering devices.
+    /// GXDLMSClient implements methods to communicate with DLMS/COSEM metering devices.
     /// </summary>
+    /// <remarks>
+    /// This class provides a complete implementation of the DLMS/COSEM protocol client,
+    /// supporting both Logical Name (LN) and Short Name (SN) referencing modes.
+    /// It handles connection establishment, data exchange, security, and disconnection
+    /// with smart meters and other DLMS-compliant devices.
+    /// </remarks>
     public class GXDLMSClient
     {
+
         /// <summary>
-        /// Manufacturer ID.
+        /// Manufacturer ID (FLAG ID).
         /// </summary>
         /// <remarks>
-        /// Manufacturer ID (FLAG ID) is used for manufacturer depending functionality.
+        /// Three-character manufacturer identifier used for manufacturer-specific functionality.
+        /// This ID is standardized and assigned by the DLMS User Association.
         /// </remarks>
-        private string manufacturerId;
+        private string _manufacturerId;
 
+        /// <summary>
+        /// Translator for converting DLMS PDUs to/from XML format.
+        /// </summary>
         protected GXDLMSTranslator translator;
-        /// <summary>
-        /// Initialize challenge that is restored after the connection is closed.
-        /// </summary>
-        private byte[] InitializeChallenge;
-        /// <summary>
-        /// Initialize PDU size that is restored after the connection is closed.
-        /// </summary>
-        private UInt16 InitializePduSize;
 
         /// <summary>
-        /// Initialize Max HDLC transmission size that is restored after the connection is closed.
+        /// Initial challenge value that is restored after the connection is closed.
         /// </summary>
-        private UInt16 InitializeMaxInfoTX;
+        /// <remarks>
+        /// Used for High Level Security (HLS) authentication. The challenge is a random
+        /// value used in the authentication process.
+        /// </remarks>
+        private byte[] _initializeChallenge;
 
         /// <summary>
-        /// Initialize Max HDLC receive size that is restored after the connection is closed.
+        /// Initial PDU size that is restored after the connection is closed.
         /// </summary>
-        private UInt16 InitializeMaxInfoRX;
+        /// <remarks>
+        /// Stores the maximum PDU size negotiated during connection establishment.
+        /// </remarks>
+        private UInt16 _initializePduSize;
+
+        /// <summary>PDU size used to validate the release response.</summary>
+        private UInt16? _releasePduSize;
+
+        /// <summary>Conformance flags expected in the release response.</summary>
+        private Conformance? _releaseConformance;
 
         /// <summary>
-        /// Initialize max HDLC window size in transmission that is restored after the connection is closed.
+        /// Initial maximum HDLC transmission window size that is restored after the connection is closed.
         /// </summary>
-        private byte InitializeWindowSizeTX;
+        /// <remarks>
+        /// Defines the maximum information field size for transmitting HDLC frames.
+        /// </remarks>
+        private UInt16 _initializeMaxInfoTX;
 
         /// <summary>
-        /// Initialize max HDLC window size in receive that is restored after the connection is closed.
+        /// Initial maximum HDLC receive window size that is restored after the connection is closed.
         /// </summary>
-        private byte InitializeWindowSizeRX;
+        /// <remarks>
+        /// Defines the maximum information field size for receiving HDLC frames.
+        /// </remarks>
+        private UInt16 _initializeMaxInfoRX;
 
         /// <summary>
-        /// XML client don't throw exceptions. It serializes them as a default. Set value to true, if exceptions are thrown.
+        /// Initial maximum HDLC window size in transmission that is restored after the connection is closed.
         /// </summary>
+        /// <remarks>
+        /// Specifies the number of frames that can be transmitted before an acknowledgment is required.
+        /// </remarks>
+        private byte _initializeWindowSizeTX;
+
+        /// <summary>
+        /// Initial maximum HDLC window size in receive that is restored after the connection is closed.
+        /// </summary>
+        /// <remarks>
+        /// Specifies the number of frames that can be received before an acknowledgment must be sent.
+        /// </remarks>
+        private byte _initializeWindowSizeRX;
+
+        /// <summary>
+        /// Controls whether XML client throws exceptions or serializes them as default.
+        /// </summary>
+        /// <remarks>
+        /// When set to true, exceptions are thrown normally. When false (default),
+        /// exceptions are serialized to XML format for XML-based clients.
+        /// Useful for debugging and protocol analysis.
+        /// </remarks>
         protected bool throwExceptions;
 
         /// <summary>
-        /// DLMS settings.
+        /// Gets the DLMS settings object containing all communication parameters.
         /// </summary>
+        /// <value>
+        /// The settings object that maintains the state and configuration of the DLMS connection.
+        /// </value>
         public GXDLMSSettings Settings
         {
             get;
@@ -104,67 +144,107 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Manufacturer ID.
+        /// Gets or sets the manufacturer ID (FLAG ID).
         /// </summary>
+        /// <value>
+        /// A three-character string representing the manufacturer identifier.
+        /// </value>
+        /// <exception cref="ArgumentOutOfRangeException">
+        /// Thrown when the value is not null/empty and is not exactly 3 characters long.
+        /// </exception>
         /// <remarks>
-        /// Manufacturer ID (FLAG ID) is used for manucaturer depending functionality.
+        /// The manufacturer ID is used for manufacturer-specific functionality and must be
+        /// exactly 3 characters. This identifier is standardized by the DLMS User Association.
         /// </remarks>
         public string ManufacturerId
         {
             get
             {
-                return manufacturerId;
+                return _manufacturerId;
             }
             set
             {
                 if (!string.IsNullOrEmpty(value) && value.Length != 3)
                 {
-                    throw new ArgumentOutOfRangeException("Manufacturer ID is 3 chars long string");
+                    throw new ArgumentOutOfRangeException(Properties.Resources.ManufacturerIDIs3CharsLongString);
                 }
-                manufacturerId = value;
+                _manufacturerId = value;
             }
         }
 
-
-        private static Dictionary<ObjectType, Type> AvailableObjectTypes = new Dictionary<ObjectType, Type>();
+        /// <summary>
+        /// Dictionary of available COSEM object types.
+        /// </summary>
+        /// <remarks>
+        /// Maps ObjectType enumeration values to their corresponding .NET Type implementations.
+        /// Used internally for creating instances of DLMS objects.
+        /// </remarks>
+        private static Dictionary<ObjectType, Type> _availableObjectTypes = new Dictionary<ObjectType, Type>();
 
         /// <summary>
-        /// Static Constructor. This is called only once. Get available COSEM objects.
+        /// Static constructor. Initializes available COSEM object types.
         /// </summary>
+        /// <remarks>
+        /// This is called only once when the class is first loaded. It populates the
+        /// AvailableObjectTypes dictionary with all supported COSEM object implementations.
+        /// </remarks>
         static GXDLMSClient()
         {
-            GXDLMS.GetAvailableObjects(AvailableObjectTypes);
+            GXDLMS.GetAvailableObjects(_availableObjectTypes);
         }
 
         /// <summary>
-        /// Constructor.
+        /// Initializes a new instance of the <see cref="GXDLMSClient"/> class.
         /// </summary>
+        /// <remarks>
+        /// Creates a client with default settings using Logical Name referencing.
+        /// </remarks>
         public GXDLMSClient() : this(false)
         {
         }
 
         /// <summary>
-        /// Constructor
+        /// Initializes a new instance of the <see cref="GXDLMSClient"/> class.
         /// </summary>
-        /// <param name="useLogicalNameReferencing">Is Logical or short name referencing used.</param>
-        /// <param name="clientAddress">Client address. Default is 16 (0x10)</param>
-        /// <param name="serverAddress">Server ID. Default is 1.</param>
-        /// <param name="authentication">Authentication type. Default is None</param>
-        /// <param name="password">Password if authentication is used.</param>
-        /// <param name="interfaceType">Interface type. Default is general.</param>
+        /// <param name="useLogicalNameReferencing">
+        /// If true, uses Logical Name (LN) referencing; otherwise uses Short Name (SN) referencing.
+        /// </param>
+        /// <remarks>
+        /// Creates a client with the following default settings:
+        /// - Client address: 16 (0x10)
+        /// - Server address: 1
+        /// - Authentication: None
+        /// - Interface type: HDLC
+        /// </remarks>
         public GXDLMSClient(bool useLogicalNameReferencing) : this(useLogicalNameReferencing, 16, 1, Authentication.None, null, InterfaceType.HDLC)
         {
         }
 
         /// <summary>
-        /// Constructor
+        /// Initializes a new instance of the <see cref="GXDLMSClient"/> class with full configuration.
         /// </summary>
-        /// <param name="useLogicalNameReferencing">Is Logical or short name referencing used.</param>
-        /// <param name="clientAddress">Client address. Default is 16 (0x10)</param>
-        /// <param name="serverAddress">Server ID. Default is 1.</param>
-        /// <param name="authentication">Authentication type. Default is None</param>
-        /// <param name="password">Password if authentication is used.</param>
-        /// <param name="interfaceType">Interface type. Default is general.</param>
+        /// <param name="useLogicalNameReferencing">
+        /// If true, uses Logical Name (LN) referencing; otherwise uses Short Name (SN) referencing.
+        /// </param>
+        /// <param name="clientAddress">
+        /// The client address. Default is 16 (0x10). Valid range depends on addressing mode.
+        /// </param>
+        /// <param name="serverAddress">
+        /// The server address (meter address). Default is 1.
+        /// </param>
+        /// <param name="authentication">
+        /// The authentication type to use. Default is None.
+        /// </param>
+        /// <param name="password">
+        /// The password if authentication is used. For HLS, this is the shared secret.
+        /// </param>
+        /// <param name="interfaceType">
+        /// The communication interface type (HDLC, WRAPPER, etc.). Default is HDLC.
+        /// </param>
+        /// <remarks>
+        /// This constructor allows full customization of the client configuration.
+        /// The password is converted to ASCII bytes if provided as a string.
+        /// </remarks>
         public GXDLMSClient(bool useLogicalNameReferencing,
                             int clientAddress, int serverAddress, Authentication authentication,
                             string password, InterfaceType interfaceType)
@@ -184,9 +264,14 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Notify generated PDU.
+        /// Occurs when a PDU is generated for transmission.
         /// </summary>
-        public event PduEventHandler OnPdu
+        /// <remarks>
+        /// This event is raised whenever a Protocol Data Unit (PDU) is created,
+        /// allowing inspection or logging of the generated data before transmission.
+        /// Useful for debugging and protocol analysis.
+        /// </remarks>
+        public event Action<object, byte[]> OnPdu
         {
             add
             {
@@ -199,12 +284,15 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// This event is called when meter implemenets manufacturer spesific object.
+        /// Occurs when a manufacturer-specific object is encountered.
         /// </summary>
         /// <remarks>
-        /// The manufacturer spesific object must implement GXDLMSObject and IGXDLMSBase.
+        /// This event is raised when the client encounters an object that is not part of
+        /// the standard DLMS/COSEM specification. The event handler should create an instance
+        /// of a custom object that derives from GXDLMSObject and implements IGXDLMSBase.
+        /// This allows support for proprietary meter functionality.
         /// </remarks>
-        public event ObjectCreateEventHandler OnCustomObject
+        public event Func<int, byte, GXDLMSObject> OnCustomObject
         {
             add
             {
@@ -217,9 +305,14 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// This event is called when meter implemenets custom non DLMS PDU.
+        /// Occurs when a custom non-DLMS PDU is encountered.
         /// </summary>
-        public event CustomPduEventHandler OnCustomPdu
+        /// <remarks>
+        /// This event is raised when the client receives or sends a PDU that doesn't follow
+        /// the standard DLMS protocol format. This allows handling of proprietary protocols
+        /// or extensions.
+        /// </remarks>
+        public event Action<GXCustomPduArgs> OnCustomPdu
         {
             add
             {
@@ -232,21 +325,63 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Copy client settings.
+        /// Used to compress or decompress the data.
         /// </summary>
-        /// <param name="target"></param>
+        public event Action<GXCompressionArgs> OnCompression
+        {
+            add
+            {
+                Settings.compression += value;
+            }
+            remove
+            {
+                Settings.compression -= value;
+            }
+        }
+
+        /// <summary>
+        /// Gets or sets the compression options used for data transmission.
+        /// </summary>
+        public GXCompressionOptions CompressionOptions
+        {
+            get
+            {
+                return Settings.CompressionOptions;
+            }
+            set
+            {
+                if (value == null)
+                {
+                    throw new ArgumentNullException(nameof(CompressionOptions));
+                }
+                Settings.CompressionOptions = value;
+            }
+        }
+
+        /// <summary>
+        /// Copies all client settings to another client instance.
+        /// </summary>
+        /// <param name="target">The target client to copy settings to.</param>
+        /// <remarks>
+        /// This method performs a deep copy of all configuration settings including
+        /// authentication, addresses, security parameters, and object collections.
+        /// Useful when creating multiple clients with similar configurations.
+        /// </remarks>
         public void CopyTo(GXDLMSClient target)
         {
             Settings.CopyTo(target.Settings);
         }
 
-
         /// <summary>
-        /// List of available custom obis codes.
+        /// Gets or sets the collection of custom OBIS codes.
         /// </summary>
+        /// <value>
+        /// A collection of custom OBIS code definitions, or null if not used.
+        /// </value>
         /// <remarks>
-        /// This list is used when Association view is read from the meter and description of the object is needed.
-        /// If collection is not set description of object is empty.
+        /// This collection is used when reading the Association View from the meter
+        /// to provide descriptions for objects. Custom OBIS codes can define manufacturer-specific
+        /// or non-standard objects. If not set, descriptions for custom objects will be empty.
         /// </remarks>
         public GXObisCodeCollection CustomObisCodes
         {
@@ -255,8 +390,19 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Client address.
+        /// Gets or sets the client address.
         /// </summary>
+        /// <value>
+        /// The logical or physical client address used in communication.
+        /// </value>
+        /// <remarks>
+        /// The client address identifies this client to the server (meter).
+        /// The valid range and format depend on the addressing mode:
+        /// - One-byte addressing: 0-127
+        /// - Two-byte addressing: 0-16383
+        /// - Four-byte addressing: logical and physical address combination
+        /// Default value is typically 16 (0x10) for public clients.
+        /// </remarks>
         public int ClientAddress
         {
             get
@@ -270,10 +416,17 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Standard says that Time zone is from normal time to UTC in minutes.
-        /// If meter is configured to use UTC time (UTC to normal time) set this to true.
-        /// Example. Italy, Saudi Arabia and India standards are using UTC time zone, not DLMS standard time zone.
+        /// Gets or sets a value indicating whether to use UTC to normal time conversion.
         /// </summary>
+        /// <value>
+        /// true if the meter uses UTC time zone (UTC to normal time); otherwise, false (normal time to UTC).
+        /// </value>
+        /// <remarks>
+        /// The DLMS standard specifies that time zone is from normal time to UTC in minutes.
+        /// However, some meters (e.g., Italy, Saudi Arabia, India) use UTC time zone instead.
+        /// Set this to true for meters that are configured to use UTC time zone.
+        /// This affects how date/time values are interpreted and converted.
+        /// </remarks>
         public bool UseUtc2NormalTime
         {
             get
@@ -287,11 +440,16 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Expected Invocation (Frame) counter value.
+        /// Gets or sets the expected invocation (frame) counter value.
         /// </summary>
+        /// <value>
+        /// The expected invocation counter value. Set to 0 to disable validation.
+        /// </value>
         /// <remarks>
-        /// If this value is set ciphered PDUs that are using smaller invocation counter values are rejected.
-        /// Invocation counter value is not validate if value is zero.
+        /// When using ciphered communication, the invocation counter ensures replay protection.
+        /// If this value is set to a non-zero value, any received ciphered PDU with an
+        /// invocation counter lower than this value will be rejected. Setting to 0 disables
+        /// this validation. The counter automatically increments with each secured message.
         /// </remarks>
         public UInt64 ExpectedInvocationCounter
         {
@@ -306,8 +464,17 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Some meters expect that Invocation Counter is increased for GMAC Authentication when connection is established.
+        /// Gets or sets a value indicating whether to increase invocation counter for GMAC authentication.
         /// </summary>
+        /// <value>
+        /// true to increase the invocation counter when establishing connection with GMAC authentication;
+        /// otherwise, false.
+        /// </value>
+        /// <remarks>
+        /// Some meters expect that the invocation counter is increased when using GMAC (Galois Message
+        /// Authentication Code) authentication during connection establishment. This behavior varies
+        /// by manufacturer. Set this property based on the specific meter requirements.
+        /// </remarks>
         public bool IncreaseInvocationCounterForGMacAuthentication
         {
             get
@@ -321,8 +488,17 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Skipped date time fields. This value can be used if meter can't handle deviation or status.
+        /// Gets or sets the date/time fields to skip during serialization.
         /// </summary>
+        /// <value>
+        /// A combination of <see cref="DateTimeSkips"/> flags indicating which fields to skip.
+        /// </value>
+        /// <remarks>
+        /// Some meters cannot handle certain date/time fields such as deviation or status.
+        /// Use this property to skip problematic fields during date/time value encoding.
+        /// Common scenarios include meters that don't support daylight saving time deviation
+        /// or clock status flags.
+        /// </remarks>
         public DateTimeSkips DateTimeSkips
         {
             get
@@ -335,12 +511,15 @@ namespace Gurux.DLMS
             }
         }
 
-
         /// <summary>
-        /// Standard says that Time zone is from normal time to UTC in minutes.
-        /// If meter is configured to use UTC time (UTC to normal time) set this to true.
-        /// Example. Italy, Saudi Arabia and India standards are using UTC time zone, not DLMS standard time zone.
+        /// Gets or sets a value indicating whether to use UTC to normal time conversion.
         /// </summary>
+        /// <value>
+        /// true if the meter uses UTC time zone; otherwise, false.
+        /// </value>
+        /// <remarks>
+        /// This property is deprecated. Use <see cref="UseUtc2NormalTime"/> instead.
+        /// </remarks>
         [Obsolete("Use UseUtc2NormalTime instead.")]
         public bool UtcTimeZone
         {
@@ -355,8 +534,16 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Used standard.
+        /// Gets or sets the DLMS standard version being used.
         /// </summary>
+        /// <value>
+        /// The DLMS standard (e.g., DLMS, India, Italy, SaudiArabia).
+        /// </value>
+        /// <remarks>
+        /// Different countries and regions may have specific variations or extensions
+        /// to the base DLMS/COSEM standard. This property allows the client to adapt
+        /// to these variations, particularly for date/time handling and specific OBIS codes.
+        /// </remarks>
         public Standard Standard
         {
             get
@@ -370,10 +557,16 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Force that data is always sent as blocks.
+        /// Gets or sets a value indicating whether to force data to always be sent as blocks.
         /// </summary>
+        /// <value>
+        /// true to force all data transmission in blocks; otherwise, false.
+        /// </value>
         /// <remarks>
-        /// Some meters can handle only blocks. This property is used to force send all data in blocks.
+        /// Some meters can only handle data in block transfer mode, even for small amounts of data.
+        /// Setting this property to true forces the client to use block transfer for all data,
+        /// regardless of size. This is useful for testing or working with meters that have
+        /// strict requirements.
         /// </remarks>
         public bool ForceToBlocks
         {
@@ -388,8 +581,16 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Quality of service.
+        /// Gets or sets the quality of service parameter.
         /// </summary>
+        /// <value>
+        /// The quality of service value (0-255). Default is 0.
+        /// </value>
+        /// <remarks>
+        /// Quality of Service (QoS) is used in some communication protocols to
+        /// prioritize traffic or specify delivery requirements. The meaning and
+        /// usage depend on the specific protocol and meter implementation.
+        /// </remarks>
         [DefaultValue(0)]
         public byte QualityOfService
         {
@@ -404,10 +605,18 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// User id is the identifier of the user.
+        /// Gets or sets the user identifier.
         /// </summary>
+        /// <value>
+        /// The user ID (0-255), or -1 if not used. Default is -1.
+        /// </value>
+        /// <exception cref="ArgumentOutOfRangeException">
+        /// Thrown when the value is less than -1 or greater than 255.
+        /// </exception>
         /// <remarks>
-        /// This value is used if user list on Association LN is used.
+        /// The user ID is used when the Association LN object has a user list configured.
+        /// It identifies which user (authentication context) is being used for the connection.
+        /// Value -1 indicates that user ID is not used.
         /// </remarks>
         [DefaultValue(-1)]
         public int UserId
@@ -420,15 +629,23 @@ namespace Gurux.DLMS
             {
                 if (value < -1 || value > 255)
                 {
-                    throw new ArgumentOutOfRangeException("Invalid user Id.");
+                    throw new ArgumentOutOfRangeException(Properties.Resources.InvalidUserId);
                 }
                 Settings.UserId = value;
             }
         }
 
         /// <summary>
-        /// Server address.
+        /// Gets or sets the server (meter) address.
         /// </summary>
+        /// <value>
+        /// The logical or physical server address.
+        /// </value>
+        /// <remarks>
+        /// The server address identifies the target device (meter) in communication.
+        /// The format depends on the addressing mode and can include logical and
+        /// physical address components. Default is typically 1 for single-meter scenarios.
+        /// </remarks>
         public int ServerAddress
         {
             get
@@ -442,8 +659,19 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Size of server address.
+        /// Gets or sets the size of the server address in bytes.
         /// </summary>
+        /// <value>
+        /// The number of bytes used for the server address (1, 2, or 4).
+        /// </value>
+        /// <remarks>
+        /// This property defines how many bytes are used to encode the server address
+        /// in the HDLC frame. Common values:
+        /// - 1 byte: Simple addressing (0-127)
+        /// - 2 bytes: Extended addressing (0-16383)
+        /// - 4 bytes: Full logical and physical addressing
+        /// The value is typically auto-detected based on the addressing mode.
+        /// </remarks>
         public byte ServerAddressSize
         {
             get
@@ -457,7 +685,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        ///  Source system title.
+        /// Gets the remote system title used for incoming ciphered messages and GMAC authentication.
         /// </summary>
         /// <remarks>
         /// Meter returns system title when ciphered connection is made or GMAC authentication is used.
@@ -471,12 +699,12 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// DLMS version number.
+        /// Gets the DLMS application protocol version proposed or negotiated for the association.
         /// </summary>
         /// <remarks>
         /// Gurux DLMS component supports DLMS version number 6.
         /// </remarks>
-        /// <seealso cref="SNRMRequest"/>
+        /// <seealso cref="SNRMRequest()"/>
         [DefaultValue(6)]
         public byte DLMSVersion
         {
@@ -487,7 +715,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Retrieves the maximum size of PDU receiver.
+        /// Gets or sets the maximum DLMS PDU length, in bytes, that the client accepts.
         /// </summary>
         /// <remarks>
         /// PDU size tells maximum size of PDU packet.
@@ -511,7 +739,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Maximum GBT window size.
+        /// Gets or sets the number of general block transfer blocks allowed before an acknowledgment.
         /// </summary>
         [DefaultValue(1)]
         public byte GbtWindowSize
@@ -527,7 +755,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Determines, whether Logical, or Short name, referencing is used.
+        /// Gets or sets whether objects are addressed by logical name (true) or short name (false).
         /// </summary>
         /// <remarks>
         /// Referencing depends on the device to communicate with.
@@ -549,7 +777,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Client to Server custom challenge.
+        /// Gets or sets a fixed client-to-server authentication challenge, or null to generate one automatically.
         /// </summary>
         /// <remarks>
         /// This is for debugging purposes. Reset custom challenge settings CtoSChallenge to null.
@@ -568,7 +796,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Retrieves the password that is used in communication.
+        /// Gets or sets the password or shared secret used by the selected authentication mechanism.
         /// </summary>
         /// <remarks>
         /// If authentication is set to none, password is not used.
@@ -588,7 +816,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// When connection is made client tells what kind of services it want's to use.
+        /// Gets or sets the DLMS services and capabilities proposed when establishing an association.
         /// </summary>
         public Conformance ProposedConformance
         {
@@ -603,7 +831,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Functionality what server can offer.
+        /// Gets or sets the DLMS services and capabilities agreed with the server.
         /// </summary>
         public Conformance NegotiatedConformance
         {
@@ -618,7 +846,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Protocol version.
+        /// Gets or sets the association control protocol version bit string.
         /// </summary>
         public string ProtocolVersion
         {
@@ -633,7 +861,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Retrieves the authentication used in communicating with the device.
+        /// Gets or sets the authentication mechanism used when establishing an association.
         /// </summary>
         /// <remarks>
         /// By default authentication is not used. If authentication is used,
@@ -661,7 +889,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Challenge Size.
+        /// Gets or sets the authentication challenge length in bytes, or zero to use the generated default size.
         /// </summary>
         /// <remarks>
         /// Random challenge is used if value is zero.
@@ -679,9 +907,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Set starting block index in HDLC framing.
-        /// Default is One based, but some meters use Zero based value.
-        /// Usually this is not used.
+        /// Gets or sets the first application block number; the default is 1, while some meters require 0.
         /// </summary>
         public UInt32 StartingBlockIndex
         {
@@ -697,7 +923,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Used priority in HDLC framing.
+        /// Gets or sets the priority encoded in the xDLMS invocation identifier.
         /// </summary>
         public Priority Priority
         {
@@ -712,7 +938,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Used service class in HDLC framing.
+        /// Gets or sets whether xDLMS requests use confirmed or unconfirmed service.
         /// </summary>
         public ServiceClass ServiceClass
         {
@@ -727,7 +953,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Invoke ID.
+        /// Gets or sets the invocation identifier used to correlate xDLMS requests and responses.
         /// </summary>
         public byte InvokeID
         {
@@ -742,7 +968,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Auto increase Invoke ID.
+        /// Gets or sets whether the invocation identifier advances automatically for new requests.
         /// </summary>
         [DefaultValue(false)]
         public bool AutoIncreaseInvokeID
@@ -758,7 +984,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Determines the type of the connection
+        /// Gets or sets the transport framing used to exchange DLMS messages with the device.
         /// </summary>
         /// <remarks>
         /// All DLMS meters do not support the IEC 62056-47 standard.
@@ -778,7 +1004,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Is pre-established connection used.
+        /// Gets whether an existing association is used without AARQ or release messages.
         /// </summary>
         /// <remarks>
         /// AARQ or release messages are not used with pre-established connections.
@@ -793,19 +1019,19 @@ namespace Gurux.DLMS
 
 
         /// <summary>
-        /// HDLC connection settings.
+        /// Gets the HDLC information field lengths and window sizes.
         /// </summary>
         [Obsolete("Use HdlcSettings instead.")]
-        public GXDLMSLimits Limits
+        public GXHdlcSettings Limits
         {
             get
             {
-                return (GXDLMSLimits)Settings.Hdlc;
+                return (GXHdlcSettings)Settings.Hdlc;
             }
         }
 
         /// <summary>
-        /// HDLC connection settings.
+        /// Gets the HDLC information field lengths and window sizes.
         /// </summary>
         public GXHdlcSettings HdlcSettings
         {
@@ -816,7 +1042,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// PLC settings.
+        /// Gets the PLC addressing and transport settings.
         /// </summary>
         public GXPlcSettings Plc
         {
@@ -827,7 +1053,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// M-Bus settings.
+        /// Gets the M-Bus transport settings.
         /// </summary>
         public GXMBusSettings MBus
         {
@@ -838,7 +1064,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// PDU settings.
+        /// Gets the settings used for DLMS PDUs transmitted without transport framing.
         /// </summary>
         public GXPduSettings Pdu
         {
@@ -849,7 +1075,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// CoAP settings.
+        /// Gets the CoAP transport settings.
         /// </summary>
         public GXCoAPSettings Coap
         {
@@ -861,7 +1087,7 @@ namespace Gurux.DLMS
 
 
         /// <summary>
-        /// Gateway settings.
+        /// Gets or sets the gateway header settings used to address a downstream device.
         /// </summary>
         public GXDLMSGateway Gateway
         {
@@ -876,7 +1102,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Is data send as a broadcast or unicast.
+        /// Gets or sets whether outgoing messages use broadcast protection and addressing.
         /// </summary>
         public bool Broacast
         {
@@ -891,7 +1117,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Connection state to the meter.
+        /// Gets the current link and application association state.
         /// </summary>
         public ConnectionState ConnectionState
         {
@@ -947,11 +1173,13 @@ namespace Gurux.DLMS
         {
             //Save default values.
             Settings.Closing = false;
-            InitializeMaxInfoTX = HdlcSettings.MaxInfoTX;
-            InitializeMaxInfoRX = HdlcSettings.MaxInfoRX;
-            InitializeWindowSizeTX = HdlcSettings.WindowSizeTX;
-            InitializeWindowSizeRX = HdlcSettings.WindowSizeRX;
+            _initializeMaxInfoTX = HdlcSettings.MaxInfoTX;
+            _initializeMaxInfoRX = HdlcSettings.MaxInfoRX;
+            _initializeWindowSizeTX = HdlcSettings.WindowSizeTX;
+            _initializeWindowSizeRX = HdlcSettings.WindowSizeRX;
             Settings.Connected = ConnectionState.None;
+            Settings.PendingSignedResponse = false;
+            Settings.SignedResponseRequirements.Clear();
             IsAuthenticationRequired = false;
             Settings.ResetFrameSequence();
             // SNRM request is not used for all communication channels.
@@ -980,10 +1208,10 @@ namespace Gurux.DLMS
             // If custom HDLC parameters are used.
             if (InterfaceType != InterfaceType.PlcHdlc &&
                 (forceParameters ||
-                GXDLMSLimitsDefault.DefaultMaxInfoTX != maxInfoTX ||
-                GXDLMSLimitsDefault.DefaultMaxInfoRX != maxInfoRX ||
-                GXDLMSLimitsDefault.DefaultWindowSizeTX != HdlcSettings.WindowSizeTX ||
-                GXDLMSLimitsDefault.DefaultWindowSizeRX != HdlcSettings.WindowSizeRX))
+                GXHdlcSettingsDefault.DefaultMaxInfoTX != maxInfoTX ||
+                GXHdlcSettingsDefault.DefaultMaxInfoRX != maxInfoRX ||
+                GXHdlcSettingsDefault.DefaultWindowSizeTX != HdlcSettings.WindowSizeTX ||
+                GXHdlcSettingsDefault.DefaultWindowSizeRX != HdlcSettings.WindowSizeRX))
             {
                 data.SetUInt8((byte)HDLCInfo.MaxInfoTX);
                 GXDLMS.AppendHdlcParameter(data, (UInt16)maxInfoTX);
@@ -1013,7 +1241,7 @@ namespace Gurux.DLMS
         /// </summary>
         /// <remarks>
         /// </remarks>
-        /// <param name="data"></param>
+        /// <param name="data">Received response bytes.</param>
         /// <seealso cref="ParseUAResponse"/>
         public void ParseUAResponse(GXByteBuffer data)
         {
@@ -1040,12 +1268,12 @@ namespace Gurux.DLMS
             }
             if (ProposedConformance == 0)
             {
-                throw new Exception("Invalid conformance.");
+                throw new Exception(Properties.Resources.InvalidConformance);
             }
             //Save default values.
             Settings.Closing = false;
-            InitializePduSize = MaxReceivePDUSize;
-            InitializeChallenge = Settings.CtoSChallenge;
+            _initializePduSize = MaxReceivePDUSize;
+            _initializeChallenge = Settings.CtoSChallenge;
             Settings.NegotiatedConformance = (Conformance)0;
             Settings.ResetBlockIndex();
             Settings.ServerPublicKeyCertificate = null;
@@ -1095,7 +1323,7 @@ namespace Gurux.DLMS
         /// <summary>
         /// Parses the AARE response.
         /// </summary>
-        /// <param name="reply"></param>
+        /// <param name="reply">Received response data.</param>
         /// <remarks>
         /// Parse method will update the following data:
         /// <ul>
@@ -1107,40 +1335,42 @@ namespace Gurux.DLMS
         /// LNSettings or SNSettings will be updated, depending on the referencing,
         /// Logical name or Short name.
         /// </remarks>
-        /// <returns>The AARE response</returns>
         /// <seealso cref="AARQRequest"/>
         /// <seealso cref="UseLogicalNameReferencing"/>
         /// <seealso cref="DLMSVersion"/>
         /// <seealso cref="MaxReceivePDUSize"/>
         public void ParseAAREResponse(GXByteBuffer reply)
         {
-            try
+            object result = GXAPDU.ParsePDU(Settings, Settings.Cipher, reply, null, _manufacturerId);
+            if (result is ExceptionServiceError serviceError && serviceError != ExceptionServiceError.None)
             {
-                IsAuthenticationRequired = (SourceDiagnostic)GXAPDU.ParsePDU(Settings, Settings.Cipher, reply, null) == SourceDiagnostic.AuthenticationRequired;
-                if (IsAuthenticationRequired)
-                {
-                    System.Diagnostics.Debug.WriteLine("Authentication is required.");
-                }
-                else
-                {
-                    Settings.Connected |= ConnectionState.Dlms;
-                }
-                System.Diagnostics.Debug.WriteLine("- Server max PDU size is " + MaxReceivePDUSize);
-                if (DLMSVersion != 6)
-                {
-                    throw new GXDLMSException("Invalid DLMS version number.");
-                }
+                throw new GXDLMSExceptionResponse(ExceptionStateError.ServiceNotAllowed,
+                    serviceError, Settings.ExpectedInvocationCounter);
             }
-            catch (OutOfMemoryException)
+            if (Settings.LastInitiateCommand != Command.InitiateResponse || Settings.AssociationFields != 7)
             {
-                throw new Exception("Frame is not fully received.");
+                throw new GXDLMSException(Properties.Resources.AssociationResponseIsMissingRequiredFields);
+            }
+            IsAuthenticationRequired = Convert.ToInt32(result) == (int)SourceDiagnostic.AuthenticationRequired;
+            if (IsAuthenticationRequired)
+            {
+                System.Diagnostics.Debug.WriteLine("Authentication is required.");
+            }
+            else
+            {
+                Settings.Connected |= ConnectionState.Dlms;
+            }
+            System.Diagnostics.Debug.WriteLine("- Server max PDU size is " + MaxReceivePDUSize);
+            if (DLMSVersion != 6)
+            {
+                throw new GXDLMSException(Properties.Resources.InvalidDLMSVersionNumber);
             }
         }
 
         /// <summary>
-        /// Is authentication Required.
+        /// Gets whether the association requires completion of high-level authentication.
         /// </summary>
-        /// <seealso cref="GetApplicationAssociationRequest"/>
+        /// <seealso cref="GetApplicationAssociationRequest()"/>
         /// <seealso cref="ParseApplicationAssociationResponse"/>
         public bool IsAuthenticationRequired
         {
@@ -1151,7 +1381,7 @@ namespace Gurux.DLMS
         /// <summary>
         /// Get challenge request if HLS authentication is used.
         /// </summary>
-        /// <returns></returns>
+        /// <returns>Frames containing the HLS authentication request.</returns>
         /// <seealso cref="IsAuthenticationRequired"/>
         /// <seealso cref="ParseApplicationAssociationResponse"/>
         public byte[][] GetApplicationAssociationRequest()
@@ -1162,21 +1392,22 @@ namespace Gurux.DLMS
         /// <summary>
         /// Get challenge request if HLS authentication is used.
         /// </summary>
-        /// <returns></returns>
+        /// <returns>Frames containing the HLS authentication request.</returns>
         /// <seealso cref="IsAuthenticationRequired"/>
         /// <seealso cref="ParseApplicationAssociationResponse"/>
+        /// <param name="ln">Logical name of the association or object to read.</param>
         public byte[][] GetApplicationAssociationRequest(string ln)
         {
             if (Settings.Authentication != Authentication.HighECDSA &&
                 Settings.Authentication != Authentication.HighGMAC &&
                     (Settings.Password == null || Settings.Password.Length == 0))
             {
-                throw new ArgumentException("Password is invalid.");
+                throw new ArgumentException(Properties.Resources.PasswordIsInvalid);
             }
             Settings.ResetBlockIndex();
             byte[] challenge;
             //Count challenge for Landis+Gyr. L+G is using custom way to count the challenge.
-            if (manufacturerId == "LGZ" && Settings.Authentication == Enums.Authentication.High)
+            if (_manufacturerId == "LGZ" && Settings.Authentication == Enums.Authentication.High)
             {
                 challenge = EncryptLandisGyrHighLevelAuthentication(Settings.Password, Settings.StoCChallenge);
                 if (UseLogicalNameReferencing)
@@ -1254,13 +1485,13 @@ namespace Gurux.DLMS
         /// <summary>
         /// Parse server's challenge if HLS authentication is used.
         /// </summary>
-        /// <param name="reply"></param>
+        /// <param name="reply">Received response data.</param>
         /// <seealso cref="IsAuthenticationRequired"/>
-        /// <seealso cref="GetApplicationAssociationRequest"/>
+        /// <seealso cref="GetApplicationAssociationRequest()"/>
         public void ParseApplicationAssociationResponse(GXByteBuffer reply)
         {
             //Landis+Gyr is not returning StoC.
-            if (manufacturerId == "LGZ" && Settings.Authentication == Enums.Authentication.High)
+            if (_manufacturerId == "LGZ" && Settings.Authentication == Enums.Authentication.High)
             {
                 Settings.Connected |= ConnectionState.Dlms;
             }
@@ -1278,7 +1509,7 @@ namespace Gurux.DLMS
 #if !WINDOWS_UWP
                         if (Settings.Cipher.Equals(new KeyValuePair<byte[], byte[]>()))
                         {
-                            throw new ArgumentNullException("SigningKeyPair is empty.");
+                            throw new ArgumentNullException(Properties.Resources.SigningKeyPairIsEmpty);
                         }
                         GXByteBuffer tmp2 = new GXByteBuffer();
                         tmp2.Set(Settings.SourceSystemTitle);
@@ -1322,7 +1553,8 @@ namespace Gurux.DLMS
                 if (!equals)
                 {
                     Settings.Connected &= ~ConnectionState.Dlms;
-                    throw new GXDLMSException("Invalid password. Server to Client challenge do not match.");
+                    throw new GXDLMSException(AssociationResult.PermanentRejected,
+                        SourceDiagnostic.AuthenticationFailure);
                 }
             }
         }
@@ -1343,13 +1575,17 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// If protected release is used release is including a ciphered xDLMS Initiate request.
+        /// Gets or sets whether an association release includes a protected xDLMS initiate request.
         /// </summary>
+        /// <remarks>
+        /// New DLMS Conformance Tests tests expect protected release.
+        /// It's not optional anymore.
+        /// </remarks>
         public bool UseProtectedRelease
         {
             get;
             set;
-        }
+        } = true;
 
         /// <summary>
         /// Generates a request to release the connection.
@@ -1364,6 +1600,7 @@ namespace Gurux.DLMS
         /// Generates a request to release the connection.
         /// </summary>
         /// <returns>Release request, as byte array.</returns>
+        /// <param name="force">Whether to generate the request even if the connection is not established.</param>
         public byte[][] ReleaseRequest(bool force)
         {
             if (PreEstablishedConnection)
@@ -1377,8 +1614,10 @@ namespace Gurux.DLMS
             {
                 return null;
             }
+            _releasePduSize = Settings.MaxPduSize;
+            _releaseConformance = Settings.NegotiatedConformance;
             GXByteBuffer buff = new GXByteBuffer();
-            if (!UseProtectedRelease)
+            if (!UseProtectedRelease || Settings.Cipher.Security == Security.None)
             {
                 buff.SetUInt8(3);
                 buff.SetUInt8(0x80);
@@ -1393,7 +1632,7 @@ namespace Gurux.DLMS
                 buff.SetUInt8(01);
                 buff.SetUInt8(00);
                 //Restore default PDU size for the release.
-                MaxReceivePDUSize = InitializePduSize;
+                MaxReceivePDUSize = _initializePduSize;
                 Settings.NegotiatedConformance = Settings.ProposedConformance;
                 GXAPDU.GenerateUserInformation(Settings, Settings.Cipher, null, buff);
                 //Increase IC.
@@ -1416,8 +1655,8 @@ namespace Gurux.DLMS
             Settings.Connected &= ~ConnectionState.Dlms;
             Settings.Closing = true;
             //Restore default values.
-            MaxReceivePDUSize = InitializePduSize;
-            Settings.CtoSChallenge = InitializeChallenge;
+            MaxReceivePDUSize = _initializePduSize;
+            Settings.CtoSChallenge = _initializeChallenge;
             return reply;
         }
 
@@ -1430,34 +1669,53 @@ namespace Gurux.DLMS
             value.Position = 0;
             if (value.GetUInt8() != (byte)Command.ReleaseResponse)
             {
-                throw new ArgumentException("Invalid release response.");
+                throw new ArgumentException(Properties.Resources.InvalidReleaseResponse);
             }
-            if (value.Available < GXCommon.GetObjectCount(value))
+            int length = GXCommon.GetObjectCount(value);
+            if (length != value.Available)
             {
-                throw new OutOfMemoryException();
+                throw new ArgumentException(Properties.Resources.InvalidReleaseResponseLength);
             }
-            //BerType
-            if (value.GetUInt8() != 0x80)
+            if (value.Available != 0 && value.GetUInt8(value.Position) == 0x80)
             {
-                throw new ArgumentException("Invalid release response.");
+                value.GetUInt8();
+                if (GXCommon.GetObjectCount(value) != 1)
+                {
+                    throw new ArgumentException(Properties.Resources.InvalidReleaseResponseReason);
+                }
+                byte reason = value.GetUInt8();
+                if (!Enum.IsDefined(typeof(ReleaseResponseReason), (ReleaseResponseReason)reason))
+                {
+                    throw new ArgumentException(Properties.Resources.InvalidReleaseResponseReason);
+                }
             }
-            //Len.
-            value.GetUInt8();
             if (value.Available != 0)
             {
-                if (value.GetUInt8() != 0xBE)
+                if (value.GetUInt8(value.Position) != 0xBE)
                 {
-                    throw new ArgumentException("Invalid release response.");
+                    throw new ArgumentException(Properties.Resources.InvalidReleaseResponse);
                 }
-                UInt16 pduSize = Settings.MaxPduSize;
-                GXAPDU.ParsePDU2(Settings, Settings.Cipher, value, null);
-                if (InitializePduSize != Settings.MaxPduSize)
+                UInt16 expectedPduSize = _releasePduSize ?? Settings.MaxPduSize;
+                Conformance expectedConformance = _releaseConformance ?? Settings.NegotiatedConformance;
+                value.GetUInt8();
+                ExceptionServiceError error = GXAPDU.ParseUserInformation(Settings, Settings.Cipher, value, null,
+                    Settings.Cipher != null && Settings.Cipher.Security != Security.None);
+                if (error != ExceptionServiceError.None)
                 {
-                    throw new ArgumentException("Invalid release response.");
+                    throw new GXDLMSExceptionResponse(ExceptionStateError.ServiceNotAllowed,
+                        error, Settings.ExpectedInvocationCounter);
                 }
-                if (Settings.ProposedConformance != Settings.NegotiatedConformance)
+                if (Settings.LastInitiateCommand != Command.InitiateResponse)
                 {
-                    throw new ArgumentException("Invalid release response.");
+                    throw new ArgumentException(Properties.Resources.InvalidReleaseResponseInitiateService);
+                }
+                if (expectedPduSize != Settings.MaxPduSize)
+                {
+                    throw new ArgumentException(Properties.Resources.InvalidReleaseResponse);
+                }
+                if (expectedConformance != Settings.NegotiatedConformance)
+                {
+                    throw new ArgumentException(Properties.Resources.InvalidReleaseResponse);
                 }
             }
         }
@@ -1475,6 +1733,7 @@ namespace Gurux.DLMS
         /// Generates a disconnect request.
         /// </summary>
         /// <returns>Disconnected request, as byte array.</returns>
+        /// <param name="force">Whether to generate the request even if the connection is not established.</param>
         public byte[] DisconnectRequest(bool force)
         {
             if (!force && Settings.Connected == ConnectionState.None)
@@ -1500,14 +1759,16 @@ namespace Gurux.DLMS
             if (GXDLMS.UseHdlc(Settings.InterfaceType))
             {
                 //Restore default HDLC values.
-                HdlcSettings.MaxInfoTX = InitializeMaxInfoTX;
-                HdlcSettings.MaxInfoRX = InitializeMaxInfoRX;
-                HdlcSettings.WindowSizeTX = InitializeWindowSizeTX;
-                HdlcSettings.WindowSizeRX = InitializeWindowSizeRX;
+                HdlcSettings.MaxInfoTX = _initializeMaxInfoTX;
+                HdlcSettings.MaxInfoRX = _initializeMaxInfoRX;
+                HdlcSettings.WindowSizeTX = _initializeWindowSizeTX;
+                HdlcSettings.WindowSizeRX = _initializeWindowSizeRX;
             }
             //Restore default values.
-            MaxReceivePDUSize = InitializePduSize;
+            MaxReceivePDUSize = _initializePduSize;
             Settings.Connected = ConnectionState.None;
+            Settings.PendingSignedResponse = false;
+            Settings.SignedResponseRequirements.Clear();
             Settings.ResetFrameSequence();
             Settings.Closing = true;
             return ret;
@@ -1516,55 +1777,61 @@ namespace Gurux.DLMS
         /// <summary>
         /// Returns object types.
         /// </summary>
-        /// <returns></returns>
+        /// <returns>CLR types implementing the supported COSEM interface classes.</returns>
         /// <remarks>
         /// This can be used with serialization.
         /// </remarks>
         public static Type[] GetObjectTypes()
         {
-            return GXDLMS.GetObjectTypes(AvailableObjectTypes);
+            return GXDLMS.GetObjectTypes(_availableObjectTypes);
         }
 
         /// <summary>
         /// Returns object types and version numbers.
         /// </summary>
-        /// <returns></returns>
+        /// <returns>Supported COSEM interface classes paired with their version numbers.</returns>
         /// <remarks>
         /// This can be used with serialization.
         /// </remarks>
         public static KeyValuePair<ObjectType, int>[] GetObjectTypes2()
         {
-            return GXDLMS.GetObjectTypes2(AvailableObjectTypes);
+            return GXDLMS.GetObjectTypes2(_availableObjectTypes);
         }
 
         /// <summary>
-        /// Reserved for internal use.
+        /// Creates and populates a COSEM object from an association view entry.
         /// </summary>
         /// <param name="ClassID">Class ID.</param>
         /// <param name="Version">Object version.</param>
         /// <param name="BaseName">Short name.</param>
         /// <param name="LN">Logical name.</param>
         /// <param name="AccessRights">Access rights.</param>
-        /// <returns></returns>
+        /// <returns>The COSEM object populated from the association view entry.</returns>
+        /// <param name="lnVersion">Logical name association version.</param>
+        /// <param name="settings">DLMS communication settings.</param>
         internal static GXDLMSObject CreateDLMSObject(GXDLMSSettings settings, int ClassID, object Version, int BaseName, object LN, object AccessRights, int lnVersion)
         {
             ObjectType type = (ObjectType)ClassID;
-            GXDLMSObject obj = GXDLMS.CreateObject(settings, (int)type, Convert.ToByte(Version), AvailableObjectTypes);
+            GXDLMSObject obj = GXDLMS.CreateObject(settings, (int)type, Convert.ToByte(Version), _availableObjectTypes);
             UpdateObjectData(obj, type, Version, BaseName, LN, AccessRights, lnVersion);
             return obj;
         }
 
         /// <summary>
-        /// Reserved for internal use.
+        /// Decodes the association view and filters unsupported or inactive objects.
         /// </summary>
-        GXDLMSObjectCollection ParseSNObjects(GXByteBuffer buff, bool onlyKnownObjects, bool ignoreInactiveObjects)
+        /// <param name="buff">Encoded association view.</param>
+        /// <param name="onlyKnownObjects">Whether to omit unsupported object types.</param>
+        /// <param name="ignoreInactiveObjects">Whether to omit objects with an inactive logical name.</param>
+        /// <returns>Objects retained from the association view.</returns>
+        private GXDLMSObjectCollection ParseSNObjects(GXByteBuffer buff, bool onlyKnownObjects, bool ignoreInactiveObjects)
         {
             //Get array tag.
             byte size = buff.GetUInt8();
             //Check that data is in the array
             if (size != 0x01)
             {
-                throw new GXDLMSException("Invalid response.");
+                throw new GXDLMSException(Properties.Resources.InvalidResponse);
             }
             GXDLMSObjectCollection items = new GXDLMSObjectCollection(this);
             long cnt = GXCommon.GetObjectCount(buff);
@@ -1576,25 +1843,16 @@ namespace Gurux.DLMS
                 {
                     break;
                 }
-                object tmp = GXCommon.GetData(Settings, buff, info);
-                List<object> objects;
-                if (tmp is List<object>)
-                {
-                    objects = (List<object>)tmp;
-                }
-                else
-                {
-                    objects = new List<object>((object[])tmp);
-                }
+                GXStructure objects = (GXStructure)GXCommon.GetData(Settings, buff, info);
                 info.Clear();
                 if (objects.Count != 4)
                 {
-                    throw new GXDLMSException("Invalid structure format.");
+                    throw new GXDLMSException(Properties.Resources.InvalidStructureFormat);
                 }
                 int ot = Convert.ToUInt16(objects[1]);
                 int baseName = Convert.ToInt32(objects[0]) & 0xFFFF;
                 int version = Convert.ToByte(objects[2]);
-                if (!onlyKnownObjects || AvailableObjectTypes.ContainsKey((ObjectType)ot))
+                if (!onlyKnownObjects || _availableObjectTypes.ContainsKey((ObjectType)ot))
                 {
                     GXDLMSObject comp = CreateDLMSObject(Settings, ot, objects[2], baseName, objects[3], null, 2);
                     if (comp != null)
@@ -1622,14 +1880,15 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Reserved for internal use.
+        /// Updates a COSEM object's identity, version and access rights from an association view entry.
         /// </summary>
-        /// <param name="objectType"></param>
-        /// <param name="version"></param>
-        /// <param name="baseName"></param>
-        /// <param name="logicalName"></param>
-        /// <param name="accessRights"></param>
-        /// <param name="lnVersion"></param>
+        /// <param name="objectType">The COSEM interface class identifier.</param>
+        /// <param name="version">The COSEM interface class version.</param>
+        /// <param name="baseName">The object's short name base address.</param>
+        /// <param name="logicalName">The object's six-byte logical name.</param>
+        /// <param name="accessRights">The encoded attribute and method access rights from the association view.</param>
+        /// <param name="lnVersion">The logical name association version governing access rights decoding.</param>
+        /// <param name="obj">COSEM object to update.</param>
         internal static void UpdateObjectData(
             GXDLMSObject obj,
             ObjectType objectType,
@@ -1771,7 +2030,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Available objects.
+        /// Gets the client's COSEM object collection, including objects loaded from the association view.
         /// </summary>
         public GXDLMSObjectCollection Objects
         {
@@ -1808,7 +2067,7 @@ namespace Gurux.DLMS
         {
             if (data == null || data.Size == 0)
             {
-                throw new GXDLMSException("ParseObjects failed. Invalid parameter.");
+                throw new GXDLMSException(Properties.Resources.ParseObjectsFailedInvalidParameter);
             }
             GXDLMSObjectCollection objects = null;
             if (UseLogicalNameReferencing)
@@ -1888,9 +2147,13 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Reserved for internal use.
+        /// Decodes the association view and filters unsupported or inactive objects.
         /// </summary>
-        GXDLMSObjectCollection ParseLNObjects(
+        /// <param name="buff">Encoded association view.</param>
+        /// <param name="onlyKnownObjects">Whether to omit unsupported object types.</param>
+        /// <param name="ignoreInactiveObjects">Whether to omit objects with an inactive logical name.</param>
+        /// <returns>Objects retained from the association view.</returns>
+        private GXDLMSObjectCollection ParseLNObjects(
         GXByteBuffer buff,
         bool onlyKnownObjects,
         bool ignoreInactiveObjects)
@@ -1899,7 +2162,7 @@ namespace Gurux.DLMS
             //Check that data is in the array.
             if (size != 0x01)
             {
-                throw new GXDLMSException("Invalid response.");
+                throw new GXDLMSException(Properties.Resources.InvalidResponse);
             }
             //get object count
             int cnt = GXCommon.GetObjectCount(buff);
@@ -1912,19 +2175,10 @@ namespace Gurux.DLMS
             while (buff.Position != buff.Size && cnt != objectCnt)
             {
                 info.Clear();
-                object tmp = GXCommon.GetData(Settings, buff, info);
-                List<object> objects;
-                if (tmp is List<object>)
-                {
-                    objects = (List<object>)tmp;
-                }
-                else
-                {
-                    objects = new List<object>((object[])tmp);
-                }
+                GXStructure objects = (GXStructure)GXCommon.GetData(Settings, buff, info);
                 if (objects.Count != 4)
                 {
-                    throw new GXDLMSException("Invalid structure format.");
+                    throw new GXDLMSException(Properties.Resources.InvalidStructureFormat);
                 }
                 ++objectCnt;
                 int ot = Convert.ToInt16(objects[0]);
@@ -1942,24 +2196,15 @@ namespace Gurux.DLMS
             while (buff.Position != buff.Size && cnt != objectCnt)
             {
                 info.Clear();
-                object tmp = GXCommon.GetData(Settings, buff, info);
-                List<object> objects;
-                if (tmp is List<object>)
-                {
-                    objects = (List<object>)tmp;
-                }
-                else
-                {
-                    objects = new List<object>((object[])tmp);
-                }
+                GXStructure objects = (GXStructure)GXCommon.GetData(Settings, buff, info);
                 if (objects.Count != 4)
                 {
-                    throw new GXDLMSException("Invalid structure format.");
+                    throw new GXDLMSException(Properties.Resources.InvalidStructureFormat);
                 }
                 ++objectCnt;
                 UInt16 ot = Convert.ToUInt16(objects[0]);
                 int version = Convert.ToByte(objects[1]);
-                if (!onlyKnownObjects || AvailableObjectTypes.ContainsKey((ObjectType)ot))
+                if (!onlyKnownObjects || _availableObjectTypes.ContainsKey((ObjectType)ot))
                 {
                     GXDLMSObject comp = CreateDLMSObject(Settings, ot, objects[1], 0, objects[2], objects[3], lnVersion);
                     if (comp != null)
@@ -1998,6 +2243,10 @@ namespace Gurux.DLMS
         /// <summary>
         /// Get Value from byte array received from the meter.
         /// </summary>
+        /// <param name="target">Target COSEM object.</param>
+        /// <param name="attributeIndex">One-based attribute index.</param>
+        /// <param name="value">Initial or converted value.</param>
+        /// <returns>Updated attribute value.</returns>
         public object UpdateValue(
             GXDLMSObject target,
             int attributeIndex,
@@ -2009,6 +2258,11 @@ namespace Gurux.DLMS
         /// <summary>
         /// Get Value from byte array received from the meter.
         /// </summary>
+        /// <param name="target">Target COSEM object.</param>
+        /// <param name="attributeIndex">One-based attribute index.</param>
+        /// <param name="value">Initial or converted value.</param>
+        /// <param name="columns">Selected capture objects for a profile generic value.</param>
+        /// <returns>Updated attribute value.</returns>
         public object UpdateValue(
             GXDLMSObject target,
             int attributeIndex,
@@ -2085,7 +2339,7 @@ namespace Gurux.DLMS
             int cnt = GXCommon.GetObjectCount(data);
             if (list.Count != cnt)
             {
-                throw new ArgumentOutOfRangeException("List size and values size do not match.");
+                throw new ArgumentOutOfRangeException(Properties.Resources.ValueCountMismatch);
             }
             foreach (GXDLMSAccessItem it in list)
             {
@@ -2096,7 +2350,7 @@ namespace Gurux.DLMS
             cnt = GXCommon.GetObjectCount(data);
             if (list.Count != cnt)
             {
-                throw new ArgumentOutOfRangeException("List size and values size do not match.");
+                throw new ArgumentOutOfRangeException(Properties.Resources.ValueCountMismatch);
             }
             foreach (GXDLMSAccessItem it in list)
             {
@@ -2111,6 +2365,12 @@ namespace Gurux.DLMS
             }
         }
 
+        /// <summary>
+        /// Finds the attribute settings for a COSEM object.
+        /// </summary>
+        /// <param name="item">COSEM object whose attribute settings are queried.</param>
+        /// <param name="index">Index of the item to process.</param>
+        /// <returns>Attribute settings, or null if the attribute has no settings.</returns>
         public static GXDLMSAttributeSettings GetAttributeInfo(
             GXDLMSObject item,
             int index)
@@ -2179,7 +2439,7 @@ namespace Gurux.DLMS
             }
             if (type == DataType.OctetString)
             {
-                return value;
+                return value.Array();
             }
             if (type == DataType.String && !value.IsAsciiString())
             {
@@ -2210,7 +2470,7 @@ namespace Gurux.DLMS
             Object ret = GXCommon.GetData(settings, value, info);
             if (!info.Complete)
             {
-                throw new OutOfMemoryException();
+                throw new GXDLMSInsufficientDataException(GXCommon.GetObjectCount(value), value.Available);
             }
             return ret;
         }
@@ -2234,6 +2494,7 @@ namespace Gurux.DLMS
         /// This method is used to get all registers in the device.
         /// </remarks>
         /// <returns>Read request, as byte array.</returns>
+        /// <param name="ln">Logical name of the association or object to read.</param>
         public byte[][] GetObjectsRequest(string ln)
         {
             object name;
@@ -2261,7 +2522,8 @@ namespace Gurux.DLMS
         /// </summary>
         /// <param name="item">object to write.</param>
         /// <param name="index">Attribute index where data is write.</param>
-        /// <returns></returns>
+        /// <returns>The encoded action request frames to send to the device.</returns>
+        /// <param name="data">Data to process.</param>
         public byte[][] Method(GXDLMSObject item, int index, Object data)
         {
             return Method(item.Name, item.ObjectType, index, data, DataType.None);
@@ -2274,7 +2536,7 @@ namespace Gurux.DLMS
         /// <param name="index">Attribute index where data is write.</param>
         /// <param name="data">Additional data.</param>
         /// <param name="type">Additional data type.</param>
-        /// <returns></returns>
+        /// <returns>The encoded action request frames to send to the device.</returns>
         public byte[][] Method(GXDLMSObject item, int index, Object data, DataType type)
         {
             int mode = (int)item.GetMethodAccess3(index);
@@ -2289,7 +2551,7 @@ namespace Gurux.DLMS
         /// <param name="index">Method index.</param>
         /// <param name="value">Additional data.</param>
         /// <param name="type">Additional data type.</param>
-        /// <returns></returns>
+        /// <returns>The encoded action request frames to send to the device.</returns>
         public byte[][] Method(object name, ObjectType objectType, int index, Object value, DataType type)
         {
             return Method(name, objectType, index, value, type, 0);
@@ -2303,12 +2565,13 @@ namespace Gurux.DLMS
         /// <param name="index">Method index.</param>
         /// <param name="value">Additional data.</param>
         /// <param name="type">Additional data type.</param>
-        /// <returns></returns>
+        /// <returns>The encoded action request frames to send to the device.</returns>
+        /// <param name="mode">Method access mode.</param>
         private byte[][] Method(object name, ObjectType objectType, int index, Object value, DataType type, int mode)
         {
             if (name == null || (index < 1 && Standard != Standard.Italy))
             {
-                throw new ArgumentOutOfRangeException("Invalid parameter");
+                throw new ArgumentOutOfRangeException(Properties.Resources.InvalidParameter);
             }
             Settings.ResetBlockIndex();
             if (type == DataType.None && value != null)
@@ -2317,7 +2580,11 @@ namespace Gurux.DLMS
             }
             GXByteBuffer attributeDescriptor = new GXByteBuffer();
             GXByteBuffer data = new GXByteBuffer();
-            GXCommon.SetData(Settings, data, type, value);
+            // An absent LN invocation parameter has no data value on the wire.
+            if (!UseLogicalNameReferencing || type != DataType.None)
+            {
+                GXCommon.SetData(Settings, data, type, value);
+            }
             if (UseLogicalNameReferencing)
             {
                 // CI
@@ -2369,14 +2636,14 @@ namespace Gurux.DLMS
         /// </summary>
         /// <param name="item">object to write.</param>
         /// <param name="index">Attribute index where data is write.</param>
-        /// <returns></returns>
+        /// <returns>Frames containing the attribute write request.</returns>
         public byte[][] Write(
             GXDLMSObject item,
             int index)
         {
             if (item == null || index < 1)
             {
-                throw new GXDLMSException("Invalid parameter");
+                throw new GXDLMSException(Properties.Resources.InvalidParameter);
             }
             Object value = (item as IGXDLMSBase).GetValue(Settings, new ValueEventArgs(Settings, item, index, 0, null));
             DataType type = item.GetDataType(index);
@@ -2403,7 +2670,7 @@ namespace Gurux.DLMS
         /// <param name="name">Short or Logical Name.</param>
         /// <param name="value">Data to Write.</param>
         /// <param name="type">Data type of write object.</param>
-        /// <param name="objectType"></param>
+        /// <param name="objectType">COSEM interface class of the target object.</param>
         /// <param name="index">Attribute index where data is write.</param>
         /// <returns>Generated write frames.</returns>
         [Obsolete("Use Write")]
@@ -2412,6 +2679,16 @@ namespace Gurux.DLMS
             return Write2(name, value, type, objectType, index, 0);
         }
 
+        /// <summary>
+        /// Builds an attribute write request using the selected object addressing and access mode.
+        /// </summary>
+        /// <returns>The encoded write request frames to send to the device.</returns>
+        /// <param name="name">The logical name string or short name base address of the target object.</param>
+        /// <param name="value">The attribute value to encode in the write request.</param>
+        /// <param name="type">The DLMS data type to encode, or None to infer it from the value.</param>
+        /// <param name="objectType">The target object's COSEM interface class identifier.</param>
+        /// <param name="index">The one-based attribute index to write.</param>
+        /// <param name="mode">The attribute access protection flags applied to the request.</param>
         private byte[][] Write2(object name, object value, DataType type, ObjectType objectType, int index, int mode)
         {
             Settings.ResetBlockIndex();
@@ -2420,7 +2697,7 @@ namespace Gurux.DLMS
                 type = GXDLMSConverter.GetDLMSDataType(value);
                 if (type == DataType.None)
                 {
-                    throw new ArgumentException("Invalid parameter. Unknown value type.");
+                    throw new ArgumentException(Properties.Resources.InvalidParameterUnknownValueType);
                 }
             }
             GXByteBuffer attributeDescriptor = new GXByteBuffer();
@@ -2462,23 +2739,32 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Generates a read message.
+        /// Builds an attribute read request, including any selective access descriptor.
         /// </summary>
-        /// <param name="name">Short or Logical Name.</param>
-        /// <param name="objectType">Read Interface.</param>
-        /// <param name="attributeOrdinal">Read attribute index.</param>
-        /// <returns>Read request as byte array.</returns>
+        /// <param name="name">The logical name string or short name base address of the target object.</param>
+        /// <param name="objectType">The target object's COSEM interface class identifier.</param>
+        /// <param name="attributeOrdinal">The one-based attribute index to read.</param>
+        /// <returns>The encoded read request frames to send to the device.</returns>
         [Obsolete("Use Read")]
         public byte[][] Read(object name, ObjectType objectType, int attributeOrdinal)
         {
             return Read(name, objectType, attributeOrdinal, null, 0);
         }
 
+        /// <summary>
+        /// Builds an attribute read request, including any selective access descriptor.
+        /// </summary>
+        /// <returns>The encoded read request frames to send to the device.</returns>
+        /// <param name="name">The logical name string or short name base address of the target object.</param>
+        /// <param name="objectType">The target object's COSEM interface class identifier.</param>
+        /// <param name="attributeOrdinal">The one-based attribute index to read.</param>
+        /// <param name="data">The encoded selective access descriptor, or null to read the entire attribute.</param>
+        /// <param name="mode">The attribute access protection flags applied to the request.</param>
         private byte[][] Read(object name, ObjectType objectType, int attributeOrdinal, GXByteBuffer data, int mode)
         {
             if ((attributeOrdinal < 0))
             {
-                throw new ArgumentException("Invalid parameter");
+                throw new ArgumentException(Properties.Resources.InvalidParameter);
             }
             Settings.ResetBlockIndex();
             GXByteBuffer attributeDescriptor = new GXByteBuffer();
@@ -2527,15 +2813,48 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Generates a read message.
+        /// Builds an attribute read request, including any selective access descriptor.
         /// </summary>
         /// <param name="item">DLMS object to read.</param>
-        /// <param name="attributeOrdinal">Read attribute index.</param>
-        /// <returns>Read request as byte array.</returns>
+        /// <param name="attributeOrdinal">The one-based attribute index to read.</param>
+        /// <returns>The encoded read request frames to send to the device.</returns>
         public byte[][] Read(GXDLMSObject item, int attributeOrdinal)
         {
             int mode = (int)item.GetAccess3(attributeOrdinal);
-            return Read(item.Name, item.ObjectType, attributeOrdinal, null, mode);
+            object name = UseLogicalNameReferencing ? (object)item.LogicalName : item.ShortName;
+            return Read(name, item.ObjectType, attributeOrdinal, null, mode);
+        }
+
+        /// <summary>
+        /// Builds an attribute read request, including any selective access descriptor.
+        /// </summary>
+        /// <param name="item">Object to read.</param>
+        /// <param name="attributeOrdinal">The one-based attribute index to read.</param>
+        /// <param name="selector">Nonzero access selector.</param>
+        /// <param name="parameters">One complete A-XDR data value.</param>
+        /// <returns>The encoded read request frames to send to the device.</returns>
+        /// <remarks>This overload requires logical name referencing.</remarks>
+        /// <exception cref="NotSupportedException">Short name referencing is enabled.</exception>
+        /// <exception cref="ArgumentOutOfRangeException">The selector is zero.</exception>
+        /// <exception cref="ArgumentException">The selection parameters are null or empty.</exception>
+        public byte[][] Read(GXDLMSObject item, int attributeOrdinal, byte selector, byte[] parameters)
+        {
+            if (!UseLogicalNameReferencing)
+            {
+                throw new NotSupportedException(Properties.Resources.ThisSelectiveReadOverloadRequiresLNReferencing);
+            }
+            if (selector == 0)
+            {
+                throw new ArgumentOutOfRangeException("selector");
+            }
+            if (parameters == null || parameters.Length == 0)
+            {
+                throw new ArgumentException(Properties.Resources.SelectionParametersAreRequired, "parameters");
+            }
+            GXByteBuffer selection = new GXByteBuffer();
+            selection.SetUInt8(selector);
+            selection.Set(parameters);
+            return Read(item.LogicalName, item.ObjectType, attributeOrdinal, selection, (int)item.GetAccess3(attributeOrdinal));
         }
 
         /// <summary>
@@ -2547,31 +2866,35 @@ namespace Gurux.DLMS
         {
             if ((NegotiatedConformance & Conformance.MultipleReferences) == 0)
             {
-                throw new ArgumentOutOfRangeException("Meter doesn't support multiple objects reading with one request.");
+                throw new ArgumentOutOfRangeException(Properties.Resources.MultipleObjectReadUnsupported);
             }
             if (list == null || list.Count == 0)
             {
-                throw new ArgumentOutOfRangeException("Invalid parameter.");
+                throw new ArgumentOutOfRangeException(Properties.Resources.InvalidParameter);
             }
             Settings.ResetBlockIndex();
             List<byte[]> messages = new List<byte[]>();
             GXByteBuffer data = new GXByteBuffer();
             if (this.UseLogicalNameReferencing)
             {
-                //Find highest access mode.
+                // Combine independent protection requirements for every target.
                 int mode = 0;
                 foreach (var it in list)
                 {
                     int m = (int)it.Key.GetAccess3(it.Value);
-                    if (m > mode)
-                    {
-                        mode = m;
-                    }
+                    mode |= m;
                 }
                 GXDLMSLNParameters p = new GXDLMSLNParameters(Settings, 0, Command.GetRequest, (byte)GetCommandType.WithList, data, null, 0xff, Command.None);
                 p.AccessMode = mode;
                 //Request service primitive shall always fit in a single APDU.
-                int pos = 0, count = (Settings.MaxPduSize - 12) / 10;
+                int protection = Settings.Cipher != null &&
+                    (Settings.Cipher.Signing != Signing.None || (mode & (int)AccessMode3.DigitallySignedRequest) != 0)
+                    ? GXDLMS.SigningEnvelopeSize(Settings.Cipher) : 0;
+                int pos = 0, count = (Settings.MaxPduSize - 12 - protection) / 10;
+                if (count < 1)
+                {
+                    throw new ArgumentOutOfRangeException(nameof(list), Properties.Resources.ProtectedReadDescriptorExceedsPdu);
+                }
                 if (list.Count < count)
                 {
                     count = list.Count;
@@ -2583,14 +2906,16 @@ namespace Gurux.DLMS
                 }
                 // Add length.
                 GXCommon.SetObjectCount(count, data);
+                p.AccessMode = 0;
                 foreach (KeyValuePair<GXDLMSObject, int> it in list)
                 {
+                    p.AccessMode |= (int)it.Key.GetAccess3(it.Value);
                     // CI.
                     data.SetUInt16((UInt16)it.Key.ObjectType);
                     String[] items = it.Key.LogicalName.Split('.');
                     if (items.Length != 6)
                     {
-                        throw new ArgumentException("Invalid Logical Name.");
+                        throw new ArgumentException(Properties.Resources.InvalidLogicalName);
                     }
                     foreach (String it2 in items)
                     {
@@ -2604,6 +2929,8 @@ namespace Gurux.DLMS
                     if (pos % count == 0 && list.Count != pos)
                     {
                         messages.AddRange(GXDLMS.GetLnMessages(p));
+                        p.AccessMode = 0;
+                        p.ResponseSigningQueued = false;
                         data.Clear();
                         if (list.Count - pos < count)
                         {
@@ -2651,21 +2978,18 @@ namespace Gurux.DLMS
         {
             if ((NegotiatedConformance & Conformance.MultipleReferences) == 0)
             {
-                throw new ArgumentOutOfRangeException("Meter doesn't support multiple objects writing with one request.");
+                throw new ArgumentOutOfRangeException(Properties.Resources.MultipleObjectWriteUnsupported);
             }
             if (list == null || list.Count == 0)
             {
-                throw new ArgumentOutOfRangeException("Invalid parameter.");
+                throw new ArgumentOutOfRangeException(Properties.Resources.InvalidParameter);
             }
-            //Find highest access mode.
+            // Combine independent protection requirements for every target.
             int mode = 0;
             foreach (var it in list)
             {
                 int m = (int)it.Key.GetAccess3(it.Value);
-                if (m > mode)
-                {
-                    mode = m;
-                }
+                mode |= m;
             }
 
             Settings.ResetBlockIndex();
@@ -2804,7 +3128,7 @@ namespace Gurux.DLMS
             {
                 if (pg.CaptureObjects == null || pg.CaptureObjects.Count == 0)
                 {
-                    throw new Exception("Read capture objects first.");
+                    throw new Exception(Properties.Resources.ReadCaptureObjectsFirst);
                 }
                 columnIndex = pg.CaptureObjects.Count;
                 columnEnd = 1;
@@ -2831,7 +3155,7 @@ namespace Gurux.DLMS
                     }
                     if (!found)
                     {
-                        throw new Exception("Invalid column: " + c.Key.LogicalName);
+                        throw new Exception(string.Format(System.Globalization.CultureInfo.CurrentCulture, Properties.Resources.InvalidColumn, c.Key.LogicalName));
                     }
                 }
             }
@@ -2870,7 +3194,7 @@ namespace Gurux.DLMS
             }
             if (pg.CaptureObjects.Count == 0)
             {
-                throw new Exception("Capture objects not read.");
+                throw new Exception(Properties.Resources.CaptureObjectsNotRead);
             }
             pg.Buffer.Clear();
             Settings.ResetBlockIndex();
@@ -2971,7 +3295,7 @@ namespace Gurux.DLMS
 
             if (pg.CaptureObjects.Count == 0)
             {
-                throw new Exception("Capture objects not read.");
+                throw new Exception(Properties.Resources.CaptureObjectsNotRead);
             }
             pg.Buffer.Clear();
             Settings.ResetBlockIndex();
@@ -3075,7 +3399,7 @@ namespace Gurux.DLMS
         /// <returns>COSEM object.</returns>
         public static GXDLMSObject CreateObject(ObjectType type)
         {
-            return GXDLMS.CreateObject(null, (int)type, 0xFF, AvailableObjectTypes);
+            return GXDLMS.CreateObject(null, (int)type, 0xFF, _availableObjectTypes);
         }
 
         /// <summary>
@@ -3086,7 +3410,36 @@ namespace Gurux.DLMS
         /// <returns>COSEM object.</returns>
         public static GXDLMSObject CreateObject(ObjectType type, byte version)
         {
-            return GXDLMS.CreateObject(null, (int)type, version, AvailableObjectTypes);
+            return GXDLMS.CreateObject(null, (int)type, version, _availableObjectTypes);
+        }
+
+        /// <summary>
+        /// Acknowledge a complete confirmed data notification (Push Setup v2).
+        /// </summary>
+        /// <param name="notify">Received data notification.</param>
+        /// <returns>Confirmation frames for the configured transport.</returns>
+        /// <exception cref="ArgumentNullException">The notification is null.</exception>
+        /// <exception cref="ArgumentException">The reply is not a complete confirmed logical name notification.</exception>
+        /// <exception cref="InvalidOperationException">The notification requires protection but the session has none.</exception>
+        public byte[][] DataNotificationConfirm(GXReplyData notify)
+        {
+            if (notify == null)
+            {
+                throw new ArgumentNullException(nameof(notify));
+            }
+            if (!UseLogicalNameReferencing || !notify.IsComplete || notify.MoreData != RequestTypes.None ||
+                notify.Error != 0 || notify.Command != Command.DataNotification || (notify.InvokeId & 0x40000000) == 0)
+            {
+                throw new ArgumentException(Properties.Resources.ExpectedACompleteConfirmedDataNotification, nameof(notify));
+            }
+            if (notify.CipheredCommand != Command.None && !Settings.IsCiphered(false))
+            {
+                throw new InvalidOperationException(Properties.Resources.ProtectedNotificationRequiresAProtectedConfirmation);
+            }
+            // Echo the service class and 24-bit invoke ID, with normal priority and no date-time.
+            GXDLMSLNParameters p = new(Settings, notify.InvokeId & 0x40FFFFFF,
+                Command.DataNotificationConfirm, 0, null, null, 0xFF, Command.None);
+            return GXDLMS.GetLnMessages(p);
         }
 
         /// <summary>
@@ -3126,6 +3479,7 @@ namespace Gurux.DLMS
         ///<param name="reply">The received data from the device.</param>
         ///<param name="data">Information from the received data.</param>
         ///<returns>Is frame complete.</returns>
+        /// <param name="notify">Receives an unsolicited notification, when present.</param>
         public bool GetData(byte[] reply, GXReplyData data, GXReplyData notify)
         {
             return GetData(new GXByteBuffer(reply), data, notify);
@@ -3324,7 +3678,7 @@ namespace Gurux.DLMS
             }
             else
             {
-                throw new ArgumentException("Invalid logical or physical address.");
+                throw new ArgumentException(Properties.Resources.InvalidLogicalOrPhysicalAddress);
             }
             return value;
         }
@@ -3410,7 +3764,7 @@ namespace Gurux.DLMS
         /// </summary>
         /// <param name="password">User password.</param>
         /// <param name="seed">Seed received from the meter.</param>
-        /// <returns></returns>
+        /// <returns>Authentication response derived from the password and seed.</returns>
         public static byte[] EncryptLandisGyrHighLevelAuthentication(byte[] password, byte[] seed)
         {
             byte[] crypted = new byte[seed.Length];
@@ -3438,7 +3792,7 @@ namespace Gurux.DLMS
         /// Generates a access service message.
         /// </summary>
         /// <param name="time">Send time. Set to DateTime.MinValue is not used.</param>
-        /// <param name="list"></param>
+        /// <param name="list">List of access operations to encode.</param>
         /// <returns>Access request as byte array.</returns>
         /// <seealso cref="ParseAccessResponse"/>
         public byte[][] AccessRequest(DateTime time, List<GXDLMSAccessItem> list)
@@ -3452,22 +3806,12 @@ namespace Gurux.DLMS
                 //Object type.
                 bb.SetUInt16((ushort)it.Target.ObjectType);
                 //LN
-                String[] items = it.Target.LogicalName.Split('.');
-                if (items.Length != 6)
-                {
-                    throw new ArgumentException("Invalid Logical Name.");
-                }
-                foreach (String it2 in items)
-                {
-                    bb.SetUInt8(byte.Parse(it2));
-                }
+                bb.Set(GXCommon.LogicalNameToBytes(it.Target.LogicalName));
                 // Attribute ID.
                 bb.SetUInt8(it.Index);
-                int m = (int)it.Target.GetAccess3(it.Index);
-                if (m > mode)
-                {
-                    mode = m;
-                }
+                int m = it.Command == AccessServiceCommandType.Action
+                    ? (int)it.Target.GetMethodAccess3(it.Index) : (int)it.Target.GetAccess3(it.Index);
+                mode |= m;
             }
             //Data
             GXCommon.SetObjectCount(list.Count, bb);
@@ -3491,7 +3835,7 @@ namespace Gurux.DLMS
                 }
                 else
                 {
-                    throw new ArgumentOutOfRangeException("Invalid command.");
+                    throw new ArgumentOutOfRangeException(Properties.Resources.InvalidCommand);
                 }
             }
             GXDLMSLNParameters p = new GXDLMSLNParameters(Settings, 0, Command.AccessRequest, 0xFF, null, bb, 0xff, Command.None);
@@ -3530,6 +3874,7 @@ namespace Gurux.DLMS
         /// </summary>
         /// <param name="reply">Reply.</param>
         /// <returns>Data notification data.</returns>
+        /// <param name="list">Collection of reported objects and attribute indexes.</param>
         public object ParseReport(GXReplyData reply, List<KeyValuePair<GXDLMSObject, int>> list)
         {
             if (reply.Command == Command.EventNotification)
@@ -3548,7 +3893,7 @@ namespace Gurux.DLMS
             }
             else
             {
-                throw new ArgumentException("Invalid command. " + reply.Command);
+                throw new ArgumentException(string.Format(System.Globalization.CultureInfo.CurrentCulture, Properties.Resources.InvalidCommandValue, reply.Command));
             }
         }
 
@@ -3565,7 +3910,7 @@ namespace Gurux.DLMS
         {
             if (!GXDLMS.UseHdlc(Settings.InterfaceType))
             {
-                throw new Exception("This method can be used only to generate HDLC custom frames");
+                throw new Exception(Properties.Resources.CustomFrameRequiresHdlc);
             }
             return GXDLMS.GetHdlcFrame(Settings, command, data, true);
         }
@@ -3609,7 +3954,7 @@ namespace Gurux.DLMS
                 }
                 return reply;
             }
-            throw new Exception("This method can be used only to generate HDLC or WRAPPER custom frames");
+            throw new Exception(Properties.Resources.CustomFrameRequiresHdlcOrWrapper);
         }
 
         /// <summary>
@@ -3712,7 +4057,7 @@ namespace Gurux.DLMS
 
 
         /// <summary>
-        /// Overwrite attribute access rights if association view tells wrong access rights and they are overwritten.
+        /// Gets or sets whether configured attribute access rights replace those reported in the association view.
         /// </summary>
         public bool OverwriteAttributeAccessRights
         {
@@ -3728,7 +4073,7 @@ namespace Gurux.DLMS
 
 
         /// <summary>
-        /// Can client read the object attribute index. 
+        /// Can client read the object attribute index.
         /// </summary>
         /// <remarks>
         /// This method is added because Association Logical Name version #3 where access rights are defined with bitmask.
@@ -3784,7 +4129,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Can client write the object attribute index. 
+        /// Can client write the object attribute index.
         /// </summary>
         /// <remarks>
         /// This method is added because Association Logical Name version #3 where access rights are defined with bitmask.
@@ -3840,7 +4185,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Can client invoke server methods. 
+        /// Can client invoke server methods.
         /// </summary>
         /// <remarks>
         /// This method is added because Association Logical Name version #3 where access rights are defined with bitmask.

@@ -37,31 +37,34 @@ using System.Xml.Serialization;
 namespace Gurux.DLMS.Objects.Enums
 {
     /// <summary>
-    /// Security suite Specifies authentication, encryption and key wrapping algorithm.
+    /// Selects the DLMS/COSEM cryptographic algorithm suite. SecurityPolicy separately specifies which protection operations are required.
     /// </summary>
+    /// <remarks>
+    /// Select one named value. Numeric values are protocol identifiers, not an ordering or a permission hierarchy.
+    /// </remarks>
     public enum SecuritySuite
     {
         /// <summary>
-        /// GMAC ciphering is used with security setup version 0.
+        /// Uses the suite 0 algorithms, including AES-GCM-128 protection and AES-128 key wrapping, without the suite 1 or 2 elliptic-curve features.
         /// </summary>
         /// <remarks>
-        /// A.K.A Security Suite 0.
+        /// COSEM enumeration code: 0 (0x00).
         /// </remarks>
         [XmlEnum("0")]
         Suite0,
         /// <summary>
-        /// ECDSA P-256 ciphering is used.
+        /// Uses the suite 1 algorithms, including AES-GCM-128, ECDSA and ECDH with the P-256 curve, and SHA-256.
         /// </summary>
         /// <remarks>
-        /// A.K.A Security Suite 1.
+        /// COSEM enumeration code: 1 (0x01).
         /// </remarks>
         [XmlEnum("1")]
         Suite1,
         /// <summary>
-        /// ECDSA P-384 ciphering is used.
+        /// Uses the suite 2 algorithms, including AES-GCM-256, ECDSA and ECDH with the P-384 curve, and SHA-384.
         /// </summary>
         /// <remarks>
-        /// A.K.A Security Suite 2.
+        /// COSEM enumeration code: 2 (0x02).
         /// </remarks>
         [XmlEnum("2")]
         Suite2

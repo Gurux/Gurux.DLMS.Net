@@ -35,18 +35,27 @@
 namespace Gurux.DLMS.Objects.Enums
 {
     /// <summary>
-    /// IEC Twisted pair setup working mode.
+    /// Enables or disables frame reception on the IEC twisted-pair interface.
     /// </summary>
+    /// <remarks>
+    /// Select one named value. Numeric values are protocol identifiers, not an ordering or a permission hierarchy.
+    /// </remarks>
     public enum IecTwistedPairSetupMode
     {
         /// <summary>
-        /// The interface ignores all received frames.
+        /// The interface ignores received frames.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 0 (0x00).
+        /// </remarks>
         Inactive = 0,
 
         /// <summary>
-        /// Always active
+        /// The interface is active and processes received frames.
         /// </summary>
+        /// <remarks>
+        /// COSEM enumeration code: 1 (0x01).
+        /// </remarks>
         Active = 1
     }
 }

@@ -1,39 +1,33 @@
+﻿// --------------------------------------------------------------------------
+// Gurux Ltd
 //
+// Copyright (c) Gurux Ltd.
+//
+// This file is part of Gurux Device Framework.
+//
+// Commit: $Format:%H$
+// Date:   $Format:%cI$
+//
+// This software is available under either of the following licenses:
+//
+// 1. GNU General Public License, version 2 only (GPL-2.0-only).
+//    See the LICENSE file included with this distribution.
+//
+// 2. A commercial license granted by Gurux Ltd under a separate written
+//    agreement. Use under this option requires a valid commercial license
+//    and is governed by the terms of that agreement.
+//
+// If you have not obtained a commercial license from Gurux Ltd,
+// use of this software is governed by GPL-2.0-only.
+//
+// Commercial licensing: https://www.gurux.fi/
+//
+// SPDX-License-Identifier: GPL-2.0-only OR LicenseRef-Gurux-Commercial
 // --------------------------------------------------------------------------
-//  Gurux Ltd
-//
-//
-//
-// Filename:        $HeadURL$
-//
-// Version:         $Revision$,
-//                  $Date$
-//                  $Author$
-//
-// Copyright (c) Gurux Ltd
-//
-//---------------------------------------------------------------------------
-//
-//  DESCRIPTION
-//
-// This file is a part of Gurux Device Framework.
-//
-// Gurux Device Framework is Open Source software; you can redistribute it
-// and/or modify it under the terms of the GNU General Public License
-// as published by the Free Software Foundation; version 2 of the License.
-// Gurux Device Framework is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
-// See the GNU General Public License for more details.
-//
-// More information of Gurux products: https://www.gurux.org
-//
-// This code is licensed under the GNU General Public License v2.
-// Full text may be retrieved at http://www.gnu.org/licenses/gpl-2.0.txt
-//---------------------------------------------------------------------------
 
 using Gurux.DLMS.ASN;
 using Gurux.DLMS.ASN.Enums;
+using Gurux.DLMS.Compression;
 using Gurux.DLMS.Ecdsa;
 using Gurux.DLMS.Enums;
 using Gurux.DLMS.Internal;
@@ -111,6 +105,11 @@ namespace Gurux.DLMS
         /// </summary>
         internal GXx509Certificate ServerPublicKeyCertificate;
 
+        /// <summary>
+        /// Determines whether the configured security or optional general signing protects application messages.
+        /// </summary>
+        /// <param name="checkGeneralSigning">Whether general signing also counts as protected communication.</param>
+        /// <returns>True when protected communication is indicated; otherwise, false.</returns>
         internal bool IsCiphered(bool checkGeneralSigning)
         {
             if (Cipher == null)
@@ -136,7 +135,11 @@ namespace Gurux.DLMS
             }
             set
             {
-                if (Cipher != null)
+                if (Cipher is GXCiphering cipher)
+                {
+                    cipher.SetReceivedSystemTitle(value);
+                }
+                else if (Cipher != null)
                 {
                     Cipher.RecipientSystemTitle = value;
                 }
@@ -189,10 +192,21 @@ namespace Gurux.DLMS
             get;
             set;
         }
+
         /// <summary>
         /// Server tells what functionality is available and client will know it.
         /// </summary>
         internal Conformance NegotiatedConformance;
+
+        /// <summary>Original client proposal before applying the server's conformance and receive-size limits.</summary>
+        internal Conformance ClientProposedConformance;
+        internal ushort ClientPduSize;
+        internal Command LastInitiateCommand;
+        /// <summary>Required association fields decoded in the current APDU (context, result and diagnostic).</summary>
+        internal byte AssociationFields;
+
+        /// <summary>Client title configured by the currently assigned security setup.</summary>
+        internal byte[] ExpectedClientSystemTitle;
 
         /// <summary>
         /// Cipher interface.
@@ -238,7 +252,7 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Some meters expect that invocation counter is not increased 
+        /// Some meters expect that invocation counter is not increased
         /// for the authentication when connection is established.
         /// </summary>
         public bool IncreaseInvocationCounterForGMacAuthentication
@@ -294,6 +308,13 @@ namespace Gurux.DLMS
 
         private UInt64 expectedInvocationCounter;
 
+        /// <summary>Copies the receive floor for verification without sharing the live counter object.</summary>
+        internal void CopyReceiveCounterTo(GXDLMSSettings target)
+        {
+            target.expectedInvocationCounter = expectedInvocationCounter;
+            target.InvocationCounter = InvocationCounter == null ? null : new GXDLMSData { Value = InvocationCounter.Value };
+        }
+
         /// <summary>
         /// Expected Invocation (Frame) counter value.
         /// </summary>
@@ -304,7 +325,7 @@ namespace Gurux.DLMS
         {
             get
             {
-                if (InvocationCounter != null && InvocationCounter.Value is UInt32)
+                if (InvocationCounter != null && (InvocationCounter.Value is UInt32 || InvocationCounter.Value is UInt64))
                 {
                     return Convert.ToUInt64(InvocationCounter.Value);
                 }
@@ -314,7 +335,7 @@ namespace Gurux.DLMS
             {
                 if (InvocationCounter != null)
                 {
-                    InvocationCounter.Value = value;
+                    InvocationCounter.Value = value <= uint.MaxValue ? (object)(uint)value : value;
                 }
                 else
                 {
@@ -331,6 +352,7 @@ namespace Gurux.DLMS
             get;
             set;
         }
+
         /// <summary>
         /// Ephemeral Block cipher key.
         /// </summary>
@@ -339,6 +361,7 @@ namespace Gurux.DLMS
             get;
             set;
         }
+
         /// <summary>
         /// Ephemeral broadcast block cipherKey.
         /// </summary>
@@ -347,6 +370,7 @@ namespace Gurux.DLMS
             get;
             set;
         }
+
         /// <summary>
         /// Ephemeral authentication key.
         /// </summary>
@@ -366,7 +390,7 @@ namespace Gurux.DLMS
         }
 
         ///<summary>
-        ///Constructor.
+        /// Initializes connection settings for an HDLC client.
         ///</summary>
         public GXDLMSSettings() : this(false, InterfaceType.HDLC)
         {
@@ -374,10 +398,11 @@ namespace Gurux.DLMS
         }
 
         ///<summary>
-        ///Constructor.
+        /// Initializes connection settings for the specified endpoint role and transport.
         ///</summary>
         internal GXDLMSSettings(bool server, InterfaceType interfaceType)
         {
+            CompressionOptions = new GXCompressionOptions();
             InterfaceType = interfaceType;
             UseCustomChallenge = false;
             StartingBlockIndex = BlockIndex = 1;
@@ -389,7 +414,7 @@ namespace Gurux.DLMS
             IsServer = server;
             Objects = new GXDLMSObjectCollection();
             //This is removed later.
-            Hdlc = new GXDLMSLimits(this);
+            Hdlc = new GXHdlcSettings(this);
             Gateway = null;
             ProposedConformance = GXDLMSClient.GetInitialConformance(false);
             if (server)
@@ -407,9 +432,9 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
-        /// Copy settings.
+        /// Copies all settings to target.
         /// </summary>
-        /// <param name="target"></param>
+        /// <param name="target">The settings instance that receives the copied values.</param>
         internal void CopyTo(GXDLMSSettings target)
         {
             target.UseCustomChallenge = UseCustomChallenge;
@@ -434,6 +459,10 @@ namespace Gurux.DLMS
             target.SenderFrame = SenderFrame;
             target.ReceiverFrame = ReceiverFrame;
             target.SourceSystemTitle = SourceSystemTitle;
+            target.PendingSignedResponse = false;
+            target.SigningCounterExhausted = SigningCounterExhausted;
+            target.SignedResponseRequirements.Clear();
+            target.ReceivedSecurity = Security.None;
             target.Kek = Kek;
             target.Count = Count;
             target.Index = Index;
@@ -441,6 +470,11 @@ namespace Gurux.DLMS
             target.MaxServerPDUSize = MaxServerPDUSize;
             target.ProposedConformance = ProposedConformance;
             target.NegotiatedConformance = NegotiatedConformance;
+            target.ClientProposedConformance = ClientProposedConformance;
+            target.ClientPduSize = ClientPduSize;
+            target.LastInitiateCommand = LastInitiateCommand;
+            target.AssociationFields = AssociationFields;
+            target.ExpectedClientSystemTitle = ExpectedClientSystemTitle;
             if (Cipher != null && target.Cipher != null)
             {
                 ((GXCiphering)Cipher).CopyTo((GXCiphering)target.Cipher);
@@ -546,6 +580,21 @@ namespace Gurux.DLMS
 
         internal ConnectionState Connected = ConnectionState.None;
 
+        /// <summary>Whether the current client operation requires a verified signed response.</summary>
+        internal bool PendingSignedResponse;
+
+        /// <summary>The last available signing transmit counter was consumed in this context.</summary>
+        internal bool SigningCounterExhausted;
+
+        /// <summary>Response requirements of complete client requests encoded ahead of transmission.</summary>
+        internal readonly Queue<int> SignedResponseRequirements = new Queue<int>();
+
+        /// <summary>Nesting of gateway and GBT PDU parsing in this session.</summary>
+        internal int PduParsingDepth;
+
+        /// <summary>The authenticated and encrypted flags of the current decoded request.</summary>
+        internal Security ReceivedSecurity;
+
         ///<summary>
         /// Increase receiver sequence.
         ///</summary>
@@ -574,9 +623,9 @@ namespace Gurux.DLMS
             return (byte)(value & 0xF0 | (value + 0x2) & 0xE);
         }
 
-        ///<summary>
-        ///Reset frame sequence.
-        ///</summary>
+        internal int HdlcSequenceError;
+
+        ///<summary>Resets HDLC send and receive sequence numbers.</summary>
         public void ResetFrameSequence()
         {
             if (IsServer)
@@ -591,8 +640,27 @@ namespace Gurux.DLMS
             }
         }
 
+        /// <summary>
+        /// Validates an HDLC control field against the expected send and receive sequence state.
+        /// </summary>
+        /// <param name="frame">The HDLC frame control byte.</param>
+        /// <param name="Xml">The optional XML translator context used while validating the frame.</param>
+        /// <returns>True when the control field is accepted; otherwise, false.</returns>
         internal bool CheckFrame(byte frame, GXDLMSTranslatorStructure Xml)
         {
+            if (IsServer && Xml == null)
+            {
+                HdlcSequenceError = 0;
+                if ((frame & 3) == 3) { if (frame == 0x93) ResetFrameSequence(); return true; }
+                int nextReceive = (((ReceiverFrame >> 1) & 7) + 1) & 7;
+                int nextSend = (((SenderFrame >> 1) & 7) + 1) & 7;
+                if ((frame & 1) == 0 && ((frame >> 1) & 7) == ((ReceiverFrame >> 1) & 7)) HdlcSequenceError = 3;
+                else if (((frame >> 5) & 7) != nextSend) HdlcSequenceError = 2;
+                else if ((frame & 1) == 0 && ((frame >> 1) & 7) != nextReceive) HdlcSequenceError = 1;
+                else if ((frame & 1) == 0) ReceiverFrame = frame;
+                return true;
+            }
+
             //If notify
             if (frame == 0x13)
             {
@@ -854,17 +922,7 @@ namespace Gurux.DLMS
             get;
             set;
         }
-
-
-        /// <summary>
-        /// V.44 Compression is used.
-        /// </summary>
-        public bool Compression
-        {
-            get;
-            set;
-        }
-
+       
         /// <summary>
         /// Used interface.
         /// </summary>
@@ -1054,14 +1112,18 @@ namespace Gurux.DLMS
                     ln.AssociationStatus = AssociationStatus.NonAssociated;
                     ln.XDLMSContextInfo.CypheringInfo = null;
                     InvocationCounter = null;
-                    Cipher.SecurityPolicy = SecurityPolicy.None;
+                    if (Cipher != null)
+                    {
+                        Cipher.SecurityPolicy = SecurityPolicy.None;
+                        Cipher.SecuritySuite = SecuritySuite.Suite0;
+                        Cipher.Signing = Signing.None;
+                    }
                     EphemeralBlockCipherKey = null;
                     EphemeralBroadcastBlockCipherKey = null;
                     EphemeralAuthenticationKey = null;
-                    Cipher.SecuritySuite = SecuritySuite.Suite0;
-                    Cipher.Signing = Signing.None;
                 }
                 assignedAssociation = value;
+                ExpectedClientSystemTitle = null;
                 if (assignedAssociation is GXDLMSAssociationLogicalName ln2)
                 {
                     ProposedConformance = ln2.XDLMSContextInfo.Conformance;
@@ -1090,6 +1152,7 @@ namespace Gurux.DLMS
                 invokeID = value;
             }
         }
+
         /// <summary>
         /// Auto increase Invoke ID.
         /// </summary>
@@ -1102,7 +1165,7 @@ namespace Gurux.DLMS
         /// <summary>
         /// Update invoke ID and priority.
         /// </summary>
-        /// <param name="value"></param>
+        /// <param name="value">The encoded invoke identifier, priority, and service class byte.</param>
         internal void UpdateInvokeId(byte value)
         {
             if ((value & 0x80) != 0)
@@ -1143,16 +1206,28 @@ namespace Gurux.DLMS
             set;
         }
 
+        /// <summary>
+        /// Gets or sets the invocation counter object used for secure communication.
+        /// </summary>
         public GXDLMSData InvocationCounter
         {
             get;
             private set;
         }
 
+        /// <summary>
+        /// Loads keys, policy, certificates, system titles, and invocation counter settings from a security setup object.
+        /// </summary>
+        /// <param name="systemTitle">The system title identifying the peer or requested key.</param>
+        /// <param name="ss">The security setup to apply, or null to clear the ciphered application context.</param>
         private void UpdateSecurity(byte[] systemTitle, GXDLMSSecuritySetup ss)
         {
             if (ss != null)
             {
+                byte[] clientTitle = ss.ClientSystemTitle;
+                ExpectedClientSystemTitle = clientTitle != null &&
+                    (clientTitle.Length == 0 || (clientTitle.Length == 8 && Array.TrueForAll(clientTitle, b => b == 0)))
+                    ? null : clientTitle;
                 Cipher.SecuritySuite = ss.SecuritySuite;
                 Cipher.SecurityPolicy = ss.SecurityPolicy;
                 if (ss.Guek != null)
@@ -1175,7 +1250,7 @@ namespace Gurux.DLMS
                 byte[] st;
                 if (systemTitle == null)
                 {
-                    st = ss.ClientSystemTitle;
+                    st = ExpectedClientSystemTitle;
                     if (st == null)
                     {
                         st = SourceSystemTitle;
@@ -1221,6 +1296,10 @@ namespace Gurux.DLMS
             }
         }
 
+        /// <summary>
+        /// Refreshes security settings from the assigned logical-name association and its security setup reference.
+        /// </summary>
+        /// <param name="systemTitle">The system title identifying the peer or requested key.</param>
         void UpdateSecuritySettings(byte[] systemTitle)
         {
             if (assignedAssociation is GXDLMSAssociationLogicalName ln)
@@ -1243,6 +1322,9 @@ namespace Gurux.DLMS
             }
         }
 
+        /// <summary>
+        /// Gets or sets the callback container used for external key retrieval and cryptographic operations.
+        /// </summary>
         internal GXCryptoNotifier CryptoNotifier
         {
             get;
@@ -1252,18 +1334,38 @@ namespace Gurux.DLMS
         /// <summary>
         /// This event is invoked when custom manufacturer object is created.
         /// </summary>
-        internal ObjectCreateEventHandler customObject;
+        internal Func<int, byte, GXDLMSObject> customObject;
 
         /// <summary>
         /// This event is invoked when custom PDU is handled.
         /// </summary>
-        internal CustomPduEventHandler customPdu;
+        internal Action<GXCustomPduArgs> customPdu;
+
+        /// <summary>
+        /// This event is invoked to compress or decompress data.
+        /// </summary>
+        internal Action<GXCompressionArgs> compression;
+
+        /// <summary>
+        /// Gets or sets the compression options used for data transmission.
+        /// </summary>
+        internal GXCompressionOptions CompressionOptions;
 
         //Encrypt or decrypt the data using external Hardware Security Module.
+        /// <summary>
+        /// Requests encryption or decryption from the configured external cryptographic callback.
+        /// </summary>
+        /// <param name="certificateType">The certificate purpose identifying the required key.</param>
+        /// <param name="Data">The plaintext to encrypt or protected data to decrypt.</param>
+        /// <param name="encrypt">True to encrypt plaintext; false to decrypt protected data.</param>
+        /// <param name="keyType">The cryptographic key type requested by the operation.</param>
+        /// <param name="requiredPolicy">Additional per-operation protection the provider must enforce.</param>
+        /// <returns>The callback result, or null when no cryptographic callback is registered.</returns>
         internal byte[] Crypt(CertificateType certificateType,
           byte[] Data,
           bool encrypt,
-          CryptoKeyType keyType)
+          CryptoKeyType keyType,
+          SecurityPolicy requiredPolicy = (SecurityPolicy)0)
         {
             if (CryptoNotifier.crypto != null)
             {
@@ -1275,7 +1377,11 @@ namespace Gurux.DLMS
                 args.CertificateType = certificateType;
                 args.InvocationCounter = Cipher.InvocationCounter;
                 args.SecuritySuite = Cipher.SecuritySuite;
-                args.SecurityPolicy = Cipher.SecurityPolicy;
+                args.SecurityPolicy = Cipher.SecurityPolicy | requiredPolicy;
+                if (!encrypt && !IsServer && SignedResponseRequirements.Count != 0)
+                {
+                    args.SecurityPolicy |= (SecurityPolicy)(SignedResponseRequirements.Peek() & 0xE0);
+                }
                 if (encrypt)
                 {
                     args.PlainText = Data;
@@ -1307,6 +1413,13 @@ namespace Gurux.DLMS
             return null;
         }
 
+        /// <summary>
+        /// Resolves a signing or key-agreement key from configured keys, security setup certificates, or the external key callback.
+        /// </summary>
+        /// <param name="certificateType">The certificate purpose identifying the required key.</param>
+        /// <param name="systemTitle">The system title identifying the peer or requested key.</param>
+        /// <param name="encrypt">True for an outgoing operation using a private key; false for an incoming operation using a public key.</param>
+        /// <returns>The private key for an outgoing operation or the public key for an incoming operation.</returns>
         internal object GetKey(CertificateType certificateType,
           byte[] systemTitle,
           bool encrypt)
@@ -1409,3 +1522,4 @@ namespace Gurux.DLMS
         }
     }
 }
+
