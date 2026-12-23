@@ -1176,7 +1176,7 @@ namespace Gurux.DLMS.Objects
                         obj = GXDLMSClient.CreateDLMSObject(settings, (int)type, null, 0, ln, 0, 2);
                         if (c == null)
                         {
-                            c = new GXDLMSConverter(settings == null ? Standard.DLMS : settings.Standard);
+                            c = settings?.Converter ?? new GXDLMSConverter(settings == null ? Standard.DLMS : settings.Standard);
                         }
                         c.UpdateOBISCodeInformation(obj);
                     }

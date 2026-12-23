@@ -289,6 +289,20 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
+        /// Gets or sets an optional converter that is reused when OBIS code information is resolved.
+        /// </summary>
+        /// <remarks>
+        /// Creating a converter is expensive because it loads all standard OBIS codes.
+        /// Keep one converter per <see cref="Enums.Standard"/> in the application and assign it here to avoid that.
+        /// The standard of the given converter is used. If null, a new converter is created when needed.
+        /// </remarks>
+        public GXDLMSConverter Converter
+        {
+            get;
+            set;
+        }
+
+        /// <summary>
         /// Last executed command.
         /// </summary>
         public Command Command
@@ -480,6 +494,7 @@ namespace Gurux.DLMS
                 ((GXCiphering)Cipher).CopyTo((GXCiphering)target.Cipher);
             }
             target.UserId = UserId;
+            target.Converter = Converter;
             target.UseUtc2NormalTime = UseUtc2NormalTime;
             target.GbtWindowSize = GbtWindowSize;
             target.Objects.Clear();
