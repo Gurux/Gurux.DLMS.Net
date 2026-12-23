@@ -156,6 +156,26 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
+        /// Gets or sets an optional converter that is reused when OBIS code information is resolved.
+        /// </summary>
+        /// <remarks>
+        /// Creating a converter is expensive because it loads all standard OBIS codes.
+        /// Keep one converter per <see cref="Enums.Standard"/> in the application and assign it here to avoid that.
+        /// The standard of the given converter is used. If null, a new converter is created when needed.
+        /// </remarks>
+        public GXDLMSConverter Converter
+        {
+            get
+            {
+                return Settings.Converter;
+            }
+            set
+            {
+                Settings.Converter = value;
+            }
+        }
+
+        /// <summary>
         /// Gets or sets the priority encoded in notification and report messages.
         /// </summary>
         public Priority Priority
@@ -496,7 +516,7 @@ namespace Gurux.DLMS
             List<KeyValuePair<GXDLMSObject, int>> items = new List<KeyValuePair<GXDLMSObject, int>>();
             if (data != null)
             {
-                GXDLMSConverter c = new GXDLMSConverter();
+                GXDLMSConverter c = Converter ?? new GXDLMSConverter();
                 GXDLMSObjectCollection objects = new GXDLMSObjectCollection();
                 foreach (List<object> it in (List<object>)data[0])
                 {

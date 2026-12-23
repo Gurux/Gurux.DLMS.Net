@@ -557,6 +557,26 @@ namespace Gurux.DLMS
         }
 
         /// <summary>
+        /// Gets or sets an optional converter that is reused when OBIS code information is resolved.
+        /// </summary>
+        /// <remarks>
+        /// Creating a converter is expensive because it loads all standard OBIS codes.
+        /// Keep one converter per <see cref="Enums.Standard"/> in the application and assign it here to avoid that.
+        /// The standard of the given converter is used. If null, a new converter is created when needed.
+        /// </remarks>
+        public GXDLMSConverter Converter
+        {
+            get
+            {
+                return Settings.Converter;
+            }
+            set
+            {
+                Settings.Converter = value;
+            }
+        }
+
+        /// <summary>
         /// Gets or sets a value indicating whether to force data to always be sent as blocks.
         /// </summary>
         /// <value>
@@ -2092,7 +2112,7 @@ namespace Gurux.DLMS
                     }
                 }
             }
-            GXDLMSConverter c = new GXDLMSConverter(Standard);
+            GXDLMSConverter c = Converter ?? new GXDLMSConverter(Standard);
             c.UpdateOBISCodeInformation(objects);
             Settings.Objects = objects;
             Settings.Objects.Parent = this;
@@ -2109,7 +2129,7 @@ namespace Gurux.DLMS
             List<KeyValuePair<GXDLMSObject, int>> objects = new List<KeyValuePair<GXDLMSObject, int>>();
             if (data != null)
             {
-                GXDLMSConverter c = new GXDLMSConverter(Standard);
+                GXDLMSConverter c = Converter ?? new GXDLMSConverter(Standard);
                 foreach (object tmp in data)
                 {
                     List<object> it;
