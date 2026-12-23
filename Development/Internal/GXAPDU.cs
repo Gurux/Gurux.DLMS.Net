@@ -1319,8 +1319,8 @@ namespace Gurux.DLMS.Internal
             int len;
             byte tag;
             AssociationResult resultComponent = AssociationResult.Accepted;
-            object ret = 0;
-            string msg = null;
+            object ret = AssociationResult.Accepted;
+            string msg;
             ApplicationContextName name;
             bool ciphered = false;
             bool callingTitleSeen = false;
@@ -1376,7 +1376,7 @@ namespace Gurux.DLMS.Internal
                         {
                             if (settings.IsServer)
                             {
-                                return name;
+                                continue;
                             }
                             switch (name)
                             {
