@@ -34,7 +34,6 @@
 
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using Gurux.DLMS.Enums;
 using Gurux.DLMS.Internal;
 
@@ -104,7 +103,75 @@ namespace Gurux.DLMS
             {
                 return true;
             }
-            return it.Interfaces.Split(new char[] { ',' }).Contains(ic.ToString());
+            return IsInList(it.Interfaces, ic);
+        }
+
+        /// <summary>
+        /// Determines whether a comma separated list contains the value.
+        /// </summary>
+        /// <remarks>
+        /// The list can have values and ranges. "0-99,255" contains the values from 0 to 99 and 255.
+        /// This is called for every OBIS code on every search.
+        /// For that reason, the text is not split into new strings.
+        /// </remarks>
+        /// <param name="list">Comma separated values and ranges.</param>
+        /// <param name="value">The value to search for.</param>
+        /// <returns>True if the value is in the list.</returns>
+        static bool IsInList(string list, int value)
+        {
+            int start = 0;
+            while (start <= list.Length)
+            {
+                //Get the next item from the list, e.g. "0-99" or "255".
+                int end = list.IndexOf(',', start);
+                if (end == -1)
+                {
+                    end = list.Length;
+                }
+                int min, max;
+                int separator = list.IndexOf('-', start, end - start);
+                if (separator == -1)
+                {
+                    //A single value is a range where min and max are the same.
+                    min = max = ToNumber(list, start, end);
+                }
+                else
+                {
+                    min = ToNumber(list, start, separator);
+                    max = ToNumber(list, separator + 1, end);
+                }
+                if (min != -1 && value >= min && value <= max)
+                {
+                    return true;
+                }
+                start = end + 1;
+            }
+            return false;
+        }
+
+        /// <summary>
+        /// Converts part of the text to a number without creating a new string.
+        /// </summary>
+        /// <param name="text">The text that contains the number.</param>
+        /// <param name="start">Index of the first digit.</param>
+        /// <param name="end">Index after the last digit.</param>
+        /// <returns>The number, or -1 if the part is empty or it's not a number.</returns>
+        static int ToNumber(string text, int start, int end)
+        {
+            if (start == end)
+            {
+                return -1;
+            }
+            int number = 0;
+            for (int pos = start; pos != end; ++pos)
+            {
+                if (text[pos] < '0' || text[pos] > '9')
+                {
+                    return -1;
+                }
+                number = 10 * number + (text[pos] - '0');
+            }
+            return number;
         }
 
         /// <summary>
@@ -115,41 +182,12 @@ namespace Gurux.DLMS
         /// <param name="ic">The encoded OBIS field value to test.</param>
         static bool EqualsMask(string obisMask, byte ic)
         {
-            bool number = true;
-            if (obisMask.IndexOf(',') != -1)
+            //& is used for the values 0, 1 and 7.
+            if (obisMask == "&")
             {
-                string[] tmp = obisMask.Split(new char[] { ',' });
-                foreach (string it in tmp)
-                {
-                    if (it.IndexOf('-') != -1)
-                    {
-                        if (EqualsMask(it, ic))
-                        {
-                            return true;
-                        }
-                    }
-                    else if (byte.Parse(it) == ic)
-                    {
-                        return true;
-                    }
-                }
-                return false;
+                return ic == 0 || ic == 1 || ic == 7;
             }
-            else if (obisMask.IndexOf('-') != -1)
-            {
-                number = false;
-                string[] tmp = obisMask.Split(new char[] { '-' });
-                return ic >= byte.Parse(tmp[0]) && ic <= byte.Parse(tmp[1]);
-            }
-            if (number)
-            {
-                if (obisMask == "&")
-                {
-                    return ic == 0 || ic == 1 || ic == 7;
-                }
-                return byte.Parse(obisMask) == ic;
-            }
-            return false;
+            return IsInList(obisMask, ic);
         }
 
         /// <summary>
