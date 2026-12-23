@@ -1816,7 +1816,11 @@ namespace Gurux.DLMS
                             messages.Add(GetHdlcFrame(p.settings, frame, reply));
                             if (reply.Position != reply.Size)
                             {
-                                frame = p.settings.NextSend(false);
+                                //All frames of the notify message are UI frames.
+                                if (frame != 0x13)
+                                {
+                                    frame = p.settings.NextSend(false);
+                                }
                             }
                             break;
                         case InterfaceType.PDU:
@@ -1891,7 +1895,11 @@ namespace Gurux.DLMS
                         messages.Add(GetHdlcFrame(p.settings, frame, reply));
                         if (reply.Position != reply.Size)
                         {
-                            frame = p.settings.NextSend(false);
+                            //All frames of the notify message are UI frames.
+                            if (frame != 0x13 && frame != 0x3)
+                            {
+                                frame = p.settings.NextSend(false);
+                            }
                         }
                     }
                     else if (p.settings.InterfaceType == Enums.InterfaceType.PDU)
@@ -2903,8 +2911,6 @@ namespace Gurux.DLMS
             short ch;
             int pos, packetStartID = reply.Position, frameLen = 0;
             int crc, crcRead;
-            bool first = (data.MoreData & RequestTypes.Frame) == 0 ||
-                (notify != null && (notify.MoreData & RequestTypes.Frame) != 0);
             // If whole frame is not received yet.
             if (reply.Size - reply.Position < 9)
             {
@@ -3025,6 +3031,8 @@ namespace Gurux.DLMS
                 notify.TargetAddress = target;
                 notify.SourceAddress = source;
             }
+            //LLC bytes are only in the first frame of the message.
+            bool first = ((isNotify ? notify : data).MoreData & RequestTypes.Frame) == 0;
             if (moreData)
             {
                 if (isNotify)
@@ -3039,7 +3047,8 @@ namespace Gurux.DLMS
                 }
             }
             //If the final bit is set. This is used when Window size > 1.
-            else if ((frame & 0x10) != 0 || settings.Hdlc.WindowSizeRX == 1)
+            //UI frame without the final bit (0x3) ends the message when there is no more data.
+            else if ((frame & 0x10) != 0 || frame == 0x3 || settings.Hdlc.WindowSizeRX == 1)
             {
                 if (isNotify)
                 {
@@ -6915,7 +6924,7 @@ namespace Gurux.DLMS
                 data.Data.Position = 0;
                 return !isNotify;
             }
-            if (frame == 0x13 && !data.IsMoreData)
+            if ((frame == 0x13 || frame == 0x3) && !data.IsMoreData)
             {
                 data.Data.Position = 0;
             }
@@ -6997,7 +7006,6 @@ namespace Gurux.DLMS
             int cnt = info.PacketLength - reply.Position;
             if (cnt != 0)
             {
-                info.Data.Capacity = (offset + cnt);
                 info.Data.Set(reply.Data, reply.Position, cnt);
                 reply.Position += cnt;
                 //Remove CRC and EOP.
